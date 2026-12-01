@@ -1,0 +1,98 @@
+# EXT-02 · Customer search: union and document enumeration
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: extract-customer-search-union
+number: 7
+code: EXT-02
+title: 'Customer search: union and document enumeration'
+category: Data extraction
+category_section: '4.3'
+difficulty: Intermediate
+summary: Map the CRM document through a generic search result renderer.
+scenario: 'The CRM''s customer search is case-insensitive: it lower-cases your input and compares it with a translate()-lowered
+  name. The result list shows a type, a name and a summary for each match.'
+objective: Find the payment settlement account reference stored in the CRM document.
+application:
+  product: NexaCorp Portal
+  feature: Customer search
+  route: /customers/search?q=
+  method: GET
+  operations:
+  - customers.search
+  vulnerable_parameter: q
+  other_parameters: []
+  accounts:
+  - username: leo.martins
+    role: Reporting Analyst (CRM, analytics, report author)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/extract-customer-search-union/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/integrations/payments/settlement/@account-ref
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Close a nested call and a predicate together
+- Append node sets with `|`
+- Enumerate an unknown document from element names and string values
+prerequisites:
+- EXT-01
+secrets:
+- name: account_ref
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: STL-
+completion:
+  type: value-disclosure
+  ops:
+  - customers.search
+  secret: account_ref
+  condition: The per-reset settlement account reference appears in a vulnerable-mode search response.
+  evidence: The value appears in the page the portal sent and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/extract-customer-search-union/data/crm.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/CustomerSearch.java#secure
+  summary: XPathVariableResolver for $q; the renderer accepts customer elements only.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/CustomerSearch.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/CustomerSearch.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/customers/customer[contains(translate(name,'ABC…Z','abc…z'),'{lower(q)}')]
+  secure_template: /crm/customers/customer[contains(translate(name,'ABC…Z','abc…z'), $q)]  (+ customer-only renderer)
+source_to_sink:
+- Search box `q` (GET /customers/search?q=)
+- portal → crm `customers.search {q}`
+- VulnerableCustomerSearch lower-cases q and concatenates it inside contains()
+- 'sink: xpath.evaluate(expression, NODESET) → type, name and normalize-space(.) of every node'
+root_cause: Input inside a nested function call inside a predicate; `')]` closes both, and the union operator appends
+  any node set.
+remediation:
+- Bind q.
+- Render only `customer` elements and allowlisted fields.
+hints:
+- Your input is lower-cased before it reaches the query.
+- 'The input sits in `contains(translate(name,...),''HERE'')]`: two closing characters before you are free.'
+- After `')]` you can add `| /crm/*` and then re-open something harmless such as `/x[('a`.
+- Attribute values show in the summary column when you select attribute nodes.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[extract-customer-search-union]
+walkthrough: walkthrough.md

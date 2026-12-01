@@ -1,0 +1,54 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, badge, pager, icon %}
+{% block title %}Customer accounts{% endblock %}
+{% block crumbs %}{{ crumbs([("Customers", "/customers"), ("Accounts", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Customer accounts</h1><p class="subtitle">Managed service customers by segment and region.</p></div>
+  <div class="head-actions"><a class="btn" href="/customers/search">{{ icon("search") }}Customer search</a></div>
+</div>
+<form class="filters" method="get" action="/customers">
+  <div class="field">
+    <label for="segment">Segment</label>
+    <select id="segment" name="segment">
+      <option value="">All segments</option>
+      {% for s in SEGMENTS %}<option value="{{ s }}"{% if segment == s %} selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="region">Region</label>
+    <select id="region" name="region">
+      <option value="">All regions</option>
+      {% for code, rname in REGIONS %}<option value="{{ code }}"{% if region == code %} selected{% endif %}>{{ rname }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button class="btn btn-primary" type="submit">Apply filters</button>
+    {% if segment or region %}<a class="btn" href="/customers">Clear</a>{% endif %}
+  </div>
+</form>
+{% if total is not none and total != "" %}<p class="result-count">{{ total|number }} accounts</p>{% endif %}
+{% if not customers %}
+  {{ empty("No customers match these filters.") }}
+{% else %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Customer</th><th>Industry</th><th>Segment</th><th>Region</th><th>Account manager</th><th class="num">Annual value</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for c in customers %}
+    <tr>
+      <td><a href="/customers/{{ c.id }}">{{ c.name }}</a><span class="cell-sub mono">{{ c.id }}</span></td>
+      <td>{{ c.industry }}</td>
+      <td>{{ badge(c.segment, c.segment) }}</td>
+      <td>{{ c.region }}</td>
+      <td>{{ c.account_manager|name_of }}</td>
+      <td class="num">{{ c.annual_value|money(c|currency_of) }}</td>
+      <td>{{ badge(c.status) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pager(page, pages, "/customers", {"segment": segment, "region": region}) }}
+{% endif %}
+{% endblock %}

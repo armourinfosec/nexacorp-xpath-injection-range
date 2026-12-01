@@ -1,0 +1,105 @@
+# BLIND-01 · Document search: boolean blind extraction
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: blind-document-search
+number: 8
+code: BLIND-01
+title: 'Document search: boolean blind extraction'
+category: Blind injection
+category_section: '4.4'
+difficulty: Intermediate
+summary: Restricted documents never appear, but the search still leaks them one bit at a time.
+scenario: The document search runs XPath over the whole registry, then removes every document the viewer is not
+  cleared for. Errors are swallowed and look like an empty result.
+objective: Open the restricted board pack DOC-2026-0187 through its normal release form, using its release code
+  extracted through the document search.
+application:
+  product: NexaCorp Portal
+  feature: Document search
+  route: /documents/search?q=
+  method: GET
+  operations:
+  - documents.search
+  - documents.release
+  vulnerable_parameter: q
+  other_parameters: []
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/blind-document-search/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/document[@id='DOC-2026-0187']/release/@code
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Build a true/false oracle from results versus no results
+- Extract a value with substring() one character at a time
+- Use the XPath 1.0 index trick for a binary search (relational operators compare numbers, not strings)
+prerequisites:
+- INJ-01
+secrets:
+- name: release_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 8
+  prefix: ''
+completion:
+  type: blind-use
+  event: document.released
+  object: DOC-2026-0187
+  oracle_ops:
+  - documents.search
+  require_error: false
+  condition: DOC-2026-0187 is released through /documents/DOC-2026-0187/release with the per-reset code, after vulnerable-mode
+    searches.
+  evidence: The release form allows 10 attempts per 5 minutes; the 8-character code has about 10^12 values.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/blind-document-search/data/registry.xml from its
+    image and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/DocumentSearch.php#secure
+  summary: DOMXPath::quote() literal inside a fixed expression; authorization stays in code.
+implementation:
+  vulnerable: services/intranet/src/Labs/DocumentSearch.php#vulnerable
+  secure: services/intranet/src/Labs/DocumentSearch.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/document[contains(concat(title,' ',keywords),'{q}')]  (results then filtered by
+    clearance in PHP)
+  secure_template: /registry/document[contains(concat(title,' ',keywords), {DOMXPath::quote(q)})]
+source_to_sink:
+- Search box `q` (GET /documents/search?q=)
+- portal → intranet `documents.search {q, clearance}`
+- vulnerable search concatenates q inside contains()
+- 'sink: $xpath->query($expression) → results filtered by clearance → listed or ''No documents match'''
+root_cause: Authorization of the results is correct, but the predicate can reference any node in the document, so
+  whether results appear leaks restricted data.
+remediation:
+- Insert the value only as a literal built by DOMXPath::quote() (PHP has no variable binding).
+- Authorization alone does not stop the leak.
+hints:
+- Search for `policy` and note the result. Now make the query also depend on a condition you control.
+- '`policy'') and ''a''=''a` versus `policy'') and ''a''=''b`: same page?'
+- Any node in the registry can appear in your condition, for example `/registry/document[@id='DOC-2026-0187']/release/@code`.
+- '`''b'' > ''a''` is false in XPath 1.0. Compare positions instead: `string-length(substring-before(''ABCDEFGHJKLMNPQRSTUVWXYZ23456789'',
+  substring(X,1,1))) < 16`.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[blind-document-search]
+walkthrough: walkthrough.md

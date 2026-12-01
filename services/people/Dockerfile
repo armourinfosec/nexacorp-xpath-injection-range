@@ -1,0 +1,41 @@
+# people: NexaCorp directory, identity and organisation data service (XPath 1.0 on libxml2 via lxml).
+# Build context is app/:
+#   docker build -f services/people/Dockerfile -t nexacorp-xpath-injection-range/people:1.0 .
+# Runs as uid 10001 on a read-only root filesystem; only /tmp (tmpfs) and the state volume are writable.
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/opt/people \
+    NEXACORP_DEFAULT_MODE=vulnerable \
+    DATA_DIR=/opt/nexacorp/data \
+    LABS_DIR=/opt/nexacorp/labs \
+    STATE_DIR=/var/lib/nexacorp/state
+
+COPY services/people/requirements.txt /tmp/requirements.txt
+RUN pip install --only-binary=:all: -r /tmp/requirements.txt && rm /tmp/requirements.txt
+
+# Application code and its tests
+COPY services/people/directory_service /opt/people/directory_service
+COPY services/people/tests /opt/people/tests
+
+# Baseline documents of the non-lab pages, and the datasets of this service's seven labs (read-only)
+COPY services/people/data/baseline /opt/nexacorp/data
+COPY labs/auth-employee-signin/data /opt/nexacorp/labs/auth-employee-signin/data
+COPY labs/basic-employee-directory/data /opt/nexacorp/labs/basic-employee-directory/data
+COPY labs/extract-profile-sections/data /opt/nexacorp/labs/extract-profile-sections/data
+COPY labs/blind-username-availability/data /opt/nexacorp/labs/blind-username-availability/data
+COPY labs/xpath1-org-chart-traversal/data /opt/nexacorp/labs/xpath1-org-chart-traversal/data
+COPY labs/second-order-saved-searches/data /opt/nexacorp/labs/second-order-saved-searches/data
+COPY labs/api-employee-lookup/data /opt/nexacorp/labs/api-employee-lookup/data
+
+# Snapshots of mutable lab data (saved searches, onboarding) and the audit log live on this volume only.
+RUN mkdir -p /var/lib/nexacorp/state && chown 10001:10001 /var/lib/nexacorp/state
+
+WORKDIR /opt/people
+USER 10001:10001
+EXPOSE 8700
+CMD ["gunicorn", "-w", "1", "--threads", "8", "--timeout", "15", "-b", "0.0.0.0:8700", \
+     "directory_service.server:create_app()"]

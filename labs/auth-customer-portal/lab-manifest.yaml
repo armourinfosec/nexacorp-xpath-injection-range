@@ -1,0 +1,105 @@
+# AUTH-02 · Customer portal sign-in: beating an exactly-one-match rule
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: auth-customer-portal
+number: 2
+code: AUTH-02
+title: 'Customer portal sign-in: beating an exactly-one-match rule'
+category: Authentication bypass
+category_section: '4.1'
+difficulty: Intermediate
+summary: The customer portal refuses ambiguous matches. Sign in as one chosen customer anyway.
+scenario: 'Customers sign in to the NexaCorp customer portal with their accounts e-mail address and password. After
+  an incident the developers added a rule: the sign-in query must match exactly one account, otherwise the attempt
+  is refused.'
+objective: Sign in to the customer portal as Halvorsen Maritime AS without its password.
+application:
+  product: NexaCorp Portal
+  feature: Customer portal sign-in
+  route: /account/login
+  method: POST
+  operations:
+  - portal.signin
+  vulnerable_parameter: email
+  other_parameters:
+  - password
+  accounts:
+  - username: accounts@fennwick-bakeries.example
+    role: Customer portal user (CA-10023)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/auth-customer-portal/data/crm-portal.xml
+  document_root: /crm/portal-accounts
+  nodes_of_interest:
+  - /crm/portal-accounts/account[@id='PA-0442']
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- See why `' or 1=1 or 'a'='b` fails against an exactly-one rule
+- Select one chosen node with `position()` or with the string value of an element (`contains(., ...)`)
+- Understand that the string value of an element includes the text of all its descendants
+prerequisites:
+- AUTH-01
+secrets:
+- name: password
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789
+  length: 24
+  prefix: ''
+completion:
+  type: session-as
+  ops:
+  - portal.signin
+  event: session.issued
+  object: PA-0442
+  condition: A customer portal session is issued for Halvorsen Maritime AS (account PA-0442, CA-10442) by the vulnerable
+    sign-in.
+  evidence: The account's password is random per reset and published nowhere.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/auth-customer-portal/data/crm-portal.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm-portal.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/CustomerSignIn.java#secure
+  summary: XPathVariableResolver for $email; the password is compared in Java.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/CustomerSignIn.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/CustomerSignIn.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: count(/crm/portal-accounts/account[email='{email}' and password-hash='{sha256(password)}'
+    and @status='active']) = 1, then the same expression selects the account
+  secure_template: /crm/portal-accounts/account[email=$email and @status='active']  (XPathVariableResolver; password
+    compared in Java)
+source_to_sink:
+- Customer sign-in field `email` (POST /account/login); the only check is that it contains @
+- portal → crm `portal.signin {email, password}`
+- VulnerableCustomerSignIn concatenates the e-mail and the SHA-256 of the password into the predicate
+- 'count(...) must be exactly 1, then sink: xpath.evaluate(expression, NODE) → the session account'
+root_cause: 'Concatenation again. The exactly-one rule only limits the shape of the result, not who chooses it:
+  an injected predicate that matches one specific account passes the check.'
+remediation:
+- Bind the e-mail with an XPathVariableResolver.
+- Compare the password in Java with MessageDigest.isEqual.
+- Result-count checks are not a defence against injection.
+hints:
+- Sign in as accounts@fennwick-bakeries.example first to see what a customer sees.
+- '`'' or 1=1 or ''a''=''b` matches every account. What does the portal say, and why?'
+- Inside a predicate, `position()` is the position of the account among its siblings.
+- '`.` is the account element; its string value contains the text of every child, including the company name.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[auth-customer-portal]
+walkthrough: walkthrough.md

@@ -1,0 +1,47 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, badge %}
+{% block title %}Service desk queue{% endblock %}
+{% block crumbs %}{{ crumbs([("Support", "/support"), ("Service desk queue", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Service desk queue</h1><p class="subtitle">Customer tickets handled by Service Delivery.</p></div>
+</div>
+<div class="grid grid-4 stat-grid">
+  {% for key in ("open", "pending", "resolved", "closed") %}
+  <a class="kpi kpi-link" href="/support?status={{ key }}"><span class="kpi-label">{{ key|humanise }}</span><span class="kpi-value">{{ counts[key] }}</span></a>
+  {% endfor %}
+</div>
+<form class="filters" method="get" action="/support">
+  <div class="field">
+    <label for="status">Show</label>
+    <select id="status" name="status">
+      {% for value, text in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ text }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions"><button class="btn btn-primary" type="submit">Show</button></div>
+</form>
+{% if not tickets %}
+  {{ empty("Nothing in this view.", "The queue is clear.") }}
+{% else %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Ticket</th><th>Subject</th><th>Customer</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Raised</th></tr></thead>
+  <tbody>
+  {% for t in tickets %}
+    <tr>
+      <td><a class="mono" href="/support/{{ t.id }}">{{ t.id }}</a></td>
+      <td>{{ t.subject }}</td>
+      {% set cid = t.customer.id if t.customer is mapping else (t.customer_id or t.customer) %}
+      {% set cname = t.customer_name or (t.customer|name_of) %}
+      <td>{% if cid is string and cid and can("customers") %}<a href="/customers/{{ cid }}">{{ cname }}</a>{% else %}{{ cname }}{% endif %}</td>
+      <td>{{ badge(t.priority, t.priority) }}</td>
+      <td>{{ badge(t.status) }}</td>
+      <td>{{ t.assignee|name_of }}</td>
+      <td>{{ t.created|date }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

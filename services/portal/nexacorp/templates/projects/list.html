@@ -1,0 +1,49 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, badge %}
+{% block title %}Project portfolio{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", "/projects"), ("Portfolio", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Project portfolio</h1><p class="subtitle">Internal change programmes by fiscal year.</p></div>
+</div>
+<form class="filters" method="get" action="/projects">
+  <div class="field">
+    <label for="year">Fiscal year</label>
+    <select id="year" name="year">
+      {% for y in years %}<option value="{{ y }}"{% if year == y %} selected{% endif %}>{{ y }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      {% for value, text in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ text }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions"><button class="btn btn-primary" type="submit">Apply filters</button></div>
+</form>
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<p class="result-count">{{ projects|length }} {{ "project" if projects|length == 1 else "projects" }}</p>
+{% if not projects %}
+  {{ empty("No projects match these filters.") }}
+{% else %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Project</th><th>Year</th><th>Status</th><th>Sponsor</th><th>Manager</th><th>Customer</th><th class="num">Budget</th><th>Progress</th></tr></thead>
+  <tbody>
+  {% for p in projects %}
+    <tr>
+      <td><a href="/projects/{{ p.id }}">{{ p.name or p.id }}</a><span class="cell-sub mono">{{ p.id }}{% if p.classification and p.classification != "internal" %} · {{ p.classification|humanise }}{% endif %}</span></td>
+      <td>{{ p.year }}</td>
+      <td>{{ badge(p.status) }}</td>
+      <td>{{ p.sponsor|name_of }}</td>
+      <td>{{ p.manager|name_of }}</td>
+      <td>{{ p.customer|name_of or "Internal" }}</td>
+      <td class="num">{{ p.budget|money }}</td>
+      <td><span class="progress" title="{{ p.progress }}%"><meter min="0" max="100" value="{{ (p.progress or 0)|int }}">{{ p.progress }}%</meter><span>{{ p.progress }}%</span></span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

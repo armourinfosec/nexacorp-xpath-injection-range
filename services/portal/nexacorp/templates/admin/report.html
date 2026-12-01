@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, badge, icon %}
+{% block title %}{{ definition.name or definition.id }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Admin", "/admin/reports"), ("Report builder", "/admin/reports"), (definition.name or definition.id, None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Report · <span class="mono">{{ definition.id }}</span></p>
+    <h1>{{ definition.name or definition.id }}</h1>
+    <p class="subtitle">Created {{ definition.created|date }}</p>
+  </div>
+  <div class="head-actions">
+    <form method="post" action="/admin/reports/{{ definition.id }}/run">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary" type="submit">{{ icon("arrow-right") }}Run report</button>
+    </form>
+  </div>
+</div>
+<div class="split">
+  <section class="card">
+    <h2>Definition</h2>
+    <dl class="facts">
+      <dt>Dataset</dt><dd>{{ (definition.dataset or "customers")|humanise }}</dd>
+      <dt>Region code</dt><dd class="mono">{{ definition.region }}</dd>
+      <dt>Segment</dt><dd>{{ definition.segment }}</dd>
+      <dt>Columns</dt><dd>{% for c in definition.columns or [] %}<span class="tag">{{ c|humanise }}</span>{% endfor %}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Runs</h2>
+    {% if not runs %}
+      <p class="muted">This report hasn't been run yet.</p>
+    {% else %}
+    <ul class="run-list">
+      {% for r in runs %}
+      <li><a class="mono" href="/admin/reports/runs/{{ r.id }}">{{ r.id }}</a>{{ badge(r.status) }}<span class="muted">{{ (r.executed or r.queued)|date }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

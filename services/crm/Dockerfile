@@ -1,0 +1,39 @@
+# crm data service: XPath 1.0 on the JDK 21 built-in JAXP (javax.xml.xpath). Build context: app/
+# No third-party dependencies: the build stage only uses the JDK's own javac and jar.
+
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /build
+COPY services/crm/src ./src
+RUN set -eu; \
+    javac --release 21 -encoding UTF-8 -Xlint:all -d /out/classes $(find src/main/java -name '*.java'); \
+    javac --release 21 -encoding UTF-8 -cp /out/classes -d /out/test-classes $(find src/test/java -name '*.java'); \
+    jar --create --file /out/crm.jar --main-class com.nexacorp.crm.Server -C /out/classes .
+
+FROM eclipse-temurin:21-jre
+ENV DATA_DIR=/opt/nexacorp/data \
+    LABS_DIR=/opt/nexacorp/labs \
+    STATE_DIR=/var/lib/nexacorp/state
+COPY --from=build /out/crm.jar /opt/crm/crm.jar
+COPY --from=build /out/test-classes /opt/crm/test-classes
+COPY services/crm/run-tests /opt/crm/run-tests
+# Baseline documents and this service's six lab datasets (manifests are read by the self-tests).
+COPY services/crm/data/baseline/ /opt/nexacorp/data/
+COPY labs/auth-customer-portal/data/ /opt/nexacorp/labs/auth-customer-portal/data/
+COPY labs/basic-project-year-filter/data/ /opt/nexacorp/labs/basic-project-year-filter/data/
+COPY labs/extract-customer-search-union/data/ /opt/nexacorp/labs/extract-customer-search-union/data/
+COPY labs/error-revenue-analytics/data/ /opt/nexacorp/labs/error-revenue-analytics/data/
+COPY labs/error-password-recovery/data/ /opt/nexacorp/labs/error-password-recovery/data/
+COPY labs/second-order-report-builder/data/ /opt/nexacorp/labs/second-order-report-builder/data/
+COPY labs/auth-customer-portal/lab-manifest.yaml /opt/nexacorp/labs/auth-customer-portal/
+COPY labs/basic-project-year-filter/lab-manifest.yaml /opt/nexacorp/labs/basic-project-year-filter/
+COPY labs/extract-customer-search-union/lab-manifest.yaml /opt/nexacorp/labs/extract-customer-search-union/
+COPY labs/error-revenue-analytics/lab-manifest.yaml /opt/nexacorp/labs/error-revenue-analytics/
+COPY labs/error-password-recovery/lab-manifest.yaml /opt/nexacorp/labs/error-password-recovery/
+COPY labs/second-order-report-builder/lab-manifest.yaml /opt/nexacorp/labs/second-order-report-builder/
+RUN chmod 0755 /opt/crm/run-tests \
+    && chmod -R a+rX /opt/crm /opt/nexacorp \
+    && mkdir -p /var/lib/nexacorp/state \
+    && chown 10001:10001 /var/lib/nexacorp/state
+USER 10001:10001
+EXPOSE 8700
+CMD ["java", "-jar", "/opt/crm/crm.jar"]

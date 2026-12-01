@@ -1,0 +1,107 @@
+# ERR-02 · Password recovery: conditional errors as an oracle
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: error-password-recovery
+number: 11
+code: ERR-02
+title: 'Password recovery: conditional errors as an oracle'
+category: Error-based injection
+category_section: '4.5'
+difficulty: Advanced
+summary: Every normal answer is identical. Only errors are different.
+scenario: The customer portal's 'forgot password' form always answers with the same message, so it cannot be used
+  to discover accounts. Server errors, however, produce a different page.
+objective: Reset the customer portal password of Brightwater Clinics Ltd (CA-10587) through /account/recover, using
+  its pending recovery code extracted through the forgot-password form.
+application:
+  product: NexaCorp Portal
+  feature: Customer password recovery
+  route: /account/forgot
+  method: POST
+  operations:
+  - portal.request_recovery
+  - portal.recover
+  vulnerable_parameter: email
+  other_parameters:
+  - number
+  accounts:
+  - username: accounts@fennwick-bakeries.example
+    role: Customer portal user (CA-10023)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/error-password-recovery/data/crm-portal.xml
+  document_root: /crm/portal-accounts
+  nodes_of_interest:
+  - /crm/portal-accounts/account[number='CA-10587']/recovery/@code
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Build an oracle from errors when every normal response is identical
+- Use `and` short-circuiting with a runtime type error (`count('e')`)
+- Stay inside JAXP's limits of 100 operators and 10 groups per expression
+prerequisites:
+- BLIND-01
+- ERR-01
+secrets:
+- name: recovery_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 8
+  prefix: ''
+completion:
+  type: blind-use
+  event: recovery.completed
+  object: PA-0587
+  oracle_ops:
+  - portal.request_recovery
+  require_error: true
+  condition: Account PA-0587 (CA-10587) is recovered with the per-reset recovery code, after vulnerable-mode requests
+    that raised evaluation errors.
+  evidence: The recovery form allows 10 attempts per 5 minutes.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/error-password-recovery/data/crm-portal.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm-portal.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/PasswordRecovery.java#secure
+  summary: XPathVariableResolver for $number and $email; uniform response even on errors.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/PasswordRecovery.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/PasswordRecovery.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/portal-accounts/account[number='{number}' and contact-email='{email}']
+  secure_template: /crm/portal-accounts/account[number=$number and contact-email=$email]  (uniform response, errors
+    logged)
+source_to_sink:
+- Forgot-password form `email` (POST /account/forgot); the number must match CA-#####
+- portal → crm `portal.request_recovery {number, email}`
+- VulnerablePasswordRecovery concatenates both values
+- 'sink: xpath.evaluate(expression) → same message, or HTTP 500 when evaluation throws'
+root_cause: Concatenation plus an observable difference between an error and a normal answer. XPath 1.0's short-circuit
+  `and` turns a runtime type error into a one-bit channel.
+remediation:
+- Bind both values.
+- Treat evaluation errors exactly like 'no match'.
+- Store recovery codes only as hashes with an expiry.
+hints:
+- Submit the form with a quote in the e-mail field. Which page do you get?
+- '`count()` needs a node-set. `count(''e'')` fails at run time, but only if it is evaluated.'
+- '`A and count(''e'')` evaluates count(''e'') only when A is true.'
+- The recovery code is under /crm/portal-accounts/account[number='CA-10587']/recovery/@code.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[error-password-recovery]
+walkthrough: walkthrough.md

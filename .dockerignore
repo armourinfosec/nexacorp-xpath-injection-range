@@ -1,0 +1,16 @@
+# Build context is app/. Each Dockerfile copies only what its service needs.
+.env
+.env.*
+!.env.example
+.git
+.github
+shots
+reports
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/node_modules
+**/target
+**/vendor
+**/.shots
+docs/*.png

@@ -1,0 +1,24 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Sign in{% endblock %}
+{% block card %}
+<h1>Sign in to NexaCorp Portal</h1>
+<p class="muted">Use your NexaCorp username, for example <span class="mono">firstname.lastname</span>.</p>
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" class="form" autocomplete="on">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="username">Username</label>
+    <input id="username" name="username" value="{{ username }}" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+  </div>
+  <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+</form>
+<div class="auth-links">
+  <a href="/onboarding/activate">New starter? Activate your account</a>
+  <span>Forgotten your password? Call the IT Service Desk on extension 4000.</span>
+  <a href="/account/login">Are you a customer? Go to the Customer Portal</a>
+</div>
+{% endblock %}

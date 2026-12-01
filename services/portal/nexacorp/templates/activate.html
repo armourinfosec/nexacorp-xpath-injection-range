@@ -1,0 +1,32 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Activate your account{% endblock %}
+{% block card %}
+<h1>Activate your account</h1>
+<p class="muted">Welcome to NexaCorp. Enter the username and temporary password from your welcome e-mail, then choose your own password.</p>
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" class="form" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="username">Username</label>
+    <input id="username" name="username" value="{{ form.username }}" autocapitalize="none" spellcheck="false" required>
+  </div>
+  <div class="field">
+    <label for="temporary_password">Temporary password</label>
+    <input id="temporary_password" name="temporary_password" type="password" required>
+  </div>
+  <div class="field">
+    <label for="new_password">New password</label>
+    <input id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="10" required>
+    <p class="help">At least 10 characters. A short phrase is easier to remember.</p>
+  </div>
+  <div class="field">
+    <label for="confirm_password">Confirm new password</label>
+    <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
+  </div>
+  <button class="btn btn-primary btn-block" type="submit">Activate and sign in</button>
+</form>
+<div class="auth-links">
+  <a href="/login">Already active? Sign in</a>
+  <span>Temporary passwords expire on your start date. Your line manager can request a new one.</span>
+</div>
+{% endblock %}

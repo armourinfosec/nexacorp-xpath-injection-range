@@ -1,0 +1,22 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty %}
+{% block title %}Announcements{% endblock %}
+{% block crumbs %}{{ crumbs([("Home", "/dashboard"), ("Announcements", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Announcements</h1><p class="subtitle">News from across NexaCorp Group.</p></div>
+</div>
+{% if not announcements %}
+  {{ empty("No announcements right now.") }}
+{% else %}
+<div class="stack">
+  {% for a in announcements %}
+  <article class="card news-card">
+    <p class="news-meta"><span>{{ a.date|date }}</span>{% if a.department %}<span class="badge badge-plum">{{ a.department|department_name }}</span>{% endif %}</p>
+    <h2>{{ a.title }}</h2>
+    <p>{{ a.body }}</p>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

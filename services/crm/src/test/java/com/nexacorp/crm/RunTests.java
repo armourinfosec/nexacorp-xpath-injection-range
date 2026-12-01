@@ -1,0 +1,1553 @@
+package com.nexacorp.crm;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.net.URI;
+import java.nio.channels.ServerSocketChannel;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Stream;
+import javax.xml.XMLConstants;
+import javax.xml.namespace.QName;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.xpath.XPathConstants;
+import javax.xml.xpath.XPathExpressionException;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+
+/**
+ * Self-tests of the crm service, runnable on any JDK 21+ host and inside the image (/opt/crm/run-tests).
+ * Exit code 0 when every test passes. Datasets come from DATA_DIR / LABS_DIR, or from the repository when
+ * those are not set; state goes to a fresh temporary directory.
+ */
+public final class RunTests {
+    static final String PASSWORD = "NexaCorp!2026";
+    static final String SERVICE_KEY = "test-service-key";
+    static final String CONTROL_KEY = "test-control-key";
+    static final String VULN = Config.VULNERABLE;
+    static final String SECURE = Config.SECURE;
+    static final List<String> MODES = List.of(VULN, SECURE);
+    static final SecureRandom RANDOM = new SecureRandom();
+    static final String SIGNIN_FAILED = "We couldn't sign you in. Check your e-mail address and password.";
+
+    static final Map<String, Object> LEO = actor("U1120", "employee", "employee", "crm-read", "analytics",
+            "report-author");
+    static final Map<String, Object> JORDAN = actor("U1104", "employee", "employee");
+    static final Map<String, Object> EXECUTIVE = actor("U1001", "employee", "employee", "manager", "executive");
+    static final Map<String, Object> OTHER_AUTHOR = actor("U1021", "employee", "employee", "crm-read",
+            "report-author");
+
+    private int passed;
+    private int failed;
+    private final List<String> failures = new ArrayList<>();
+    private final Map<String, String> notes = new TreeMap<>();
+    private final Set<String> seedValues = new LinkedHashSet<>();
+
+    private final Path appDir;
+    private final Path dataDir;
+    private final Path labsDir;
+    private final Path stateDir;
+    private final Config config;
+    private LabStore store;
+    private Operations ops;
+    private DataQueries data;
+
+    RunTests() throws IOException {
+        Path[] dirs = locateDatasets();
+        dataDir = dirs[0];
+        labsDir = dirs[1];
+        appDir = dirs[2];
+        stateDir = Files.createTempDirectory("crm-test-state");
+        config = new Config(SERVICE_KEY, CONTROL_KEY, PASSWORD, VULN, dataDir, labsDir, stateDir);
+    }
+
+    public static void main(String[] args) throws Exception {
+        Log.quiet(true);
+        RunTests t = new RunTests();
+        System.out.println("crm self-tests on java " + System.getProperty("java.version") + " ("
+                + System.getProperty("java.vendor") + ")");
+        System.out.println("datasets: " + t.dataDir + " and " + t.labsDir);
+        try {
+            t.runAll();
+        } finally {
+            t.cleanup();
+        }
+        System.out.println();
+        System.out.println("Observations:");
+        t.notes.forEach((k, v) -> System.out.println("  " + k + ": " + v));
+        System.out.println();
+        if (t.failed == 0) {
+            System.out.println("ALL " + t.passed + " TESTS PASSED");
+        } else {
+            System.out.println(t.failed + " FAILED, " + t.passed + " passed");
+            t.failures.forEach(f -> System.out.println("  - " + f));
+        }
+        System.exit(t.failed == 0 ? 0 : 1);
+    }
+
+    void runAll() throws Exception {
+        store = new LabStore(config);
+        ops = new Operations(store);
+        data = new DataQueries(store);
+        section("Engine and JAXP probes");
+        engineTests();
+        section("Hardened XML parser");
+        parserTests();
+        section("AUTH-02 auth-customer-portal (portal.signin)");
+        signInTests();
+        section("INJ-03 basic-project-year-filter (projects.list)");
+        projectTests();
+        section("EXT-02 extract-customer-search-union (customers.search)");
+        searchTests();
+        section("ERR-01 error-revenue-analytics (analytics.segment_revenue)");
+        analyticsTests();
+        section("ERR-02 error-password-recovery (portal.request_recovery, portal.recover)");
+        recoveryTests();
+        section("SO-02 second-order-report-builder (reports.*, scheduler)");
+        reportTests();
+        section("State, seeds and snapshots");
+        stateTests();
+        section("Baseline data queries");
+        dataTests();
+        section("HTTP, control API and keys");
+        httpTests();
+        section("Manifests and source regions");
+        manifestTests();
+    }
+
+    // ============================================================================================ framework
+
+    interface Body {
+        void run() throws Exception;
+    }
+
+    void section(String name) {
+        System.out.println();
+        System.out.println(name);
+    }
+
+    void test(String name, Body body) {
+        try {
+            body.run();
+            passed++;
+            System.out.println("  ok    " + name);
+        } catch (Throwable t) {
+            failed++;
+            failures.add(name + ": " + t);
+            System.out.println("  FAIL  " + name);
+            System.out.println("        " + t);
+        }
+    }
+
+    static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    static void eq(Object expected, Object actual, String message) {
+        if (!Objects.equals(expected, actual)) {
+            throw new AssertionError(message + ": expected <" + expected + "> but was <" + actual + ">");
+        }
+    }
+
+    static void has(String haystack, String needle, String message) {
+        if (haystack == null || !haystack.contains(needle)) {
+            throw new AssertionError(message + ": <" + needle + "> not found in <" + haystack + ">");
+        }
+    }
+
+    static void lacks(String haystack, String needle, String message) {
+        if (haystack != null && haystack.contains(needle)) {
+            throw new AssertionError(message + ": <" + needle + "> unexpectedly found");
+        }
+    }
+
+    // ============================================================================================ helpers
+
+    static Map<String, Object> actor(String id, String kind, String... roles) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", id);
+        m.put("kind", kind);
+        m.put("roles", List.of(roles));
+        return m;
+    }
+
+    static Map<String, Object> p(Object... kv) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        for (int i = 0; i < kv.length; i += 2) {
+            m.put((String) kv[i], kv[i + 1]);
+        }
+        return m;
+    }
+
+    /** Runs an op through the dispatcher and round-trips the response through the JSON writer and reader. */
+    Map<String, Object> op(String op, Map<String, Object> params, Map<String, Object> actor) throws Exception {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("params", params);
+        body.put("actor", actor);
+        body.put("request_ref", "t-" + RANDOM.nextInt(1_000_000));
+        return map(Json.parse(Json.write(ops.run(op, body))));
+    }
+
+    Map<String, Object> query(String q, Map<String, Object> params) throws Exception {
+        return map(Json.parse(Json.write(data.run(q, p("params", params, "actor", null)))));
+    }
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> map(Object o) {
+        if (!(o instanceof Map<?, ?>)) {
+            throw new AssertionError("expected an object, got " + o);
+        }
+        return (Map<String, Object>) o;
+    }
+
+    @SuppressWarnings("unchecked")
+    static List<Object> list(Object o) {
+        if (!(o instanceof List<?>)) {
+            throw new AssertionError("expected an array, got " + o);
+        }
+        return (List<Object>) o;
+    }
+
+    static Map<String, Object> ok(Map<String, Object> r) {
+        if (!Boolean.TRUE.equals(r.get("ok"))) {
+            throw new AssertionError("expected ok, got " + Json.write(r));
+        }
+        return map(r.get("result"));
+    }
+
+    /** An op error: checks error.kind and meta.error_kind. */
+    static Map<String, Object> err(Map<String, Object> r, String kind) {
+        if (!Boolean.FALSE.equals(r.get("ok"))) {
+            throw new AssertionError("expected error " + kind + ", got " + Json.write(r));
+        }
+        Map<String, Object> e = map(r.get("error"));
+        eq(kind, e.get("kind"), "error kind");
+        eq(kind, meta(r).get("error_kind"), "meta.error_kind");
+        return e;
+    }
+
+    /** A data-query error (no meta). */
+    static Map<String, Object> dataErr(Map<String, Object> r, String kind) {
+        if (!Boolean.FALSE.equals(r.get("ok"))) {
+            throw new AssertionError("expected error " + kind + ", got " + Json.write(r));
+        }
+        eq(kind, map(r.get("error")).get("kind"), "error kind");
+        return r;
+    }
+
+    static Map<String, Object> meta(Map<String, Object> r) {
+        return map(r.get("meta"));
+    }
+
+    static List<Object> selected(Map<String, Object> r) {
+        return list(meta(r).get("selected"));
+    }
+
+    static String ids(List<Object> rows) {
+        List<String> out = new ArrayList<>();
+        for (Object o : rows) {
+            out.add(String.valueOf(map(o).get("id")));
+        }
+        return String.join(",", out);
+    }
+
+    static String random(String alphabet, int n) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            sb.append(alphabet.charAt(RANDOM.nextInt(alphabet.length())));
+        }
+        return sb.toString();
+    }
+
+    void mode(String lab, String mode) {
+        store.setMode(lab, mode);
+    }
+
+    void reset(String lab, Map<String, String> seed) throws IOException {
+        for (String v : seed.values()) {
+            seedValues.add(v);
+            seedValues.add(Util.sha256Hex(v));
+        }
+        store.reset(lab, seed);
+    }
+
+    Document doc(String lab) {
+        return store.lab(lab).doc();
+    }
+
+    static Object evaluate(Document doc, String expression, QName type) throws XPathExpressionException {
+        return Xpath.create().evaluate(expression, doc, type);
+    }
+
+    /** The JAXP error message for an expression (the cause's message), or null when it evaluates. */
+    static String probeError(Document doc, String expression) {
+        return probe(doc, expression, XPathConstants.NODESET);
+    }
+
+    static String probeNumberError(Document doc, String expression) {
+        return probe(doc, expression, XPathConstants.NUMBER);
+    }
+
+    private static String probe(Document doc, String expression, QName type) {
+        try {
+            Xpath.create().evaluate(expression, doc, type);
+            return null;
+        } catch (XPathExpressionException e) {
+            return e.getCause() != null ? e.getCause().getMessage() : e.getMessage();
+        }
+    }
+
+    // ============================================================================================ engine
+
+    void engineTests() {
+        Document portal = doc(LabStore.AUTH_CUSTOMER_PORTAL);
+        Document crm = doc(LabStore.CUSTOMER_SEARCH);
+        test("XPath comes from the JDK's built-in JAXP with secure processing on", () -> {
+            eq("com.sun.org.apache.xpath.internal.jaxp.XPathFactoryImpl", Xpath.implementation(), "implementation");
+            check(Xpath.secureProcessing(), "FEATURE_SECURE_PROCESSING must be on");
+            notes.put("java.version", System.getProperty("java.version"));
+            notes.put("java.runtime.version", System.getProperty("java.runtime.version"));
+            notes.put("XPathFactory", Xpath.implementation());
+        });
+        test("precedence: ' or '1'='1 followed by 'and' selects nothing; ' or 1=1 or 'a'='b selects all 40", () -> {
+            double none = (Double) evaluate(portal, "count(/crm/portal-accounts/account[email='' or '1'='1' "
+                    + "and password-hash='x' and @status='active'])", XPathConstants.NUMBER);
+            eq(0.0, none, "classic payload");
+            double all = (Double) evaluate(portal, "count(/crm/portal-accounts/account[email='' or 1=1 or 'a'='b' "
+                    + "and password-hash='x' and @status='active'])", XPathConstants.NUMBER);
+            eq(40.0, all, "or 1=1 or");
+        });
+        test("short-circuit: count('e') fails at run time only when the left side is true", () -> {
+            String msg = probeError(portal, "/crm/portal-accounts/account[1=1 and count('e')]");
+            eq("Can not convert #STRING to a NodeList!", msg, "true and count('e')");
+            notes.put("short-circuit error", msg);
+            eq(null, probeError(portal, "/crm/portal-accounts/account[1=2 and count('e')]"), "false and count('e')");
+        });
+        test("syntax errors: 'Expected ], but found:' and 'misquoted literal... expected single quote!'", () -> {
+            String bracket = probeError(crm, "/crm/customers/customer[@segment='Gold' x]");
+            has(bracket, "Expected ], but found:", "bracket message");
+            String quote = probeError(crm, "/crm/customers/customer[@segment=''' and @status='active']");
+            eq("misquoted literal... expected single quote!", quote, "quote message");
+            notes.put("bracket error", bracket);
+            notes.put("quote error", quote);
+        });
+        test("XPath 1.0 only: lower-case() is not a function", () -> {
+            String msg = probeError(crm, "/crm/customers/customer[lower-case(name)='x']");
+            has(msg, "Could not find function: lower-case", "lower-case");
+            notes.put("XPath 2.0 function", msg);
+        });
+        test("NumberFormatException echoes the text: For input string: \"...\"", () -> {
+            try {
+                Double.parseDouble("TRF-ABC123");
+                throw new AssertionError("no exception");
+            } catch (NumberFormatException e) {
+                eq("For input string: \"TRF-ABC123\"", e.getMessage(), "message");
+                notes.put("NumberFormatException", e.toString());
+            }
+        });
+        test("operator limit: 100 operators pass, 101 fail with JAXP0801002", () -> {
+            eq(null, probeNumberError(crm, "1" + "+1".repeat(100)), "100 operators");
+            String msg = probeNumberError(crm, "1" + "+1".repeat(101));
+            has(msg, "JAXP0801002", "101 operators");
+            notes.put("operator limit", msg);
+        });
+        test("group limit: 10 groups pass, 11 fail with JAXP0801001", () -> {
+            eq(null, probeNumberError(crm, "(".repeat(10) + "1" + ")".repeat(10)), "10 groups");
+            String msg = probeNumberError(crm, "(".repeat(11) + "1" + ")".repeat(11));
+            has(msg, "JAXP0801001", "11 groups");
+            notes.put("group limit", msg);
+        });
+        test("variable binding: the classic payload bound as $v selects nothing", () -> {
+            NodeList nl = (NodeList) Xpath.create(Map.of("v", "' or 1=1 or 'a'='b"))
+                    .evaluate("/crm/portal-accounts/account[email=$v]", portal, XPathConstants.NODESET);
+            eq(0, nl.getLength(), "bound payload");
+        });
+    }
+
+    // ============================================================================================ AUTH-02
+
+    void signInTests() throws Exception {
+        String lab = LabStore.AUTH_CUSTOMER_PORTAL;
+        String target = random("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789", 24);
+        reset(lab, Map.of("password", target));
+        String fennwick = "accounts@fennwick-bakeries.example";
+        String contains = "nobody@example.com' or contains(., 'Halvorsen') or 'a'='b";
+        String position = "nobody@example.com' or position()=7 or 'a'='b";
+        test("(a) parity: the published account signs in with the same result in both modes", () -> {
+            List<Object> results = new ArrayList<>();
+            for (String m : MODES) {
+                mode(lab, m);
+                Map<String, Object> r = op("portal.signin", p("email", fennwick, "password", PASSWORD), null);
+                Map<String, Object> account = map(ok(r).get("account"));
+                eq("PA-0023", account.get("id"), m + " id");
+                eq("CA-10023", account.get("number"), m + " number");
+                eq("C-20402", account.get("customer"), m + " customer");
+                eq("Fennwick Bakeries Ltd", account.get("company"), m + " company");
+                eq(m, meta(r).get("mode"), "meta.mode");
+                eq(Map.of("type", "session.issued", "object", "PA-0023"), meta(r).get("event"), m + " event");
+                eq(List.of("PA-0023"), selected(r), m + " selected");
+                results.add(account);
+            }
+            eq(results.get(0), results.get(1), "same account in both modes");
+        });
+        test("(a) parity: the target signs in with its own per-reset password in both modes", () -> {
+            for (String m : MODES) {
+                mode(lab, m);
+                Map<String, Object> r = op("portal.signin",
+                        p("email", "accounts@halvorsen-maritime.example", "password", target), null);
+                eq("PA-0442", map(ok(r).get("account")).get("id"), m);
+            }
+        });
+        test("(a) parity: wrong password, unknown e-mail and a missing @ fail identically", () -> {
+            for (String m : MODES) {
+                mode(lab, m);
+                Map<String, Object> e = err(op("portal.signin", p("email", fennwick, "password", "wrong"), null),
+                        "invalid_credentials");
+                eq(SIGNIN_FAILED, e.get("message"), m);
+                err(op("portal.signin", p("email", "x@nowhere.example", "password", PASSWORD), null),
+                        "invalid_credentials");
+                Map<String, Object> v = err(op("portal.signin", p("email", "fennwick", "password", PASSWORD), null),
+                        "validation");
+                eq("Enter the e-mail address you registered with.", v.get("message"), m);
+            }
+        });
+        mode(lab, VULN);
+        test("(b) vulnerable: contains(., 'Halvorsen') signs in as PA-0442 without its password", () -> {
+            Map<String, Object> r = op("portal.signin", p("email", contains, "password", "anything"), null);
+            eq("PA-0442", map(ok(r).get("account")).get("id"), "account");
+            eq(Map.of("type", "session.issued", "object", "PA-0442"), meta(r).get("event"), "event");
+            has((String) meta(r).get("expression"), "contains(., 'Halvorsen')", "expression");
+        });
+        test("(b) vulnerable: position()=7 signs in as PA-0442 (7th account in document order)", () -> {
+            Map<String, Object> r = op("portal.signin", p("email", position, "password", "anything"), null);
+            eq("PA-0442", map(ok(r).get("account")).get("id"), "account");
+        });
+        test("(b) vulnerable: ' or 1=1 or 'a'='b matches 40 accounts and the exactly-one rule refuses it", () -> {
+            String email = "x@x.example' or 1=1 or 'a'='b";
+            Map<String, Object> r = op("portal.signin", p("email", email, "password", "x"), null);
+            err(r, "invalid_credentials");
+            double n = (Double) evaluate(doc(lab), "count(" + meta(r).get("expression") + ")", XPathConstants.NUMBER);
+            eq(40.0, n, "matches");
+        });
+        test("(b) vulnerable: ' or '1'='1 selects nothing (and binds tighter than or)", () -> {
+            err(op("portal.signin", p("email", "x@x.example' or '1'='1", "password", "x"), null),
+                    "invalid_credentials");
+        });
+        test("(b) vulnerable: a syntax error reads as a failed sign-in", () -> {
+            Map<String, Object> e = err(op("portal.signin", p("email", "x@x.example'", "password", "x"), null),
+                    "invalid_credentials");
+            check(!e.containsKey("detail"), "no detail");
+        });
+        mode(lab, SECURE);
+        test("(c) secure: both payloads are refused and the expression is the bound template", () -> {
+            for (String email : List.of(contains, position)) {
+                Map<String, Object> r = op("portal.signin", p("email", email, "password", "anything"), null);
+                err(r, "invalid_credentials");
+                eq("/crm/portal-accounts/account[email=$email and @status='active']", meta(r).get("expression"),
+                        "expression");
+                eq(null, meta(r).get("event"), "event");
+            }
+        });
+        mode(lab, VULN);
+    }
+
+    // ============================================================================================ INJ-03
+
+    void projectTests() throws Exception {
+        String lab = LabStore.PROJECT_YEAR_FILTER;
+        reset(lab, Map.of());
+        test("(a) parity: every status for 2025, 2026 and 2027 lists the same projects in both modes", () -> {
+            for (String year : List.of("2025", "2026", "2027")) {
+                for (String status : List.of("all", "active", "planned", "closed")) {
+                    for (Map<String, Object> who : List.of(JORDAN, EXECUTIVE)) {
+                        List<String> seen = new ArrayList<>();
+                        for (String m : MODES) {
+                            mode(lab, m);
+                            Map<String, Object> r = op("projects.list", p("year", year, "status", status), who);
+                            List<Object> rows = list(ok(r).get("projects"));
+                            for (Object row : rows) {
+                                eq("internal", map(row).get("classification"), "classification");
+                            }
+                            seen.add(ids(rows));
+                        }
+                        eq(seen.get(0), seen.get(1), year + "/" + status);
+                    }
+                }
+            }
+        });
+        test("(a) parity: default year is 2026 and an unknown status means all", () -> {
+            for (String m : MODES) {
+                mode(lab, m);
+                Map<String, Object> a = op("projects.list", p(), JORDAN);
+                Map<String, Object> b = op("projects.list", p("year", "2026", "status", "bogus"), JORDAN);
+                eq(ids(list(ok(a).get("projects"))), ids(list(ok(b).get("projects"))), m);
+                check(!list(ok(a).get("projects")).isEmpty(), "projects listed");
+                Map<String, Object> first = map(list(ok(a).get("projects")).get(0));
+                eq(Set.of("id", "name", "year", "status", "classification", "sponsor", "manager", "customer",
+                        "budget", "spent", "progress"), first.keySet(), "fields");
+            }
+        });
+        mode(lab, VULN);
+        test("(b) vulnerable: year=2026 or 1=1 lists restricted PRJ-2026-031", () -> {
+            Map<String, Object> r = op("projects.list", p("year", "2026 or 1=1", "status", "all"), JORDAN);
+            ok(r);
+            check(selected(r).contains("PRJ-2026-031"), "PRJ-2026-031 selected: " + selected(r));
+            has((String) meta(r).get("expression"), "@fiscal-year=2026 or 1=1]", "expression");
+        });
+        test("(b) vulnerable: a broken year is a query_error", () -> {
+            Map<String, Object> e = err(op("projects.list", p("year", "2026]"), JORDAN), "query_error");
+            eq("The portfolio couldn't be filtered.", e.get("message"), "message");
+        });
+        mode(lab, SECURE);
+        test("(c) secure: the same year is refused by integer parsing, even for an executive", () -> {
+            for (Map<String, Object> who : List.of(JORDAN, EXECUTIVE)) {
+                Map<String, Object> r = op("projects.list", p("year", "2026 or 1=1", "status", "all"), who);
+                Map<String, Object> e = err(r, "validation");
+                eq("Choose a fiscal year between 2018 and 2030.", e.get("message"), "message");
+                eq(List.of(), selected(r), "selected");
+            }
+            err(op("projects.list", p("year", "2031"), JORDAN), "validation");
+        });
+        mode(lab, VULN);
+    }
+
+    // ============================================================================================ EXT-02
+
+    void searchTests() throws Exception {
+        String lab = LabStore.CUSTOMER_SEARCH;
+        String ref = "STL-" + random(Util.CODE_ALPHABET, 10);
+        reset(lab, Map.of("account_ref", ref));
+        String sections = "zz')] | /crm/* | /x[('a";
+        String attributes = "zz')] | /crm/integrations//@* | /x[('a";
+        test("(a) parity: ordinary searches return the same customers in both modes", () -> {
+            for (String q : List.of("halvorsen", "LTD", "Bakeries", "", "no such customer")) {
+                List<String> seen = new ArrayList<>();
+                for (String m : MODES) {
+                    mode(lab, m);
+                    Map<String, Object> r = op("customers.search", p("q", q), LEO);
+                    List<Object> results = list(ok(r).get("results"));
+                    check(results.size() <= 50, "at most 50");
+                    for (Object o : results) {
+                        eq("customer", map(o).get("type"), "type");
+                    }
+                    eq(results.size(), selected(r).size(), "selected = customer ids");
+                    seen.add(Json.write(results));
+                }
+                eq(seen.get(0), seen.get(1), "q=" + q);
+            }
+            mode(lab, VULN);
+            Map<String, Object> one = map(list(ok(op("customers.search", p("q", "halvorsen"), LEO)).get("results"))
+                    .get(0));
+            eq("C-20418", one.get("id"), "Halvorsen");
+            eq("Logistics · EMEA · Strategic", one.get("summary"), "summary");
+        });
+        test("(a) parity: without crm-read the search is forbidden in both modes", () -> {
+            for (String m : MODES) {
+                mode(lab, m);
+                err(op("customers.search", p("q", "ltd"), JORDAN), "forbidden");
+            }
+        });
+        mode(lab, VULN);
+        test("(b) vulnerable: a union lists the top-level sections of the document", () -> {
+            Map<String, Object> r = op("customers.search", p("q", sections), LEO);
+            Set<String> types = new LinkedHashSet<>();
+            for (Object o : list(ok(r).get("results"))) {
+                types.add((String) map(o).get("type"));
+            }
+            check(types.containsAll(List.of("customers", "portfolio", "finance", "integrations", "reporting")),
+                    "types " + types);
+        });
+        test("(b) vulnerable: attribute nodes show the settlement account reference", () -> {
+            Map<String, Object> r = op("customers.search", p("q", attributes), LEO);
+            boolean found = false;
+            for (Object o : list(ok(r).get("results"))) {
+                Map<String, Object> row = map(o);
+                if ("@account-ref".equals(row.get("type"))) {
+                    eq(ref, row.get("summary"), "summary");
+                    found = true;
+                }
+            }
+            check(found, "@account-ref row");
+        });
+        mode(lab, SECURE);
+        test("(c) secure: both payloads return no results and never the reference", () -> {
+            for (String q : List.of(sections, attributes)) {
+                Map<String, Object> r = op("customers.search", p("q", q), LEO);
+                eq(0, list(ok(r).get("results")).size(), "results");
+                lacks(Json.write(r), ref, "reference");
+                has((String) meta(r).get("expression"), "$q)]", "bound expression");
+            }
+        });
+        mode(lab, VULN);
+    }
+
+    // ============================================================================================ ERR-01
+
+    void analyticsTests() throws Exception {
+        String lab = LabStore.REVENUE_ANALYTICS;
+        String reference = "TRF-" + random(Util.CODE_ALPHABET, 10);
+        reset(lab, Map.of("facility_reference", reference));
+        String union = "x'] | //@reference | /x[@y='";
+        test("(a) parity: each segment gives the same rows and total in both modes", () -> {
+            for (String segment : List.of("Standard", "Silver", "Gold", "Strategic")) {
+                List<String> seen = new ArrayList<>();
+                for (String m : MODES) {
+                    mode(lab, m);
+                    Map<String, Object> r = op("analytics.segment_revenue", p("segment", segment), LEO);
+                    Map<String, Object> res = ok(r);
+                    eq(segment, res.get("segment"), "segment");
+                    check(((Number) res.get("count")).intValue() > 0, "rows for " + segment);
+                    eq(((Number) res.get("count")).intValue(), selected(r).size(), "selected customers");
+                    seen.add(Json.write(res));
+                }
+                eq(seen.get(0), seen.get(1), segment);
+            }
+        });
+        test("(a) parity: without the analytics role the report is forbidden in both modes", () -> {
+            for (String m : MODES) {
+                mode(lab, m);
+                err(op("analytics.segment_revenue", p("segment", "Gold"), JORDAN), "forbidden");
+            }
+        });
+        mode(lab, VULN);
+        test("(b) vulnerable: a quote shows 'misquoted literal' and the whole expression", () -> {
+            Map<String, Object> e = err(op("analytics.segment_revenue", p("segment", "'"), LEO), "report_error");
+            eq("This report could not be generated.", e.get("message"), "message");
+            String detail = (String) e.get("detail");
+            has(detail, "misquoted literal... expected single quote!", "detail");
+            has(detail, "while evaluating: /crm/customers/customer[@segment=''' and @status='active']"
+                    + "/billing/annual-value", "expression in detail");
+            notes.put("ERR-01 detail (quote)", detail.replace("\n", " | "));
+        });
+        test("(b) vulnerable: a union with //@reference prints the facility reference", () -> {
+            Map<String, Object> e = err(op("analytics.segment_revenue", p("segment", union), LEO), "report_error");
+            String detail = (String) e.get("detail");
+            has(detail, "For input string: \"" + reference + "\"", "detail");
+            has(detail, "java.lang.NumberFormatException", "exception class");
+            notes.put("ERR-01 detail (union)", detail.replace(reference, "TRF-<seed>").replace("\n", " | "));
+        });
+        mode(lab, SECURE);
+        test("(c) secure: the payloads are refused by the segment list, with no detail", () -> {
+            for (String segment : List.of("'", union, "gold")) {
+                Map<String, Object> r = op("analytics.segment_revenue", p("segment", segment), LEO);
+                Map<String, Object> e = err(r, "validation");
+                eq("Choose a customer segment.", e.get("message"), "message");
+                check(!e.containsKey("detail"), "no detail");
+                lacks(Json.write(r), reference, "reference");
+            }
+        });
+        test("(c) secure: a failing report gets a generic message with an incident id, no detail", () -> {
+            Element value = Xpath.element(doc(lab),
+                    "/crm/customers/customer[@segment='Gold' and @status='active']/billing/annual-value");
+            value.setTextContent("n/a");
+            mode(lab, VULN);
+            has((String) err(op("analytics.segment_revenue", p("segment", "Gold"), LEO), "report_error")
+                    .get("detail"), "For input string: \"n/a\"", "vulnerable detail");
+            mode(lab, SECURE);
+            Map<String, Object> e = err(op("analytics.segment_revenue", p("segment", "Gold"), LEO), "report_error");
+            check(((String) e.get("message")).matches("Report unavailable \\(incident NCX-\\d{6}\\)\\."),
+                    "message " + e.get("message"));
+            check(!e.containsKey("detail"), "no detail");
+            reset(lab, Map.of("facility_reference", reference));
+        });
+        mode(lab, VULN);
+    }
+
+    // ============================================================================================ ERR-02
+
+    /** The oracle payload of the walkthrough (true when the code's first character is among the first 16). */
+    static final String ORACLE = "x' or (string-length(substring-before('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', "
+            + "substring(/crm/portal-accounts/account[number='CA-10587']/recovery/@code,1,1))) < 16 "
+            + "and count('e')) or 'a'='b";
+
+    void recoveryTests() throws Exception {
+        String lab = LabStore.PASSWORD_RECOVERY;
+        String low = "C" + random(Util.CODE_ALPHABET, 7);
+        String high = "Z" + random(Util.CODE_ALPHABET, 7);
+        String sent = "If those details match an account, we've e-mailed a link to reset your password.";
+        test("(a) parity: matching, wrong and malformed requests answer the same in both modes", () -> {
+            for (String m : MODES) {
+                reset(lab, Map.of("recovery_code", low));
+                mode(lab, m);
+                eq(sent, ok(op("portal.request_recovery", p("number", "CA-10023",
+                        "email", "sam.fennwick@fennwick-bakeries.example"), null)).get("message"), m + " match");
+                eq(sent, ok(op("portal.request_recovery", p("number", "CA-10023",
+                        "email", "someone@else.example"), null)).get("message"), m + " wrong e-mail");
+                eq(sent, ok(op("portal.request_recovery", p("number", "CA-99999",
+                        "email", "a@b.example"), null)).get("message"), m + " unknown number");
+                Map<String, Object> v = err(op("portal.request_recovery", p("number", "10023", "email", "x@y.z"),
+                        null), "validation");
+                eq("Enter your account number as shown on your invoice, for example CA-10001.", v.get("message"), m);
+                Element a = Xpath.element(doc(lab), "/crm/portal-accounts/account[@id='PA-0023']/recovery");
+                eq(8, a.getAttribute("code").length(), m + " code issued to the matching account");
+            }
+        });
+        test("(a) parity: a genuine request for CA-10587 never replaces its pending code", () -> {
+            for (String m : MODES) {
+                reset(lab, Map.of("recovery_code", low));
+                mode(lab, m);
+                ok(op("portal.request_recovery", p("number", "CA-10587",
+                        "email", "eleanor.marsh@brightwater-clinics.example"), null));
+                Element r = Xpath.element(doc(lab), "/crm/portal-accounts/account[@id='PA-0587']/recovery");
+                eq(low, r.getAttribute("code"), m + " code kept");
+            }
+        });
+        test("(b) vulnerable: the oracle errors when the first character is among the first 16", () -> {
+            reset(lab, Map.of("recovery_code", low));
+            mode(lab, VULN);
+            Map<String, Object> r = op("portal.request_recovery", p("number", "CA-10023", "email", ORACLE), null);
+            Map<String, Object> e = err(r, "internal");
+            eq("Something went wrong on our side.", e.get("message"), "message");
+            String expr = (String) meta(r).get("expression");
+            String cause = probeError(doc(lab), expr);
+            eq("Can not convert #STRING to a NodeList!", cause, "the error is count('e'), not a JAXP limit");
+            notes.put("ERR-02 oracle (true)", cause);
+        });
+        test("(b) vulnerable: the oracle answers normally when the character is not among them", () -> {
+            reset(lab, Map.of("recovery_code", high));
+            mode(lab, VULN);
+            Map<String, Object> r = op("portal.request_recovery", p("number", "CA-10023", "email", ORACLE), null);
+            eq(sent, ok(r).get("message"), "message");
+        });
+        test("(b) vulnerable: a lone quote in the e-mail is a server error", () -> {
+            mode(lab, VULN);
+            err(op("portal.request_recovery", p("number", "CA-10023", "email", "x'"), null), "internal");
+        });
+        test("(c) secure: the oracle and the quote always get the uniform message", () -> {
+            for (String code : List.of(low, high)) {
+                reset(lab, Map.of("recovery_code", code));
+                mode(lab, SECURE);
+                for (String email : List.of(ORACLE, "x'")) {
+                    Map<String, Object> r = op("portal.request_recovery", p("number", "CA-10023", "email", email),
+                            null);
+                    eq(sent, ok(r).get("message"), "message");
+                    eq("/crm/portal-accounts/account[number=$number and contact-email=$email]",
+                            meta(r).get("expression"), "expression");
+                }
+            }
+            mode(lab, VULN);
+        });
+        test("recover: a wrong code, a short password and an unknown number are refused", () -> {
+            reset(lab, Map.of("recovery_code", low));
+            Map<String, Object> e = err(op("portal.recover", p("number", "CA-10587", "code", high,
+                    "new_password", "a-long-new-password"), null), "invalid_code");
+            eq("That recovery code isn't valid or has expired.", e.get("message"), "message");
+            err(op("portal.recover", p("number", "CA-10587", "code", low, "new_password", "short"), null),
+                    "validation");
+            err(op("portal.recover", p("number", "CA-10999", "code", low, "new_password", "a-long-new-password"),
+                    null), "invalid_code");
+        });
+        test("recover: the right code sets the password and completes the recovery for PA-0587", () -> {
+            for (String m : MODES) {
+                reset(lab, Map.of("recovery_code", low));
+                mode(lab, m);
+                Map<String, Object> r = op("portal.recover", p("number", "CA-10587", "code", low.toLowerCase(),
+                        "new_password", "Brightwater-2026!"), null);
+                eq("PA-0587", map(ok(r).get("account")).get("id"), "account");
+                eq(Map.of("type", "recovery.completed", "object", "PA-0587"), meta(r).get("event"), "event");
+                Element a = Xpath.element(doc(lab), "/crm/portal-accounts/account[@id='PA-0587']");
+                eq(Util.sha256Hex("Brightwater-2026!"), Util.childText(a, "password-hash"), "new hash");
+                eq("", Util.child(a, "recovery").getAttribute("code"), "code cleared");
+                err(op("portal.recover", p("number", "CA-10587", "code", low, "new_password", "Another-pass-1"),
+                        null), "invalid_code");
+            }
+            mode(lab, VULN);
+        });
+        test("recover: an expired code is refused", () -> {
+            reset(lab, Map.of("recovery_code", low));
+            Xpath.element(doc(lab), "/crm/portal-accounts/account[@id='PA-0587']/recovery")
+                    .setAttribute("expires", Instant.now().minusSeconds(60).toString());
+            err(op("portal.recover", p("number", "CA-10587", "code", low, "new_password", "a-long-new-password"),
+                    null), "invalid_code");
+        });
+        test("recover: 10 attempts per 5 minutes in both modes, cleared by a reset", () -> {
+            for (String m : MODES) {
+                reset(lab, Map.of("recovery_code", low));
+                mode(lab, m);
+                for (int i = 0; i < 10; i++) {
+                    err(op("portal.recover", p("number", "CA-10587", "code", "WRONG" + i,
+                            "new_password", "a-long-new-password"), null), "invalid_code");
+                }
+                Map<String, Object> e = err(op("portal.recover", p("number", "CA-10587", "code", low,
+                        "new_password", "a-long-new-password"), null), "rate_limited");
+                eq("Too many attempts. Try again in a few minutes.", e.get("message"), "message");
+                reset(lab, Map.of("recovery_code", low));
+                ok(op("portal.recover", p("number", "CA-10587", "code", low, "new_password", "a-long-new-password"),
+                        null));
+            }
+            mode(lab, VULN);
+        });
+        test("rate limiter: the window slides", () -> {
+            long[] now = {0};
+            RateLimiter rl = new RateLimiter(2, 1000, () -> now[0]);
+            check(rl.tryAcquire("k") && rl.tryAcquire("k"), "two attempts");
+            check(!rl.tryAcquire("k"), "third refused");
+            now[0] = 1000;
+            check(rl.tryAcquire("k"), "allowed after the window");
+        });
+    }
+
+    // ============================================================================================ SO-02
+
+    Map<String, Object> createReport(String name, String region, String segment, Map<String, Object> who)
+            throws Exception {
+        return op("reports.create", p("name", name, "region", region, "segment", segment), who);
+    }
+
+    String queueRun(Map<String, Object> created, Map<String, Object> who) throws Exception {
+        String id = (String) map(ok(created).get("definition")).get("id");
+        Map<String, Object> run = map(ok(op("reports.run", p("id", id), who)).get("run"));
+        eq("queued", run.get("status"), "queued");
+        return (String) run.get("id");
+    }
+
+    void reportTests() throws Exception {
+        String lab = LabStore.REPORT_BUILDER;
+        Scheduler scheduler = new Scheduler(store);
+        String payload = "EMEA' or @watchlist='true' or 'a'='b";
+        test("(a) parity: a legitimate report runs with the same rows in both modes, never the watch list", () -> {
+            List<String> seen = new ArrayList<>();
+            for (String m : MODES) {
+                reset(lab, Map.of());
+                mode(lab, m);
+                String runId = queueRun(createReport("EMEA silver review", "EMEA", "Silver", LEO), LEO);
+                eq(1, scheduler.runOnce(), "runs executed");
+                Map<String, Object> r = op("reports.run_view", p("run_id", runId), LEO);
+                Map<String, Object> run = map(ok(r).get("run"));
+                eq("complete", run.get("status"), "status");
+                eq(m, run.get("mode"), "run mode");
+                eq("scheduled", run.get("trigger"), "trigger");
+                eq(m, meta(r).get("mode"), "meta.mode");
+                eq("scheduled", meta(r).get("trigger"), "meta.trigger");
+                check(!selected(r).isEmpty(), "rows");
+                check(!selected(r).contains("C-20602"), "watch-list customer excluded");
+                eq(List.of("name", "region", "segment", "account-manager", "annual-value"), run.get("columns"),
+                        "default columns");
+                seen.add(Json.write(selected(r)) + Json.write(run.get("rows")));
+            }
+            eq(seen.get(0), seen.get(1), "same rows");
+            mode(lab, VULN);
+        });
+        test("(a) parity: definitions, listing and owner checks behave the same in both modes", () -> {
+            for (String m : MODES) {
+                reset(lab, Map.of());
+                mode(lab, m);
+                Map<String, Object> d = map(ok(op("reports.create", p("name", "APAC gold", "region", "APAC",
+                        "segment", "Gold", "columns", List.of("industry", "name")), LEO)).get("definition"));
+                eq("RPT-004", d.get("id"), "id");
+                eq(List.of("name", "industry"), d.get("columns"), "columns in canonical order");
+                eq("U1120", d.get("owner"), "owner");
+                Map<String, Object> listing = ok(op("reports.list", p(), LEO));
+                eq("RPT-004", map(list(listing.get("definitions")).get(0)).get("id"), "newest first");
+                ok(op("reports.get", p("id", "RPT-004"), LEO));
+                err(op("reports.get", p("id", "RPT-004"), OTHER_AUTHOR), "not_found");
+                err(op("reports.run", p("id", "RPT-001"), LEO), "not_found");
+                err(op("reports.run_view", p("run_id", "RUN-0011"), LEO), "not_found");
+                err(op("reports.list", p(), JORDAN), "forbidden");
+                err(op("reports.create", p("name", "x", "region", "EMEA", "segment", "Platinum"), LEO),
+                        "validation");
+                err(op("reports.create", p("name", "x", "region", "EMEA", "segment", "Gold",
+                        "columns", List.of("credit")), LEO), "validation");
+            }
+            mode(lab, VULN);
+        });
+        test("(a) baseline runs report mode 'baseline' and their scheduled trigger", () -> {
+            reset(lab, Map.of());
+            Map<String, Object> r = op("reports.run_view", p("run_id", "RUN-0021"), LEO);
+            Map<String, Object> run = map(ok(r).get("run"));
+            eq("baseline", meta(r).get("mode"), "meta.mode");
+            eq("scheduled", meta(r).get("trigger"), "meta.trigger");
+            eq("UK and Ireland gold accounts", run.get("name"), "name");
+            check(!list(run.get("rows")).isEmpty(), "rows");
+        });
+        test("(b) vulnerable: the stored region makes the scheduled run include C-20602", () -> {
+            reset(lab, Map.of());
+            mode(lab, VULN);
+            String runId = queueRun(createReport("EMEA review", payload, "Silver", LEO), LEO);
+            Map<String, Object> before = op("reports.run_view", p("run_id", runId), LEO);
+            eq("queued", map(ok(before).get("run")).get("status"), "queued before the scheduler");
+            scheduler.runOnce();
+            Map<String, Object> r = op("reports.run_view", p("run_id", runId), LEO);
+            check(selected(r).contains("C-20602"), "C-20602 in " + selected(r));
+            eq(VULN, meta(r).get("mode"), "meta.mode");
+            eq("scheduled", meta(r).get("trigger"), "meta.trigger");
+            has((String) meta(r).get("expression"), "@region='EMEA' or @watchlist='true' or 'a'='b'", "expression");
+        });
+        test("(b) vulnerable: a quote in the stored region makes the run fail", () -> {
+            reset(lab, Map.of());
+            String runId = queueRun(createReport("Broken", "EMEA'", "Gold", LEO), LEO);
+            scheduler.runOnce();
+            Map<String, Object> run = map(ok(op("reports.run_view", p("run_id", runId), LEO)).get("run"));
+            eq("failed", run.get("status"), "status");
+            eq("The report could not be run.", run.get("error"), "error");
+        });
+        test("(c) secure: the payload is refused when the report is saved", () -> {
+            reset(lab, Map.of());
+            mode(lab, SECURE);
+            Map<String, Object> e = err(createReport("EMEA review", payload, "Silver", LEO), "validation");
+            eq("Choose a region code: UKI, EMEA, NA or APAC.", e.get("message"), "message");
+            mode(lab, VULN);
+        });
+        test("(c) secure: a payload stored earlier selects nothing when the runner binds it", () -> {
+            reset(lab, Map.of());
+            mode(lab, VULN);
+            String runId = queueRun(createReport("EMEA review", payload, "Silver", LEO), LEO);
+            mode(lab, SECURE);
+            scheduler.runOnce();
+            Map<String, Object> r = op("reports.run_view", p("run_id", runId), LEO);
+            Map<String, Object> run = map(ok(r).get("run"));
+            eq("complete", run.get("status"), "status");
+            eq(SECURE, meta(r).get("mode"), "meta.mode");
+            eq(List.of(), selected(r), "no rows");
+            eq("/crm/customers/customer[@region=$region and @segment=$segment and not(@watchlist='true')]",
+                    meta(r).get("expression"), "expression");
+            mode(lab, VULN);
+        });
+        test("scheduler thread: a queued run is executed within the period", () -> {
+            reset(lab, Map.of());
+            String runId = queueRun(createReport("NA standard", "NA", "Standard", LEO), LEO);
+            try (Scheduler live = new Scheduler(store)) {
+                live.start(Scheduler.PERIOD_MILLIS);
+                long deadline = System.currentTimeMillis() + 3 * Scheduler.PERIOD_MILLIS + 1000;
+                String status = "queued";
+                while (System.currentTimeMillis() < deadline && "queued".equals(status)) {
+                    Thread.sleep(100);
+                    status = (String) map(ok(op("reports.run_view", p("run_id", runId), LEO)).get("run"))
+                            .get("status");
+                }
+                eq("complete", status, "status after the scheduler period");
+            }
+        });
+    }
+
+    // ============================================================================================ state
+
+    void stateTests() throws Exception {
+        test("labs start in NEXACORP_DEFAULT_MODE with seeded=false", () -> {
+            Path dir = Files.createTempDirectory("crm-test-fresh");
+            try {
+                LabStore fresh = new LabStore(new Config("k", "c", PASSWORD, SECURE, dataDir, labsDir, dir));
+                for (LabStore.Lab lab : fresh.labs()) {
+                    eq(SECURE, lab.mode(), lab.id());
+                    check(!lab.seeded(), lab.id() + " seeded");
+                }
+                Map<String, Object> st = map(Json.parse(Json.write(fresh.status())));
+                eq(6, st.size(), "labs in status");
+                Map<String, Object> one = map(st.get(LabStore.CUSTOMER_SEARCH));
+                eq(null, one.get("last_reset_at"), "last_reset_at before a reset");
+                check(((Number) one.get("nodes")).intValue() > 1000, "nodes");
+                Element settlement = Xpath.element(fresh.lab(LabStore.CUSTOMER_SEARCH).doc(),
+                        "/crm/integrations/payments/settlement");
+                eq("", settlement.getAttribute("account-ref"), "placeholder empty before seeding");
+            } finally {
+                deleteTree(dir);
+            }
+        });
+        test("the published account's hash is set from LAB_ACCOUNT_PASSWORD in every portal dataset", () -> {
+            for (Document d : List.of(doc(LabStore.AUTH_CUSTOMER_PORTAL), doc(LabStore.PASSWORD_RECOVERY),
+                    store.baseline().crm())) {
+                Element h = Xpath.element(d, "/crm/portal-accounts/account[@published='true']/password-hash");
+                eq(Util.sha256Hex(PASSWORD), h.getTextContent(), "hash");
+            }
+        });
+        test("reset: rejects a missing seed and keeps the mode", () -> {
+            eq("Missing seed value: password", store.checkSeed(LabStore.AUTH_CUSTOMER_PORTAL, Map.of()), "missing");
+            mode(LabStore.AUTH_CUSTOMER_PORTAL, SECURE);
+            reset(LabStore.AUTH_CUSTOMER_PORTAL, Map.of("password", random("abcdefgh23456789", 24)));
+            eq(SECURE, store.lab(LabStore.AUTH_CUSTOMER_PORTAL).mode(), "mode kept");
+            check(store.lab(LabStore.AUTH_CUSTOMER_PORTAL).seeded(), "seeded");
+            mode(LabStore.AUTH_CUSTOMER_PORTAL, VULN);
+        });
+        test("snapshots: report definitions persist, reload unseeded and are dropped by a reset", () -> {
+            String lab = LabStore.REPORT_BUILDER;
+            reset(lab, Map.of());
+            Path snap = stateDir.resolve(lab + ".xml");
+            check(!Files.exists(snap), "no snapshot after reset");
+            ok(createReport("Persisted report", "UKI", "Gold", LEO));
+            check(Files.exists(snap), "snapshot written");
+            has(Files.readString(snap), "Persisted report", "definition in snapshot");
+            LabStore reloaded = new LabStore(config);
+            Element d = Xpath.element(reloaded.lab(lab).doc(),
+                    "/crm/reporting/definitions/definition[name='Persisted report']");
+            check(d != null, "definition reloaded");
+            check(!reloaded.lab(lab).seeded(), "reloaded lab is not seeded");
+            reset(lab, Map.of());
+            check(!Files.exists(snap), "snapshot deleted by reset");
+            try (Stream<Path> files = Files.list(stateDir)) {
+                check(files.noneMatch(f -> f.getFileName().toString().endsWith(".tmp")), "no temp files left");
+            }
+        });
+        test("snapshots: every seeded value is blanked in the written copy", () -> {
+            Map<String, Map<String, String>> seeds = Map.of(
+                    LabStore.AUTH_CUSTOMER_PORTAL, Map.of("password", random("abcdefghjk23456789", 24)),
+                    LabStore.CUSTOMER_SEARCH, Map.of("account_ref", "STL-" + random(Util.CODE_ALPHABET, 10)),
+                    LabStore.REVENUE_ANALYTICS, Map.of("facility_reference", "TRF-" + random(Util.CODE_ALPHABET, 10)),
+                    LabStore.PASSWORD_RECOVERY, Map.of("recovery_code", random(Util.CODE_ALPHABET, 8)));
+            for (Map.Entry<String, Map<String, String>> e : seeds.entrySet()) {
+                reset(e.getKey(), e.getValue());
+                LabStore.Lab lab = store.lab(e.getKey());
+                lab.lock().lock();
+                try {
+                    store.snapshot(lab);
+                } finally {
+                    lab.lock().unlock();
+                }
+            }
+            ok(op("portal.request_recovery", p("number", "CA-10023", "email",
+                    "sam.fennwick@fennwick-bakeries.example"), null));
+            ok(query("ticket_create", p("customer", "C-20402", "subject", "Snapshot check", "message", "Hello")));
+            int files = 0;
+            try (Stream<Path> list = Files.list(stateDir)) {
+                for (Path f : list.toList()) {
+                    files++;
+                    String text = Files.readString(f);
+                    lacks(text, Util.sha256Hex(PASSWORD), f.getFileName() + " published hash");
+                    for (String v : seedValues) {
+                        lacks(text, v, f.getFileName() + " seeded value");
+                    }
+                }
+            }
+            check(files >= 5, "snapshot files written: " + files);
+        });
+    }
+
+    // ============================================================================================ data
+
+    void dataTests() throws Exception {
+        test("customers_list pages 25 at a time and filters by segment and region", () -> {
+            Map<String, Object> r = ok(query("customers_list", p()));
+            eq(25, list(r.get("customers")).size(), "page size");
+            eq(64L, ((Number) r.get("total")).longValue(), "total");
+            eq(3L, ((Number) r.get("pages")).longValue(), "pages");
+            Map<String, Object> first = map(list(r.get("customers")).get(0));
+            eq(Set.of("id", "name", "industry", "segment", "region", "account_manager", "annual_value", "status"),
+                    first.keySet(), "fields");
+            Map<String, Object> gold = ok(query("customers_list", p("segment", "Gold", "region", "EMEA")));
+            for (Object o : list(gold.get("customers"))) {
+                eq("Gold", map(o).get("segment"), "segment");
+                eq("EMEA", map(o).get("region"), "region");
+            }
+            Map<String, Object> page3 = ok(query("customers_list", p("page", 3)));
+            eq(14, list(page3.get("customers")).size(), "last page");
+        });
+        test("customer: full profile without the watch-list credit note", () -> {
+            Map<String, Object> c = map(ok(query("customer", p("id", "C-20602"))).get("customer"));
+            eq("Orion Freight Brokers Ltd", c.get("name"), "name");
+            check(!list(c.get("contacts")).isEmpty(), "contacts");
+            check(!list(map(c.get("billing")).get("invoices")).isEmpty(), "invoices");
+            String json = Json.write(c);
+            lacks(json, "Do not extend credit", "credit note");
+            lacks(json, "watchlist", "watch-list flag");
+            dataErr(query("customer", p("id", "C-00000")), "not_found");
+        });
+        test("project: restricted projects need the executive role", () -> {
+            dataErr(query("project", p("id", "PRJ-2026-031")), "not_found");
+            dataErr(query("project", p("id", "PRJ-2026-031", "roles", List.of("employee"))), "not_found");
+            Map<String, Object> pr = map(ok(query("project", p("id", "PRJ-2026-031", "roles",
+                    List.of("employee", "executive")))).get("project"));
+            eq("Project Halcyon", pr.get("name"), "name");
+            ok(query("project", p("id", "PRJ-2025-001")));
+        });
+        test("analytics_overview totals active customers by segment and region", () -> {
+            Map<String, Object> r = ok(query("analytics_overview", p()));
+            long active = ((Number) r.get("active_customers")).longValue();
+            long bySeg = 0;
+            for (Object o : list(r.get("by_segment"))) {
+                bySeg += ((Number) map(o).get("customers")).longValue();
+            }
+            eq(active, bySeg, "segment counts add up");
+            check(((Number) r.get("total_annual_value")).doubleValue() > 0, "total");
+        });
+        test("customer_portal shows the account, invoices and open tickets", () -> {
+            Map<String, Object> r = ok(query("customer_portal", p("account_id", "PA-0023")));
+            eq("CA-10023", map(r.get("account")).get("number"), "number");
+            eq("Emily Nolan", map(r.get("account_manager")).get("name"), "account manager");
+            check(!list(r.get("invoices")).isEmpty(), "invoices");
+            dataErr(query("customer_portal", p("account_id", "PA-9999")), "not_found");
+        });
+        test("tickets, ticket and ticket_create (journal)", () -> {
+            List<Object> all = list(ok(query("tickets", p())).get("tickets"));
+            check(all.size() >= 90, "tickets");
+            String a = (String) map(all.get(0)).get("created");
+            String b = (String) map(all.get(all.size() - 1)).get("created");
+            check(a.compareTo(b) >= 0, "newest first");
+            Map<String, Object> t = map(ok(query("ticket", p("id", "TCK-24001"))).get("ticket"));
+            eq(2, list(t.get("messages")).size(), "messages");
+            dataErr(query("ticket", p("id", "TCK-24001", "customer", "C-20402")), "not_found");
+            Map<String, Object> created = map(ok(query("ticket_create", p("customer", "C-20402",
+                    "subject", "Router replacement", "message", "Our router needs replacing.",
+                    "actor", "PA-0023"))).get("ticket"));
+            eq("open", created.get("status"), "status");
+            List<Object> mine = list(ok(query("tickets", p("customer", "C-20402"))).get("tickets"));
+            check(ids(mine).contains((String) created.get("id")), "listed");
+            dataErr(query("ticket_create", p("customer", "C-20402", "subject", "", "message", "x")), "validation");
+        });
+        test("stats, audit and audit_append", () -> {
+            Map<String, Object> s = ok(query("stats", p()));
+            eq(Set.of("customers", "active_customers", "active_projects", "open_tickets"), s.keySet(), "fields");
+            eq(64L, ((Number) s.get("customers")).longValue(), "customers");
+            List<Object> events = list(ok(query("audit", p("limit", 5))).get("events"));
+            eq(5, events.size(), "limit");
+            long top = ((Number) map(events.get(0)).get("seq")).longValue();
+            Map<String, Object> ev = map(ok(query("audit_append", p("action", "report.run", "actor", "U1120",
+                    "ip", "10.20.4.17", "detail", "RPT-002"))).get("event"));
+            eq(top + 1, ((Number) ev.get("seq")).longValue(), "next seq");
+            eq("report.run", map(list(ok(query("audit", p("limit", 1))).get("events")).get(0)).get("action"),
+                    "newest first");
+            check(Files.exists(stateDir.resolve("baseline-audit-log.xml")), "audit journal written");
+        });
+        test("baseline reset clears the journals", () -> {
+            store.resetBaseline();
+            check(!Files.exists(stateDir.resolve("baseline-crm.xml")), "ticket journal removed");
+            check(!Files.exists(stateDir.resolve("baseline-audit-log.xml")), "audit journal removed");
+            List<Object> mine = list(ok(query("tickets", p("customer", "C-20402"))).get("tickets"));
+            for (Object o : mine) {
+                lacks(String.valueOf(map(o).get("subject")), "Router replacement", "created ticket");
+            }
+        });
+    }
+
+    // ============================================================================================ HTTP
+
+    record HttpReply(int status, String body) {
+        Map<String, Object> json() throws Json.ParseException {
+            return map(Json.parse(body));
+        }
+    }
+
+    static HttpReply http(int port, String method, String path, Map<String, String> headers, String body)
+            throws IOException {
+        HttpURLConnection c = (HttpURLConnection) URI.create("http://127.0.0.1:" + port + path).toURL()
+                .openConnection();
+        c.setRequestMethod(method);
+        c.setConnectTimeout(3000);
+        c.setReadTimeout(5000);
+        headers.forEach(c::setRequestProperty);
+        if (body != null) {
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/json");
+            try (OutputStream out = c.getOutputStream()) {
+                out.write(body.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                // the server may refuse an oversized body before reading all of it; the status still tells
+            }
+        }
+        int status = c.getResponseCode();
+        InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
+        String text = in == null ? "" : new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        c.disconnect();
+        return new HttpReply(status, text);
+    }
+
+    void httpTests() throws Exception {
+        Server server = new Server(config, store);
+        int port = server.start("127.0.0.1", 0);
+        Map<String, String> service = Map.of(Server.SERVICE_KEY_HEADER, SERVICE_KEY);
+        Map<String, String> control = Map.of(Server.CONTROL_KEY_HEADER, CONTROL_KEY);
+        try {
+            test("GET /healthz reports the engine without a key", () -> {
+                HttpReply r = http(port, "GET", "/healthz", Map.of(), null);
+                eq(200, r.status(), "status");
+                Map<String, Object> h = r.json();
+                eq(true, h.get("ok"), "ok");
+                eq("crm", h.get("service"), "service");
+                eq("JDK JAXP", h.get("engine"), "engine");
+                eq(System.getProperty("java.version"), h.get("engine_version"), "engine_version");
+                eq("javax.xml.xpath", h.get("binding"), "binding");
+                eq(Xpath.implementation(), h.get("binding_version"), "binding_version");
+                eq("1.0", h.get("xpath_version"), "xpath_version");
+            });
+            test("an HTTP/1.0 request to /healthz gets a 200 status line (compose healthcheck)", () -> {
+                try (Socket s = new Socket("127.0.0.1", port)) {
+                    s.setSoTimeout(5000);
+                    s.getOutputStream().write("GET /healthz HTTP/1.0\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+                    s.getOutputStream().flush();
+                    ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                    InputStream in = s.getInputStream();
+                    byte[] chunk = new byte[4096];
+                    int n;
+                    while ((n = in.read(chunk)) != -1) {
+                        buf.write(chunk, 0, n);
+                    }
+                    String text = buf.toString(StandardCharsets.UTF_8);
+                    String statusLine = text.lines().findFirst().orElse("");
+                    has(statusLine, " 200", "status line");
+                    has(text, "\"engine\":\"JDK JAXP\"", "body");
+                    notes.put("HTTP/1.0 healthz status line", statusLine);
+                }
+            });
+            test("control endpoints refuse a missing or wrong key with 401", () -> {
+                for (String path : List.of("/v1/control/status", "/v1/control/info")) {
+                    HttpReply none = http(port, "GET", path, Map.of(), null);
+                    eq(401, none.status(), path);
+                    eq(Map.of("ok", false, "error", Map.of("kind", "unauthorized")), none.json(), "body");
+                    eq(401, http(port, "GET", path, Map.of(Server.CONTROL_KEY_HEADER, "wrong"), null).status(), path);
+                    eq(401, http(port, "GET", path, service, null).status(), path + " with the service key");
+                }
+                eq(401, http(port, "POST", "/v1/control/labs/" + LabStore.AUTH_CUSTOMER_PORTAL + "/mode",
+                        Map.of(), "{\"mode\":\"secure\"}").status(), "mode without key");
+                eq(401, http(port, "POST", "/v1/control/baseline/reset", service, "{}").status(), "baseline reset");
+                eq(VULN, store.lab(LabStore.AUTH_CUSTOMER_PORTAL).mode(), "mode unchanged");
+            });
+            test("ops and data refuse a missing or wrong service key with 401", () -> {
+                String body = "{\"params\":{\"email\":\"a@b.c\",\"password\":\"x\"},\"actor\":null}";
+                eq(401, http(port, "POST", "/v1/ops/portal.signin", Map.of(), body).status(), "no key");
+                eq(401, http(port, "POST", "/v1/ops/portal.signin", control, body).status(), "control key");
+                eq(401, http(port, "POST", "/v1/data/stats", Map.of(), "{}").status(), "data without key");
+            });
+            test("GET /v1/control/status lists the six labs", () -> {
+                HttpReply r = http(port, "GET", "/v1/control/status", control, null);
+                eq(200, r.status(), "status");
+                Map<String, Object> labs = map(r.json().get("labs"));
+                eq(new LinkedHashSet<>(LabStore.DATASETS.keySet()), labs.keySet(), "labs");
+                for (Object v : labs.values()) {
+                    eq(Set.of("mode", "seeded", "last_reset_at", "nodes"), map(v).keySet(), "fields");
+                }
+                eq("crm", r.json().get("service"), "service");
+            });
+            test("POST reset and mode: seeds applied, mode switched, unknown lab 404, bad input 400", () -> {
+                String lab = LabStore.CUSTOMER_SEARCH;
+                String ref = "STL-" + random(Util.CODE_ALPHABET, 10);
+                seedValues.add(ref);
+                HttpReply r = http(port, "POST", "/v1/control/labs/" + lab + "/reset", control,
+                        "{\"seed\":{\"account_ref\":\"" + ref + "\"}}");
+                eq(200, r.status(), "reset");
+                eq(Map.of("ok", true), r.json(), "reset body");
+                Map<String, Object> st = map(map(http(port, "GET", "/v1/control/status", control, null).json()
+                        .get("labs")).get(lab));
+                eq(true, st.get("seeded"), "seeded");
+                check(st.get("last_reset_at") instanceof String, "last_reset_at");
+                eq(ref, Xpath.element(doc(lab), "/crm/integrations/payments/settlement").getAttribute("account-ref"),
+                        "seed written");
+                HttpReply m = http(port, "POST", "/v1/control/labs/" + lab + "/mode", control, "{\"mode\":\"secure\"}");
+                eq(Map.of("ok", true, "mode", "secure"), m.json(), "mode body");
+                eq(SECURE, store.lab(lab).mode(), "mode");
+                eq(400, http(port, "POST", "/v1/control/labs/" + lab + "/mode", control, "{\"mode\":\"off\"}")
+                        .status(), "bad mode");
+                http(port, "POST", "/v1/control/labs/" + lab + "/mode", control, "{\"mode\":\"vulnerable\"}");
+                eq(404, http(port, "POST", "/v1/control/labs/no-such-lab/reset", control, "{}").status(), "lab");
+                eq(404, http(port, "POST", "/v1/control/labs/auth-employee-signin/reset", control, "{}").status(),
+                        "another service's lab");
+                eq(400, http(port, "POST", "/v1/control/labs/" + LabStore.AUTH_CUSTOMER_PORTAL + "/reset", control,
+                        "{\"seed\":{}}").status(), "missing seed");
+                eq(200, http(port, "POST", "/v1/control/baseline/reset", control, "{}").status(), "baseline reset");
+            });
+            test("GET /v1/control/info self-reports the engine, parser and process", () -> {
+                Map<String, Object> info = http(port, "GET", "/v1/control/info", control, null).json();
+                eq("JDK JAXP", info.get("engine"), "engine");
+                eq(true, info.get("variable_binding"), "variable_binding");
+                eq("1.0", info.get("xpath_version"), "xpath_version");
+                Map<String, Object> parser = map(info.get("parser"));
+                eq("rejected", parser.get("doctype"), "doctype");
+                eq(false, parser.get("resolve_entities"), "resolve_entities");
+                eq(65536L, parser.get("max_body_bytes"), "max_body_bytes");
+                eq(4194304L, parser.get("max_document_bytes"), "max_document_bytes");
+                eq("none", parser.get("extension_functions"), "extension_functions");
+                Map<String, Object> process = map(info.get("process"));
+                check(process.get("uid") instanceof Long, "uid");
+                check(process.get("read_only_root") instanceof Boolean, "read_only_root");
+                check(process.get("egress") instanceof Boolean, "egress");
+                notes.put("process", Json.write(process));
+            });
+            test("POST /v1/ops: meta fields, unknown op 404, bad JSON 400, body over 64 KB 413", () -> {
+                String body = "{\"params\":{\"email\":\"accounts@fennwick-bakeries.example\",\"password\":\""
+                        + PASSWORD.replace("\"", "\\\"") + "\"},\"actor\":null,\"request_ref\":\"r-1\"}";
+                HttpReply r = http(port, "POST", "/v1/ops/portal.signin", service, body);
+                eq(200, r.status(), "status");
+                eq(true, r.json().get("ok"), "signed in over HTTP");
+                Map<String, Object> meta = map(r.json().get("meta"));
+                eq(Set.of("op", "mode", "selected", "count", "elapsed_ms", "error_kind", "expression", "event"),
+                        meta.keySet(), "meta fields");
+                eq("portal.signin", meta.get("op"), "op");
+                eq(1L, meta.get("count"), "count");
+                HttpReply bad = http(port, "POST", "/v1/ops/portal.signin", service,
+                        "{\"params\":{\"email\":\"x\",\"password\":\"y\"}}");
+                eq(200, bad.status(), "business errors are HTTP 200");
+                eq(404, http(port, "POST", "/v1/ops/directory.search", service, "{}").status(), "unknown op");
+                eq(400, http(port, "POST", "/v1/ops/portal.signin", service, "{not json").status(), "bad json");
+                eq(400, http(port, "POST", "/v1/ops/portal.signin", service, "[1,2]").status(), "not an object");
+                String big = "{\"params\":{\"q\":\"" + "a".repeat(Server.MAX_BODY_BYTES) + "\"}}";
+                eq(413, http(port, "POST", "/v1/ops/customers.search", service, big).status(), "413");
+                eq(200, http(port, "GET", "/healthz", Map.of(), null).status(), "healthy afterwards");
+            });
+            test("parameters over 512 characters are refused in both modes", () -> {
+                for (String m : MODES) {
+                    mode(LabStore.CUSTOMER_SEARCH, m);
+                    Map<String, Object> e = err(op("customers.search", p("q", "a".repeat(513)), LEO), "validation");
+                    eq("That value is too long.", e.get("message"), "message");
+                }
+                mode(LabStore.CUSTOMER_SEARCH, VULN);
+            });
+            test("POST /v1/data: unknown query 404, known query ok", () -> {
+                eq(404, http(port, "POST", "/v1/data/nothing", service, "{}").status(), "unknown");
+                HttpReply r = http(port, "POST", "/v1/data/stats", service, "{\"params\":{}}");
+                eq(200, r.status(), "stats");
+                eq(true, r.json().get("ok"), "ok");
+            });
+        } finally {
+            server.stop();
+        }
+    }
+
+    // ============================================================================================ manifests
+
+    record Manifest(String engineService, String engineVersion, List<String> operations, List<String> secrets) {
+    }
+
+    /** Reads the few manifest fields these tests compare (a line reader for this file's simple YAML). */
+    static Manifest readManifest(Path path) throws IOException {
+        String top = "";
+        String sub = "";
+        String service = null;
+        String version = null;
+        List<String> operations = new ArrayList<>();
+        List<String> secrets = new ArrayList<>();
+        for (String line : Files.readAllLines(path)) {
+            if (line.isBlank() || line.startsWith("#")) {
+                continue;
+            }
+            if (!line.startsWith(" ") && !line.startsWith("-")) {
+                int colon = line.indexOf(':');
+                top = colon < 0 ? line : line.substring(0, colon);
+                sub = "";
+                continue;
+            }
+            if (line.startsWith("  ") && !line.startsWith("   ") && !line.startsWith("  -")) {
+                String t = line.trim();
+                int colon = t.indexOf(':');
+                sub = colon < 0 ? t : t.substring(0, colon);
+            }
+            String value = line.contains(":") ? line.substring(line.indexOf(':') + 1).trim().replace("'", "") : "";
+            if (top.equals("application") && sub.equals("operations") && line.startsWith("  - ")) {
+                operations.add(line.substring(4).trim());
+            } else if (top.equals("secrets") && line.startsWith("- name:")) {
+                secrets.add(value);
+            } else if (top.equals("engine") && line.startsWith("  service:")) {
+                service = value;
+            } else if (top.equals("engine") && line.startsWith("  version:")) {
+                version = value;
+            }
+        }
+        return new Manifest(service, version, operations, secrets);
+    }
+
+    Path manifestPath(String lab) {
+        Path inLabs = labsDir.resolve(lab).resolve("lab-manifest.yaml");
+        if (Files.isRegularFile(inLabs)) {
+            return inLabs;
+        }
+        return appDir == null ? null : appDir.resolve("labs").resolve(lab).resolve("lab-manifest.yaml");
+    }
+
+    void manifestTests() throws IOException {
+        Map<String, Manifest> manifests = new LinkedHashMap<>();
+        for (String lab : LabStore.DATASETS.keySet()) {
+            Path path = manifestPath(lab);
+            if (path != null && Files.isRegularFile(path)) {
+                manifests.put(lab, readManifest(path));
+            }
+        }
+        if (manifests.size() != LabStore.DATASETS.size()) {
+            notes.put("manifest checks", "skipped (manifests not found)");
+        } else {
+            test("the op → lab map matches application.operations of the six manifests", () -> {
+                for (Map.Entry<String, Manifest> e : manifests.entrySet()) {
+                    List<String> mine = new ArrayList<>();
+                    Operations.OP_LABS.forEach((op, lab) -> {
+                        if (lab.equals(e.getKey())) {
+                            mine.add(op);
+                        }
+                    });
+                    eq(new LinkedHashSet<>(e.getValue().operations()), new LinkedHashSet<>(mine), e.getKey());
+                    eq("crm", e.getValue().engineService(), e.getKey() + " engine.service");
+                }
+            });
+            test("per-reset seeds match the manifests' secrets", () -> {
+                for (Map.Entry<String, Manifest> e : manifests.entrySet()) {
+                    List<String> mine = new ArrayList<>();
+                    for (LabStore.SeedField f : LabStore.SEEDS.getOrDefault(e.getKey(), List.of())) {
+                        mine.add(f.name());
+                    }
+                    eq(e.getValue().secrets(), mine, e.getKey());
+                }
+            });
+            int feature = Runtime.version().feature();
+            if (feature == 21) {
+                test("the running engine version matches the manifests (JDK 21)", () -> {
+                    for (Map.Entry<String, Manifest> e : manifests.entrySet()) {
+                        check(System.getProperty("java.version").startsWith(e.getValue().engineVersion()),
+                                e.getKey() + " engine.version " + e.getValue().engineVersion() + " vs java.version "
+                                        + System.getProperty("java.version"));
+                    }
+                    check(System.getProperty("java.version").startsWith("21."), "java.version");
+                });
+            } else {
+                notes.put("engine version check", "skipped on JDK " + feature + " (the manifests name JDK 21)");
+            }
+        }
+        Path sources = appDir == null ? null
+                : appDir.resolve("services/crm/src/main/java/com/nexacorp/crm/labs");
+        if (sources == null || !Files.isDirectory(sources)) {
+            notes.put("source region checks", "skipped (sources not in this image)");
+            return;
+        }
+        test("each lab class has one vulnerable and one secure region, markers on their own lines", () -> {
+            for (String name : List.of("CustomerSignIn", "ProjectFilter", "CustomerSearch", "RevenueAnalytics",
+                    "PasswordRecovery", "ReportBuilder")) {
+                List<String> markers = new ArrayList<>();
+                for (String line : Files.readAllLines(sources.resolve(name + ".java"))) {
+                    if (line.contains("// @region") || line.contains("// @endregion")) {
+                        markers.add(line.trim());
+                    }
+                }
+                eq(List.of("// @region vulnerable", "// @endregion", "// @region secure", "// @endregion"), markers,
+                        name);
+            }
+        });
+    }
+
+    // ============================================================================================ setup
+
+    /** DATA_DIR / LABS_DIR from the environment, else the repository (app/) found above the working directory. */
+    static Path[] locateDatasets() {
+        Path app = null;
+        for (Path p = Path.of("").toAbsolutePath(); p != null && app == null; p = p.getParent()) {
+            for (Path candidate : List.of(p, p.resolve("app"))) {
+                if (Files.isRegularFile(candidate.resolve("services/crm/data/baseline/crm.xml"))) {
+                    app = candidate;
+                    break;
+                }
+            }
+        }
+        String envData = System.getenv("DATA_DIR");
+        String envLabs = System.getenv("LABS_DIR");
+        Path data = envData != null && Files.isRegularFile(Path.of(envData, "crm.xml")) ? Path.of(envData)
+                : app == null ? null : app.resolve("services/crm/data/baseline");
+        Path labs = envLabs != null && Files.isDirectory(Path.of(envLabs, LabStore.CUSTOMER_SEARCH))
+                ? Path.of(envLabs) : app == null ? null : app.resolve("labs");
+        if (data == null || labs == null) {
+            throw new IllegalStateException("Datasets not found: set DATA_DIR and LABS_DIR or run inside the repo");
+        }
+        return new Path[] {data, labs, app};
+    }
+
+    void cleanup() {
+        deleteTree(stateDir);
+    }
+
+    static void deleteTree(Path dir) {
+        try (Stream<Path> walk = Files.walk(dir)) {
+            walk.sorted(Comparator.reverseOrder()).forEach(p -> {
+                try {
+                    Files.deleteIfExists(p);
+                } catch (IOException ignored) {
+                    // temporary directory: best effort
+                }
+            });
+        } catch (IOException ignored) {
+            // already gone
+        }
+    }
+
+    // ============================================================================================ parser
+
+    void parserTests() throws IOException {
+        test("datasets load: 6 labs and the baseline parse with the hardened parser", () -> {
+            for (LabStore.Lab lab : store.labs()) {
+                check(lab.doc().getDocumentElement() != null, lab.id());
+            }
+            check(store.baseline().crm() != null && store.baseline().audit() != null, "baseline");
+        });
+        test("factory settings: DOCTYPE refused, no entities, no external DTD, no XInclude", () -> {
+            DocumentBuilderFactory f = XmlParser.factory();
+            check(f.getFeature("http://apache.org/xml/features/disallow-doctype-decl"), "disallow-doctype-decl");
+            check(f.getFeature(XMLConstants.FEATURE_SECURE_PROCESSING), "secure processing");
+            check(!f.getFeature("http://xml.org/sax/features/external-general-entities"), "general entities");
+            check(!f.getFeature("http://xml.org/sax/features/external-parameter-entities"), "parameter entities");
+            check(!f.getFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd"), "external dtd");
+            check(!f.getFeature("http://apache.org/xml/features/dom/defer-node-expansion"), "deferred expansion");
+            check(!f.isXIncludeAware(), "xinclude");
+            check(!f.isExpandEntityReferences(), "expand entity references");
+            eq("", f.getAttribute(XMLConstants.ACCESS_EXTERNAL_DTD), "ACCESS_EXTERNAL_DTD");
+            eq("", f.getAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA), "ACCESS_EXTERNAL_SCHEMA");
+        });
+        String hostname = "";
+        try {
+            hostname = Files.readString(Path.of("/etc/hostname")).trim();
+        } catch (IOException ignored) {
+            // no hostname file: the probe still has to be rejected
+        }
+        String host = hostname;
+        try (ServerSocketChannel listener = ServerSocketChannel.open()) {
+            listener.bind(new InetSocketAddress("127.0.0.1", 0));
+            listener.configureBlocking(false);
+            String local = "http://127.0.0.1:" + ((InetSocketAddress) listener.getLocalAddress()).getPort();
+            String decl = "<?xml version=\"1.0\"?>";
+            Map<String, String> probes = new LinkedHashMap<>();
+            probes.put("external general entity (file:///etc/hostname)",
+                    decl + "<!DOCTYPE r [<!ENTITY x SYSTEM \"file:///etc/hostname\">]><r>&x;</r>");
+            probes.put("external parameter entity",
+                    decl + "<!DOCTYPE r [<!ENTITY % p SYSTEM \"" + local + "/p.dtd\"> %p;]><r/>");
+            probes.put("external DTD (http to a local listener)",
+                    decl + "<!DOCTYPE r SYSTEM \"" + local + "/x.dtd\"><r/>");
+            String laughs = "<!ENTITY a \"aaaaaaaaaa\">"
+                    + "<!ENTITY b \"" + "&a;".repeat(10) + "\">"
+                    + "<!ENTITY c \"" + "&b;".repeat(10) + "\">"
+                    + "<!ENTITY d \"" + "&c;".repeat(10) + "\">";
+            probes.put("billion laughs", decl + "<!DOCTYPE r [" + laughs + "]><r>&d;&d;&d;&d;</r>");
+            probes.put("XInclude of file:///etc/hostname",
+                    "<r xmlns:xi=\"" + XmlParser.XINCLUDE_NS + "\"><xi:include href=\"file:///etc/hostname\" "
+                            + "parse=\"text\"/></r>");
+            for (Map.Entry<String, String> probe : probes.entrySet()) {
+                test("rejected: " + probe.getKey(), () -> {
+                    try {
+                        Document d = XmlParser.parse(probe.getValue().getBytes(StandardCharsets.UTF_8));
+                        throw new AssertionError("parsed: " + d.getDocumentElement().getTextContent());
+                    } catch (XmlParser.Rejected e) {
+                        if (!host.isEmpty()) {
+                            lacks(e.getMessage(), host, "file content in the error");
+                        }
+                        notes.putIfAbsent("parser rejection", e.getMessage());
+                    }
+                });
+            }
+            test("no outbound connection was attempted by any probe", () -> {
+                Thread.sleep(200);
+                eq(null, listener.accept(), "connection to the local listener");
+            });
+        }
+        test("rejected: document over 4 MB", () -> {
+            byte[] big = new byte[XmlParser.MAX_DOCUMENT_BYTES + 1];
+            Arrays.fill(big, (byte) ' ');
+            byte[] head = "<r>".getBytes(StandardCharsets.UTF_8);
+            System.arraycopy(head, 0, big, 0, head.length);
+            try {
+                XmlParser.parse(big);
+                throw new AssertionError("oversized document parsed");
+            } catch (XmlParser.Rejected expected) {
+                has(expected.getMessage(), "larger than", "message");
+            }
+        });
+    }
+}

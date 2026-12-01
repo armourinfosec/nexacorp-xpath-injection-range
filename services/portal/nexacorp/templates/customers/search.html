@@ -1,0 +1,38 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty %}
+{% block title %}Customer search{% endblock %}
+{% block crumbs %}{{ crumbs([("Customers", "/customers"), ("Customer search", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Customer search</h1><p class="subtitle">Search customer accounts by company name.</p></div>
+</div>
+<form class="filters" method="get" action="/customers/search" role="search">
+  <div class="field field-grow">
+    <label for="q">Company name</label>
+    <input id="q" type="search" name="q" value="{{ q or '' }}" placeholder="For example: maritime">
+  </div>
+  <div class="filter-actions"><button class="btn btn-primary" type="submit">Search</button></div>
+</form>
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+{% if results is not none %}
+  <p class="result-count">{{ results|length }} {{ "result" if results|length == 1 else "results" }}{% if q %} for &ldquo;{{ q }}&rdquo;{% endif %}</p>
+  {% if not results %}
+    {{ empty("No customers match your search.", "Try part of the company name.") }}
+  {% else %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Type</th><th>Name</th><th>Summary</th></tr></thead>
+    <tbody>
+    {% for r in results %}
+      <tr>
+        <td><span class="badge badge-{{ 'plum' if r.type == 'customer' else 'grey' }}">{{ r.type|humanise }}</span></td>
+        <td>{% if r.type == "customer" and r.id %}<a href="/customers/{{ r.id }}">{{ r.name or r.id }}</a><span class="cell-sub mono">{{ r.id }}</span>{% else %}{{ r.name }}{% if r.id %}<span class="cell-sub mono">{{ r.id }}</span>{% endif %}{% endif %}</td>
+        <td class="cell-summary">{{ r.summary }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

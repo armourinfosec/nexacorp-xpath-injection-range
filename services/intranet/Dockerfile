@@ -1,0 +1,49 @@
+# NexaCorp intranet data service: PHP 8.4 with ext-dom (DOMXPath on libxml2), served by Apache + mod_php.
+# No Composer and no third-party code. Build context: app/.
+#   docker build -f services/intranet/Dockerfile -t nexacorp-xpath-injection-range/intranet:1.0 .
+# Runs as www-data (uid 33) on a read-only root. Writable: /tmp, /var/run/apache2, /var/lock/apache2 (tmpfs)
+# and /var/lib/nexacorp/state (volume).
+FROM php:8.4.27-apache
+
+ENV APACHE_RUN_USER=www-data \
+    APACHE_RUN_GROUP=www-data \
+    APACHE_RUN_DIR=/var/run/apache2 \
+    APACHE_LOCK_DIR=/var/lock/apache2 \
+    APACHE_PID_FILE=/tmp/apache2.pid \
+    APACHE_LOG_DIR=/var/log/apache2 \
+    NEXACORP_DEFAULT_MODE=vulnerable \
+    DATA_DIR=/opt/nexacorp/data \
+    LABS_DIR=/opt/nexacorp/labs \
+    STATE_DIR=/var/lib/nexacorp/state \
+    RUNTIME_DIR=/tmp/nexacorp
+
+COPY services/intranet/apache/apache2.conf /etc/apache2/apache2.conf
+COPY services/intranet/php/intranet.ini /usr/local/etc/php/conf.d/zz-intranet.ini
+
+COPY services/intranet/src /opt/intranet/src
+COPY services/intranet/public/index.php /opt/intranet/public/index.php
+COPY services/intranet/schemas /opt/intranet/schemas
+COPY services/intranet/tests /opt/intranet/tests
+
+COPY services/intranet/data/baseline /opt/nexacorp/data
+COPY labs/basic-department-lookup/data /opt/nexacorp/labs/basic-department-lookup/data
+COPY labs/blind-document-search/data /opt/nexacorp/labs/blind-document-search/data
+COPY labs/xpath1-expert-search-axes/data /opt/nexacorp/labs/xpath1-expert-search-axes/data
+COPY labs/api-document-search/data /opt/nexacorp/labs/api-document-search/data
+
+RUN set -eux; \
+    rm -rf /var/www/html; \
+    mkdir -p /var/lib/nexacorp/state; \
+    chown 33:33 /var/lib/nexacorp/state; \
+    chmod 0750 /var/lib/nexacorp/state; \
+    chown -R root:root /opt/intranet /opt/nexacorp; \
+    chmod -R u=rwX,go=rX /opt/intranet /opt/nexacorp; \
+    apache2 -t; \
+    php -l /opt/intranet/public/index.php; \
+    for f in $(find /opt/intranet/src /opt/intranet/tests -name '*.php'); do php -l "$f"; done
+
+WORKDIR /opt/intranet
+USER 33:33
+EXPOSE 8700
+STOPSIGNAL SIGWINCH
+CMD ["apache2-foreground"]

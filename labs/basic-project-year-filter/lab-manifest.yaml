@@ -1,0 +1,94 @@
+# INJ-03 · Project portfolio: numeric filter injection
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: basic-project-year-filter
+number: 5
+code: INJ-03
+title: 'Project portfolio: numeric filter injection'
+category: Basic injection
+category_section: '4.2'
+difficulty: Beginner
+summary: The project list filters by fiscal year. No quotes needed.
+scenario: The project portfolio lists internal projects for a fiscal year. Restricted programmes are visible only
+  to executives.
+objective: Make the project portfolio list the restricted Project Halcyon (PRJ-2026-031).
+application:
+  product: NexaCorp Portal
+  feature: Project portfolio filter
+  route: /projects?year=
+  method: GET
+  operations:
+  - projects.list
+  vulnerable_parameter: year
+  other_parameters:
+  - status
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/basic-project-year-filter/data/crm-portfolio.xml
+  document_root: /crm/portfolio
+  nodes_of_interest:
+  - /crm/portfolio/project[@classification='restricted']
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Recognise a numeric (unquoted) injection context
+- Inject without any quote character
+prerequisites:
+- INJ-01
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - projects.list
+  object: PRJ-2026-031
+  condition: Restricted project PRJ-2026-031 is listed by a vulnerable-mode filter.
+  evidence: The CRM service reports the project ids it returned.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/basic-project-year-filter/data/crm-portfolio.xml from
+    its image and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm-portfolio.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/ProjectFilter.java#secure
+  summary: Integer parsing plus XPathVariableResolver; restricted projects filtered in code.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/ProjectFilter.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/ProjectFilter.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/portfolio/project[@classification='internal' and @status='{status}' and @fiscal-year={year}]
+  secure_template: /crm/portfolio/project[@classification='internal' and @status=$status and @fiscal-year=$year]  (year
+    parsed as an integer)
+source_to_sink:
+- Filter `year` (GET /projects?year=2026)
+- portal → crm `projects.list {year, status}`
+- status comes from an allowlist; year is concatenated unquoted
+- 'sink: xpath.evaluate(expression, NODESET) → every project is listed'
+root_cause: Numeric input placed in the expression without quotes, so quote-escaping would not even help.
+remediation:
+- Parse the year as an integer with a range check.
+- Bind it as an XPath variable.
+- Enforce the classification in code.
+hints:
+- Change the year in the address bar to `2026 or 1=1`.
+- The value is not inside quotes, so there is nothing to close.
+- Spaces must be encoded in a URL (%20 or +).
+academy:
+  show_query_log: true
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[basic-project-year-filter]
+walkthrough: walkthrough.md

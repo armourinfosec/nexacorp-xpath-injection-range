@@ -1,0 +1,93 @@
+# INJ-02 · Department lookup: selecting an unpublished department
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: basic-department-lookup
+number: 4
+code: INJ-02
+title: 'Department lookup: selecting an unpublished department'
+category: Basic injection
+category_section: '4.2'
+difficulty: Beginner
+summary: The department lookup shows one page. Make it show the one that is not published.
+scenario: The intranet's department pages come from a legacy PHP CMS. The lookup takes a department code and shows
+  the first published department with that code.
+objective: Make the department lookup show the unpublished Corporate Development page (CORPDEV).
+application:
+  product: NexaCorp Portal
+  feature: Department lookup
+  route: /departments?code=
+  method: GET
+  operations:
+  - departments.lookup
+  vulnerable_parameter: code
+  other_parameters: []
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/basic-department-lookup/data/intranet.xml
+  document_root: /intranet/departments
+  nodes_of_interest:
+  - /intranet/departments/department[@published='false']
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Shape the selected node set when the page shows only the first match
+- Understand why `' or '1'='1` returns the wrong department here
+prerequisites:
+- INJ-01
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - departments.lookup
+  object: CORPDEV
+  condition: The unpublished department CORPDEV is rendered by a vulnerable-mode lookup.
+  evidence: The intranet service reports the department code it returned.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/basic-department-lookup/data/intranet.xml from its
+    image and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - intranet.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/DepartmentLookup.php#secure
+  summary: Constant, server-controlled expression; the code is matched in PHP.
+implementation:
+  vulnerable: services/intranet/src/Labs/DepartmentLookup.php#vulnerable
+  secure: services/intranet/src/Labs/DepartmentLookup.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /intranet/departments/department[@code='{code}' and @published='true']  → first node only
+  secure_template: /intranet/departments/department[@published='true']  (constant; the code is compared in PHP)
+source_to_sink:
+- Lookup field `code` (GET /departments?code=)
+- portal → intranet `departments.lookup {code}`
+- vulnerable lookup concatenates the code into the predicate
+- 'sink: $xpath->query($expression)->item(0) → that department is rendered'
+root_cause: Concatenation. Showing only the first match does not limit what an injected predicate selects.
+remediation:
+- 'PHP''s DOMXPath has no variable binding: keep user input out of the expression entirely.'
+- Select the published departments with a constant expression and compare the code in PHP.
+- Format validation (^[A-Z]{2,10}$) as a second layer only.
+hints:
+- Look up FIN, then try a single quote.
+- '`x'' or ''1''=''1` shows a department, but which one, and why?'
+- 'Remember precedence: `@code=''x'' or ''1''=''1'' and @published=''true''`.'
+- 'Select by the attribute that hides the page: `@published`.'
+academy:
+  show_query_log: true
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[basic-department-lookup]
+walkthrough: walkthrough.md

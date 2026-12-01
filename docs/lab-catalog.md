@@ -1,0 +1,1072 @@
+# Lab catalogue
+
+Generated from `labs/*/lab-manifest.yaml` by `tools/generate_lab_catalog.py`. Do not edit by hand.
+
+17 labs. Every lab uses **CWE-643** (Improper Neutralization of Data within XPath Expressions) and runs on an XPath **1.0** engine. Completion is observed from NexaCorp Portal's behaviour, never from the text you typed.
+
+| # | Code · lab id | Title | Category | Difficulty | Route | Vulnerable parameter | XML data source | XPath engine | Completion |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | AUTH-01 · `auth-employee-signin` | Employee sign-in: bypassing an XPath credential check | Authentication bypass (4.1) | Beginner | `/login` | `username` | `labs/auth-employee-signin/data/identity.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | A NexaCorp Portal session is issued for Amelia Hart (account U1042) by the vulnerable sign-in. |
+| 2 | AUTH-02 · `auth-customer-portal` | Customer portal sign-in: beating an exactly-one-match rule | Authentication bypass (4.1) | Intermediate | `/account/login` | `email` | `labs/auth-customer-portal/data/crm-portal.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | A customer portal session is issued for Halvorsen Maritime AS (account PA-0442, CA-10442) by the vulnerable sign-in. |
+| 3 | INJ-01 · `basic-employee-directory` | Employee directory: revealing unlisted staff | Basic injection (4.2) | Beginner | `/employees` | `q` | `labs/basic-employee-directory/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Unlisted employee E1199 is rendered in a vulnerable-mode directory search. |
+| 4 | INJ-02 · `basic-department-lookup` | Department lookup: selecting an unpublished department | Basic injection (4.2) | Beginner | `/departments?code=` | `code` | `labs/basic-department-lookup/data/intranet.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | The unpublished department CORPDEV is rendered by a vulnerable-mode lookup. |
+| 5 | INJ-03 · `basic-project-year-filter` | Project portfolio: numeric filter injection | Basic injection (4.2) | Beginner | `/projects?year=` | `year` | `labs/basic-project-year-filter/data/crm-portfolio.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | Restricted project PRJ-2026-031 is listed by a vulnerable-mode filter. |
+| 6 | EXT-01 · `extract-profile-sections` | Employee profile tabs: selecting hidden nodes and attributes | Data extraction (4.3) | Intermediate | `/employees/[employeeId]?section=` | `section` | `labs/extract-profile-sections/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | The CFO's per-reset equity grant reference appears in a vulnerable-mode profile response. |
+| 7 | EXT-02 · `extract-customer-search-union` | Customer search: union and document enumeration | Data extraction (4.3) | Intermediate | `/customers/search?q=` | `q` | `labs/extract-customer-search-union/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | The per-reset settlement account reference appears in a vulnerable-mode search response. |
+| 8 | BLIND-01 · `blind-document-search` | Document search: boolean blind extraction | Blind injection (4.4) | Intermediate | `/documents/search?q=` | `q` | `labs/blind-document-search/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | DOC-2026-0187 is released through /documents/DOC-2026-0187/release with the per-reset code, after vulnerable-mode searches. |
+| 9 | BLIND-02 · `blind-username-availability` | Username availability: blind extraction from a JSON check | Blind injection (4.4) | Intermediate | `/onboarding/username-check?username=` | `username` | `labs/blind-username-availability/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Onboarding request ONB-0412 (d.kowalczyk) is activated with the per-reset temporary password, after vulnerable-mode checks. |
+| 10 | ERR-01 · `error-revenue-analytics` | Revenue analytics: data through verbose errors | Error-based injection (4.5) | Intermediate | `/analytics/revenue?segment=` | `segment` | `labs/error-revenue-analytics/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | The per-reset treasury facility reference appears in a vulnerable-mode analytics response. |
+| 11 | ERR-02 · `error-password-recovery` | Password recovery: conditional errors as an oracle | Error-based injection (4.5) | Advanced | `/account/forgot` | `email` | `labs/error-password-recovery/data/crm-portal.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | Account PA-0587 (CA-10587) is recovered with the per-reset recovery code, after vulnerable-mode requests that raised evaluation errors. |
+| 12 | XP-01 · `xpath1-org-chart-traversal` | Organisation chart: mapping an unknown document blind | XPath 1.0 techniques (4.6) | Advanced | `/organization?unit=` | `unit` | `labs/xpath1-org-chart-traversal/data/organization.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | The SI-07 briefing is opened at /organization/briefings with the per-reset codename, after vulnerable-mode lookups. |
+| 13 | XP-02 · `xpath1-expert-search-axes` | Document expert search: axes past a denylist | XPath 1.0 techniques (4.6) | Advanced | `/documents/search/advanced?filter=` | `filter` | `labs/xpath1-expert-search-axes/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | Archive LH-2026-03 is unlocked with the per-reset passphrase, after vulnerable-mode expert searches. |
+| 14 | SO-01 · `second-order-saved-searches` | Saved searches: second-order injection on the dashboard | Second-order injection (4.7) | Advanced | `/employees/saved → /dashboard` | `keyword (of a saved search)` | `labs/second-order-saved-searches/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | E0871 is rendered by the dashboard widget's vulnerable-mode saved-search run. |
+| 15 | SO-02 · `second-order-report-builder` | Report builder: second-order injection in scheduled runs | Second-order injection (4.7) | Advanced | `/admin/reports/new → /admin/reports/runs/[runId]` | `region (of a report definition)` | `labs/second-order-report-builder/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | C-20602 appears in a report run executed by the scheduler in vulnerable mode. |
+| 16 | API-01 · `api-employee-lookup` | Employee lookup API: field paths as expressions | XML API injection (4.8) | Advanced | `/api/employees/search` | `<field path="..."/>` | `labs/api-employee-lookup/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | The CEO's per-reset provisioning code appears in a vulnerable-mode API response. |
+| 17 | API-02 · `api-document-search` | Document search API: character references past an input filter | XML API injection (4.8) | Advanced | `/api/documents/search` | `<keywords>` | `labs/api-document-search/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | DOC-2026-0203 is returned by a vulnerable-mode API search. |
+
+## AUTH-01 · Employee sign-in: bypassing an XPath credential check
+
+*Authentication bypass · Beginner · CWE-643 · lab id `auth-employee-signin`*
+
+NexaCorp Portal checks employee credentials against the single sign-on export, an XML document of accounts. The sign-in form hashes the password and looks the account up with one XPath expression built from the form fields.
+
+**Objective.** Sign in to NexaCorp Portal as Amelia Hart (Director of People Operations) without her password.
+
+| Fact | Value |
+|---|---|
+| Feature | Employee sign-in |
+| Route | `/login` (POST) |
+| Vulnerable parameter | `username` |
+| XML data source | `labs/auth-employee-signin/data/identity.xml` (root `/identity`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | A NexaCorp Portal session is issued for Amelia Hart (account U1042) by the vulnerable sign-in. |
+| Evidence | Her password is random per reset and published nowhere, so any session issued for her is a bypass. |
+| Secure implementation | `services/people/directory_service/labs/auth_signin.py#secure`: Variable binding for the username; the password is checked in Python, never inside the XPath. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[auth-employee-signin]` |
+
+**Learning objectives**
+
+- Recognise that a login form builds an XPath expression from its fields
+- Break out of a single-quoted XPath string literal
+- Use XPath 1.0 operator precedence (`and` before `or`) to keep the rest of the expression valid
+- Explain why the classic `' or '1'='1` payload selects nothing here
+
+**Prerequisites**
+
+- Basic HTTP and HTML forms
+- Optional: an intercepting proxy such as Burp Suite or ZAP
+
+**XPath built**
+
+```text
+vulnerable: /identity/accounts/account[username='{username}' and password-hash='{sha256(password)}' and @status='active']
+secure:     /identity/accounts/account[username=$u and @status='active']  (password compared in Python)
+```
+
+**Source to sink**
+
+1. Sign-in form field `username` (POST /login)
+2. portal → people `auth.signin {username, password}`
+3. vulnerable_signin() hashes the password (legacy SHA-256) and concatenates both values into the expression
+4. sink: identity.xpath(expression) → the first account selected becomes the session
+
+**Root cause.** The credential check is an XPath predicate built by string concatenation. A single quote ends the literal and `or` re-shapes the predicate. Because `and` binds tighter than `or`, the password and status checks end up on the right-hand side of the injected `or`.
+
+**Remediation**
+
+- Bind the username as an XPath variable: `/identity/accounts/account[username=$u and @status='active']`.
+- Verify the password in code with a constant-time comparison (`hmac.compare_digest`).
+- Return the same message for unknown users and wrong passwords.
+- Migrate the legacy unsalted SHA-256 to a slow, salted KDF (outside this lab).
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/auth-employee-signin/data/identity.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/auth-employee-signin/walkthrough.md`](../labs/auth-employee-signin/walkthrough.md)
+
+## AUTH-02 · Customer portal sign-in: beating an exactly-one-match rule
+
+*Authentication bypass · Intermediate · CWE-643 · lab id `auth-customer-portal`*
+
+Customers sign in to the NexaCorp customer portal with their accounts e-mail address and password. After an incident the developers added a rule: the sign-in query must match exactly one account, otherwise the attempt is refused.
+
+**Objective.** Sign in to the customer portal as Halvorsen Maritime AS without its password.
+
+| Fact | Value |
+|---|---|
+| Feature | Customer portal sign-in |
+| Route | `/account/login` (POST) |
+| Vulnerable parameter | `email` |
+| XML data source | `labs/auth-customer-portal/data/crm-portal.xml` (root `/crm/portal-accounts`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | A customer portal session is issued for Halvorsen Maritime AS (account PA-0442, CA-10442) by the vulnerable sign-in. |
+| Evidence | The account's password is random per reset and published nowhere. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/CustomerSignIn.java#secure`: XPathVariableResolver for $email; the password is compared in Java. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[auth-customer-portal]` |
+
+**Learning objectives**
+
+- See why `' or 1=1 or 'a'='b` fails against an exactly-one rule
+- Select one chosen node with `position()` or with the string value of an element (`contains(., ...)`)
+- Understand that the string value of an element includes the text of all its descendants
+
+**Prerequisites**
+
+- AUTH-01
+
+**XPath built**
+
+```text
+vulnerable: count(/crm/portal-accounts/account[email='{email}' and password-hash='{sha256(password)}' and @status='active']) = 1, then the same expression selects the account
+secure:     /crm/portal-accounts/account[email=$email and @status='active']  (XPathVariableResolver; password compared in Java)
+```
+
+**Source to sink**
+
+1. Customer sign-in field `email` (POST /account/login); the only check is that it contains @
+2. portal → crm `portal.signin {email, password}`
+3. VulnerableCustomerSignIn concatenates the e-mail and the SHA-256 of the password into the predicate
+4. count(...) must be exactly 1, then sink: xpath.evaluate(expression, NODE) → the session account
+
+**Root cause.** Concatenation again. The exactly-one rule only limits the shape of the result, not who chooses it: an injected predicate that matches one specific account passes the check.
+
+**Remediation**
+
+- Bind the e-mail with an XPathVariableResolver.
+- Compare the password in Java with MessageDigest.isEqual.
+- Result-count checks are not a defence against injection.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/auth-customer-portal/data/crm-portal.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/auth-customer-portal/walkthrough.md`](../labs/auth-customer-portal/walkthrough.md)
+
+## INJ-01 · Employee directory: revealing unlisted staff
+
+*Basic injection · Beginner · CWE-643 · lab id `basic-employee-directory`*
+
+The staff directory searches the HR export by name. Contractors on confidential programmes and leavers are kept in the export but flagged as not listed.
+
+**Objective.** Make the employee directory show Tomasz Wierzbicki (E1199), an unlisted contractor.
+
+| Fact | Value |
+|---|---|
+| Feature | Employee directory search |
+| Route | `/employees` (GET) |
+| Vulnerable parameter | `q` |
+| XML data source | `labs/basic-employee-directory/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Unlisted employee E1199 is rendered in a vulnerable-mode directory search. |
+| Evidence | The directory service reports the employee ids it returned, and the portal rendered them. |
+| Secure implementation | `services/people/directory_service/labs/directory_search.py#secure`: Variable binding plus a visibility check in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[basic-employee-directory]` |
+
+**Learning objectives**
+
+- Identify a string context inside a function call
+- Close the call and add an `or` condition
+- See that access rules inside the same expression are not authorization
+
+**Prerequisites**
+
+- None
+
+**XPath built**
+
+```text
+vulnerable: /directory/employee[@listed='true' and contains(name/display,'{q}')]
+secure:     /directory/employee[@listed='true' and contains(name/display, $q)]  (+ visibility check in code)
+```
+
+**Source to sink**
+
+1. Search box `q` (GET /employees?q=)
+2. portal → people `directory.search {q}`
+3. vulnerable_search() concatenates q inside contains()
+4. sink: directory.xpath(expression) → every selected employee is rendered
+
+**Root cause.** The visibility rule (`@listed='true'`) and the user's input share one predicate. `')` closes the contains() call and `or` overrides the rule.
+
+**Remediation**
+
+- Bind q as $q.
+- Enforce visibility in code after selection, not only inside the query string.
+- Cap the input length.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/basic-employee-directory/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/basic-employee-directory/walkthrough.md`](../labs/basic-employee-directory/walkthrough.md)
+
+## INJ-02 · Department lookup: selecting an unpublished department
+
+*Basic injection · Beginner · CWE-643 · lab id `basic-department-lookup`*
+
+The intranet's department pages come from a legacy PHP CMS. The lookup takes a department code and shows the first published department with that code.
+
+**Objective.** Make the department lookup show the unpublished Corporate Development page (CORPDEV).
+
+| Fact | Value |
+|---|---|
+| Feature | Department lookup |
+| Route | `/departments?code=` (GET) |
+| Vulnerable parameter | `code` |
+| XML data source | `labs/basic-department-lookup/data/intranet.xml` (root `/intranet/departments`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | The unpublished department CORPDEV is rendered by a vulnerable-mode lookup. |
+| Evidence | The intranet service reports the department code it returned. |
+| Secure implementation | `services/intranet/src/Labs/DepartmentLookup.php#secure`: Constant, server-controlled expression; the code is matched in PHP. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[basic-department-lookup]` |
+
+**Learning objectives**
+
+- Shape the selected node set when the page shows only the first match
+- Understand why `' or '1'='1` returns the wrong department here
+
+**Prerequisites**
+
+- INJ-01
+
+**XPath built**
+
+```text
+vulnerable: /intranet/departments/department[@code='{code}' and @published='true']  → first node only
+secure:     /intranet/departments/department[@published='true']  (constant; the code is compared in PHP)
+```
+
+**Source to sink**
+
+1. Lookup field `code` (GET /departments?code=)
+2. portal → intranet `departments.lookup {code}`
+3. vulnerable lookup concatenates the code into the predicate
+4. sink: $xpath->query($expression)->item(0) → that department is rendered
+
+**Root cause.** Concatenation. Showing only the first match does not limit what an injected predicate selects.
+
+**Remediation**
+
+- PHP's DOMXPath has no variable binding: keep user input out of the expression entirely.
+- Select the published departments with a constant expression and compare the code in PHP.
+- Format validation (^[A-Z]{2,10}$) as a second layer only.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/basic-department-lookup/data/intranet.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/basic-department-lookup/walkthrough.md`](../labs/basic-department-lookup/walkthrough.md)
+
+## INJ-03 · Project portfolio: numeric filter injection
+
+*Basic injection · Beginner · CWE-643 · lab id `basic-project-year-filter`*
+
+The project portfolio lists internal projects for a fiscal year. Restricted programmes are visible only to executives.
+
+**Objective.** Make the project portfolio list the restricted Project Halcyon (PRJ-2026-031).
+
+| Fact | Value |
+|---|---|
+| Feature | Project portfolio filter |
+| Route | `/projects?year=` (GET) |
+| Vulnerable parameter | `year` |
+| XML data source | `labs/basic-project-year-filter/data/crm-portfolio.xml` (root `/crm/portfolio`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Restricted project PRJ-2026-031 is listed by a vulnerable-mode filter. |
+| Evidence | The CRM service reports the project ids it returned. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/ProjectFilter.java#secure`: Integer parsing plus XPathVariableResolver; restricted projects filtered in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[basic-project-year-filter]` |
+
+**Learning objectives**
+
+- Recognise a numeric (unquoted) injection context
+- Inject without any quote character
+
+**Prerequisites**
+
+- INJ-01
+
+**XPath built**
+
+```text
+vulnerable: /crm/portfolio/project[@classification='internal' and @status='{status}' and @fiscal-year={year}]
+secure:     /crm/portfolio/project[@classification='internal' and @status=$status and @fiscal-year=$year]  (year parsed as an integer)
+```
+
+**Source to sink**
+
+1. Filter `year` (GET /projects?year=2026)
+2. portal → crm `projects.list {year, status}`
+3. status comes from an allowlist; year is concatenated unquoted
+4. sink: xpath.evaluate(expression, NODESET) → every project is listed
+
+**Root cause.** Numeric input placed in the expression without quotes, so quote-escaping would not even help.
+
+**Remediation**
+
+- Parse the year as an integer with a range check.
+- Bind it as an XPath variable.
+- Enforce the classification in code.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/basic-project-year-filter/data/crm-portfolio.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/basic-project-year-filter/walkthrough.md`](../labs/basic-project-year-filter/walkthrough.md)
+
+## EXT-01 · Employee profile tabs: selecting hidden nodes and attributes
+
+*Data extraction · Intermediate · CWE-643 · lab id `extract-profile-sections`*
+
+Each employee profile has tabs (Overview, Contact, Employment, Skills). The developer implemented a tab as 'the children of the element with the same name'.
+
+**Objective.** Read the equity grant reference of Priya Natarajan, the Chief Financial Officer (E1003).
+
+| Fact | Value |
+|---|---|
+| Feature | Employee profile tabs |
+| Route | `/employees/[employeeId]?section=` (GET) |
+| Vulnerable parameter | `section` |
+| XML data source | `labs/extract-profile-sections/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The CFO's per-reset equity grant reference appears in a vulnerable-mode profile response. |
+| Evidence | The value appears in the page the portal sent and in none of the request inputs. |
+| Secure implementation | `services/people/directory_service/labs/profile_sections.py#secure`: Allowlisted sections, each a fixed compiled expression with $id bound. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[extract-profile-sections]` |
+
+**Learning objectives**
+
+- Inject into a path step instead of a string
+- Use wildcards (`*`) and the attribute axis (`@*`)
+- Use the union operator `|` to absorb the rest of the path
+
+**Prerequisites**
+
+- INJ-01
+
+**XPath built**
+
+```text
+vulnerable: /directory/employee[@id='{employee_id}']/{section}/*
+secure:     SECTIONS[section] (allowlist) → e.g. /directory/employee[@id=$id]/contact/*
+```
+
+**Source to sink**
+
+1. Tab parameter `section` (GET /employees/E1003?section=contact)
+2. portal → people `profile.section {employee_id, section}`
+3. vulnerable code splices section into the location path
+4. sink: directory.xpath(expression) → each node becomes a row (name, value)
+
+**Root cause.** A request parameter becomes a location-path step. No quotes involved, and no authorization for sensitive branches.
+
+**Remediation**
+
+- Map tab names to server-owned expressions (allowlist).
+- Bind the employee id.
+- Never expose compensation, HR records or access data through this view.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/extract-profile-sections/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/extract-profile-sections/walkthrough.md`](../labs/extract-profile-sections/walkthrough.md)
+
+## EXT-02 · Customer search: union and document enumeration
+
+*Data extraction · Intermediate · CWE-643 · lab id `extract-customer-search-union`*
+
+The CRM's customer search is case-insensitive: it lower-cases your input and compares it with a translate()-lowered name. The result list shows a type, a name and a summary for each match.
+
+**Objective.** Find the payment settlement account reference stored in the CRM document.
+
+| Fact | Value |
+|---|---|
+| Feature | Customer search |
+| Route | `/customers/search?q=` (GET) |
+| Vulnerable parameter | `q` |
+| XML data source | `labs/extract-customer-search-union/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset settlement account reference appears in a vulnerable-mode search response. |
+| Evidence | The value appears in the page the portal sent and in none of the request inputs. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/CustomerSearch.java#secure`: XPathVariableResolver for $q; the renderer accepts customer elements only. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[extract-customer-search-union]` |
+
+**Learning objectives**
+
+- Close a nested call and a predicate together
+- Append node sets with `|`
+- Enumerate an unknown document from element names and string values
+
+**Prerequisites**
+
+- EXT-01
+
+**XPath built**
+
+```text
+vulnerable: /crm/customers/customer[contains(translate(name,'ABC…Z','abc…z'),'{lower(q)}')]
+secure:     /crm/customers/customer[contains(translate(name,'ABC…Z','abc…z'), $q)]  (+ customer-only renderer)
+```
+
+**Source to sink**
+
+1. Search box `q` (GET /customers/search?q=)
+2. portal → crm `customers.search {q}`
+3. VulnerableCustomerSearch lower-cases q and concatenates it inside contains()
+4. sink: xpath.evaluate(expression, NODESET) → type, name and normalize-space(.) of every node
+
+**Root cause.** Input inside a nested function call inside a predicate; `')]` closes both, and the union operator appends any node set.
+
+**Remediation**
+
+- Bind q.
+- Render only `customer` elements and allowlisted fields.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/extract-customer-search-union/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/extract-customer-search-union/walkthrough.md`](../labs/extract-customer-search-union/walkthrough.md)
+
+## BLIND-01 · Document search: boolean blind extraction
+
+*Blind injection · Intermediate · CWE-643 · lab id `blind-document-search`*
+
+The document search runs XPath over the whole registry, then removes every document the viewer is not cleared for. Errors are swallowed and look like an empty result.
+
+**Objective.** Open the restricted board pack DOC-2026-0187 through its normal release form, using its release code extracted through the document search.
+
+| Fact | Value |
+|---|---|
+| Feature | Document search |
+| Route | `/documents/search?q=` (GET) |
+| Vulnerable parameter | `q` |
+| XML data source | `labs/blind-document-search/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | DOC-2026-0187 is released through /documents/DOC-2026-0187/release with the per-reset code, after vulnerable-mode searches. |
+| Evidence | The release form allows 10 attempts per 5 minutes; the 8-character code has about 10^12 values. |
+| Secure implementation | `services/intranet/src/Labs/DocumentSearch.php#secure`: DOMXPath::quote() literal inside a fixed expression; authorization stays in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[blind-document-search]` |
+
+**Learning objectives**
+
+- Build a true/false oracle from results versus no results
+- Extract a value with substring() one character at a time
+- Use the XPath 1.0 index trick for a binary search (relational operators compare numbers, not strings)
+
+**Prerequisites**
+
+- INJ-01
+
+**XPath built**
+
+```text
+vulnerable: /registry/document[contains(concat(title,' ',keywords),'{q}')]  (results then filtered by clearance in PHP)
+secure:     /registry/document[contains(concat(title,' ',keywords), {DOMXPath::quote(q)})]
+```
+
+**Source to sink**
+
+1. Search box `q` (GET /documents/search?q=)
+2. portal → intranet `documents.search {q, clearance}`
+3. vulnerable search concatenates q inside contains()
+4. sink: $xpath->query($expression) → results filtered by clearance → listed or 'No documents match'
+
+**Root cause.** Authorization of the results is correct, but the predicate can reference any node in the document, so whether results appear leaks restricted data.
+
+**Remediation**
+
+- Insert the value only as a literal built by DOMXPath::quote() (PHP has no variable binding).
+- Authorization alone does not stop the leak.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/blind-document-search/data/registry.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/blind-document-search/walkthrough.md`](../labs/blind-document-search/walkthrough.md)
+
+## BLIND-02 · Username availability: blind extraction from a JSON check
+
+*Blind injection · Intermediate · CWE-643 · lab id `blind-username-availability`*
+
+Line managers create onboarding requests for new starters. The form checks whether a username is free as you type. New starters activate their account with a temporary password from HR.
+
+**Objective.** Activate the new starter account d.kowalczyk at /onboarding/activate with its temporary password, extracted through the username check.
+
+| Fact | Value |
+|---|---|
+| Feature | Onboarding username check |
+| Route | `/onboarding/username-check?username=` (GET) |
+| Vulnerable parameter | `username` |
+| XML data source | `labs/blind-username-availability/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Onboarding request ONB-0412 (d.kowalczyk) is activated with the per-reset temporary password, after vulnerable-mode checks. |
+| Evidence | Activation allows 10 attempts per 5 minutes; the temporary password has about 10^12 values. |
+| Secure implementation | `services/people/directory_service/labs/username_check.py#secure`: Variable binding for $u; username format checked as a second layer. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[blind-username-availability]` |
+
+**Learning objectives**
+
+- Use a JSON true/false response as an oracle
+- Work with restricted error feedback (errors look like 'taken')
+
+**Prerequisites**
+
+- BLIND-01
+
+**XPath built**
+
+```text
+vulnerable: boolean(/directory/accounts/account[username='{username}'] | /directory/onboarding/request[username='{username}'])
+secure:     boolean(/directory/accounts/account[username=$u] | /directory/onboarding/request[username=$u])
+```
+
+**Source to sink**
+
+1. Username field on /onboarding/new → GET /onboarding/username-check?username=
+2. portal → people `onboarding.username_available {username}`
+3. vulnerable check concatenates the username (twice) into a boolean() expression
+4. sink: directory.xpath(expression) → {"available": not result}; errors → false
+
+**Root cause.** Concatenation into an existence check, and a temporary password stored in clear text in the same document.
+
+**Remediation**
+
+- Bind the username.
+- Store temporary credentials only as hashes with an expiry.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/blind-username-availability/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/blind-username-availability/walkthrough.md`](../labs/blind-username-availability/walkthrough.md)
+
+## ERR-01 · Revenue analytics: data through verbose errors
+
+*Error-based injection · Intermediate · CWE-643 · lab id `error-revenue-analytics`*
+
+The revenue analytics page charts the annual value of active customers in a segment. When the report fails it shows a 'Technical details' panel that the developers forgot to switch off.
+
+**Objective.** Read the treasury facility reference stored in the CRM document.
+
+| Fact | Value |
+|---|---|
+| Feature | Revenue analytics |
+| Route | `/analytics/revenue?segment=` (GET) |
+| Vulnerable parameter | `segment` |
+| XML data source | `labs/error-revenue-analytics/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset treasury facility reference appears in a vulnerable-mode analytics response. |
+| Evidence | The value appears in the page the portal sent and in none of the request inputs. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/RevenueAnalytics.java#secure`: Enum + XPathVariableResolver; only annual-value elements converted; generic error message. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[error-revenue-analytics]` |
+
+**Learning objectives**
+
+- Read the query structure from XPath syntax errors
+- Turn a host-language type conversion error into a data channel
+
+**Prerequisites**
+
+- EXT-02
+
+**XPath built**
+
+```text
+vulnerable: /crm/customers/customer[@segment='{segment}' and @status='active']/billing/annual-value  → Double.parseDouble(text)
+secure:     /crm/customers/customer[@segment=$segment and @status='active']/billing/annual-value  (segment from an enum, generic errors)
+```
+
+**Source to sink**
+
+1. Segment selector `segment` (GET /analytics/revenue?segment=Gold)
+2. portal → crm `analytics.segment_revenue {segment}`
+3. VulnerableRevenueAnalytics concatenates the segment and parses every selected node as a number
+4. sink: exceptions (XPathExpressionException, NumberFormatException) are returned to the page verbatim
+
+**Root cause.** Concatenation, verbose errors and a host-language conversion whose error message echoes the data.
+
+**Remediation**
+
+- Bind the segment and accept only the four segment names.
+- Type-check selected nodes before conversion.
+- Return generic errors with an incident id; keep details in the server log.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/error-revenue-analytics/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/error-revenue-analytics/walkthrough.md`](../labs/error-revenue-analytics/walkthrough.md)
+
+## ERR-02 · Password recovery: conditional errors as an oracle
+
+*Error-based injection · Advanced · CWE-643 · lab id `error-password-recovery`*
+
+The customer portal's 'forgot password' form always answers with the same message, so it cannot be used to discover accounts. Server errors, however, produce a different page.
+
+**Objective.** Reset the customer portal password of Brightwater Clinics Ltd (CA-10587) through /account/recover, using its pending recovery code extracted through the forgot-password form.
+
+| Fact | Value |
+|---|---|
+| Feature | Customer password recovery |
+| Route | `/account/forgot` (POST) |
+| Vulnerable parameter | `email` |
+| XML data source | `labs/error-password-recovery/data/crm-portal.xml` (root `/crm/portal-accounts`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Account PA-0587 (CA-10587) is recovered with the per-reset recovery code, after vulnerable-mode requests that raised evaluation errors. |
+| Evidence | The recovery form allows 10 attempts per 5 minutes. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/PasswordRecovery.java#secure`: XPathVariableResolver for $number and $email; uniform response even on errors. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[error-password-recovery]` |
+
+**Learning objectives**
+
+- Build an oracle from errors when every normal response is identical
+- Use `and` short-circuiting with a runtime type error (`count('e')`)
+- Stay inside JAXP's limits of 100 operators and 10 groups per expression
+
+**Prerequisites**
+
+- BLIND-01
+- ERR-01
+
+**XPath built**
+
+```text
+vulnerable: /crm/portal-accounts/account[number='{number}' and contact-email='{email}']
+secure:     /crm/portal-accounts/account[number=$number and contact-email=$email]  (uniform response, errors logged)
+```
+
+**Source to sink**
+
+1. Forgot-password form `email` (POST /account/forgot); the number must match CA-#####
+2. portal → crm `portal.request_recovery {number, email}`
+3. VulnerablePasswordRecovery concatenates both values
+4. sink: xpath.evaluate(expression) → same message, or HTTP 500 when evaluation throws
+
+**Root cause.** Concatenation plus an observable difference between an error and a normal answer. XPath 1.0's short-circuit `and` turns a runtime type error into a one-bit channel.
+
+**Remediation**
+
+- Bind both values.
+- Treat evaluation errors exactly like 'no match'.
+- Store recovery codes only as hashes with an expiry.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/error-password-recovery/data/crm-portal.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/error-password-recovery/walkthrough.md`](../labs/error-password-recovery/walkthrough.md)
+
+## XP-01 · Organisation chart: mapping an unknown document blind
+
+*XPath 1.0 techniques · Advanced · CWE-643 · lab id `xpath1-org-chart-traversal`*
+
+The organisation chart looks up business units by code. The same XML document also holds material migrated from the board portal, under element names the portal never uses. Board briefings are opened by initiative codename on a separate page.
+
+**Objective.** Open the confidential Strategy Committee briefing at /organization/briefings with the initiative codename extracted from the organisation document.
+
+| Fact | Value |
+|---|---|
+| Feature | Organisation chart |
+| Route | `/organization?unit=` (GET) |
+| Vulnerable parameter | `unit` |
+| XML data source | `labs/xpath1-org-chart-traversal/data/organization.xml` (root `/organization`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The SI-07 briefing is opened at /organization/briefings with the per-reset codename, after vulnerable-mode lookups. |
+| Evidence | The briefing form allows 10 attempts per 5 minutes; the codename has about 10^12 values. |
+| Secure implementation | `services/people/directory_service/labs/org_chart.py#secure`: Variable binding for $code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[xpath1-org-chart-traversal]` |
+
+**Learning objectives**
+
+- Enumerate an unknown structure with count(), name(), string-length() and positional predicates
+- Use the attribute axis and the comment() node test
+- Extract a value once its location is known
+
+**Prerequisites**
+
+- BLIND-01
+
+**XPath built**
+
+```text
+vulnerable: /organization//unit[@code='{unit}']
+secure:     /organization//unit[@code=$code]
+```
+
+**Source to sink**
+
+1. Unit selector `unit` (GET /organization?unit=OPS)
+2. portal → people `org.unit {code}`
+3. vulnerable lookup concatenates the code
+4. sink: organization.xpath(expression) → unit page or 'not found'
+
+**Root cause.** Concatenation into a lookup whose found / not-found page is an oracle.
+
+**Remediation**
+
+- Bind the code.
+- Keep confidential branches out of documents that public features query.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/xpath1-org-chart-traversal/data/organization.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/xpath1-org-chart-traversal/walkthrough.md`](../labs/xpath1-org-chart-traversal/walkthrough.md)
+
+## XP-02 · Document expert search: axes past a denylist
+
+*XPath 1.0 techniques · Advanced · CWE-643 · lab id `xpath1-expert-search-axes`*
+
+Records managers use the registry's expert search to write filters such as `type='policy' and version >= 2`. To stop people reading other records, the developer blocks `/`, `|`, `document(` and `doc(`.
+
+**Objective.** Unlock the legal-hold archive LH-2026-03 at /documents/archives/LH-2026-03 with its passphrase, extracted through the expert search.
+
+| Fact | Value |
+|---|---|
+| Feature | Document expert search |
+| Route | `/documents/search/advanced?filter=` (GET) |
+| Vulnerable parameter | `filter` |
+| XML data source | `labs/xpath1-expert-search-axes/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | Archive LH-2026-03 is unlocked with the per-reset passphrase, after vulnerable-mode expert searches. |
+| Evidence | The unlock form allows 10 attempts per 5 minutes. |
+| Secure implementation | `services/intranet/src/Labs/ExpertSearch.php#secure`: Parsed, allowlisted query model; values as DOMXPath::quote() literals. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[xpath1-expert-search-axes]` |
+
+**Learning objectives**
+
+- Use the following:: and preceding:: axes
+- Nest predicates to test values without a path separator
+- See why denylists fail against a full expression language
+
+**Prerequisites**
+
+- BLIND-01
+- XP-01
+
+**XPath built**
+
+```text
+vulnerable: /registry/document[@classification!='restricted'][{filter}]  (filter rejected if it contains / | document( doc()
+secure:     filter parsed by a small grammar (field op literal, and/or, parentheses) into fixed fragments with DOMXPath::quote() literals
+```
+
+**Source to sink**
+
+1. Expert filter `filter` (GET /documents/search/advanced?filter=)
+2. portal → intranet `documents.expert_search {filter, clearance}`
+3. denylist check, then the filter is placed as a predicate
+4. sink: $xpath->query($expression) → matching documents listed
+
+**Root cause.** Accepting a user-written predicate guarded by a denylist that misunderstands XPath: axes reach other records without `/`.
+
+**Remediation**
+
+- Never accept query-language fragments.
+- Parse a small allowlisted query language and build the XPath from fixed fragments.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/xpath1-expert-search-axes/data/registry.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/xpath1-expert-search-axes/walkthrough.md`](../labs/xpath1-expert-search-axes/walkthrough.md)
+
+## SO-01 · Saved searches: second-order injection on the dashboard
+
+*Second-order injection · Advanced · CWE-643 · lab id `second-order-saved-searches`*
+
+Employees can save directory searches. The save form previews results safely. The dashboard widget 'Your saved searches' runs every saved search when the dashboard loads, with code written by another team.
+
+**Objective.** Make your dashboard's saved-search widget show the legal-hold leaver Callum Rhodes (E0871).
+
+| Fact | Value |
+|---|---|
+| Feature | Saved directory searches |
+| Route | `/employees/saved → /dashboard` (POST, then GET) |
+| Vulnerable parameter | `keyword (of a saved search)` |
+| XML data source | `labs/second-order-saved-searches/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | E0871 is rendered by the dashboard widget's vulnerable-mode saved-search run. |
+| Evidence | The dashboard request carries no search input: the payload came from storage. |
+| Secure implementation | `services/people/directory_service/labs/saved_searches.py#secure`: The runner uses the same bound expression as the preview. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[second-order-saved-searches]` |
+
+**Learning objectives**
+
+- Recognise a second-order sink
+- Store a payload through a safe entry point and trigger it later
+
+**Prerequisites**
+
+- INJ-01
+
+**XPath built**
+
+```text
+vulnerable: /directory/employee[@listed='true' and department/@ref='{department}' and contains(name/display,'{keyword}')]
+secure:     /directory/employee[@listed='true' and department/@ref=$dept and contains(name/display, $k)]
+```
+
+**Source to sink**
+
+1. Saved search keyword (POST /employees/saved) stored with etree.SubElement(...).text (safe)
+2. later: GET /dashboard → people `searches.run_for_owner`
+3. the runner concatenates the stored department and keyword
+4. sink: directory.xpath(expression) → top 5 results in the widget
+
+**Root cause.** Stored data is trusted when it is reused. The defect is in the later operation, not at entry.
+
+**Remediation**
+
+- Treat stored data as untrusted at every sink.
+- Share one safe, bound query builder between preview and runner.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/second-order-saved-searches/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/second-order-saved-searches/walkthrough.md`](../labs/second-order-saved-searches/walkthrough.md)
+
+## SO-02 · Report builder: second-order injection in scheduled runs
+
+*Second-order injection · Advanced · CWE-643 · lab id `second-order-report-builder`*
+
+Report authors define customer reports (region, segment, columns). Runs are queued and executed by a background scheduler a few seconds later. Customers on the credit watch list are always excluded.
+
+**Objective.** Make a scheduled report run include Orion Freight Brokers Ltd (C-20602), a watch-list customer.
+
+| Fact | Value |
+|---|---|
+| Feature | Administrative report builder |
+| Route | `/admin/reports/new → /admin/reports/runs/[runId]` (POST, then GET) |
+| Vulnerable parameter | `region (of a report definition)` |
+| XML data source | `labs/second-order-report-builder/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | C-20602 appears in a report run executed by the scheduler in vulnerable mode. |
+| Evidence | The run records the mode and trigger it executed with; the view request carries no input. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/ReportBuilder.java#secure`: Region checked against the reference list at save time; runner binds $region and $segment. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[second-order-report-builder]` |
+
+**Learning objectives**
+
+- Recognise a second-order sink in a background job
+- Exploit a stored configuration
+
+**Prerequisites**
+
+- SO-01
+
+**XPath built**
+
+```text
+vulnerable: /crm/customers/customer[@region='{region}' and @segment='{segment}' and not(@watchlist='true')]
+secure:     /crm/customers/customer[@region=$region and @segment=$segment and not(@watchlist='true')]  (+ watch list removed in code)
+```
+
+**Source to sink**
+
+1. Report definition field `region` (POST /admin/reports/new) stored with setTextContent (safe)
+2. Run report → queued
+3. the scheduler thread concatenates the stored values
+4. sink: xpath.evaluate(expression, NODESET) → rows stored in the run, shown at /admin/reports/runs/<runId>
+
+**Root cause.** A background job builds queries from stored configuration, at a different time and as a different component.
+
+**Remediation**
+
+- Validate the region against reference data at save time.
+- Bind values in the runner.
+- Apply least-privilege scoping to jobs (remove watch-list customers in code).
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/second-order-report-builder/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/second-order-report-builder/walkthrough.md`](../labs/second-order-report-builder/walkthrough.md)
+
+## API-01 · Employee lookup API: field paths as expressions
+
+*XML API injection · Advanced · CWE-643 · lab id `api-employee-lookup`*
+
+NexaCorp's XML API serves the mobile app and HR integrations. `/api/employees/search` takes search criteria and a list of 'field paths' to return for each employee.
+
+**Objective.** Read the badge provisioning code of the Chief Executive Officer, Victoria Ashdown (E1001).
+
+| Fact | Value |
+|---|---|
+| Feature | Employee lookup XML API |
+| Route | `/api/employees/search` (POST) |
+| Vulnerable parameter | `<field path="..."/>` |
+| XML data source | `labs/api-employee-lookup/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The CEO's per-reset provisioning code appears in a vulnerable-mode API response. |
+| Evidence | The value appears in the XML the portal returned and in none of the request inputs. |
+| Secure implementation | `services/people/directory_service/labs/api_employees.py#secure`: Allowlisted field paths, bound criteria, XSD validation. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[api-employee-lookup]` |
+
+**Learning objectives**
+
+- Use an XML API from a proxy or curl
+- Enumerate structure with count(), name() and @* in a non-blind channel
+
+**Prerequisites**
+
+- EXT-01
+
+**XPath built**
+
+```text
+vulnerable: /directory/employee[@listed='true' and department/@ref='{department}'] then string({path}) per employee
+secure:     FIELDS[path] (allowlist of six documented paths) and $dept bound
+```
+
+**Source to sink**
+
+1. XML request body (POST /api/employees/search) parsed by the hardened parser
+2. portal → people `api.employees_search {body}`
+3. each <field path> is evaluated as string(path) relative to every employee
+4. sink: the values are returned in <field> elements
+
+**Root cause.** The API accepts client-supplied expressions as 'paths' and has no field-level authorization.
+
+**Remediation**
+
+- Map documented field names to server-owned expressions.
+- Reject unknown fields with 400.
+- Validate requests against a local XSD; never load schemas from the network.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/api-employee-lookup/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/api-employee-lookup/walkthrough.md`](../labs/api-employee-lookup/walkthrough.md)
+
+## API-02 · Document search API: character references past an input filter
+
+*XML API injection · Advanced · CWE-643 · lab id `api-document-search`*
+
+The documents XML API searches the registry by keywords and classification. After a penetration test the developers added a request inspection that rejects bodies containing a single quote, `or`, `and` or `|`.
+
+**Objective.** Make the documents API return the restricted legal hold notice DOC-2026-0203.
+
+| Fact | Value |
+|---|---|
+| Feature | Document search XML API |
+| Route | `/api/documents/search` (POST) |
+| Vulnerable parameter | `<keywords>` |
+| XML data source | `labs/api-document-search/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | DOC-2026-0203 is returned by a vulnerable-mode API search. |
+| Evidence | The intranet service reports the document ids it returned. |
+| Secure implementation | `services/intranet/src/Labs/DocumentApi.php#secure`: XSD validation, DOMXPath::quote() literal, clearance enforced in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[api-document-search]` |
+
+**Learning objectives**
+
+- See why raw-input filtering fails against encoded representations
+- Use XML predefined entities and character references
+- Distinguish this from XXE
+
+**Prerequisites**
+
+- INJ-01
+- API-01
+
+**XPath built**
+
+```text
+vulnerable: /registry/document[@classification='{classification}' and contains(keywords,'{keywords}')]
+secure:     XSD-validated request; keywords inserted only as a DOMXPath::quote() literal; restricted documents removed in code
+```
+
+**Source to sink**
+
+1. XML request body (POST /api/documents/search): denylist on the raw bytes
+2. hardened parse (DOCTYPE rejected) decodes entities and character references
+3. the decoded keywords are concatenated into the predicate
+4. sink: $xpath->query($expression) → documents returned as XML
+
+**Root cause.** Validating the encoded form while using the decoded value. `&apos;` is a predefined XML entity and `&#111;` a character reference: neither needs a DTD, so this is not XXE.
+
+**Remediation**
+
+- Validate and encode after decoding, at the sink.
+- Insert values with DOMXPath::quote().
+- Authorize results in code.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/api-document-search/data/registry.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/api-document-search/walkthrough.md`](../labs/api-document-search/walkthrough.md)

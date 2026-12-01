@@ -1,0 +1,34 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, badge, icon %}
+{% block title %}Onboarding{% endblock %}
+{% block crumbs %}{{ crumbs([("People", "/employees"), ("Onboarding", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Onboarding</h1><p class="subtitle">New starter requests for your teams. People Operations approves each request and sends the welcome e-mail.</p></div>
+  <div class="head-actions"><a class="btn btn-primary" href="/onboarding/new">{{ icon("user-plus") }}New starter</a></div>
+</div>
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+{% if not requests %}
+  {{ empty("No onboarding requests.", "Requests you create appear here until the new starter activates their account.") }}
+{% else %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Request</th><th>New starter</th><th>Username</th><th>Job title</th><th>Department</th><th>Start date</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in requests %}
+    <tr>
+      <td class="mono">{{ r.id }}</td>
+      <td><strong>{{ r.display }}</strong></td>
+      <td class="mono">{{ r.username }}</td>
+      <td>{{ r.title }}</td>
+      <td>{{ r.department|department_name }}</td>
+      <td>{{ r.start|date }}</td>
+      <td>{{ badge(r.status) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+<p class="muted note">New starters activate their account at <a href="/onboarding/activate">/onboarding/activate</a> with the temporary password from their welcome e-mail.</p>
+{% endblock %}

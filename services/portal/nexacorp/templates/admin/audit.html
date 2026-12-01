@@ -1,0 +1,31 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty %}
+{% block title %}Audit log{% endblock %}
+{% block crumbs %}{{ crumbs([("Admin", "/admin/audit"), ("Audit log", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Audit log</h1><p class="subtitle">The latest security events from the directory, CRM and intranet, newest first.</p></div>
+</div>
+{% if unavailable %}<div class="alert alert-info">Events from {{ unavailable|join(" and ") }} are temporarily unavailable.</div>{% endif %}
+{% if not events %}
+  {{ empty("No events recorded.") }}
+{% else %}
+<div class="table-wrap">
+<table class="table table-dense">
+  <thead><tr><th>Time (UTC)</th><th>System</th><th>Account</th><th>Action</th><th>Source address</th><th>Detail</th></tr></thead>
+  <tbody>
+  {% for e in events %}
+    <tr>
+      <td class="nowrap">{{ e.time|date }}</td>
+      <td>{{ e.source }}</td>
+      <td class="mono">{{ e.actor or "—" }}</td>
+      <td><span class="tag">{{ e.action }}</span></td>
+      <td class="mono">{{ e.ip }}</td>
+      <td class="cell-summary">{{ e.detail }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "layouts/base.html" %}
+{% from "macros.html" import mark, flashes with context %}
+{% block body_class %}plain{% endblock %}
+{% block body %}
+<header class="topbar topbar-plain">
+  <a class="brand" href="/">{{ mark(30) }}<span class="brand-name">NexaCorp</span><span class="brand-product">Portal</span></a>
+  <nav class="plain-links">
+    <a href="/login">Colleague sign-in</a>
+    <a href="/account/login">Customer Portal</a>
+  </nav>
+</header>
+<main class="plain-main" id="main">
+  {% block crumbs %}{% endblock %}
+  {{ flashes() }}
+  {% block content %}{% endblock %}
+</main>
+{% include "layouts/footer.html" %}
+{% endblock %}

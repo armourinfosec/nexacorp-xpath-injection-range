@@ -1,0 +1,60 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, icon %}
+{% block title %}{{ department.name if department else "Department not found" }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Organisation", "/organization"), ("Departments", "/departments"), (department.name if department else "Not found", None)]) }}{% endblock %}
+{% block content %}
+{% if not department %}
+<section class="error-page error-inline">
+  <p class="error-code">Error 404</p>
+  <h1>We couldn't find that department.</h1>
+  <p class="error-message">Check the department code and try again, or browse all department pages.</p>
+  <form class="filters" method="get" action="/departments">
+    <div class="field field-grow">
+      <label for="code">Department code</label>
+      <input id="code" name="code" value="{{ code }}" autocapitalize="characters" spellcheck="false">
+    </div>
+    <div class="filter-actions"><button class="btn btn-primary" type="submit">Look up</button><a class="btn" href="/departments">All departments</a></div>
+  </form>
+</section>
+{% else %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Department · <span class="mono">{{ department.code }}</span></p>
+    <h1>{{ department.name }}</h1>
+    {% if department.mission %}<p class="subtitle">{{ department.mission }}</p>{% endif %}
+  </div>
+</div>
+<div class="dash-grid">
+  <div class="dash-main">
+    <section class="card prose">
+      {% for para in department.page or [] %}<p>{{ para|name_of }}</p>{% else %}<p class="muted">This department hasn't written its page yet.</p>{% endfor %}
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Team members</h2><span class="muted">{{ (department.members or [])|length }}</span></div>
+      {% if not department.members %}
+        <p class="muted">No members listed.</p>
+      {% else %}
+      <ul class="people-list people-grid">
+        {% for m in department.members %}
+        <li><span class="avatar avatar-sm">{{ m|name_of|initials }}</span>
+          <span class="people-main">{% if m is mapping and m.id %}<a href="/employees/{{ m.id }}">{{ m|name_of }}</a>{% else %}{{ m|name_of }}{% endif %}
+          <span class="muted">{{ m.title if m is mapping else "" }}</span></span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+  </div>
+  <div class="dash-side">
+    <section class="card">
+      <h2>At a glance</h2>
+      <dl class="facts facts-stacked">
+        <dt>Head of department</dt><dd>{{ department.head|name_of }}{% if department.head_title %}<br><span class="muted">{{ department.head_title }}</span>{% endif %}</dd>
+        <dt>Cost centre</dt><dd class="mono">{{ department.cost_centre }}</dd>
+        <dt>Location</dt><dd>{{ department.location }}</dd>
+        <dt>Contact</dt><dd>IT Service Desk, extension 4000</dd>
+      </dl>
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

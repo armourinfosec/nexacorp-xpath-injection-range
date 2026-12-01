@@ -1,0 +1,357 @@
+{
+ "version": 1,
+ "values": [
+  {
+   "name": "labs total",
+   "group": "labs",
+   "value": 17,
+   "source": "labs/*/lab-manifest.yaml",
+   "unit": "labs"
+  },
+  {
+   "name": "Authentication bypass labs",
+   "group": "labs",
+   "value": 2,
+   "source": "labs/*/lab-manifest.yaml (category)",
+   "unit": "labs"
+  },
+  {
+   "name": "Basic injection labs",
+   "group": "labs",
+   "value": 3,
+   "source": "labs/*/lab-manifest.yaml (category)",
+   "unit": "labs"
+  },
+  {
+   "name": "Data extraction labs",
+   "group": "labs",
+   "value": 2,
+   "source": "labs/*/lab-manifest.yaml (category)",
+   "unit": "labs"
+  },
+  {
+   "name": "Blind injection labs",
+   "group": "labs",
+   "value": 2,
+   "source": "labs/*/lab-manifest.yaml (category)",
+   "unit": "labs"
+  },
+  {
+   "name": "Error-based injection labs",
+   "group": "labs",
+   "value": 2,
+   "source": "labs/*/lab-manifest.yaml (category)",
+   "unit": "labs"
+  },
+  {
+   "name": "XPath 1.0 techniques labs",
+   "group": "labs",
+   "value": 2,
+   "source": "labs/*/lab-manifest.yaml (category)",
+   "unit": "labs"
+  },
+  {
+   "name": "Second-order injection labs",
+   "group": "labs",
+   "value": 2,
+   "source": "labs/*/lab-manifest.yaml (category)",
+   "unit": "labs"
+  },
+  {
+   "name": "XML API injection labs",
+   "group": "labs",
+   "value": 2,
+   "source": "labs/*/lab-manifest.yaml (category)",
+   "unit": "labs"
+  },
+  {
+   "name": "Beginner labs",
+   "group": "labs",
+   "value": 4,
+   "source": "labs/*/lab-manifest.yaml (difficulty)",
+   "unit": "labs"
+  },
+  {
+   "name": "Intermediate labs",
+   "group": "labs",
+   "value": 6,
+   "source": "labs/*/lab-manifest.yaml (difficulty)",
+   "unit": "labs"
+  },
+  {
+   "name": "Advanced labs",
+   "group": "labs",
+   "value": 7,
+   "source": "labs/*/lab-manifest.yaml (difficulty)",
+   "unit": "labs"
+  },
+  {
+   "name": "labs on libxml2 via lxml (people)",
+   "group": "engines",
+   "value": 7,
+   "source": "labs/*/lab-manifest.yaml (engine.service)",
+   "unit": "labs"
+  },
+  {
+   "name": "labs on JDK 21 JAXP (crm)",
+   "group": "engines",
+   "value": 6,
+   "source": "labs/*/lab-manifest.yaml (engine.service)",
+   "unit": "labs"
+  },
+  {
+   "name": "labs on PHP 8.4 DOMXPath (intranet)",
+   "group": "engines",
+   "value": 4,
+   "source": "labs/*/lab-manifest.yaml (engine.service)",
+   "unit": "labs"
+  },
+  {
+   "name": "XPath version",
+   "group": "engines",
+   "value": "1.0",
+   "source": "labs/*/lab-manifest.yaml (engine.xpath_version)"
+  },
+  {
+   "name": "lxml version",
+   "group": "engines",
+   "value": "6.2.1",
+   "source": "services/people/requirements.txt"
+  },
+  {
+   "name": "libxml2 version in the people image",
+   "group": "engines",
+   "value": "2.14.6",
+   "source": "lxml 6.2.1 wheel (lxml/includes/libxml/xmlversion.h)"
+  },
+  {
+   "name": "JDK version in the crm image",
+   "group": "engines",
+   "value": "21.0.13",
+   "source": "crm image (java.version), labs/*/lab-manifest.yaml"
+  },
+  {
+   "name": "PHP version in the intranet image",
+   "group": "engines",
+   "value": "8.4.27",
+   "source": "intranet image (PHP_VERSION)"
+  },
+  {
+   "name": "libxml2 version in the intranet image",
+   "group": "engines",
+   "value": "2.9.14",
+   "source": "intranet image (LIBXML_DOTTED_VERSION)"
+  },
+  {
+   "name": "DOMXPath::quote() available",
+   "group": "engines",
+   "value": true,
+   "source": "intranet image (method_exists)"
+  },
+  {
+   "name": "JAXP groups per expression (jdk.xml.xpathExprGrpLimit)",
+   "group": "engines",
+   "value": 10,
+   "source": "JDK 21 default (crm regression tests)",
+   "unit": "groups"
+  },
+  {
+   "name": "JAXP operators per expression (jdk.xml.xpathExprOpLimit)",
+   "group": "engines",
+   "value": 100,
+   "source": "JDK 21 default (crm regression tests)",
+   "unit": "operators"
+  },
+  {
+   "name": "labs with variable binding in the secure build",
+   "group": "engines",
+   "value": 13,
+   "source": "labs/*/lab-manifest.yaml (engine.variable_binding)",
+   "unit": "labs"
+  },
+  {
+   "name": "labs with the query log shown in the dashboard",
+   "group": "academy",
+   "value": 4,
+   "source": "labs/*/lab-manifest.yaml (academy.show_query_log)",
+   "unit": "labs"
+  },
+  {
+   "name": "hints per lab",
+   "group": "academy",
+   "value": "3-4, revealed one at a time",
+   "source": "labs/*/lab-manifest.yaml (hints)"
+  },
+  {
+   "name": "AUTH-01 per-reset password",
+   "group": "validation",
+   "value": "24 characters from 56 symbols",
+   "source": "labs/auth-employee-signin/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "AUTH-02 per-reset password",
+   "group": "validation",
+   "value": "24 characters from 56 symbols",
+   "source": "labs/auth-customer-portal/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "EXT-01 per-reset grant_ref",
+   "group": "validation",
+   "value": "EQ-10 characters from 32 symbols",
+   "source": "labs/extract-profile-sections/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "EXT-02 per-reset account_ref",
+   "group": "validation",
+   "value": "STL-10 characters from 32 symbols",
+   "source": "labs/extract-customer-search-union/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "BLIND-01 per-reset release_code",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/blind-document-search/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "BLIND-02 per-reset temporary_password",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/blind-username-availability/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "ERR-01 per-reset facility_reference",
+   "group": "validation",
+   "value": "TRF-10 characters from 32 symbols",
+   "source": "labs/error-revenue-analytics/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "ERR-02 per-reset recovery_code",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/error-password-recovery/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "XP-01 per-reset codename",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/xpath1-org-chart-traversal/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "XP-02 per-reset passphrase",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/xpath1-expert-search-axes/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "API-01 per-reset provisioning_code",
+   "group": "validation",
+   "value": "BPC-10 characters from 32 symbols",
+   "source": "labs/api-employee-lookup/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "completion rule types",
+   "group": "validation",
+   "value": "session-as, record-exposure, value-disclosure, blind-use",
+   "source": "services/validator (rules) and manifests (completion.type)"
+  },
+  {
+   "name": "value typed into an input counts",
+   "group": "validation",
+   "value": false,
+   "source": "services/validator (value-disclosure rule)"
+  },
+  {
+   "name": "attempts per 5 minutes on release, recovery, activation, briefing and archive forms",
+   "group": "validation",
+   "value": 10,
+   "source": "data services (rate limiter), services/README.md",
+   "unit": "attempts"
+  },
+  {
+   "name": "validator reconciler period",
+   "group": "timing",
+   "value": 5,
+   "source": "services/validator (reconciler)",
+   "unit": "s"
+  },
+  {
+   "name": "SO-02 report scheduler period",
+   "group": "timing",
+   "value": 2,
+   "source": "services/crm/src/main/java/com/nexacorp/crm/Scheduler.java",
+   "unit": "s"
+  },
+  {
+   "name": "dashboard status poll",
+   "group": "timing",
+   "value": 3,
+   "source": "services/academy (academy.js)",
+   "unit": "s"
+  },
+  {
+   "name": "portal session lifetime",
+   "group": "timing",
+   "value": 8,
+   "source": "services/portal (sessions)",
+   "unit": "h"
+  },
+  {
+   "name": "XML body limit",
+   "group": "limits",
+   "value": 65536,
+   "source": "services/gateway/nginx.conf, portal, data services",
+   "unit": "bytes"
+  },
+  {
+   "name": "dataset document limit",
+   "group": "limits",
+   "value": 4194304,
+   "source": "data services (parsers)",
+   "unit": "bytes"
+  },
+  {
+   "name": "observation output kept",
+   "group": "limits",
+   "value": 262144,
+   "source": "services/README.md \u00a72",
+   "unit": "bytes"
+  },
+  {
+   "name": "portal port",
+   "group": "network",
+   "value": 8780,
+   "source": ".env.example (PORTAL_PORT)"
+  },
+  {
+   "name": "dashboard port",
+   "group": "network",
+   "value": 8790,
+   "source": ".env.example (DASHBOARD_PORT)"
+  },
+  {
+   "name": "bind address",
+   "group": "network",
+   "value": "127.0.0.1",
+   "source": ".env.example (BIND_ADDRESS)"
+  },
+  {
+   "name": "range subnets",
+   "group": "network",
+   "value": "172.30.80.0/24-172.30.83.0/24",
+   "source": ".env.example"
+  },
+  {
+   "name": "test project subnets",
+   "group": "network",
+   "value": "172.30.86.0/24-172.30.89.0/24",
+   "source": "nexacorp (test)"
+  },
+  {
+   "name": "memory limits total",
+   "group": "limits",
+   "value": "1472",
+   "source": "docker-compose.yml (mem_limit)",
+   "unit": "MB"
+  }
+ ]
+}

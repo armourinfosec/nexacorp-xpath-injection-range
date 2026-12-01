@@ -1,0 +1,55 @@
+{% extends "layouts/base.html" %}
+{% from "macros.html" import mark, icon, flashes with context %}
+{% block body_class %}app{% endblock %}
+{% block body %}
+<input type="checkbox" id="nav-toggle" class="nav-toggle" tabindex="-1" aria-hidden="true">
+<header class="topbar">
+  <label for="nav-toggle" class="menu-button" title="Menu">{{ icon("menu") }}<span class="sr-only">Menu</span></label>
+  <a class="brand" href="/dashboard">{{ mark(30) }}<span class="brand-name">NexaCorp</span><span class="brand-product">Portal</span></a>
+  <form class="global-search" action="/employees" method="get" role="search">
+    {{ icon("search") }}
+    <input type="search" name="q" placeholder="Find a colleague" aria-label="Find a colleague" autocomplete="off">
+  </form>
+  <details class="user-menu">
+    <summary>
+      <span class="avatar">{{ actor.display|initials }}</span>
+      <span class="user-name">{{ actor.display }}</span>
+    </summary>
+    <div class="menu">
+      <div class="menu-head">
+        <strong>{{ actor.display }}</strong>
+        {% if profile.title %}<span>{{ profile.title }}</span>{% endif %}
+        {% if profile.department %}<span class="muted">{{ profile.department|name_of }}</span>{% endif %}
+      </div>
+      {% if actor.employee %}<a href="/employees/{{ actor.employee }}">{{ icon("user") }}My profile</a>{% endif %}
+      <a href="/settings/api-tokens">{{ icon("key") }}API tokens</a>
+      <a href="/developers">{{ icon("code") }}Developer API</a>
+      <a href="/logout">{{ icon("logout") }}Sign out</a>
+    </div>
+  </details>
+</header>
+<div class="shell">
+  <nav class="sidebar" aria-label="Main">
+    {% for section in nav %}
+    <div class="nav-section">
+      <p class="nav-title">{{ section.title }}</p>
+      {% for item in section["items"] %}
+      <a class="nav-item{% if item.active %} active{% endif %}" href="{{ item.path }}"{% if item.active %} aria-current="page"{% endif %}>{{ icon(item.icon) }}<span>{{ item.label }}</span></a>
+      {% endfor %}
+    </div>
+    {% endfor %}
+    <div class="nav-foot">
+      <a href="/developers">Developer API</a>
+      <span>IT Service Desk ext. 4000</span>
+    </div>
+  </nav>
+  <div class="content-col">
+    <main class="main" id="main">
+      {% block crumbs %}{% endblock %}
+      {{ flashes() }}
+      {% block content %}{% endblock %}
+    </main>
+    {% include "layouts/footer.html" %}
+  </div>
+</div>
+{% endblock %}

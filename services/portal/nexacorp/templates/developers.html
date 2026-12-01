@@ -1,0 +1,113 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, icon %}
+{% block title %}Developer API{% endblock %}
+{% block crumbs %}{{ crumbs([("Developers", "/developers"), ("XML API reference", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>NexaCorp XML API</h1><p class="subtitle">Integrate HR, reporting and records tools with NexaCorp Portal. Version 4.2.</p></div>
+  <div class="head-actions"><a class="btn btn-primary" href="/settings/api-tokens">{{ icon("key") }}Manage API tokens</a></div>
+</div>
+
+<div class="dev-layout">
+  <nav class="dev-toc card" aria-label="On this page">
+    <p class="nav-title">On this page</p>
+    <a href="#overview">Overview</a>
+    <a href="#authentication">Authentication</a>
+    <a href="#token">Request a token</a>
+    <a href="#employees">Employee search</a>
+    <a href="#field-paths">Integration field paths</a>
+    <a href="#documents">Document search</a>
+    <a href="#headcount">Headcount report</a>
+    <a href="#errors">Errors and limits</a>
+  </nav>
+
+  <div class="dev-body">
+    <section class="card prose" id="overview">
+      <h2>Overview</h2>
+      <p>The API accepts and returns XML. Send every request as <code>POST</code> with <code>Content-Type: application/xml</code> and a UTF-8 body of at most 64 KB. Responses use <code>application/xml; charset=utf-8</code>.</p>
+      <table class="table table-compact">
+        <thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">POST /api/auth/token</td><td>Exchange a username and password for an API token</td></tr>
+          <tr><td class="mono">POST /api/employees/search</td><td>Directory lookups for HR and identity integrations</td></tr>
+          <tr><td class="mono">POST /api/documents/search</td><td>Keyword search of the document registry</td></tr>
+          <tr><td class="mono">POST /api/reports/headcount</td><td>Department headcount by site</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card prose" id="authentication">
+      <h2>Authentication</h2>
+      <p>Send a token in the <code>X-NexaCorp-Token</code> header. Create a long-lived personal token under <a href="/settings/api-tokens">API tokens</a>, or request a short-lived one (8 hours) from <code>/api/auth/token</code>.</p>
+      <p>Scripts running in the portal in your browser can use your session instead, with the session's CSRF token in an <code>X-CSRF-Token</code> header.</p>
+      <pre class="code"><code>{{ samples.curl }}</code></pre>
+    </section>
+
+    <section class="card prose" id="token">
+      <h2>Request a token</h2>
+      <p><code>POST /api/auth/token</code> needs no token. The response carries the token and its expiry.</p>
+      <div class="code-pair">
+        <div><p class="code-title">Request</p><pre class="code"><code>{{ samples.token_request }}</code></pre></div>
+        <div><p class="code-title">Response</p><pre class="code"><code>{{ samples.token_response }}</code></pre></div>
+      </div>
+    </section>
+
+    <section class="card prose" id="employees">
+      <h2>Employee search</h2>
+      <p><code>POST /api/employees/search</code> returns the colleagues of a department. List the fields you need as <code>&lt;field path="…"/&gt;</code> elements; each comes back as a <code>&lt;field&gt;</code> with the same <code>path</code>.</p>
+      <div class="code-pair">
+        <div><p class="code-title">Request</p><pre class="code"><code>{{ samples.employees_request }}</code></pre></div>
+        <div><p class="code-title">Response</p><pre class="code"><code>{{ samples.employees_response }}</code></pre></div>
+      </div>
+    </section>
+
+    <section class="card prose" id="field-paths">
+      <h2>Integration field paths</h2>
+      <p>These paths are supported by the employee search. Department criteria use the unit codes shown on the <a href="/organization">organisation chart</a>, for example <code>OPS</code> or <code>FIN</code>.</p>
+      <table class="table table-compact">
+        <thead><tr><th>Path</th><th>Description</th><th>Example</th></tr></thead>
+        <tbody>
+        {% for path, text, example in field_paths %}
+          <tr><td class="mono">{{ path }}</td><td>{{ text }}</td><td>{{ example }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card prose" id="documents">
+      <h2>Document search</h2>
+      <p><code>POST /api/documents/search</code> searches document keywords. <code>&lt;classification&gt;</code> is <code>public</code> or <code>internal</code>.</p>
+      <div class="code-pair">
+        <div><p class="code-title">Request</p><pre class="code"><code>{{ samples.documents_request }}</code></pre></div>
+        <div><p class="code-title">Response</p><pre class="code"><code>{{ samples.documents_response }}</code></pre></div>
+      </div>
+    </section>
+
+    <section class="card prose" id="headcount">
+      <h2>Headcount report</h2>
+      <p><code>POST /api/reports/headcount</code> returns the current headcount of a department by site.</p>
+      <div class="code-pair">
+        <div><p class="code-title">Request</p><pre class="code"><code>{{ samples.headcount_request }}</code></pre></div>
+        <div><p class="code-title">Response</p><pre class="code"><code>{{ samples.headcount_response }}</code></pre></div>
+      </div>
+    </section>
+
+    <section class="card prose" id="errors">
+      <h2>Errors and limits</h2>
+      <p>Errors use HTTP status codes and an <code>&lt;error&gt;</code> element with a machine-readable <code>code</code>.</p>
+      <pre class="code"><code>{{ samples.error_response }}</code></pre>
+      <table class="table table-compact">
+        <thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>400</td><td class="mono">bad_request</td><td>The XML is malformed or a value isn't allowed</td></tr>
+          <tr><td>401</td><td class="mono">unauthorized</td><td>No valid token or session</td></tr>
+          <tr><td>413</td><td class="mono">too_large</td><td>The body is larger than 64 KB</td></tr>
+          <tr><td>415</td><td class="mono">unsupported_media_type</td><td>The body isn't sent as <code>application/xml</code></td></tr>
+          <tr><td>429</td><td class="mono">rate_limited</td><td>Too many requests; try again later</td></tr>
+        </tbody>
+      </table>
+      <p>Document type declarations are not accepted in request bodies.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

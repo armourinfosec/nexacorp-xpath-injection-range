@@ -1,0 +1,52 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, field_error %}
+{% block title %}New starter{% endblock %}
+{% block crumbs %}{{ crumbs([("People", "/employees"), ("Onboarding", "/onboarding"), ("New starter", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>New starter</h1><p class="subtitle">Request an account and equipment for someone joining your team.</p></div>
+</div>
+<section class="card card-narrow">
+  {% if errors.form %}<div class="alert alert-error">{{ errors.form }}</div>{% endif %}
+  <form method="post" class="form" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="display">Full name</label>
+      <input id="display" name="display" value="{{ form.display }}" maxlength="80">
+      {{ field_error(errors, "display") }}
+    </div>
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" name="username" value="{{ form.username }}" maxlength="40" autocapitalize="none" spellcheck="false" aria-describedby="username-status username-help" data-check-url="/onboarding/username-check">
+      <p class="help" id="username-help">Usually the first initial and surname, for example <span class="mono">j.smith</span>.</p>
+      <p class="username-status" id="username-status" aria-live="polite"></p>
+      {{ field_error(errors, "username") }}
+    </div>
+    <div class="field">
+      <label for="title">Job title</label>
+      <input id="title" name="title" value="{{ form.title }}" maxlength="80">
+      {{ field_error(errors, "title") }}
+    </div>
+    <div class="field">
+      <label for="department">Department</label>
+      <select id="department" name="department">
+        <option value="">Choose a department</option>
+        {% for code, dname in DEPARTMENTS %}
+        <option value="{{ code }}"{% if form.department == code %} selected{% endif %}>{{ dname }}</option>
+        {% endfor %}
+      </select>
+      {{ field_error(errors, "department") }}
+    </div>
+    <div class="field">
+      <label for="start">Start date</label>
+      <input id="start" name="start" type="date" value="{{ form.start }}">
+      {{ field_error(errors, "start") }}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Create request</button>
+      <a class="btn" href="/onboarding">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/onboarding.js') }}" defer></script>{% endblock %}

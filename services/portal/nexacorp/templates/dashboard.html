@@ -1,0 +1,116 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import icon, badge, empty %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Welcome back, {{ (actor.display or "").split(" ")[0] }}</h1>
+    <p class="subtitle">{% if profile.title %}{{ profile.title }}{% endif %}{% if profile.title and profile.department %} · {% endif %}{% if profile.department %}{{ profile.department|name_of }}{% endif %}</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="/employees/saved">{{ icon("bookmark") }}Saved searches</a>
+    <a class="btn btn-primary" href="/documents/search">{{ icon("search") }}Find a document</a>
+  </div>
+</div>
+
+{% if kpis %}
+<section class="kpis" aria-label="Key figures">
+  {% for label, value in kpis %}
+  <div class="kpi"><span class="kpi-label">{{ label }}</span><span class="kpi-value">{{ value|number }}</span></div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<div class="dash-grid">
+  <div class="dash-main">
+    <section class="card" aria-labelledby="saved-title">
+      <div class="card-head">
+        <h2 id="saved-title">Your saved searches</h2>
+        <a class="link-more" href="/employees/saved">Manage</a>
+      </div>
+      {% if widget_error %}
+        <div class="alert alert-info">{{ widget_error }}</div>
+      {% elif not searches %}
+        {{ empty("You haven't saved any searches yet.", "Save a directory search to keep track of a team. Its results show up here.") }}
+      {% else %}
+        <div class="saved-widget">
+        {% for search in searches %}
+          <div class="saved-block">
+            <div class="saved-title">
+              <strong>{{ search.name }}</strong>
+              <span class="muted">{{ search.department|department_name }}{% if search.keyword %} · &ldquo;{{ search.keyword }}&rdquo;{% endif %}</span>
+            </div>
+            {% if search.error %}
+              <p class="saved-error">{{ search.error.message if search.error is mapping else search.error }}</p>
+            {% elif not search.employees %}
+              <p class="muted saved-none">No colleagues match this search.</p>
+            {% else %}
+              <ul class="people-list">
+              {% for person in search.employees[:5] %}
+                <li>
+                  <span class="avatar avatar-sm">{{ person.display|initials }}</span>
+                  <span class="people-main">
+                    {% if person.id %}<a href="/employees/{{ person.id }}">{{ person.display or person.id }}</a>{% else %}{{ person.display }}{% endif %}
+                    <span class="muted">{{ person.title }}{% if person.title and person.department %} · {% endif %}{{ person.department|name_of }}</span>
+                  </span>
+                </li>
+              {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="docs-title">
+      <div class="card-head">
+        <h2 id="docs-title">Recently updated documents</h2>
+        <a class="link-more" href="/documents">Document registry</a>
+      </div>
+      {% if recent is none %}
+        <p class="muted">The document registry is temporarily unavailable.</p>
+      {% elif not recent %}
+        {{ empty("No documents yet.") }}
+      {% else %}
+      <ul class="doc-list">
+        {% for doc in recent %}
+        <li>
+          {{ icon("file") }}
+          <span class="doc-main"><a href="/documents/{{ doc.id }}">{{ doc.title }}</a>
+            <span class="muted">{{ doc.type|humanise }} · v{{ doc.version }} · updated {{ doc.updated|date }}</span></span>
+          {{ badge(doc.classification) }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="dash-side">
+    <section class="card" aria-labelledby="tasks-title">
+      <div class="card-head"><h2 id="tasks-title">Your tasks</h2><span class="muted">{{ tasks|length }} open</span></div>
+      <ul class="task-list">
+        {% for text, due, tone in tasks %}
+        <li><span class="task-check" aria-hidden="true"></span><span>{{ text }}<span class="badge badge-{{ tone }}">{{ due }}</span></span></li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="news-title">
+      <div class="card-head"><h2 id="news-title">Announcements</h2><a class="link-more" href="/announcements">All</a></div>
+      {% if announcements is none %}
+        <p class="muted">Announcements are temporarily unavailable.</p>
+      {% elif not announcements %}
+        <p class="muted">Nothing new this week.</p>
+      {% else %}
+      <ul class="news-list">
+        {% for a in announcements %}
+        <li><span class="news-date">{{ a.date|date }}</span><strong>{{ a.title }}</strong><span class="muted">{{ a.body }}</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

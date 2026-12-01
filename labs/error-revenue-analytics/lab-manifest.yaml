@@ -1,0 +1,99 @@
+# ERR-01 · Revenue analytics: data through verbose errors
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: error-revenue-analytics
+number: 10
+code: ERR-01
+title: 'Revenue analytics: data through verbose errors'
+category: Error-based injection
+category_section: '4.5'
+difficulty: Intermediate
+summary: The analytics page shows technical details when a report fails. Make it fail usefully.
+scenario: The revenue analytics page charts the annual value of active customers in a segment. When the report fails
+  it shows a 'Technical details' panel that the developers forgot to switch off.
+objective: Read the treasury facility reference stored in the CRM document.
+application:
+  product: NexaCorp Portal
+  feature: Revenue analytics
+  route: /analytics/revenue?segment=
+  method: GET
+  operations:
+  - analytics.segment_revenue
+  vulnerable_parameter: segment
+  other_parameters: []
+  accounts:
+  - username: leo.martins
+    role: Reporting Analyst (CRM, analytics, report author)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/error-revenue-analytics/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/finance/treasury/facility/@reference
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Read the query structure from XPath syntax errors
+- Turn a host-language type conversion error into a data channel
+prerequisites:
+- EXT-02
+secrets:
+- name: facility_reference
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: TRF-
+completion:
+  type: value-disclosure
+  ops:
+  - analytics.segment_revenue
+  secret: facility_reference
+  condition: The per-reset treasury facility reference appears in a vulnerable-mode analytics response.
+  evidence: The value appears in the page the portal sent and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/error-revenue-analytics/data/crm.xml from its image and
+    writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/RevenueAnalytics.java#secure
+  summary: Enum + XPathVariableResolver; only annual-value elements converted; generic error message.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/RevenueAnalytics.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/RevenueAnalytics.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/customers/customer[@segment='{segment}' and @status='active']/billing/annual-value  →
+    Double.parseDouble(text)
+  secure_template: /crm/customers/customer[@segment=$segment and @status='active']/billing/annual-value  (segment
+    from an enum, generic errors)
+source_to_sink:
+- Segment selector `segment` (GET /analytics/revenue?segment=Gold)
+- portal → crm `analytics.segment_revenue {segment}`
+- VulnerableRevenueAnalytics concatenates the segment and parses every selected node as a number
+- 'sink: exceptions (XPathExpressionException, NumberFormatException) are returned to the page verbatim'
+root_cause: Concatenation, verbose errors and a host-language conversion whose error message echoes the data.
+remediation:
+- Bind the segment and accept only the four segment names.
+- Type-check selected nodes before conversion.
+- Return generic errors with an incident id; keep details in the server log.
+hints:
+- Try segment=' and open Technical details.
+- The expression returns nodes, and each node's text is parsed as a number.
+- What happens to a node whose text is not a number?
+- A union (`|`) can add any node, including attributes, to the result.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[error-revenue-analytics]
+walkthrough: walkthrough.md

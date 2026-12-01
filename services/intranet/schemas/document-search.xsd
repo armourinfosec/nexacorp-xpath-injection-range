@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Request schema of the documents XML API (POST /api/documents/search). Loaded only from the image. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="documentSearch">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="keywords" minOccurs="0">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:maxLength value="100"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+        <xs:element name="classification">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="public"/>
+              <xs:enumeration value="internal"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

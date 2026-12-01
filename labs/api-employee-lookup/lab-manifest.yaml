@@ -1,0 +1,98 @@
+# API-01 · Employee lookup API: field paths as expressions
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: api-employee-lookup
+number: 16
+code: API-01
+title: 'Employee lookup API: field paths as expressions'
+category: XML API injection
+category_section: '4.8'
+difficulty: Advanced
+summary: The integration API lets clients choose which fields to return, by path.
+scenario: NexaCorp's XML API serves the mobile app and HR integrations. `/api/employees/search` takes search criteria
+  and a list of 'field paths' to return for each employee.
+objective: Read the badge provisioning code of the Chief Executive Officer, Victoria Ashdown (E1001).
+application:
+  product: NexaCorp Portal
+  feature: Employee lookup XML API
+  route: /api/employees/search
+  method: POST
+  operations:
+  - api.employees_search
+  vulnerable_parameter: <field path="..."/>
+  other_parameters:
+  - <criteria>/<department>
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/api-employee-lookup/data/directory.xml
+  document_root: /directory
+  nodes_of_interest:
+  - /directory/employee[@id='E1001']/access/@provisioning-code
+engine:
+  service: people
+  name: libxml2
+  version: 2.14.6
+  binding: lxml
+  binding_version: 6.2.1
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Use an XML API from a proxy or curl
+- Enumerate structure with count(), name() and @* in a non-blind channel
+prerequisites:
+- EXT-01
+secrets:
+- name: provisioning_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: BPC-
+completion:
+  type: value-disclosure
+  ops:
+  - api.employees_search
+  secret: provisioning_code
+  condition: The CEO's per-reset provisioning code appears in a vulnerable-mode API response.
+  evidence: The value appears in the XML the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The people service drops the lab's journal, reloads labs/api-employee-lookup/data/directory.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - directory.xml
+secure_implementation:
+  reference: services/people/directory_service/labs/api_employees.py#secure
+  summary: Allowlisted field paths, bound criteria, XSD validation.
+implementation:
+  vulnerable: services/people/directory_service/labs/api_employees.py#vulnerable
+  secure: services/people/directory_service/labs/api_employees.py#secure
+  region_marker: '# @region vulnerable|secure ... # @endregion'
+xpath:
+  vulnerable_template: /directory/employee[@listed='true' and department/@ref='{department}'] then string({path})
+    per employee
+  secure_template: FIELDS[path] (allowlist of six documented paths) and $dept bound
+source_to_sink:
+- XML request body (POST /api/employees/search) parsed by the hardened parser
+- portal → people `api.employees_search {body}`
+- each <field path> is evaluated as string(path) relative to every employee
+- 'sink: the values are returned in <field> elements'
+root_cause: The API accepts client-supplied expressions as 'paths' and has no field-level authorization.
+remediation:
+- Map documented field names to server-owned expressions.
+- Reject unknown fields with 400.
+- Validate requests against a local XSD; never load schemas from the network.
+hints:
+- The API reference is at /developers. Create a token under Settings → API tokens.
+- A path is evaluated as string(path) for each employee. What does `count(*)` return?
+- '`name(*[n])` names the n-th child; `name(access/@*[n])` names attributes.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[api-employee-lookup]
+walkthrough: walkthrough.md

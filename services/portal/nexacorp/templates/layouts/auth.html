@@ -1,0 +1,28 @@
+{% extends "layouts/base.html" %}
+{% from "macros.html" import mark, icon, flashes with context %}
+{% block body_class %}auth{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <aside class="auth-panel{% block panel_class %}{% endblock %}">
+    <a class="auth-brand" href="/">{{ mark(40, "mark mark-light") }}<span>NexaCorp</span></a>
+    {% block panel %}
+    <div class="auth-panel-copy">
+      <h2>Everything you need for work, in one place.</h2>
+      <p>Find colleagues, documents, customers and projects across London, Manchester and Toronto.</p>
+      <ul class="auth-points">
+        <li>{{ icon("check") }}Single sign-on for NexaCorp Group colleagues</li>
+        <li>{{ icon("check") }}Protected by the NexaCorp Information Security team</li>
+        <li>{{ icon("check") }}Help is on extension 4000, 24 hours a day</li>
+      </ul>
+    </div>
+    {% endblock %}
+    <p class="auth-legal">&copy; 2026 NexaCorp Group plc · <a href="/privacy">Privacy</a> · <a href="/accessibility">Accessibility</a></p>
+  </aside>
+  <main class="auth-main" id="main">
+    <div class="auth-card">
+      {{ flashes() }}
+      {% block card %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

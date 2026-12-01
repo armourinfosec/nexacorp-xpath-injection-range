@@ -1,0 +1,52 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import empty, icon %}
+{% block title %}{{ unit.name or unit.code }}{% endblock %}
+{% block crumbs %}
+<nav class="crumbs" aria-label="Breadcrumb"><ol>
+  <li><a href="/organization">Organisation</a></li>
+  {% for step in unit.breadcrumb or [] %}
+    {% if step.code != unit.code %}<li><a href="/organization?unit={{ step.code|urlencode }}">{{ step.name or step.code }}</a></li>{% endif %}
+  {% endfor %}
+  <li aria-current="page">{{ unit.name or unit.code }}</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ unit.type|humanise or "Business unit" }} · <span class="mono">{{ unit.code }}</span></p>
+    <h1>{{ unit.name or unit.code }}</h1>
+    {% if unit.description %}<p class="subtitle">{{ unit.description }}</p>{% endif %}
+  </div>
+  <div class="head-actions"><a class="btn" href="/organization">{{ icon("sitemap") }}Organisation chart</a></div>
+</div>
+
+<div class="grid grid-4 stat-grid">
+  <div class="kpi"><span class="kpi-label">Head of unit</span><span class="kpi-text">{% if unit.head is mapping and unit.head.id %}<a href="/employees/{{ unit.head.id }}">{{ unit.head|name_of }}</a>{% else %}{{ unit.head|name_of or "Vacant" }}{% endif %}</span></div>
+  <div class="kpi"><span class="kpi-label">Headcount</span><span class="kpi-value">{{ unit.headcount|number }}</span></div>
+  <div class="kpi"><span class="kpi-label">Cost centre</span><span class="kpi-text mono">{{ unit.cost_centre }}</span></div>
+  <div class="kpi"><span class="kpi-label">Site</span><span class="kpi-text">{{ unit.site|name_of }}</span></div>
+</div>
+
+<section class="card">
+  <h2>Sub-units</h2>
+  {% if not unit.children %}
+    <p class="muted">{{ unit.name or "This unit" }} has no sub-units.</p>
+  {% else %}
+  <div class="table-wrap table-flat">
+  <table class="table">
+    <thead><tr><th>Unit</th><th>Type</th><th>Head</th><th>Code</th></tr></thead>
+    <tbody>
+    {% for child in unit.children %}
+      <tr>
+        <td><a href="/organization?unit={{ child.code|urlencode }}">{{ child.name or child.code }}</a></td>
+        <td>{{ child.type|humanise }}</td>
+        <td>{{ child.head|name_of }}</td>
+        <td class="mono">{{ child.code }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

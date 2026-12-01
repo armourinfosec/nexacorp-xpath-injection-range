@@ -1,0 +1,17 @@
+# people service: every package pinned, wheels only (installed with --only-binary=:all:).
+# lxml 6.2.1's manylinux wheel bundles libxml2 2.14.6 (reported at /healthz).
+lxml==6.2.1
+Flask==3.1.3
+Werkzeug==3.1.9
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+itsdangerous==2.2.0
+click==8.5.1
+blinker==1.9.0
+gunicorn==23.0.0
+packaging==26.4
+# in-image test suite (python -m pytest /opt/people/tests)
+pytest==9.0.3
+pluggy==1.7.0
+iniconfig==2.3.1
+Pygments==2.21.0

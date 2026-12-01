@@ -1,0 +1,28 @@
+{% extends error_layout %}
+{% from "macros.html" import icon %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="error-page">
+  <p class="error-code">Error {{ status }}</p>
+  <h1>{{ title }}</h1>
+  <p class="error-message">{{ message }}</p>
+  {% if reference %}<p class="error-ref">Reference <span class="mono">{{ reference }}</span></p>{% endif %}
+  <div class="error-actions">
+    {% if back %}<a class="btn btn-primary" href="{{ back[0] }}">{{ back[1] }}</a>{% endif %}
+    {% if actor and actor.kind == "customer" %}
+      <a class="btn{% if not back %} btn-primary{% endif %}" href="/account">Go to your account</a>
+    {% elif actor %}
+      <a class="btn{% if not back %} btn-primary{% endif %}" href="/dashboard">Go to your dashboard</a>
+    {% elif request.path.startswith("/account") %}
+      <a class="btn btn-primary" href="/account/login">Back to the Customer Portal</a>
+    {% else %}
+      <a class="btn btn-primary" href="/login">Sign in</a>
+    {% endif %}
+  </div>
+  {% if request.path.startswith("/account") or (actor and actor.kind == "customer") %}
+  <p class="muted error-help">Need help? Call customer support on +44 20 7946 0400{% if reference %} and quote the reference above{% endif %}.</p>
+  {% else %}
+  <p class="muted error-help">Need help? Contact the IT Service Desk on extension 4000{% if reference %} and quote the reference above{% endif %}.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "layouts/base.html" %}
+{% from "macros.html" import mark, icon, flashes with context %}
+{% block body_class %}acct{% endblock %}
+{% block title %}NexaCorp Customer Portal{% endblock %}
+{% block body %}
+<header class="acct-top">
+  <div class="acct-bar">
+    <a class="brand" href="/account">{{ mark(30) }}<span class="brand-name">NexaCorp</span><span class="brand-product">Customer Portal</span></a>
+    {% if actor and actor.kind == "customer" %}
+    <div class="acct-who">
+      <span class="acct-company">{{ actor.display }}</span>
+      <span class="muted">Account {{ actor.number }}</span>
+    </div>
+    {% endif %}
+  </div>
+  {% if actor and actor.kind == "customer" %}
+  <nav class="acct-nav" aria-label="Customer Portal">
+    {% set here = request.path %}
+    <a href="/account"{% if here == "/account" %} class="active" aria-current="page"{% endif %}>Overview</a>
+    <a href="/account/support"{% if here.startswith("/account/support") %} class="active" aria-current="page"{% endif %}>Support</a>
+    <a href="/logout" class="acct-signout">{{ icon("logout") }}Sign out</a>
+  </nav>
+  {% endif %}
+</header>
+<main class="acct-main" id="main">
+  {% block crumbs %}{% endblock %}
+  {{ flashes() }}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer acct-footer">
+  <span>&copy; 2026 NexaCorp Group plc</span>
+  <span aria-hidden="true">·</span>
+  <a href="/privacy">Privacy</a>
+  <span aria-hidden="true">·</span>
+  <a href="/accessibility">Accessibility</a>
+  <span aria-hidden="true">·</span>
+  <span>Customer support +44 20 7946 0400</span>
+</footer>
+{% endblock %}

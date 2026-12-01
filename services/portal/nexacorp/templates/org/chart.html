@@ -1,0 +1,39 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, icon %}
+{% block title %}Organisation chart{% endblock %}
+{% block crumbs %}{{ crumbs([("Organisation", "/organization"), ("Organisation chart", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Organisation chart</h1><p class="subtitle">{{ organization.name or "NexaCorp Group plc" }}: divisions, departments and teams.</p></div>
+  <div class="head-actions">
+    <a class="btn" href="/organization/briefings">{{ icon("lock") }}Board briefings</a>
+    <a class="btn" href="/departments">{{ icon("building") }}Department pages</a>
+  </div>
+</div>
+<form class="filters" method="get" action="/organization">
+  <div class="field field-grow">
+    <label for="unit">Go to a business unit</label>
+    <input id="unit" name="unit" placeholder="Unit code, for example OPS" autocapitalize="characters" spellcheck="false">
+  </div>
+  <div class="filter-actions"><button class="btn btn-primary" type="submit">Open</button></div>
+</form>
+{% if not units %}
+  {{ empty("The organisation chart isn't available.") }}
+{% else %}
+<div class="org-tree">
+  <ul class="org-level">
+  {% for unit in units recursive %}
+    <li>
+      <a class="org-node org-{{ unit.type or 'unit' }}" href="/organization?unit={{ unit.code|urlencode }}">
+        <span class="org-type">{{ unit.type|humanise }}</span>
+        <strong>{{ unit.name }}</strong>
+        <span class="org-head">{{ unit.head|name_of }}</span>
+        <span class="org-meta"><span class="mono">{{ unit.code }}</span>{% if unit.headcount is not none and unit.headcount != "" %} · {{ unit.headcount }} people{% endif %}{% if unit.site %} · {{ unit.site|name_of }}{% endif %}</span>
+      </a>
+      {% if unit.children %}<ul class="org-level">{{ loop(unit.children) }}</ul>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

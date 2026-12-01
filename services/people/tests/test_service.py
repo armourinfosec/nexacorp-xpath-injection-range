@@ -1,0 +1,204 @@
+"""HTTP contract, keys, limits, control API, meta fields and static guards."""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+from lxml import etree
+
+from conftest import CONTROL_KEY, JORDAN, LABS_DIR, NINA, SERVICE_KEY, SEEDS
+from directory_service import server
+from directory_service.labs import OPERATIONS
+
+PACKAGE = Path(server.__file__).resolve().parent
+LAB_MODULES = ("auth_signin", "directory_search", "profile_sections", "username_check", "org_chart",
+               "saved_searches", "api_employees")
+
+
+def test_healthz(svc):
+    r = svc.http.get("/healthz")
+    assert r.status_code == 200
+    assert r.get_json() == {"ok": True, "service": "people", "engine": "libxml2",
+                            "engine_version": ".".join(map(str, etree.LIBXML_VERSION)), "binding": "lxml",
+                            "binding_version": etree.__version__, "xpath_version": "1.0"}
+
+
+@pytest.mark.parametrize("path", ["/v1/ops/directory.search", "/v1/data/stats"])
+def test_service_key_required(svc, path):
+    for headers in ({}, {"X-NexaCorp-Service-Key": "wrong"}, {"X-NexaCorp-Control-Key": CONTROL_KEY}):
+        r = svc.http.post(path, json={"params": {}}, headers=headers)
+        assert r.status_code == 401 and r.get_json() == {"ok": False, "error": {"kind": "unauthorized"}}
+
+
+@pytest.mark.parametrize("method,path", [("GET", "status"), ("GET", "info"), ("POST", "baseline/reset"),
+                                         ("POST", "labs/auth-employee-signin/reset"),
+                                         ("POST", "labs/auth-employee-signin/mode")])
+def test_control_key_required(svc, method, path):
+    call = svc.http.get if method == "GET" else svc.http.post
+    for headers in ({}, {"X-NexaCorp-Control-Key": "wrong"}, {"X-NexaCorp-Service-Key": SERVICE_KEY}):
+        r = call(f"/v1/control/{path}", json={"mode": "secure"} if method == "POST" else None, headers=headers)
+        assert r.status_code == 401 and r.get_json()["error"]["kind"] == "unauthorized"
+
+
+def test_empty_configured_keys_fail_closed(make_service):
+    svc = make_service(SERVICE_KEY="", CONTROL_KEY="")
+    assert svc.http.post("/v1/ops/directory.search", json={}, headers={"X-NexaCorp-Service-Key": ""}).status_code == 401
+    assert svc.http.get("/v1/control/status", headers={"X-NexaCorp-Control-Key": ""}).status_code == 401
+
+
+def test_unknown_op_query_and_lab(svc):
+    headers = {"X-NexaCorp-Service-Key": SERVICE_KEY}
+    assert svc.http.post("/v1/ops/nope", json={}, headers=headers).status_code == 404
+    assert svc.http.post("/v1/data/nope", json={}, headers=headers).status_code == 404
+    assert svc.control("POST", "labs/nope/reset", {"seed": {}}).status_code == 404
+    assert svc.control("POST", "labs/nope/mode", {"mode": "secure"}).status_code == 404
+
+
+def test_body_limit(svc):
+    r = svc.http.post("/v1/ops/directory.search", data=b'{"params": {"q": "' + b"a" * 70000 + b'"}}',
+                      content_type="application/json", headers={"X-NexaCorp-Service-Key": SERVICE_KEY})
+    assert r.status_code == 413 and r.get_json()["ok"] is False
+
+
+def test_bad_json_and_param_limits(svc):
+    headers = {"X-NexaCorp-Service-Key": SERVICE_KEY}
+    r = svc.http.post("/v1/ops/directory.search", data=b"not json", content_type="application/json", headers=headers)
+    assert r.status_code == 400
+    long = svc.op("directory.search", JORDAN, q="a" * 513)
+    assert long["error"] == {"kind": "validation", "message": "That value is too long.", "detail": None}
+    assert long["meta"]["op"] == "directory.search"
+    r = svc.http.post("/v1/ops/directory.search", json={"params": {"q": ["x"]}}, headers=headers)
+    assert r.get_json()["error"]["kind"] == "validation"
+
+
+def test_mode_switch(svc):
+    assert svc.op("directory.search", JORDAN, q="Hart")["meta"]["mode"] == "vulnerable"
+    svc.mode("basic-employee-directory", "secure")
+    assert svc.op("directory.search", JORDAN, q="Hart")["meta"]["mode"] == "secure"
+    assert svc.control("POST", "labs/basic-employee-directory/mode", {"mode": "other"}).status_code == 400
+    status = svc.control("GET", "status").get_json()["labs"]
+    assert status["basic-employee-directory"]["mode"] == "secure"
+    assert status["auth-employee-signin"]["mode"] == "vulnerable"
+
+
+def test_info(svc, monkeypatch):
+    monkeypatch.setattr(server, "probe_egress", lambda: False)
+    info = svc.control("GET", "info").get_json()
+    assert info["service"] == "people" and info["engine"] == "libxml2" and info["xpath_version"] == "1.0"
+    assert info["engine_version"] == ".".join(map(str, etree.LIBXML_VERSION))
+    assert info["binding"] == "lxml" and info["binding_version"] == etree.__version__
+    assert info["variable_binding"] is True
+    assert info["parser"] == {"resolve_entities": False, "load_dtd": False, "network": False, "doctype": "rejected",
+                              "max_body_bytes": 65536, "max_document_bytes": 4194304, "extension_functions": "none"}
+    assert info["process"]["egress"] is False
+    assert isinstance(info["process"]["uid"], int) and isinstance(info["process"]["read_only_root"], bool)
+
+
+def test_watchdog_fires_only_for_overdue_operations():
+    import time
+    from directory_service.watchdog import Watchdog
+    fired = []
+    dog = Watchdog(deadline=0.3, on_expire=fired.append, interval=0.05)
+    with dog.track("directory.search"):
+        time.sleep(0.1)
+    time.sleep(0.4)
+    assert fired == []
+    with dog.track("org.unit"):
+        time.sleep(0.6)
+    assert fired == [["org.unit"]]
+
+
+# ------------------------------------------------------------------------------------------ meta
+LEGIT_CALLS = [
+    ("auth.signin", None, {"username": "jordan.reyes", "password": "NexaCorp!2026"}),
+    ("directory.search", JORDAN, {"q": "an"}),
+    ("profile.section", JORDAN, {"employee_id": "E1104", "section": "contact"}),
+    ("onboarding.requests", NINA, {}),
+    ("onboarding.create", NINA, {"display": "Lena Fischer", "username": "l.fischer", "title": "Analyst",
+                                 "department": "SDM", "start": "2027-02-01"}),
+    ("onboarding.username_available", NINA, {"username": "j.smith"}),
+    ("onboarding.activate", None, {"username": "d.kowalczyk",
+                                   "temporary_password": SEEDS["blind-username-availability"]["temporary_password"],
+                                   "new_password": "a-new-long-password"}),
+    ("org.unit", JORDAN, {"code": "SDM"}),
+    ("org.open_briefing", JORDAN, {"codename": SEEDS["xpath1-org-chart-traversal"]["codename"]}),
+    ("searches.list", JORDAN, {}),
+    ("searches.save", JORDAN, {"name": "Engineers", "department": "ENG", "keyword": ""}),
+    ("searches.preview", JORDAN, {"department": "ENG", "keyword": "a"}),
+    ("searches.run_for_owner", JORDAN, {}),
+    ("searches.delete", JORDAN, {"id": "SS-0001"}),
+    ("api.employees_search", JORDAN, {"body": "<employeeSearch><criteria><department>HR</department></criteria>"
+                                              "</employeeSearch>"}),
+]
+
+
+def test_every_op_is_covered():
+    assert sorted(OPERATIONS) == sorted(name for name, _, _ in LEGIT_CALLS)
+
+
+@pytest.mark.parametrize("name,actor,params", LEGIT_CALLS, ids=[c[0] for c in LEGIT_CALLS])
+def test_meta_fields(svc, mode, name, actor, params):
+    svc.prepare(OPERATIONS[name][0], mode)
+    reply = svc.op(name, actor, **params)
+    assert reply["ok"] is True, reply
+    meta = reply["meta"]
+    assert set(meta) == {"op", "mode", "selected", "count", "elapsed_ms", "error_kind", "expression", "event"}
+    assert meta["op"] == name and meta["mode"] == mode and meta["error_kind"] is None
+    assert isinstance(meta["elapsed_ms"], int) and meta["count"] == len(meta["selected"])
+    assert isinstance(meta["expression"], str) and meta["expression"].startswith(("/", "boolean(", "string("))
+    if mode == "secure" and name in ("auth.signin", "directory.search", "profile.section", "org.unit",
+                                     "onboarding.username_available", "searches.run_for_owner",
+                                     "api.employees_search"):
+        assert "$" in meta["expression"]
+
+
+def test_ops_match_the_lab_manifests():
+    manifests = sorted(LABS_DIR.glob("*/lab-manifest.yaml"))
+    if not manifests:
+        pytest.skip("lab manifests are not shipped in the image")
+    declared: dict[str, str] = {}
+    for manifest in manifests:
+        text = manifest.read_text(encoding="utf-8")
+        if not re.search(r"^\s+service: people$", text, re.M):
+            continue
+        block = re.search(r"^  operations:\n((?:  - .+\n)+)", text, re.M)
+        for op in re.findall(r"^  - (\S+)$", block.group(1), re.M):
+            declared[op] = manifest.parent.name
+    assert declared == {op: lab for op, (lab, _) in OPERATIONS.items()}
+
+
+# ------------------------------------------------------------------------------------------ static guards
+def sources() -> dict[str, str]:
+    return {str(p.relative_to(PACKAGE)): p.read_text(encoding="utf-8") for p in PACKAGE.rglob("*.py")}
+
+
+def test_no_xinclude_xslt_or_extensions():
+    for name, text in sources().items():
+        code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+        assert ".xinclude(" not in code and not re.search(r"\bXSLT\w*\s*\(", code), name
+        assert "regexp=True" not in code and "extensions=" not in code, name
+        assert ".xpath(" not in code, name           # every evaluation goes through common.evaluate/compiled
+        assert "FunctionNamespace" not in code, name
+
+
+def test_evaluators_disable_exslt():
+    text = (PACKAGE / "common.py").read_text(encoding="utf-8")
+    calls = re.findall(r"etree\.(XPath(?:Document|Element)?Evaluator|XPath)\(([^)]*)\)", text)
+    assert calls and all("regexp=False" in args for _, args in calls)
+    for name, text in sources().items():
+        if name != "common.py":
+            assert not re.search(r"etree\.XPath\w*\(", text), name
+
+
+@pytest.mark.parametrize("module", LAB_MODULES)
+def test_region_markers(module):
+    lines = (PACKAGE / "labs" / f"{module}.py").read_text(encoding="utf-8").splitlines()
+    markers = [(i, line) for i, line in enumerate(lines) if "@region" in line or "@endregion" in line]
+    assert [line for _, line in markers] == ["# @region vulnerable", "# @endregion", "# @region secure",
+                                             "# @endregion"]
+    (v0, _), (v1, _), (s0, _), (s1, _) = markers
+    vulnerable, secure = "\n".join(lines[v0:v1]), "\n".join(lines[s0:s1])
+    assert 'f"' in vulnerable and "evaluate(" in vulnerable and "Root cause" in vulnerable
+    assert "compiled(" in secure and "$" in secure and "Defence" in secure
+    assert v1 - v0 <= 40 and s1 - s0 <= 45

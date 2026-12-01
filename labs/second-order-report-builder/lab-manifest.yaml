@@ -1,0 +1,100 @@
+# SO-02 · Report builder: second-order injection in scheduled runs
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: second-order-report-builder
+number: 15
+code: SO-02
+title: 'Report builder: second-order injection in scheduled runs'
+category: Second-order injection
+category_section: '4.7'
+difficulty: Advanced
+summary: A report definition is stored safely. The scheduler that runs it is not careful.
+scenario: Report authors define customer reports (region, segment, columns). Runs are queued and executed by a background
+  scheduler a few seconds later. Customers on the credit watch list are always excluded.
+objective: Make a scheduled report run include Orion Freight Brokers Ltd (C-20602), a watch-list customer.
+application:
+  product: NexaCorp Portal
+  feature: Administrative report builder
+  route: /admin/reports/new → /admin/reports/runs/[runId]
+  method: POST, then GET
+  operations:
+  - reports.list
+  - reports.create
+  - reports.get
+  - reports.run
+  - reports.run_view
+  vulnerable_parameter: region (of a report definition)
+  other_parameters:
+  - segment
+  - columns
+  accounts:
+  - username: leo.martins
+    role: Reporting Analyst (CRM, analytics, report author)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/second-order-report-builder/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/customers/customer[@watchlist='true']
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Recognise a second-order sink in a background job
+- Exploit a stored configuration
+prerequisites:
+- SO-01
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - reports.run_view
+  object: C-20602
+  trigger: scheduled-view
+  condition: C-20602 appears in a report run executed by the scheduler in vulnerable mode.
+  evidence: The run records the mode and trigger it executed with; the view request carries no input.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/second-order-report-builder/data/crm.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/ReportBuilder.java#secure
+  summary: Region checked against the reference list at save time; runner binds $region and $segment.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/ReportBuilder.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/ReportBuilder.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/customers/customer[@region='{region}' and @segment='{segment}' and not(@watchlist='true')]
+  secure_template: /crm/customers/customer[@region=$region and @segment=$segment and not(@watchlist='true')]  (+
+    watch list removed in code)
+source_to_sink:
+- Report definition field `region` (POST /admin/reports/new) stored with setTextContent (safe)
+- Run report → queued
+- the scheduler thread concatenates the stored values
+- 'sink: xpath.evaluate(expression, NODESET) → rows stored in the run, shown at /admin/reports/runs/<runId>'
+root_cause: A background job builds queries from stored configuration, at a different time and as a different component.
+remediation:
+- Validate the region against reference data at save time.
+- Bind values in the runner.
+- Apply least-privilege scoping to jobs (remove watch-list customers in code).
+hints:
+- Create a report with a quote in the region code and run it.
+- Watch the run's status and its rows.
+- Watch-list customers carry `watchlist='true'`.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[second-order-report-builder]
+walkthrough: walkthrough.md

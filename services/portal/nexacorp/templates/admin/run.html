@@ -1,0 +1,49 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, badge, empty %}
+{% block meta %}{% if queued %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block title %}Report run {{ run.id }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Admin", "/admin/reports"), ("Report builder", "/admin/reports"), (run.name or run.definition_name or run.definition|name_of or "Report", ("/admin/reports/" ~ run.definition) if run.definition is string else None), ("Run " ~ run.id, None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Report run · <span class="mono">{{ run.id }}</span></p>
+    <h1>{{ run.name or run.definition_name or run.definition|name_of or "Report run" }}</h1>
+    <p class="subtitle">{{ badge(run.status) }} Requested {{ run.queued|date }}{% if run.executed %} · completed {{ run.executed|date }}{% endif %}</p>
+  </div>
+</div>
+{% if queued %}
+<section class="card queued">
+  <span class="spinner" aria-hidden="true"></span>
+  <p>Queued: the report scheduler runs every few seconds.</p>
+  <p class="muted">This page refreshes automatically.</p>
+</section>
+{% elif run.error %}
+<section class="card">
+  <div class="alert alert-error" role="alert">{{ run.error.message if run.error is mapping else run.error }}</div>
+</section>
+{% else %}
+<section class="card">
+  <div class="card-head"><h2>Results</h2><span class="muted">{{ rows|length }} {{ "row" if rows|length == 1 else "rows" }}</span></div>
+  {% if not rows %}
+    {{ empty("No customers match this report.") }}
+  {% else %}
+  <div class="table-wrap table-flat">
+  <table class="table">
+    <thead><tr><th>Customer</th>{% for c in columns %}<th{% if c in ("annual-value", "annual_value") %} class="num"{% endif %}>{{ c|humanise }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in rows %}
+      {% set cells = row.cells if row.cells is mapping else {} %}
+      <tr>
+        <td class="mono">{% if row.customer and can("customers") %}<a href="/customers/{{ row.customer }}">{{ row.customer }}</a>{% else %}{{ row.customer }}{% endif %}</td>
+        {% for c in columns %}
+        <td{% if c in ("annual-value", "annual_value") %} class="num"{% endif %}>{% if c in ("annual-value", "annual_value") %}{{ cells.get(c)|money(cells|currency_of) }}{% else %}{{ cells.get(c, "") }}{% endif %}</td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

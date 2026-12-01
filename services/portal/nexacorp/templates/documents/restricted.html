@@ -1,0 +1,28 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, badge, icon %}
+{% block title %}Restricted document{% endblock %}
+{% block crumbs %}{{ crumbs([("Documents", "/documents"), ("Document registry", "/documents"), (document_id, None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><span class="mono">{{ document_id }}</span>{% if document.type %} · {{ document.type|humanise }}{% endif %}</p>
+    <h1>{{ document.title or "Restricted document" }}</h1>
+    <p class="subtitle">{{ badge("restricted") }}
+      {%- if document.owner %} Owned by {{ document.owner|name_of }}{% endif %}
+      {%- if document.updated %} · last updated {{ document.updated|date }}{% endif %}</p>
+  </div>
+</div>
+<section class="card card-narrow restricted">
+  <div class="restricted-head">{{ icon("lock") }}<p><strong>This document is restricted.</strong> Enter the release code from your invitation.</p></div>
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/documents/{{ document_id }}/release" class="form" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="code">Release code</label>
+      <input id="code" name="code" autocapitalize="characters" spellcheck="false" maxlength="64" required>
+    </div>
+    <button class="btn btn-primary" type="submit">Release document</button>
+  </form>
+  <p class="muted note">Release codes are issued by the document owner's office. Every release is recorded in the audit log.</p>
+</section>
+{% endblock %}

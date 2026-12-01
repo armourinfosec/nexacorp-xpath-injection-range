@@ -1,0 +1,147 @@
+"""Shared fixtures for the end-to-end suite.
+
+The suite drives NexaCorp Portal through the gateway exactly like a learner (forms, links, the XML API) and
+reads lab state from the validator's academy API. It never talks to the data services directly.
+"""
+from __future__ import annotations
+
+import html
+import os
+import re
+import time
+from pathlib import Path
+
+import pytest
+import requests
+import yaml
+
+PORTAL = os.environ.get("PORTAL_URL", "http://gateway:8080").rstrip("/")
+ACADEMY = os.environ.get("ACADEMY_URL", "http://gateway:8090").rstrip("/")
+VALIDATOR = os.environ.get("VALIDATOR_URL", "http://validator:7100").rstrip("/")
+ACADEMY_TOKEN = os.environ.get("ACADEMY_TOKEN", "nexacorp-local-academy-token")
+PASSWORD = os.environ.get("LAB_ACCOUNT_PASSWORD", "NexaCorp!2026")
+LABS_DIR = Path(os.environ.get("LABS_DIR", Path(__file__).resolve().parents[2] / "labs"))
+
+HIDDEN = re.compile(r"<input\b[^>]*>", re.I)
+ATTR = re.compile(r'([a-zA-Z_:-]+)\s*=\s*"([^"]*)"')
+
+
+def manifests() -> dict:
+    out = {}
+    for path in sorted(LABS_DIR.glob("*/lab-manifest.yaml")):
+        m = yaml.safe_load(path.read_text())
+        out[m["id"]] = m
+    return out
+
+
+MANIFESTS = manifests()
+LAB_IDS = sorted(MANIFESTS, key=lambda i: MANIFESTS[i]["number"])
+
+
+def hidden_fields(page: str) -> dict:
+    """Every hidden input of a page (CSRF token and friends)."""
+    fields = {}
+    for tag in HIDDEN.findall(page):
+        attrs = {k.lower(): html.unescape(v) for k, v in ATTR.findall(tag)}
+        if attrs.get("type", "").lower() == "hidden" and attrs.get("name"):
+            fields[attrs["name"]] = attrs.get("value", "")
+    return fields
+
+
+class Portal:
+    """A browser session on NexaCorp Portal."""
+
+    def __init__(self):
+        self.s = requests.Session()
+        self.s.headers["User-Agent"] = "Mozilla/5.0 (X11; Linux x86_64) e2e"
+
+    def get(self, path: str, **kw) -> requests.Response:
+        return self.s.get(PORTAL + path, timeout=30, **kw)
+
+    def form(self, page_path: str, action: str | None, data: dict, **kw) -> requests.Response:
+        """GET the page that holds the form, then POST it with its hidden fields plus `data`."""
+        page = self.get(page_path)
+        fields = hidden_fields(page.text)
+        fields.update(data)
+        return self.s.post(PORTAL + (action or page_path), data=fields, timeout=60, **kw)
+
+    def login(self, username: str, password: str = PASSWORD) -> requests.Response:
+        r = self.form("/login", "/login", {"username": username, "password": password})
+        return r
+
+    def customer_login(self, email: str, password: str = PASSWORD) -> requests.Response:
+        return self.form("/account/login", "/account/login", {"email": email, "password": password})
+
+    def api_token(self, username: str, password: str = PASSWORD) -> str:
+        body = (f"<tokenRequest><username>{username}</username><password>{password}</password></tokenRequest>")
+        r = self.s.post(PORTAL + "/api/auth/token", data=body.encode(),
+                        headers={"Content-Type": "application/xml"}, timeout=30)
+        assert r.status_code == 200, r.text
+        m = re.search(r'token="([^"]+)"', r.text)
+        assert m, r.text
+        return m.group(1)
+
+    def api(self, path: str, body: str, token: str) -> requests.Response:
+        return self.s.post(PORTAL + path, data=body.encode("utf-8"), timeout=30,
+                           headers={"Content-Type": "application/xml", "X-NexaCorp-Token": token})
+
+
+class Validator:
+    def __init__(self):
+        self.h = {"X-Academy-Token": ACADEMY_TOKEN}
+
+    def lab(self, lab: str) -> dict:
+        r = requests.get(f"{VALIDATOR}/v1/labs/{lab}", headers=self.h, timeout=30)
+        r.raise_for_status()
+        return r.json()
+
+    def reset(self, lab: str) -> dict:
+        r = requests.post(f"{VALIDATOR}/v1/labs/{lab}/reset", headers=self.h, json={}, timeout=60)
+        r.raise_for_status()
+        return r.json()
+
+    def mode(self, lab: str, mode: str) -> dict:
+        r = requests.post(f"{VALIDATOR}/v1/labs/{lab}/mode", headers=self.h, json={"mode": mode}, timeout=60)
+        r.raise_for_status()
+        return r.json()
+
+    def prepare(self, lab: str, mode: str) -> None:
+        """Put a lab in `mode`, reset it and wait until its service is seeded."""
+        self.mode(lab, mode)
+        self.reset(lab)
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            state = self.lab(lab)
+            if state.get("seeded") and state.get("mode") == mode and not state.get("solved"):
+                return
+            time.sleep(0.5)
+        raise AssertionError(f"{lab} did not become seeded in {mode} mode: {self.lab(lab)}")
+
+    def wait_solved(self, lab: str, timeout: float = 20) -> dict:
+        deadline = time.time() + timeout
+        state = {}
+        while time.time() < deadline:
+            state = self.lab(lab)
+            if state.get("solved"):
+                return state
+            time.sleep(0.5)
+        return state
+
+
+@pytest.fixture(scope="session")
+def validator() -> Validator:
+    v = Validator()
+    deadline = time.time() + 90
+    while time.time() < deadline:
+        try:
+            if requests.get(f"{VALIDATOR}/healthz", timeout=5).ok and requests.get(f"{PORTAL}/healthz", timeout=5).ok:
+                return v
+        except requests.RequestException:
+            pass
+        time.sleep(1)
+    raise AssertionError("validator or portal not reachable")
+
+
+@pytest.fixture
+def portal() -> Portal:
+    return Portal()

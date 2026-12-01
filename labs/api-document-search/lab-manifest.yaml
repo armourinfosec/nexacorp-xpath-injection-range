@@ -1,0 +1,98 @@
+# API-02 · Document search API: character references past an input filter
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: api-document-search
+number: 17
+code: API-02
+title: 'Document search API: character references past an input filter'
+category: XML API injection
+category_section: '4.8'
+difficulty: Advanced
+summary: The API rejects quotes and boolean keywords in the request body. XML has other ways to write them.
+scenario: The documents XML API searches the registry by keywords and classification. After a penetration test the
+  developers added a request inspection that rejects bodies containing a single quote, `or`, `and` or `|`.
+objective: Make the documents API return the restricted legal hold notice DOC-2026-0203.
+application:
+  product: NexaCorp Portal
+  feature: Document search XML API
+  route: /api/documents/search
+  method: POST
+  operations:
+  - api.documents_search
+  vulnerable_parameter: <keywords>
+  other_parameters:
+  - <classification>
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/api-document-search/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/document[@id='DOC-2026-0203']
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- See why raw-input filtering fails against encoded representations
+- Use XML predefined entities and character references
+- Distinguish this from XXE
+prerequisites:
+- INJ-01
+- API-01
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - api.documents_search
+  object: DOC-2026-0203
+  condition: DOC-2026-0203 is returned by a vulnerable-mode API search.
+  evidence: The intranet service reports the document ids it returned.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/api-document-search/data/registry.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/DocumentApi.php#secure
+  summary: XSD validation, DOMXPath::quote() literal, clearance enforced in code.
+implementation:
+  vulnerable: services/intranet/src/Labs/DocumentApi.php#vulnerable
+  secure: services/intranet/src/Labs/DocumentApi.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/document[@classification='{classification}' and contains(keywords,'{keywords}')]
+  secure_template: XSD-validated request; keywords inserted only as a DOMXPath::quote() literal; restricted documents
+    removed in code
+source_to_sink:
+- 'XML request body (POST /api/documents/search): denylist on the raw bytes'
+- hardened parse (DOCTYPE rejected) decodes entities and character references
+- the decoded keywords are concatenated into the predicate
+- 'sink: $xpath->query($expression) → documents returned as XML'
+root_cause: 'Validating the encoded form while using the decoded value. `&apos;` is a predefined XML entity and
+  `&#111;` a character reference: neither needs a DTD, so this is not XXE.'
+remediation:
+- Validate and encode after decoding, at the sink.
+- Insert values with DOMXPath::quote().
+- Authorize results in code.
+hints:
+- A body with a quote in <keywords> is rejected before it is even parsed.
+- XML lets you write ' as &apos; or &#39;.
+- 'Words can be written with character references too: &#111;r.'
+- No DOCTYPE is needed (and any DOCTYPE is refused).
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[api-document-search]
+walkthrough: walkthrough.md

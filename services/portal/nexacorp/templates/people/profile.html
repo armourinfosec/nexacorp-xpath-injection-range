@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, icon, empty %}
+{% block title %}{{ employee.display or employee_id }}{% endblock %}
+{% block crumbs %}{{ crumbs([("People", "/employees"), ("Directory", "/employees"), (employee.display or employee_id, None)]) }}{% endblock %}
+{% block content %}
+<section class="profile-head card">
+  <span class="avatar avatar-lg">{{ employee.display|initials }}</span>
+  <div class="profile-main">
+    <h1>{{ employee.display or employee_id }}</h1>
+    <p class="subtitle">{{ employee.title }}{% if employee.title and employee.department %} · {% endif %}{% if employee.department_code and employee.department %}<a href="/departments?code={{ employee.department_code|urlencode }}">{{ employee.department|name_of }}</a>{% else %}{{ employee.department|name_of }}{% endif %}</p>
+    <ul class="profile-facts">
+      {% if employee.location or employee.site %}<li>{{ icon("pin") }}{{ employee.location or employee.site }}</li>{% endif %}
+      {% if employee.email %}<li>{{ icon("mail") }}<a href="mailto:{{ employee.email }}">{{ employee.email }}</a></li>{% endif %}
+      {% if employee.phone %}<li>{{ icon("phone") }}{{ employee.phone }}{% if employee.extension %} (ext. {{ employee.extension }}){% endif %}</li>{% endif %}
+      {% if employee.manager and (employee.manager|name_of) %}<li>{{ icon("user") }}Reports to {% if employee.manager is mapping and employee.manager.id %}<a href="/employees/{{ employee.manager.id }}">{{ employee.manager|name_of }}</a>{% else %}{{ employee.manager|name_of }}{% endif %}</li>{% endif %}
+      {% if employee.start %}<li>{{ icon("calendar") }}Joined {{ employee.start|date }}</li>{% endif %}
+    </ul>
+  </div>
+  <span class="profile-id mono">{{ employee.id or employee_id }}</span>
+</section>
+
+<nav class="tabs" aria-label="Profile sections">
+  {% for key, label in tabs %}
+  <a class="tab{% if section == key %} active{% endif %}" href="/employees/{{ employee_id }}?section={{ key }}"{% if section == key %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+<section class="card">
+  {% if section_error %}
+    {{ empty(section_error, "Choose one of the sections above.") }}
+  {% elif not rows %}
+    {{ empty("Nothing recorded in this section yet.") }}
+  {% else %}
+  <dl class="facts">
+    {% for row in rows %}
+    <dt>{{ row.label|humanise }}</dt>
+    <dd>{{ row.value|fact_value(row.label) }}</dd>
+    {% endfor %}
+  </dl>
+  {% endif %}
+</section>
+{% endblock %}

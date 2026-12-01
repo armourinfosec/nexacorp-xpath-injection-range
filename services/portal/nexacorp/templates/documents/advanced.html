@@ -1,0 +1,29 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, icon %}
+{% block title %}Expert search{% endblock %}
+{% block crumbs %}{{ crumbs([("Documents", "/documents"), ("Expert search", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Expert search</h1><p class="subtitle">Records management query for the document registry.</p></div>
+  <div class="head-actions"><a class="btn" href="/documents/search">{{ icon("search") }}Simple search</a></div>
+</div>
+<section class="card help-card">
+  <p>Expert search lets records managers filter the registry. Fields: type, owner, title, keywords, version, status, department, updated. Example: <code>type='policy' and version &gt;= 2</code></p>
+</section>
+<form class="filters" method="get" action="/documents/search/advanced">
+  <div class="field field-grow">
+    <label for="filter">Filter</label>
+    <input id="filter" name="filter" class="mono" value="{{ filter or '' }}" placeholder="type='policy' and version >= 2" spellcheck="false" autocapitalize="none">
+  </div>
+  <div class="filter-actions"><button class="btn btn-primary" type="submit">Run filter</button></div>
+</form>
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+{% if documents is not none and not error %}
+  {% if not documents %}
+    {{ empty("No documents match this filter.") }}
+  {% else %}
+    <p class="result-count">{{ documents|length }} {{ "document" if documents|length == 1 else "documents" }}</p>
+    {% include "documents/_table.html" %}
+  {% endif %}
+{% endif %}
+{% endblock %}

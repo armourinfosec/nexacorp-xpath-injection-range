@@ -1,0 +1,90 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, badge, icon %}
+{% block title %}{{ customer.name }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Customers", "/customers"), ("Accounts", "/customers"), (customer.name, None)]) }}{% endblock %}
+{% block content %}
+{% set billing = customer.billing if customer.billing is mapping else {} %}
+{% set currency = customer|currency_of %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><span class="mono">{{ customer.id }}</span> · {{ customer.industry }}</p>
+    <h1>{{ customer.name }}</h1>
+    <p class="subtitle">{{ badge(customer.segment, customer.segment) }} {{ badge(customer.status) }} {{ customer.region }}{% if customer.address %} · {{ customer.address }}{% endif %}</p>
+  </div>
+</div>
+
+<div class="grid grid-4 stat-grid">
+  <div class="kpi"><span class="kpi-label">Annual value</span><span class="kpi-value">{{ (billing.annual_value or customer.annual_value)|money(currency) }}</span></div>
+  <div class="kpi"><span class="kpi-label">Credit limit</span><span class="kpi-value">{{ billing.credit_limit|money(currency) }}</span></div>
+  <div class="kpi"><span class="kpi-label">Payment terms</span><span class="kpi-text">{{ billing.terms }}</span></div>
+  <div class="kpi"><span class="kpi-label">Customer since</span><span class="kpi-text">{{ customer.since|date }}</span></div>
+</div>
+
+<nav class="tabs" aria-label="Customer sections">
+  {% for key, label in [("overview", "Overview"), ("contacts", "Contacts"), ("invoices", "Invoices")] %}
+  <a class="tab{% if tab == key %} active{% endif %}" href="/customers/{{ customer.id }}?tab={{ key }}">{{ label }}</a>
+  {% endfor %}
+</nav>
+
+{% if tab == "contacts" %}
+<section class="card">
+  {% if not customer.contacts %}{{ empty("No contacts recorded.") }}{% else %}
+  <div class="table-wrap table-flat">
+  <table class="table">
+    <thead><tr><th>Name</th><th>Job title</th><th>E-mail</th><th>Phone</th></tr></thead>
+    <tbody>
+    {% for c in customer.contacts %}
+      <tr><td><strong>{{ c.name }}</strong>{% if c.primary in (true, "true") %} <span class="badge badge-plum">Primary</span>{% endif %}</td><td>{{ c.title }}</td><td><a href="mailto:{{ c.email }}">{{ c.email }}</a></td><td>{{ c.phone }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% elif tab == "invoices" %}
+<section class="card">
+  {% set invoices = customer.invoices or billing.invoices or [] %}
+  {% if not invoices %}{{ empty("No invoices this year.") }}{% else %}
+  <div class="table-wrap table-flat">
+  <table class="table">
+    <thead><tr><th>Invoice</th><th>Issued</th><th class="num">Amount</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for i in invoices %}
+      <tr><td class="mono">{{ i.number }}</td><td>{{ i.issued|date }}</td><td class="num">{{ i.amount|money(currency) }}</td><td>{{ badge(i.status) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% else %}
+{% if customer.credit %}
+<div class="alert alert-info" role="note"><strong>Credit review{% if customer.credit is mapping and customer.credit.case %} {{ customer.credit.case }}{% endif %}:</strong> {{ customer.credit.text or customer.credit.note if customer.credit is mapping else customer.credit }}</div>
+{% endif %}
+<div class="split">
+  <section class="card">
+    <h2>Account</h2>
+    <dl class="facts">
+      <dt>Account manager</dt><dd>{% if customer.account_manager is mapping and customer.account_manager.id %}<a href="/employees/{{ customer.account_manager.id }}">{{ customer.account_manager|name_of }}</a>{% else %}{{ customer.account_manager|name_of }}{% endif %}</dd>
+      <dt>Industry</dt><dd>{{ customer.industry }}</dd>
+      <dt>Region</dt><dd>{{ customer.region|region_name }}</dd>
+      <dt>Website</dt><dd>{{ customer.website }}</dd>
+      <dt>Billing currency</dt><dd>{{ currency }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Primary contact</h2>
+    {% set contacts = customer.contacts if customer.contacts is sequence and customer.contacts is not string else [] %}
+    {% set primary = (contacts|select("mapping")|selectattr("primary", "in", [true, "true"])|first) or (contacts|first) %}
+    {% if primary %}
+    <dl class="facts">
+      <dt>Name</dt><dd>{{ primary.name }}</dd>
+      <dt>Job title</dt><dd>{{ primary.title }}</dd>
+      <dt>E-mail</dt><dd><a href="mailto:{{ primary.email }}">{{ primary.email }}</a></dd>
+      <dt>Phone</dt><dd>{{ primary.phone }}</dd>
+    </dl>
+    {% else %}<p class="muted">No contacts recorded.</p>{% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

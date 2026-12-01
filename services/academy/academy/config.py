@@ -1,0 +1,79 @@
+"""Runtime configuration of the academy (environment variables only)."""
+from __future__ import annotations
+
+import os
+import secrets
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+_PKG_DIR = Path(__file__).resolve().parent
+_APP_DIR = _PKG_DIR.parent.parent.parent  # services/academy/academy -> app/
+
+
+def _first_existing(*candidates: Path) -> Path:
+    for candidate in candidates:
+        if candidate.is_dir():
+            return candidate
+    return candidates[0]
+
+
+@dataclass
+class Settings:
+    secret_key: str
+    database_path: Path
+    labs_dir: Path
+    docs_dir: Path
+    sources_dir: Path
+    validator_url: str
+    academy_token: str
+    public_portal_url: str
+    account_password: str
+    validator_timeout: float = 6.0
+    reset_timeout: float = 90.0
+
+
+def _persistent_key(database_path: Path) -> str:
+    """Without ACADEMY_SECRET_KEY, every gunicorn worker must still sign sessions with the same key: keep one
+    random key next to the progress database (created once, atomically)."""
+    path = database_path.parent / ".academy-secret-key"
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        for _ in range(40):           # another worker may be writing it right now
+            key = path.read_text(encoding="ascii").strip()
+            if key:
+                return key
+            time.sleep(0.05)
+        return secrets.token_hex(32)
+    except OSError:
+        return secrets.token_hex(32)
+    key = secrets.token_hex(32)
+    with os.fdopen(fd, "w", encoding="ascii") as handle:
+        handle.write(key)
+    return key
+
+
+def load_settings(**overrides) -> Settings:
+    env = os.environ
+    database_path = Path(overrides.get("database_path") or env.get("DATABASE_PATH", "/data/academy.db"))
+    settings = Settings(
+        secret_key=overrides.get("secret_key") or env.get("ACADEMY_SECRET_KEY") or _persistent_key(database_path),
+        database_path=database_path,
+        labs_dir=Path(env["LABS_DIR"]) if env.get("LABS_DIR") else _first_existing(
+            Path("/opt/nexacorp/labs"), _APP_DIR / "labs"),
+        docs_dir=Path(env["DOCS_DIR"]) if env.get("DOCS_DIR") else _first_existing(
+            Path("/opt/nexacorp/docs"), _APP_DIR / "docs"),
+        # Lab sources for the code view; the manifests' paths are relative to app/.
+        sources_dir=Path(env["SOURCES_DIR"]) if env.get("SOURCES_DIR") else _first_existing(
+            Path("/opt/nexacorp/sources"), _APP_DIR),
+        validator_url=env.get("VALIDATOR_URL", "http://validator:7100").rstrip("/"),
+        academy_token=env.get("ACADEMY_TOKEN", ""),
+        public_portal_url=env.get("PUBLIC_PORTAL_URL", "http://127.0.0.1:8780").rstrip("/"),
+        account_password=env.get("LAB_ACCOUNT_PASSWORD", "NexaCorp!2026"),
+        validator_timeout=float(env.get("VALIDATOR_TIMEOUT", "6")),
+    )
+    for key, value in overrides.items():
+        setattr(settings, key, value)
+    return settings

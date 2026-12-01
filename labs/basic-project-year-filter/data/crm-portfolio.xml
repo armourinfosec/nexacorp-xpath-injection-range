@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<crm tenant="NexaCorp Group plc" exported="2026-11-30T02:00:00Z" schema="7.1">
+  <portfolio>
+    <project id="PRJ-2025-001" fiscal-year="2025" status="closed" classification="internal">
+      <name>Service Desk Modernisation</name>
+      <description>Service Desk Modernisation for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1056">Maria Costa</manager>
+      <budget currency="GBP">420000</budget>
+      <spent currency="GBP">419549</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-003" fiscal-year="2025" status="closed" classification="internal">
+      <name>SD-WAN Rollout</name>
+      <description>SD-WAN Rollout for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1025">Grace Okafor</manager>
+      <customer ref="C-20418">Halvorsen Maritime AS</customer>
+      <budget currency="GBP">635000</budget>
+      <spent currency="GBP">648829</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-004" fiscal-year="2025" status="closed" classification="internal">
+      <name>Self-Service Analytics</name>
+      <description>Self-Service Analytics for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1069">Olivia Lucas</manager>
+      <customer ref="C-20555">Marlowe Trading Co</customer>
+      <budget currency="GBP">425000</budget>
+      <spent currency="GBP">406972</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-007" fiscal-year="2025" status="closed" classification="internal">
+      <name>Field Engineer App</name>
+      <description>Field Engineer App for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1031">Kate Rossi</manager>
+      <budget currency="GBP">370000</budget>
+      <spent currency="GBP">315132</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-009" fiscal-year="2025" status="closed" classification="internal">
+      <name>Managed SOC Launch</name>
+      <description>Managed SOC Launch for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1073">Yara Miller</manager>
+      <budget currency="GBP">565000</budget>
+      <spent currency="GBP">532379</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-010" fiscal-year="2025" status="closed" classification="internal">
+      <name>Customer Health Scoring</name>
+      <description>Customer Health Scoring for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1085">David Castillo</manager>
+      <customer ref="C-20563">Riverside Retail plc</customer>
+      <budget currency="GBP">510000</budget>
+      <spent currency="GBP">467104</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-012" fiscal-year="2025" status="closed" classification="internal">
+      <name>Incident Postmortem Tooling</name>
+      <description>Incident Postmortem Tooling for NexaCorp Group plc.</description>
+      <sponsor ref="E1006">Rafael Ortega</sponsor>
+      <manager ref="E1063">Ryan Marsh</manager>
+      <budget currency="GBP">70000</budget>
+      <spent currency="GBP">59828</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-014" fiscal-year="2025" status="closed" classification="internal">
+      <name>Graduate Programme 2027</name>
+      <description>Graduate Programme 2027 for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1063">Ryan Marsh</manager>
+      <customer ref="C-20552">Hartwell Logistics Ltd</customer>
+      <budget currency="GBP">40000</budget>
+      <spent currency="GBP">34768</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-015" fiscal-year="2025" status="closed" classification="internal">
+      <name>Customer Onboarding Automation</name>
+      <description>Customer Onboarding Automation for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1046">Cormac Parry</manager>
+      <customer ref="C-20514">Thornbury Foods Ltd</customer>
+      <budget currency="GBP">875000</budget>
+      <spent currency="GBP">764410</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-016" fiscal-year="2025" status="closed" classification="internal">
+      <name>Sustainability Reporting</name>
+      <description>Sustainability Reporting for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1038">Bianca Gordon</manager>
+      <customer ref="C-20544">Northfield Engineering Ltd</customer>
+      <budget currency="GBP">215000</budget>
+      <spent currency="GBP">221955</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-018" fiscal-year="2025" status="closed" classification="internal">
+      <name>Major Incident Drills</name>
+      <description>Major Incident Drills for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1061">Leon Aldridge</manager>
+      <budget currency="GBP">245000</budget>
+      <spent currency="GBP">254124</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-019" fiscal-year="2025" status="closed" classification="restricted">
+      <name>Project Ember</name>
+      <description>Confidential review of a potential divestment.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1002">Marcus Oyelaran</manager>
+      <budget currency="GBP">1650000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-020" fiscal-year="2025" status="closed" classification="internal">
+      <name>Warehouse Wi-Fi Programme</name>
+      <description>Warehouse Wi-Fi Programme for NexaCorp Group plc.</description>
+      <sponsor ref="E1006">Rafael Ortega</sponsor>
+      <manager ref="E1031">Kate Rossi</manager>
+      <budget currency="GBP">605000</budget>
+      <spent currency="GBP">546272</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2026-001" fiscal-year="2026" status="active" classification="internal">
+      <name>NOC Tooling Refresh</name>
+      <description>NOC Tooling Refresh for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1028">Yusuf Maddox</manager>
+      <budget currency="GBP">125000</budget>
+      <spent currency="GBP">27688</spent>
+      <progress>71</progress>
+    </project>
+    <project id="PRJ-2026-004" fiscal-year="2026" status="active" classification="internal">
+      <name>Customer Portal 3.0</name>
+      <description>Customer Portal 3.0 for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1091">Camila Amari</manager>
+      <budget currency="GBP">190000</budget>
+      <spent currency="GBP">70829</spent>
+      <progress>66</progress>
+    </project>
+    <project id="PRJ-2026-005" fiscal-year="2026" status="active" classification="internal">
+      <name>ISO 27001 Recertification</name>
+      <description>ISO 27001 Recertification for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1054">Will Hughes</manager>
+      <customer ref="C-20519">Redwood Health Group</customer>
+      <budget currency="GBP">110000</budget>
+      <spent currency="GBP">54401</spent>
+      <progress>39</progress>
+    </project>
+    <project id="PRJ-2026-007" fiscal-year="2026" status="active" classification="internal">
+      <name>Finance Systems Upgrade</name>
+      <description>Finance Systems Upgrade for NexaCorp Group plc.</description>
+      <sponsor ref="E1006">Rafael Ortega</sponsor>
+      <manager ref="E1073">Yara Miller</manager>
+      <budget currency="GBP">410000</budget>
+      <spent currency="GBP">155760</spent>
+      <progress>33</progress>
+    </project>
+    <project id="PRJ-2026-009" fiscal-year="2026" status="planned" classification="internal">
+      <name>Zero Trust Access</name>
+      <description>Zero Trust Access for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1127">Paolo Fleming</manager>
+      <budget currency="GBP">245000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-011" fiscal-year="2026" status="planned" classification="internal">
+      <name>Contact Centre Telephony</name>
+      <description>Contact Centre Telephony for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1123">Yusuf Quinn</manager>
+      <customer ref="C-20444">Kingsmere Media Group</customer>
+      <budget currency="GBP">590000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-013" fiscal-year="2026" status="planned" classification="internal">
+      <name>Billing Automation</name>
+      <description>Billing Automation for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1073">Yara Miller</manager>
+      <customer ref="C-20555">Marlowe Trading Co</customer>
+      <budget currency="GBP">205000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-014" fiscal-year="2026" status="planned" classification="internal">
+      <name>Supplier Risk Review</name>
+      <description>Supplier Risk Review for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1019">Nora Shah</manager>
+      <customer ref="C-20562">Beacon Borough Council</customer>
+      <budget currency="GBP">595000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-017" fiscal-year="2026" status="active" classification="internal">
+      <name>Endpoint Fleet Refresh</name>
+      <description>Endpoint Fleet Refresh for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1038">Bianca Gordon</manager>
+      <customer ref="C-20538">Juniper Media Group</customer>
+      <budget currency="GBP">340000</budget>
+      <spent currency="GBP">203838</spent>
+      <progress>79</progress>
+    </project>
+    <project id="PRJ-2026-019" fiscal-year="2026" status="active" classification="internal">
+      <name>Knowledge Base Revamp</name>
+      <description>Knowledge Base Revamp for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1115">Emily Lucas</manager>
+      <budget currency="GBP">695000</budget>
+      <spent currency="GBP">148052</spent>
+      <progress>17</progress>
+    </project>
+    <project id="PRJ-2026-021" fiscal-year="2026" status="planned" classification="internal">
+      <name>Contract Lifecycle Management</name>
+      <description>Contract Lifecycle Management for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1069">Olivia Lucas</manager>
+      <budget currency="GBP">370000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-022" fiscal-year="2026" status="active" classification="internal">
+      <name>Toronto Office Fit-out</name>
+      <description>Toronto Office Fit-out for NexaCorp Group plc.</description>
+      <sponsor ref="E1006">Rafael Ortega</sponsor>
+      <manager ref="E1023">Sophie Lambert</manager>
+      <customer ref="C-20507">Pemberton Media Group</customer>
+      <budget currency="GBP">110000</budget>
+      <spent currency="GBP">52773</spent>
+      <progress>67</progress>
+    </project>
+    <project id="PRJ-2026-024" fiscal-year="2026" status="active" classification="internal">
+      <name>API Gateway Consolidation</name>
+      <description>API Gateway Consolidation for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1092">Dev Gill</manager>
+      <budget currency="GBP">360000</budget>
+      <spent currency="GBP">103264</spent>
+      <progress>69</progress>
+    </project>
+    <project id="PRJ-2026-026" fiscal-year="2026" status="planned" classification="internal">
+      <name>Payroll Outsourcing Review</name>
+      <description>Payroll Outsourcing Review for NexaCorp Group plc.</description>
+      <sponsor ref="E1006">Rafael Ortega</sponsor>
+      <manager ref="E1106">Javier Taylor</manager>
+      <customer ref="C-20555">Marlowe Trading Co</customer>
+      <budget currency="GBP">830000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-028" fiscal-year="2026" status="active" classification="internal">
+      <name>Disaster Recovery Test</name>
+      <description>Disaster Recovery Test for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1056">Maria Costa</manager>
+      <customer ref="C-20495">Brightmoor Energy Ltd</customer>
+      <budget currency="GBP">195000</budget>
+      <spent currency="GBP">42028</spent>
+      <progress>53</progress>
+    </project>
+    <project id="PRJ-2026-030" fiscal-year="2026" status="planned" classification="internal">
+      <name>Asset Register Cleanse</name>
+      <description>Asset Register Cleanse for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1092">Dev Gill</manager>
+      <budget currency="GBP">310000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-031" fiscal-year="2026" status="active" classification="restricted">
+      <name>Project Halcyon</name>
+      <description>Confidential acquisition and integration programme.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1198">Lucas Moreau</manager>
+      <budget currency="GBP">1700000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>35</progress>
+    </project>
+    <project id="PRJ-2026-032" fiscal-year="2026" status="active" classification="internal">
+      <name>Records Digitisation</name>
+      <description>Records Digitisation for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1091">Camila Amari</manager>
+      <customer ref="C-20602">Orion Freight Brokers Ltd</customer>
+      <budget currency="GBP">760000</budget>
+      <spent currency="GBP">229806</spent>
+      <progress>77</progress>
+    </project>
+    <project id="PRJ-2026-035" fiscal-year="2026" status="active" classification="internal">
+      <name>Partner Portal</name>
+      <description>Partner Portal for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1088">Tomas Brennan</manager>
+      <customer ref="C-20539">Valemont Foods Ltd</customer>
+      <budget currency="GBP">430000</budget>
+      <spent currency="GBP">87697</spent>
+      <progress>65</progress>
+    </project>
+    <project id="PRJ-2026-036" fiscal-year="2026" status="active" classification="internal">
+      <name>Cloud Cost Optimisation</name>
+      <description>Cloud Cost Optimisation for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1023">Sophie Lambert</manager>
+      <customer ref="C-20552">Hartwell Logistics Ltd</customer>
+      <budget currency="GBP">225000</budget>
+      <spent currency="GBP">76144</spent>
+      <progress>45</progress>
+    </project>
+    <project id="PRJ-2026-039" fiscal-year="2026" status="planned" classification="internal">
+      <name>Learning Platform</name>
+      <description>Learning Platform for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1077">Nina Patel</manager>
+      <budget currency="GBP">590000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-041" fiscal-year="2026" status="active" classification="internal">
+      <name>Quarterly Business Reviews</name>
+      <description>Quarterly Business Reviews for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1116">Delia Ellis</manager>
+      <budget currency="GBP">535000</budget>
+      <spent currency="GBP">162807</spent>
+      <progress>24</progress>
+    </project>
+    <project id="PRJ-2026-044" fiscal-year="2026" status="active" classification="internal">
+      <name>Service Catalogue Redesign</name>
+      <description>Service Catalogue Redesign for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1116">Delia Ellis</manager>
+      <budget currency="GBP">315000</budget>
+      <spent currency="GBP">196583</spent>
+      <progress>72</progress>
+    </project>
+    <project id="PRJ-2027-001" fiscal-year="2027" status="planned" classification="internal">
+      <name>Data Centre Exit</name>
+      <description>Data Centre Exit for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1034">Maya Obi</manager>
+      <budget currency="GBP">155000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-003" fiscal-year="2027" status="planned" classification="internal">
+      <name>HRIS Migration</name>
+      <description>HRIS Migration for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1046">Cormac Parry</manager>
+      <budget currency="GBP">320000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-004" fiscal-year="2027" status="planned" classification="restricted">
+      <name>Project Northstar</name>
+      <description>Confidential programme for a second acquisition.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1002">Marcus Oyelaran</manager>
+      <budget currency="GBP">2250000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-006" fiscal-year="2027" status="planned" classification="internal">
+      <name>Backup Platform Renewal</name>
+      <description>Backup Platform Renewal for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1038">Bianca Gordon</manager>
+      <budget currency="GBP">605000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-009" fiscal-year="2027" status="planned" classification="internal">
+      <name>Green Office Programme</name>
+      <description>Green Office Programme for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1022">Kwame Asante</manager>
+      <budget currency="GBP">330000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-010" fiscal-year="2027" status="planned" classification="internal">
+      <name>Capacity Forecasting</name>
+      <description>Capacity Forecasting for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1123">Yusuf Quinn</manager>
+      <customer ref="C-20572">Caldera Health Group</customer>
+      <budget currency="GBP">820000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-011" fiscal-year="2027" status="planned" classification="internal">
+      <name>Manchester Engineering Hub</name>
+      <description>Manchester Engineering Hub for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1123">Yusuf Quinn</manager>
+      <customer ref="C-20563">Riverside Retail plc</customer>
+      <budget currency="GBP">695000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-014" fiscal-year="2027" status="planned" classification="internal">
+      <name>Brand Refresh</name>
+      <description>Brand Refresh for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1127">Paolo Fleming</manager>
+      <budget currency="GBP">725000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-017" fiscal-year="2027" status="planned" classification="internal">
+      <name>Mobile Device Management</name>
+      <description>Mobile Device Management for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1101">Tobias Novak</manager>
+      <budget currency="GBP">510000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-019" fiscal-year="2027" status="planned" classification="internal">
+      <name>Network Monitoring Upgrade</name>
+      <description>Network Monitoring Upgrade for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1095">Ana Das</manager>
+      <budget currency="GBP">185000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-021" fiscal-year="2027" status="planned" classification="internal">
+      <name>Procurement Portal</name>
+      <description>Procurement Portal for NexaCorp Group plc.</description>
+      <sponsor ref="E1006">Rafael Ortega</sponsor>
+      <manager ref="E1073">Yara Miller</manager>
+      <budget currency="GBP">275000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-024" fiscal-year="2027" status="planned" classification="internal">
+      <name>Identity Governance</name>
+      <description>Identity Governance for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1019">Nora Shah</manager>
+      <customer ref="C-20508">Calloway Engineering Ltd</customer>
+      <budget currency="GBP">355000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+  </portfolio>
+</crm>

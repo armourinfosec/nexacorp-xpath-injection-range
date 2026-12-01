@@ -1,0 +1,538 @@
+# Remediation
+
+Every lab ships a **secure implementation** next to the vulnerable one, in the same image. The dashboard's *Run
+against the patched build* switches the lab to it, so you can replay your request and watch it fail while the
+feature keeps working. The two implementations accept the same legitimate input and return the same legitimate
+output; the regression tests check that parity.
+
+No secure implementation relies on input filtering as its main defence. The main defence is always one of:
+variable binding (lxml, JAXP), a constant server-controlled expression (PHP), an allowlisted mapping from request
+fields to fixed expressions, or authorization enforced in code after selection. Type and format validation is a
+second layer, never the first.
+
+## General rules
+
+### 1. Bind values as XPath variables where the engine supports it
+
+The expression is a constant written by the developer; user input arrives as the value of a `$variable` and can
+never become syntax. lxml and JAXP both support this.
+
+**Python (lxml):**
+
+```python
+from lxml import etree
+
+ACCOUNT = etree.XPath("/identity/accounts/account[username=$u and @status='active']", regexp=False)
+
+nodes = ACCOUNT(doc, u=username)      # compiled once; the value is passed as a keyword argument
+```
+
+`doc.xpath("…[username=$u]", u=username)` works too. Compiling with `etree.XPath` once, at import time, makes it
+obvious that the expression contains no input.
+
+**Java (JAXP):**
+
+```java
+XPath xp = XPathFactory.newDefaultInstance().newXPath();
+Map<String, Object> vars = Map.of("email", email);
+xp.setXPathVariableResolver(name -> vars.get(name.getLocalPart()));
+
+NodeList nodes = (NodeList) xp.evaluate(
+        "/crm/portal-accounts/account[email=$email and @status='active']", doc, XPathConstants.NODESET);
+```
+
+Bind numbers as numbers (`Double`), not as strings, so comparisons behave numerically. `XPath` objects are not
+thread-safe: create one per call.
+
+.NET's `System.Xml.XPath` can bind variables too, through a custom `XsltContext`; the principle is the same.
+
+### 2. In PHP, keep input out of the expression, or quote it with `DOMXPath::quote()`
+
+`DOMXPath` has no variable binding. Two safe patterns:
+
+```php
+// a) Constant expression, comparison in PHP
+foreach ($xpath->query("/intranet/departments/department[@published='true']") as $department) {
+    if ($department->getAttribute('code') === $code) {
+        return $department;
+    }
+}
+
+// b) A literal built by the engine's own API (PHP 8.4+)
+$expression = '/registry/document[contains(concat(title," ",keywords),' . DOMXPath::quote($q) . ')]';
+```
+
+`DOMXPath::quote()` returns `'value'`, `"value"`, or a `concat()` of both kinds of literal when the value holds
+both quote characters. On older PHP versions, use an equivalent helper with its own tests (this range ships one,
+`xpath_literal()`, as a fallback). Never call `registerPhpFunctions()`, and never pass input to
+`registerNamespace()`.
+
+### 3. Keep the structure of the expression on the server
+
+Values can be bound; **syntax cannot**. A location step, an axis, a field path, an operator or a whole predicate
+taken from a request can never be made safe by escaping. Map the user's choice to a server-owned expression:
+
+```python
+SECTIONS = {
+    "contact":    etree.XPath("/directory/employee[@id=$id]/contact/*"),
+    "employment": etree.XPath("/directory/employee[@id=$id]/employment/*"),
+    "skills":     etree.XPath("/directory/employee[@id=$id]/skills/*"),
+}
+query = SECTIONS.get(section)          # anything else has no expression at all
+```
+
+### 4. Offer an allowlisted query model instead of a query language
+
+If users really need flexible filters, parse a small grammar (fields, operators, literals, `and`/`or`,
+parentheses), check every field against an allowlist, and assemble the XPath from fixed fragments with quoted or
+bound values. Never accept XPath fragments, however they are filtered.
+
+### 5. Enforce authorization in code
+
+A condition inside the query (`@listed='true'`, `@classification!='restricted'`) is not access control: it sits in
+the same expression as the input, so the input can override it. Select, then check each result in code against
+the caller's rights. Authorization of the *results* does not stop a blind leak, though (BLIND-01): the query must
+also be safe.
+
+### 6. Validate type and format as a second layer
+
+Parse numbers as numbers (with a range), accept enumerations only from their fixed list, check codes and usernames
+against a pattern, and validate XML requests against a local XSD after parsing. This narrows what reaches the
+query but is never the reason it is safe.
+
+### 7. Return generic errors
+
+Show users a generic message with an incident id and keep the exception and the expression in the server log.
+Make an evaluation error indistinguishable from "no match" wherever the answer itself is sensitive (sign-in,
+recovery, lookups).
+
+### 8. Treat stored data as untrusted at every sink
+
+Data that was stored safely is still user input when a dashboard, report or scheduled job reads it back. Use the
+same bound query builder for previews, runners and jobs, and validate stored criteria against reference data when
+they are saved.
+
+### 9. Keep credentials and secrets out of queries and queried documents
+
+Look an account up by a bound identifier and check the password in code with a constant-time comparison. Store
+passwords with a slow, salted key-derivation function, and temporary passwords and recovery codes only as hashes
+with an expiry. Keep confidential branches out of documents that public features query.
+
+### 10. Why denylists and filters fail
+
+* **XPath has no escape sequence.** Doubling a quote (`''`) or adding a backslash does not escape it; it produces
+  a syntax error or a different expression.
+* **Many contexts need no quote.** Numeric values, path steps and whole predicates are injectable without one.
+* **The language has many spellings.** Axes (`following::`, `preceding::`) reach other records without `/`;
+  `concat()` builds any string; `translate()` changes case. XP-02's denylist forbids `/` and `|` and is still
+  bypassed.
+* **Layers decode.** URL encoding, and in XML requests predefined entities and character references, are removed
+  *after* a raw-input filter has looked. API-02's filter checks the bytes, the XPath receives the decoded text.
+* **Lowercasing or length limits change nothing structural.** EXT-02 lowercases its input and is still
+  injectable.
+
+### 11. Harden the XML parser too
+
+XPath injection and XXE are different flaws, and the fix for one does not fix the other. See
+[xml-parser-security.md](xml-parser-security.md).
+
+## Lab by lab
+
+`{…}` marks a value inserted by the vulnerable code. The source of both implementations is shown on each lab's
+page in the dashboard.
+
+### AUTH-01 · Employee sign-in (lxml)
+
+**Vulnerable:**
+
+```text
+/identity/accounts/account[username='{username}' and password-hash='{sha256(password)}' and @status='active']
+```
+
+The first account selected gets the session.
+
+**Secure:**
+
+```python
+ACCOUNT_BY_USERNAME = etree.XPath("/identity/accounts/account[username=$u and @status='active']", regexp=False)
+
+nodes = ACCOUNT_BY_USERNAME(doc, u=username)
+if len(nodes) != 1:
+    return None
+stored = nodes[0].findtext("password-hash")
+if not stored or not hmac.compare_digest(stored.encode(), legacy_hash(password).encode()):
+    return None
+```
+
+**Remediation:** bind the username as `$u`; verify the password in code with a constant-time comparison; give the
+same message for unknown users and wrong passwords; migrate the legacy unsalted SHA-256 to a slow, salted KDF.
+
+### AUTH-02 · Customer portal sign-in (JAXP)
+
+**Vulnerable:**
+
+```text
+count(/crm/portal-accounts/account[email='{email}' and password-hash='{sha256(password)}' and @status='active']) = 1
+```
+
+then the same expression selects the account. The only check on the e-mail is that it contains `@`.
+
+**Secure:**
+
+```text
+/crm/portal-accounts/account[email=$email and @status='active']
+```
+
+with `$email` supplied by an `XPathVariableResolver`. Exactly one account must match, and the password is compared
+in Java in constant time (`MessageDigest.isEqual`).
+
+**Remediation:** bind the e-mail; compare the password in code. A result-count check limits the *shape* of the
+result, not who chooses it, so it is not a defence against injection.
+
+### INJ-01 · Employee directory (lxml)
+
+**Vulnerable:**
+
+```text
+/directory/employee[@listed='true' and contains(name/display,'{q}')]
+```
+
+**Secure:**
+
+```python
+LISTED_BY_NAME = etree.XPath("/directory/employee[@listed='true' and contains(name/display, $q)]", regexp=False)
+
+found = LISTED_BY_NAME(doc, q=q[:100])
+employees = [emp for emp in found if emp.get("listed") == "true"]   # visibility enforced again in code
+```
+
+**Remediation:** bind `q`; enforce visibility in code after selection, not only inside the query string; cap the
+input length.
+
+### INJ-02 · Department lookup (DOMXPath)
+
+**Vulnerable:**
+
+```text
+/intranet/departments/department[@code='{code}' and @published='true']      → first node only
+```
+
+**Secure:** a constant expression, with the code compared in PHP:
+
+```php
+if (preg_match('/^[A-Z]{2,10}$/', $code) !== 1) {       // second layer only
+    return null;
+}
+foreach ($xpath->query("/intranet/departments/department[@published='true']") as $department) {
+    if ($department->getAttribute('code') === $code) {
+        return $department;
+    }
+}
+```
+
+**Remediation:** DOMXPath cannot bind variables, so keep user input out of the expression entirely; otherwise
+insert it only through `DOMXPath::quote()`. Showing only the first match does not limit what an injected predicate
+selects.
+
+### INJ-03 · Project portfolio year filter (JAXP)
+
+**Vulnerable:**
+
+```text
+/crm/portfolio/project[@classification='internal' and @status='{status}' and @fiscal-year={year}]
+```
+
+`status` comes from a fixed list; `year` is placed **unquoted**.
+
+**Secure:**
+
+```text
+/crm/portfolio/project[@classification='internal' and @status=$status and @fiscal-year=$year]
+```
+
+The year is parsed with `Integer.parseInt` and must be between 2018 and 2030; it is bound as a number. Restricted
+projects are removed in code unless the viewer is an executive.
+
+**Remediation:** parse and range-check numeric input, bind values of every type, and enforce classification in
+code. Escaping quotes would not have helped: there were none.
+
+### EXT-01 · Employee profile tabs (lxml)
+
+**Vulnerable:**
+
+```text
+/directory/employee[@id='{employee_id}']/{section}/*
+```
+
+The route only accepts employee ids of the form `E` followed by four digits, but `section` becomes a location-path
+step.
+
+**Secure:** each tab maps to a fixed, compiled expression with the id bound:
+
+```python
+SECTIONS = {
+    "contact":    etree.XPath("/directory/employee[@id=$id]/contact/*"),
+    "employment": etree.XPath("/directory/employee[@id=$id]/employment/*"),
+    "skills":     etree.XPath("/directory/employee[@id=$id]/skills/*"),
+}
+```
+
+An unknown section returns *not found*. Compensation, HR records and access data have no expression at all, so no
+viewer can reach them through this page.
+
+**Remediation:** map user choices to server-owned expressions; never splice path syntax; bind the employee id.
+
+### EXT-02 · Customer search (JAXP)
+
+**Vulnerable:**
+
+```text
+/crm/customers/customer[contains(translate(name,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'{lower(q)}')]
+```
+
+A generic renderer then shows the type, name and a summary of **any** node returned.
+
+**Secure:**
+
+```text
+/crm/customers/customer[contains(translate(name,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'), $q)]
+```
+
+`$q` is bound, and the renderer accepts only `customer` elements and renders allowlisted fields.
+
+**Remediation:** bind values; check the type of every result before rendering it; render from an allowlist.
+
+### BLIND-01 · Document search (DOMXPath)
+
+**Vulnerable:**
+
+```text
+/registry/document[contains(concat(title,' ',keywords),'{q}')]
+```
+
+The results are then filtered by the viewer's clearance in PHP, and errors are shown as an empty result.
+
+**Secure:**
+
+```php
+$expression = "/registry/document[contains(concat(title,' ',keywords)," . DOMXPath::quote($q) . ")]";
+```
+
+The structure is fixed, the value enters only as a literal made by the engine's own API, and the clearance check
+stays in code.
+
+**Remediation:** quote or bind values; never let input supply syntax. Filtering the results was correct but not
+enough: the predicate could still test any node in the document, and whether results appeared leaked it.
+
+### BLIND-02 · Username availability (lxml)
+
+**Vulnerable:**
+
+```text
+boolean(/directory/accounts/account[username='{username}'] | /directory/onboarding/request[username='{username}'])
+```
+
+The answer is JSON `{"available": …}`; an XPath error reads as "taken".
+
+**Secure:**
+
+```python
+USERNAME_TAKEN = etree.XPath(
+    "boolean(/directory/accounts/account[username=$u] | /directory/onboarding/request[username=$u])",
+    regexp=False)
+USERNAME_FORMAT = re.compile(r"[a-z][a-z0-9.\-]{2,30}")       # second layer, checked first
+```
+
+**Remediation:** bind the username. Store temporary credentials only as hashes with an expiry, never in clear
+text in a document other features query.
+
+### ERR-01 · Revenue analytics (JAXP)
+
+**Vulnerable:**
+
+```text
+/crm/customers/customer[@segment='{segment}' and @status='active']/billing/annual-value
+```
+
+Every selected node is converted with `Double.parseDouble()`, and exceptions (with the expression) are shown in a
+*Technical details* panel.
+
+**Secure:**
+
+```text
+/crm/customers/customer[@segment=$segment and @status='active']/billing/annual-value
+```
+
+* `segment` must be one of `Standard`, `Silver`, `Gold` or `Strategic`, and is bound as `$segment`;
+* only `annual-value` elements are converted;
+* failures return *Report unavailable (incident NCX-…)*, with the details in the service log only.
+
+**Remediation:** bind values; type-check results before converting them; return generic errors with an incident
+id; keep diagnostics server-side.
+
+### ERR-02 · Password recovery (JAXP)
+
+**Vulnerable:**
+
+```text
+/crm/portal-accounts/account[number='{number}' and contact-email='{email}']
+```
+
+The normal answer is always the same message, but an evaluation error becomes an HTTP 500.
+
+**Secure:**
+
+```text
+/crm/portal-accounts/account[number=$number and contact-email=$email]
+```
+
+Both values are bound. An evaluation error is logged and answered with the **same** message as a match or a miss.
+
+**Remediation:** bind values; treat errors exactly like "no match"; store recovery codes only as hashes with an
+expiry.
+
+### XP-01 · Organisation chart (lxml)
+
+**Vulnerable:**
+
+```text
+/organization//unit[@code='{unit}']
+```
+
+The page shows the unit or *not found*; errors look like *not found*.
+
+**Secure:**
+
+```python
+UNIT_BY_CODE = etree.XPath("/organization//unit[@code=$code]", regexp=False)
+UNIT_CODE = re.compile(r"[A-Z]{2,10}")                         # second layer, checked first
+```
+
+**Remediation:** bind the code. Keep confidential branches out of documents that public features query: separate
+the data, so that even a future flaw cannot reach it.
+
+### XP-02 · Document expert search (DOMXPath)
+
+**Vulnerable:**
+
+```text
+/registry/document[@classification!='restricted'][{filter}]
+```
+
+The filter is rejected only if it contains `/`, `|`, `document(` or `doc(`.
+
+**Secure:** the filter is **parsed** by a small grammar and the XPath is assembled from fixed fragments:
+
+```text
+expr := term (("and" | "or") term)*
+term := "(" expr ")" | "not" "(" expr ")"
+      | ("contains" | "starts-with") "(" field "," string ")"
+      | field ("=" | "!=" | "<" | "<=" | ">" | ">=") (string | number)
+field := type | owner | title | keywords | version | status | department | updated
+```
+
+Every string is inserted as a `DOMXPath::quote()` literal, nesting depth is limited, and anything else is refused.
+The restricted classification is applied outside the user's part of the expression.
+
+**Remediation:** never accept query-language fragments; offer a parsed, allowlisted query model. A denylist cannot
+describe a language this expressive: axes reach other records without `/`.
+
+### SO-01 · Saved searches (lxml)
+
+**Vulnerable** (the dashboard widget's runner, not the save form):
+
+```text
+/directory/employee[@listed='true' and department/@ref='{department}' and contains(name/display,'{keyword}')]
+```
+
+Saving is safe in both builds: the search is stored with `etree.SubElement(…).text`, the department must be one of
+the 14 unit codes, and the form's preview already uses bound variables.
+
+**Secure:**
+
+```python
+SEARCH = etree.XPath("/directory/employee[@listed='true' and department/@ref=$dept"
+                     " and contains(name/display, $k)]", regexp=False)
+
+found = SEARCH(doc, dept=department, k=keyword)
+employees = [emp for emp in found if emp.get("listed") == "true"]
+```
+
+**Remediation:** treat stored data as untrusted at every sink; share one safe, bound query builder between the
+preview and the runner.
+
+### SO-02 · Report builder (JAXP)
+
+**Vulnerable** (the scheduler thread that executes queued runs):
+
+```text
+/crm/customers/customer[@region='{region}' and @segment='{segment}' and not(@watchlist='true')]
+```
+
+The report definition was stored safely (`createElement`, `setTextContent`); the scheduler concatenates it later.
+
+**Secure:**
+
+* when the report is saved, the region must be one of the reference codes `UKI`, `EMEA`, `NA` or `APAC`;
+* the runner binds both values:
+  `/crm/customers/customer[@region=$region and @segment=$segment and not(@watchlist='true')]`;
+* watch-list customers are removed in code as well.
+
+**Remediation:** validate stored configuration against reference data at save time; bind values in every job;
+give background jobs least-privilege scoping in code.
+
+### API-01 · Employee lookup API (lxml)
+
+**Vulnerable:**
+
+```text
+/directory/employee[@listed='true' and department/@ref='{department}']
+```
+
+then, for every employee and every requested field, `string({path})`, with the path taken from
+`<field path="…"/>`.
+
+**Secure:**
+
+```python
+EMPLOYEES_IN = etree.XPath("/directory/employee[@listed='true' and department/@ref=$dept]", regexp=False)
+FIELDS = {
+    "name/display":  etree.XPath("string(name/display)"),
+    "title":         etree.XPath("string(title)"),
+    "department":    etree.XPath("string(department)"),
+    "contact/email": etree.XPath("string(contact/email)"),
+    "contact/phone": etree.XPath("string(contact/phone)"),
+    "location":      etree.XPath("string(location)"),
+}
+```
+
+A field name is a key into the allowlist and is never evaluated; an unknown field gets a 400 XML error. The request
+is validated against a local XSD first, and the department is bound as `$dept`.
+
+**Remediation:** never evaluate client-supplied expressions; map documented field names to server-owned
+expressions; validate requests against a local schema that is never loaded from the network.
+
+### API-02 · Document search API (DOMXPath)
+
+**Vulnerable:**
+
+```text
+/registry/document[@classification='{classification}' and contains(keywords,'{keywords}')]
+```
+
+Before parsing, a "request inspection" rejects raw bodies containing `'`, the words `or` or `and`, or `|`. The
+parser then decodes predefined entities and character references, and the decoded keywords are concatenated.
+
+**Secure:**
+
+```php
+$expression = '/registry/document[@classification=' . DOMXPath::quote($classification)
+    . ' and contains(keywords,' . DOMXPath::quote($keywords) . ')]';
+```
+
+The decoded request is first validated against a local XSD (`schemas/document-search.xsd`, read from the image),
+and documents above the caller's clearance are removed in code. The secure build does not depend on the denylist.
+
+**Remediation:** validate and encode **after** decoding, at the sink; insert values only as quoted literals;
+authorize results in code. This is XPath injection, not XXE: see
+[xml-parser-security.md](xml-parser-security.md#xpath-injection-is-not-xxe).

@@ -1,0 +1,25 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty %}
+{% block title %}Roles{% endblock %}
+{% block crumbs %}{{ crumbs([("Admin", "/admin/users"), ("Roles", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Roles</h1><p class="subtitle">What each role allows across NexaCorp Portal.</p></div>
+  <div class="head-actions"><a class="btn" href="/admin/users">Users</a></div>
+</div>
+{% if not roles %}
+  {{ empty("No roles defined.") }}
+{% else %}
+<div class="card-grid">
+  {% for r in roles %}
+  <section class="card">
+    <div class="card-head"><h2>{{ r.name or (r.id|role_name) }}</h2>{% if r.members is not none and r.members != "" %}<span class="muted">{{ r.members }} members</span>{% endif %}</div>
+    <p class="mono muted">{{ r.id }}</p>
+    <ul class="perm-list">
+      {% for p in r.permissions or [] %}<li class="mono">{{ p }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

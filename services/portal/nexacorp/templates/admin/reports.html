@@ -1,0 +1,58 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, badge, icon %}
+{% block title %}Report builder{% endblock %}
+{% block crumbs %}{{ crumbs([("Admin", "/admin/reports"), ("Report builder", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Report builder</h1><p class="subtitle">Customer reports you own. Runs are processed by the report scheduler.</p></div>
+  <div class="head-actions"><a class="btn btn-primary" href="/admin/reports/new">{{ icon("plus") }}New report</a></div>
+</div>
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<section class="card">
+  <h2>Report definitions</h2>
+  {% if not definitions %}
+    {{ empty("You don't have any reports yet.", "Create one to get started.") }}
+  {% else %}
+  <div class="table-wrap table-flat">
+  <table class="table">
+    <thead><tr><th>Report</th><th>Region</th><th>Segment</th><th>Columns</th><th>Created</th></tr></thead>
+    <tbody>
+    {% for d in definitions %}
+      <tr>
+        <td><a href="/admin/reports/{{ d.id }}">{{ d.name or d.id }}</a><span class="cell-sub mono">{{ d.id }}</span></td>
+        <td>{{ d.region }}</td>
+        <td>{{ d.segment }}</td>
+        <td>{{ (d.columns or [])|length }}</td>
+        <td>{{ d.created|date }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+<section class="card">
+  <h2>Recent runs</h2>
+  {% if not runs %}
+    <p class="muted">No runs yet.</p>
+  {% else %}
+  <div class="table-wrap table-flat">
+  <table class="table">
+    <thead><tr><th>Run</th><th>Report</th><th>Status</th><th>Queued</th><th>Completed</th></tr></thead>
+    <tbody>
+    {% for r in runs %}
+      <tr>
+        <td><a class="mono" href="/admin/reports/runs/{{ r.id }}">{{ r.id }}</a></td>
+        {% set report_name = r.name or r.definition_name or names.get(r.definition|string) or (r.definition|name_of) %}
+        <td>{% if r.definition is string and r.definition in names %}<a href="/admin/reports/{{ r.definition }}">{{ report_name }}</a><span class="cell-sub mono">{{ r.definition }}</span>{% else %}{{ report_name }}{% endif %}</td>
+        <td>{{ badge(r.status) }}</td>
+        <td>{{ r.queued|date }}</td>
+        <td>{% if r.executed %}{{ r.executed|date }}{% else %}<span class="muted">Not yet</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

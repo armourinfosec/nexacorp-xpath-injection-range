@@ -1,0 +1,105 @@
+# XP-02 · Document expert search: axes past a denylist
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: xpath1-expert-search-axes
+number: 13
+code: XP-02
+title: 'Document expert search: axes past a denylist'
+category: XPath 1.0 techniques
+category_section: '4.6'
+difficulty: Advanced
+summary: Expert search accepts a filter expression. A denylist blocks slashes and pipes. Axes do not need either.
+scenario: Records managers use the registry's expert search to write filters such as `type='policy' and version
+  >= 2`. To stop people reading other records, the developer blocks `/`, `|`, `document(` and `doc(`.
+objective: Unlock the legal-hold archive LH-2026-03 at /documents/archives/LH-2026-03 with its passphrase, extracted
+  through the expert search.
+application:
+  product: NexaCorp Portal
+  feature: Document expert search
+  route: /documents/search/advanced?filter=
+  method: GET
+  operations:
+  - documents.expert_search
+  - archives.unlock
+  vulnerable_parameter: filter
+  other_parameters: []
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/xpath1-expert-search-axes/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/archives/archive[@id='LH-2026-03']/@passphrase
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- 'Use the following:: and preceding:: axes'
+- Nest predicates to test values without a path separator
+- See why denylists fail against a full expression language
+prerequisites:
+- BLIND-01
+- XP-01
+secrets:
+- name: passphrase
+  alphabet: abcdefghijkmnpqrstuvwxyz23456789
+  length: 8
+  prefix: ''
+completion:
+  type: blind-use
+  event: archive.unlocked
+  object: LH-2026-03
+  oracle_ops:
+  - documents.expert_search
+  require_error: false
+  condition: Archive LH-2026-03 is unlocked with the per-reset passphrase, after vulnerable-mode expert searches.
+  evidence: The unlock form allows 10 attempts per 5 minutes.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/xpath1-expert-search-axes/data/registry.xml from
+    its image and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/ExpertSearch.php#secure
+  summary: Parsed, allowlisted query model; values as DOMXPath::quote() literals.
+implementation:
+  vulnerable: services/intranet/src/Labs/ExpertSearch.php#vulnerable
+  secure: services/intranet/src/Labs/ExpertSearch.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/document[@classification!='restricted'][{filter}]  (filter rejected if it contains
+    / | document( doc()
+  secure_template: filter parsed by a small grammar (field op literal, and/or, parentheses) into fixed fragments
+    with DOMXPath::quote() literals
+source_to_sink:
+- Expert filter `filter` (GET /documents/search/advanced?filter=)
+- portal → intranet `documents.expert_search {filter, clearance}`
+- denylist check, then the filter is placed as a predicate
+- 'sink: $xpath->query($expression) → matching documents listed'
+root_cause: 'Accepting a user-written predicate guarded by a denylist that misunderstands XPath: axes reach other
+  records without `/`.'
+remediation:
+- Never accept query-language fragments.
+- Parse a small allowlisted query language and build the XPath from fixed fragments.
+hints:
+- '`type=''policy''` lists policies. Add `and ''a''=''b''` and watch the list empty.'
+- Without `/`, an axis such as `following::` still moves to other nodes.
+- Archives come after the documents in the registry.
+- 'A node-set is true when it is not empty: `following::archive[@id=''LH-2026-03'' and starts-with(@passphrase,''k'')]`.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[xpath1-expert-search-axes]
+walkthrough: walkthrough.md

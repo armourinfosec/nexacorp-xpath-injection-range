@@ -1,0 +1,31 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, icon %}
+{% block title %}Departments{% endblock %}
+{% block crumbs %}{{ crumbs([("Organisation", "/organization"), ("Departments", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Departments</h1><p class="subtitle">Team pages, missions and contacts.</p></div>
+</div>
+<form class="filters" method="get" action="/departments">
+  <div class="field field-grow">
+    <label for="code">Look up a department by code</label>
+    <input id="code" name="code" placeholder="For example FIN" autocapitalize="characters" spellcheck="false">
+  </div>
+  <div class="filter-actions"><button class="btn btn-primary" type="submit">Look up</button></div>
+</form>
+{% if not departments %}
+  {{ empty("No department pages are published yet.") }}
+{% else %}
+<div class="card-grid">
+  {% for d in departments %}
+  <a class="card card-link dept-card" href="/departments?code={{ d.code|urlencode }}">
+    <span class="dept-code mono">{{ d.code }}</span>
+    <strong>{{ d.name }}</strong>
+    {% if d.mission %}<span class="muted">{{ d.mission }}</span>{% endif %}
+    {% set people = (d.member_count if d.member_count is not none else d.members)|count_of %}
+    <span class="dept-meta">{{ icon("user") }}{{ d.head|name_of }}{% if d.location %} · {{ d.location }}{% endif %}{% if people %} · {{ people }} {{ "person" if people == "1" else "people" }}{% endif %}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, icon %}
+{% block title %}API tokens{% endblock %}
+{% block crumbs %}{{ crumbs([("Developers", "/developers"), ("API tokens", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>API tokens</h1><p class="subtitle">Personal tokens let your scripts call the <a href="/developers">XML API</a> as you. Treat them like passwords.</p></div>
+</div>
+{% if created %}
+<section class="card token-created" aria-live="polite">
+  <h2>{{ icon("check") }} Token created: {{ created.name }}</h2>
+  <p>Copy it now. For your security it won't be shown again.</p>
+  <pre class="code token-value"><code>{{ created.token }}</code></pre>
+  <p class="muted">Expires {{ created.expires|timestamp }}.</p>
+</section>
+{% endif %}
+<div class="split">
+  <section class="card">
+    <h2>Create a token</h2>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="post" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="name">Token name</label>
+        <input id="name" name="name" value="{{ name }}" maxlength="60" placeholder="For example: HR sync script">
+        <p class="help">Personal tokens expire after 90 days.</p>
+      </div>
+      <button class="btn btn-primary" type="submit" name="action" value="create">{{ icon("key") }}Create token</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Your tokens</h2>
+    {% if not tokens %}
+      {{ empty("You don't have any active tokens.") }}
+    {% else %}
+    <div class="table-wrap table-flat">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Token</th><th>Created</th><th>Last used</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+      {% for t in tokens %}
+        <tr>
+          <td><strong>{{ t["name"] }}</strong><span class="cell-sub">{{ "Personal" if t["source"] == "personal" else "API sign-in" }} · expires {{ t["expires"]|timestamp }}</span></td>
+          <td class="mono">{{ t["prefix"] }}…</td>
+          <td class="nowrap">{{ t["created"]|timestamp }}</td>
+          <td class="nowrap">{{ t["last_used"]|timestamp if t["last_used"] else "Never" }}</td>
+          <td class="cell-actions">
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="id" value="{{ t['id'] }}">
+              <button class="btn btn-small btn-quiet" type="submit" name="action" value="revoke">Revoke</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

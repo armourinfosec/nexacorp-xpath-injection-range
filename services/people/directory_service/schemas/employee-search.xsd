@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Request schema of POST /api/employees/search. Local file only: no imports, includes or redefines. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified">
+
+  <xs:element name="employeeSearch">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="criteria">
+          <xs:complexType>
+            <xs:all>
+              <xs:element name="department" type="departmentCode"/>
+            </xs:all>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="fields" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="field" minOccurs="1" maxOccurs="20">
+                <xs:complexType>
+                  <xs:attribute name="path" type="fieldName" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:simpleType name="departmentCode">
+    <xs:restriction base="xs:token">
+      <xs:pattern value="[A-Z]{2,10}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="fieldName">
+    <xs:restriction base="xs:token">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="64"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+</xs:schema>

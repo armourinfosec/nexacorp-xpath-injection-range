@@ -1,0 +1,1038 @@
+#!/usr/bin/env python3
+"""Generate every XML dataset of the NexaCorp XPath Injection Range.
+
+Deterministic: the same RNG seed always produces byte-identical files (a test regenerates them and
+compares). Every name, address, phone number and company is invented. E-mail domains use
+`.example`, UK numbers use Ofcom's drama ranges (020 7946 0xxx, 0161 496 0xxx) and Toronto numbers
+NANP's fictional 416-555-01xx range.
+
+Per-reset values (passwords of the target accounts, release and recovery codes, references...)
+are NEVER written here: the generator leaves an empty placeholder and the data service fills it
+in memory when the validator resets the lab. Reading these files never solves a lab.
+
+    python3 tools/generate_data.py            # write all files
+    python3 tools/generate_data.py --check    # exit 1 if any file on disk differs
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import random
+import sys
+import unicodedata
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+SEED = 20261201
+ROOT = Path(__file__).resolve().parents[1]
+
+# --------------------------------------------------------------------------------------------- sites
+SITES = {
+    "LDN-CW": ("London, Canary Wharf", "GB"),
+    "MAN": ("Manchester, Spinningfields", "GB"),
+    "TOR": ("Toronto, King Street West", "CA"),
+}
+
+# code, name, type, parent, head, cost centre, site, description
+UNITS = [
+    ("EXEC", "Executive Office", "division", None, "E1001", "CC-100", "LDN-CW",
+     "Group leadership, strategy and board relations."),
+    ("FIN", "Finance", "department", "EXEC", "E1003", "CC-200", "LDN-CW",
+     "Financial planning, accounting, treasury and procurement."),
+    ("BI", "Business Intelligence", "team", "FIN", "E1021", "CC-210", "LDN-CW",
+     "Group reporting, dashboards and analytics."),
+    ("OPS", "Operations", "department", "EXEC", "E1020", "CC-300", "MAN",
+     "Managed service operations for NexaCorp customers."),
+    ("SDM", "Service Delivery", "team", "OPS", "E1077", "CC-310", "MAN",
+     "Service delivery management and customer service reviews."),
+    ("NOC", "Network Operations Centre", "team", "OPS", "E1022", "CC-320", "MAN",
+     "24x7 monitoring and incident response."),
+    ("TECH", "Technology", "department", "EXEC", "E1004", "CC-400", "MAN",
+     "Platforms, engineering and information security."),
+    ("ENG", "Engineering", "team", "TECH", "E1023", "CC-410", "MAN",
+     "Internal platforms and customer integrations."),
+    ("SEC", "Information Security", "team", "TECH", "E1024", "CC-420", "LDN-CW",
+     "Security operations, risk and compliance."),
+    ("HR", "People", "department", "EXEC", "E1042", "CC-500", "LDN-CW",
+     "Recruitment, onboarding, reward and employee relations."),
+    ("SALES", "Sales and Accounts", "department", "EXEC", "E1006", "CC-600", "TOR",
+     "New business and account management."),
+    ("CS", "Customer Success", "team", "SALES", "E1025", "CC-610", "TOR",
+     "Onboarding and adoption for managed service customers."),
+    ("LEGAL", "Legal and Compliance", "department", "EXEC", "E1005", "CC-700", "LDN-CW",
+     "Contracts, regulatory compliance and records management."),
+    ("MKT", "Marketing", "department", "EXEC", "E1007", "CC-800", "LDN-CW",
+     "Brand, campaigns and communications."),
+]
+UNIT = {u[0]: u for u in UNITS}
+
+# Fixed people: id, first, last, title, department, site, manager, grade, start
+FIXED = [
+    ("E1001", "Victoria", "Ashdown", "Chief Executive Officer", "EXEC", "LDN-CW", None, "X1", "2014-01-06"),
+    ("E1002", "Marcus", "Oyelaran", "Chief Operating Officer", "EXEC", "LDN-CW", "E1001", "X1", "2015-04-13"),
+    ("E1003", "Priya", "Natarajan", "Chief Financial Officer", "FIN", "LDN-CW", "E1001", "X1", "2019-02-04"),
+    ("E1004", "Daniel", "Whitcombe", "Chief Technology Officer", "TECH", "MAN", "E1001", "X1", "2016-09-05"),
+    ("E1005", "Helena", "Sorensen", "General Counsel", "LEGAL", "LDN-CW", "E1001", "X2", "2018-06-11"),
+    ("E1006", "Rafael", "Ortega", "Chief Commercial Officer", "SALES", "TOR", "E1001", "X1", "2017-03-20"),
+    ("E1007", "Imogen", "Clarke", "Director of Marketing", "MKT", "LDN-CW", "E1006", "D2", "2020-01-13"),
+    ("E1020", "Gareth", "Lloyd", "Head of Operations", "OPS", "MAN", "E1002", "D2", "2016-05-16"),
+    ("E1021", "Aisling", "Murphy", "Head of Business Intelligence", "BI", "LDN-CW", "E1003", "D1", "2019-10-07"),
+    ("E1022", "Kwame", "Asante", "NOC Manager", "NOC", "MAN", "E1020", "M2", "2017-08-14"),
+    ("E1023", "Sophie", "Lambert", "Engineering Manager", "ENG", "MAN", "E1004", "M2", "2018-02-26"),
+    ("E1024", "Ravi", "Menon", "Head of Information Security", "SEC", "LDN-CW", "E1004", "D1", "2019-06-03"),
+    ("E1025", "Grace", "Okafor", "Customer Success Manager", "CS", "TOR", "E1006", "M2", "2021-04-19"),
+    ("E1042", "Amelia", "Hart", "Director of People Operations", "HR", "LDN-CW", "E1002", "D2", "2016-03-14"),
+    ("E1077", "Nina", "Patel", "Service Delivery Manager", "SDM", "MAN", "E1020", "M1", "2018-11-05"),
+    ("E1088", "Tomas", "Brennan", "Senior Account Manager", "SALES", "LDN-CW", "E1006", "M1", "2017-07-24"),
+    ("E1104", "Jordan", "Reyes", "Operations Analyst", "OPS", "MAN", "E1077", "A2", "2022-09-12"),
+    ("E1120", "Leo", "Martins", "Reporting Analyst", "BI", "LDN-CW", "E1021", "A2", "2021-01-18"),
+]
+
+# Corporate Development contractors: not listed in the directory (INJ-01 target E1199).
+CONTRACTORS = [
+    ("E1194", "Oskar", "Brandt", "Integration Consultant"),
+    ("E1195", "Mei", "Takahashi", "Due Diligence Analyst"),
+    ("E1196", "Felix", "Hartmann", "Financial Modelling Contractor"),
+    ("E1197", "Zara", "Haddad", "Contract Legal Counsel"),
+    ("E1198", "Lucas", "Moreau", "Programme Manager"),
+    ("E1199", "Tomasz", "Wierzbicki", "Integration Lead"),
+]
+
+# Leavers retained under legal hold: not listed (SO-01 target E0871).
+LEAVERS = [
+    ("E0863", "Bethany", "Cole", "Payroll Specialist", "FIN"),
+    ("E0864", "Arjun", "Pillai", "Network Engineer", "NOC"),
+    ("E0865", "Chloe", "Dubois", "Marketing Executive", "MKT"),
+    ("E0866", "Owen", "Price", "Account Executive", "SALES"),
+    ("E0867", "Hannah", "Weiss", "Recruitment Partner", "HR"),
+    ("E0868", "Samuel", "Adeyemi", "Platform Engineer", "ENG"),
+    ("E0869", "Lena", "Novak", "Compliance Analyst", "LEGAL"),
+    ("E0870", "Diego", "Ramirez", "Service Desk Lead", "SDM"),
+    ("E0871", "Callum", "Rhodes", "Finance Systems Lead", "FIN"),
+]
+
+PUBLISHED_ACCOUNTS = {"E1104", "E1077", "E1120"}   # password = LAB_ACCOUNT_PASSWORD (set by the service)
+SEEDED_ACCOUNTS = {"E1042"}                          # password set per reset (AUTH-01 target)
+
+FIRST = """Adam Aisha Alexei Alice Amara Ana Andre Anika Ben Bianca Caleb Camila Carlos Chen Chiara
+Connor Dalia David Dev Elena Elif Emeka Emily Ethan Fatima Finn Freya Gabriel Hana Harriet Hugo
+Ines Isaac Jade Jamal James Jasmine Javier Joel Julia Kai Karin Kate Kenji Laila Laura Leon Lily
+Lorenzo Maeve Malik Maria Mateo Maya Mia Mohammed Nadia Naomi Nathan Niamh Noah Nora Olivia Omar
+Paolo Pia Quentin Rachel Rhys Rosa Ruby Ryan Sana Sara Seren Simon Sofia Stefan Tara Theo Tobias
+Uma Victor Wei Will Yara Yusuf Zoe Ahmed Beatrice Cormac Delia Esther Farah Gianni Ivy Jonah""".split()
+LAST = """Abbott Achebe Aldridge Amari Bakshi Barlow Bennett Blake Bowen Castillo Chandra Chow Cooper
+Costa Dalton Das Doherty Duarte Ellis Evans Farrell Fischer Fleming Foster Garcia Ghosh Gill Gordon
+Gupta Hale Hayes Hughes Ibrahim Iqbal Jansen Jensen Jones Kaur Keane Khan Kowalski Larsen Leclerc
+Lewis Lim Lopez Lucas Maddox Mahmood Marsh Mendes Miller Mistry Moran Nakamura Nash Nguyen Nolan
+Novak Obi Oliveira Osei Palmer Park Parry Perera Quinn Rahman Reid Rossi Russo Saunders Schmidt
+Shah Silva Singh Stewart Sullivan Tan Taylor Thornton Turner Vance Varga Walsh Ward Watts Webb
+Wilde Wong Yates Young Zhang Ziegler""".split()
+
+DEPT_TITLES = {
+    "EXEC": ["Executive Assistant", "Chief of Staff", "Strategy Analyst"],
+    "FIN": ["Financial Analyst", "Management Accountant", "Accounts Payable Officer", "Treasury Analyst",
+            "Procurement Specialist", "Payroll Specialist"],
+    "BI": ["BI Developer", "Data Analyst", "Reporting Analyst"],
+    "OPS": ["Operations Analyst", "Operations Coordinator", "Capacity Planner"],
+    "SDM": ["Service Delivery Lead", "Service Desk Analyst", "Problem Manager"],
+    "NOC": ["NOC Engineer", "Senior NOC Engineer", "Incident Manager"],
+    "TECH": ["Solutions Architect", "Technical Programme Manager"],
+    "ENG": ["Software Engineer", "Senior Software Engineer", "Platform Engineer", "QA Engineer"],
+    "SEC": ["Security Analyst", "GRC Analyst", "Security Engineer"],
+    "HR": ["HR Business Partner", "Talent Acquisition Partner", "People Operations Coordinator"],
+    "SALES": ["Account Manager", "Business Development Manager", "Sales Operations Analyst"],
+    "CS": ["Customer Success Specialist", "Onboarding Consultant"],
+    "LEGAL": ["Commercial Lawyer", "Compliance Analyst", "Records Manager"],
+    "MKT": ["Marketing Manager", "Content Designer", "Communications Officer"],
+}
+DEPT_WEIGHTS = {"EXEC": 3, "FIN": 10, "BI": 6, "OPS": 10, "SDM": 9, "NOC": 10, "TECH": 3, "ENG": 14,
+                "SEC": 6, "HR": 7, "SALES": 10, "CS": 6, "LEGAL": 5, "MKT": 6}
+DEPT_SKILLS = {
+    "EXEC": ["Board reporting", "Stakeholder management", "Strategic planning"],
+    "FIN": ["IFRS reporting", "Forecasting", "Accounts payable", "Treasury", "SAP S/4HANA"],
+    "BI": ["SQL", "Power BI", "Data modelling", "Python", "Forecasting"],
+    "OPS": ["ITIL 4", "Capacity planning", "Vendor management", "Process design"],
+    "SDM": ["ITIL 4", "Service reviews", "Problem management", "ServiceNow"],
+    "NOC": ["Network monitoring", "Incident response", "Cisco IOS", "Linux"],
+    "TECH": ["Solution architecture", "Cloud platforms", "Roadmapping"],
+    "ENG": ["Python", "Java", "Kubernetes", "PostgreSQL", "Terraform", "XML integrations"],
+    "SEC": ["Threat modelling", "ISO 27001", "SIEM", "Patch management"],
+    "HR": ["Employment law", "Recruitment", "Workday", "Reward"],
+    "SALES": ["Account planning", "Negotiation", "Salesforce", "Bid management"],
+    "CS": ["Customer onboarding", "Adoption planning", "Enablement workshops"],
+    "LEGAL": ["Contract law", "GDPR", "Records retention", "Litigation support"],
+    "MKT": ["Copywriting", "Campaign planning", "Brand", "Events"],
+    "CORPDEV": ["Due diligence", "Integration planning", "Financial modelling"],
+}
+GRADE_BASE = {"X1": (210000, 260000), "X2": (170000, 200000), "D2": (125000, 150000), "D1": (105000, 125000),
+              "M2": (82000, 98000), "M1": (68000, 82000), "A3": (58000, 68000), "A2": (46000, 58000),
+              "A1": (34000, 46000), "C1": (60000, 90000)}
+
+REGIONS = ["UKI", "EMEA", "NA", "APAC"]
+SEGMENTS = ["Standard", "Silver", "Gold", "Strategic"]
+INDUSTRIES = ["Logistics", "Healthcare", "Retail", "Manufacturing", "Financial services", "Education",
+              "Hospitality", "Energy", "Public sector", "Media", "Construction", "Food and drink"]
+COMPANY_A = """Alder Anchor Apex Arden Ashbury Atlas Beacon Birch Bramble Brightmoor Caldera Calloway
+Cobalt Copperleaf Crestline Darrow Eastgate Elmstead Fairhaven Fernhill Foxglove Granite Greystone
+Harbour Hartwell Heron Highfield Ironbridge Juniper Kingsmere Lakeside Larkspur Linden Maple Meridian
+Millbrook Northfield Oakridge Orchard Pemberton Pinecrest Quayside Redwood Riverside Rowan Saltmarsh
+Sandstone Silverbirch Stonebridge Summit Thornbury Tidewater Valemont Westbrook Whitmore Willow""".split()
+COMPANY_B = ["Logistics Ltd", "Health Group", "Retail plc", "Engineering Ltd", "Capital Partners",
+             "Schools Trust", "Hotels Ltd", "Energy Ltd", "Borough Council", "Media Group", "Construction Ltd",
+             "Foods Ltd"]
+
+FIXED_CUSTOMERS = {
+    "C-20402": ("Fennwick Bakeries Ltd", "Food and drink", "Standard", "UKI", "fennwick-bakeries.example", False),
+    "C-20418": ("Halvorsen Maritime AS", "Logistics", "Strategic", "EMEA", "halvorsen-maritime.example", False),
+    "C-20437": ("Brightwater Clinics Ltd", "Healthcare", "Gold", "UKI", "brightwater-clinics.example", False),
+    "C-20555": ("Marlowe Trading Co", "Retail", "Standard", "NA", "marlowe-trading.example", True),
+    "C-20602": ("Orion Freight Brokers Ltd", "Logistics", "Silver", "EMEA", "orion-freight.example", True),
+}
+
+DOC_TYPES = ["policy", "procedure", "guide", "report", "minutes", "template", "contract", "notice"]
+POLICY_TITLES = [
+    "Information Security Policy", "Acceptable Use Policy", "Travel and Expenses Policy", "Remote Working Policy",
+    "Data Protection Policy", "Records Retention Policy", "Anti-Bribery Policy", "Whistleblowing Policy",
+    "Password and Authentication Policy", "Supplier Security Policy", "Health and Safety Policy",
+    "Flexible Working Policy", "Gifts and Hospitality Policy", "Clear Desk Policy", "Incident Management Policy",
+    "Change Management Policy", "Business Continuity Policy", "Equal Opportunities Policy",
+]
+OTHER_TITLES = {
+    "procedure": ["Starter and Leaver Procedure", "Major Incident Procedure", "Purchase Order Procedure",
+                  "Customer Onboarding Procedure", "Backup Restore Procedure", "Access Review Procedure",
+                  "Expense Claim Procedure", "Firewall Change Procedure"],
+    "guide": ["Portal User Guide", "Service Desk Quick Guide", "New Starter Guide", "Brand Guidelines",
+              "Reporting Toolkit Guide", "Meeting Room Booking Guide", "Customer Portal Guide"],
+    "report": ["Quarterly Service Report", "Capacity Review", "Customer Satisfaction Survey Results",
+               "Security Metrics Report", "Annual Report Draft", "Gender Pay Gap Report"],
+    "minutes": ["Operations Leadership Minutes", "Change Advisory Board Minutes", "Health and Safety Committee Minutes",
+                "Architecture Review Board Minutes"],
+    "template": ["Statement of Work Template", "Service Review Template", "Risk Register Template",
+                 "Project Charter Template"],
+    "contract": ["Master Services Agreement", "Data Processing Agreement", "Framework Agreement",
+                 "Software Licence Agreement"],
+    "notice": ["Office Move Notice", "Pension Scheme Notice", "Systems Maintenance Notice"],
+}
+
+
+# ------------------------------------------------------------------------------------------ helpers
+def ascii_slug(text: str) -> str:
+    norm = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return "".join(c for c in norm.lower() if c.isalnum() or c in ".-")
+
+
+def sub(parent: ET.Element, tag: str, text=None, **attrs) -> ET.Element:
+    el = ET.SubElement(parent, tag, {k.replace("_", "-"): str(v) for k, v in attrs.items()})
+    if text is not None:
+        el.text = str(text)
+    return el
+
+
+def serialize(root: ET.Element) -> bytes:
+    ET.indent(root, space="  ")
+    body = ET.tostring(root, encoding="unicode", short_empty_elements=True)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n' + body + "\n").encode("utf-8")
+
+
+def phone_for(site: str, n: int) -> str:
+    if site == "TOR":
+        return f"+1 416 555 01{n % 100:02d}"
+    if site == "MAN":
+        return f"+44 161 496 0{n % 1000:03d}"
+    return f"+44 20 7946 0{n % 1000:03d}"
+
+
+def random_hash(rng: random.Random) -> str:
+    return hashlib.sha256(rng.getrandbits(256).to_bytes(32, "big")).hexdigest()
+
+
+def date(rng: random.Random, y0: int, y1: int) -> str:
+    return f"{rng.randint(y0, y1)}-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}"
+
+
+# ------------------------------------------------------------------------------------------ people
+class People:
+    def __init__(self, rng: random.Random):
+        self.rng = rng
+        self.employees: list[dict] = []
+        used_names = set()
+        used_emails = set()
+
+        def email_for(first: str, last: str) -> str:
+            base = f"{ascii_slug(first)}.{ascii_slug(last)}"
+            cand, i = base, 2
+            while cand in used_emails:
+                cand, i = f"{base}{i}", i + 1
+            used_emails.add(cand)
+            return cand
+
+        for (eid, first, last, title, dept, site, mgr, grade, start) in FIXED:
+            used_names.add((first, last))
+            self.employees.append(dict(id=eid, first=first, last=last, title=title, dept=dept, site=site,
+                                       manager=mgr, grade=grade, start=start, status="active", listed="true",
+                                       type="permanent", user=email_for(first, last)))
+        fixed_ids = {f[0] for f in FIXED}
+        depts = [d for d, w in DEPT_WEIGHTS.items() for _ in range(w)]
+        for n in range(1001, 1128):
+            eid = f"E{n}"
+            if eid in fixed_ids:
+                continue
+            while True:
+                first, last = rng.choice(FIRST), rng.choice(LAST)
+                if (first, last) not in used_names:
+                    used_names.add((first, last))
+                    break
+            dept = rng.choice(depts)
+            unit = UNIT[dept]
+            site = unit[6] if rng.random() < 0.7 else rng.choice(list(SITES))
+            title = rng.choice(DEPT_TITLES[dept])
+            grade = "A3" if "Senior" in title or "Lead" in title else rng.choice(["A1", "A2", "A2", "A3"])
+            self.employees.append(dict(id=eid, first=first, last=last, title=title, dept=dept, site=site,
+                                       manager=unit[4], grade=grade, start=date(rng, 2012, 2026),
+                                       status="active", listed="true",
+                                       type="permanent" if rng.random() < 0.9 else "fixed-term",
+                                       user=email_for(first, last)))
+        for (eid, first, last, title) in CONTRACTORS:
+            self.employees.append(dict(id=eid, first=first, last=last, title=title, dept="CORPDEV", site="LDN-CW",
+                                       manager="E1001", grade="C1", start=date(rng, 2026, 2026), status="active",
+                                       listed="false", type="contractor", user=email_for(first, last)))
+        for (eid, first, last, title, dept) in LEAVERS:
+            self.employees.append(dict(id=eid, first=first, last=last, title=title, dept=dept,
+                                       site=UNIT[dept][6], manager=UNIT[dept][4], grade="A3",
+                                       start=date(rng, 2011, 2018), status="leaver", listed="false",
+                                       type="permanent", user=email_for(first, last), left=date(rng, 2025, 2025)))
+        self.by_id = {e["id"]: e for e in self.employees}
+        # pre-compute random per-employee attributes so every dataset agrees
+        for e in self.employees:
+            n = int(e["id"][1:])
+            e["display"] = f"{e['first']} {e['last']}"
+            e["phone"] = phone_for(e["site"], n)
+            e["ext"] = f"{4000 + n % 1000:04d}" if e["site"] != "TOR" else f"7{n % 1000:03d}"
+            lo, hi = GRADE_BASE.get(e["grade"], (40000, 60000))
+            e["base"] = rng.randrange(lo, hi, 500)
+            e["bonus"] = {"X1": 60, "X2": 40, "D2": 25, "D1": 20, "M2": 15, "M1": 12}.get(e["grade"], 8)
+            pool = DEPT_SKILLS[e["dept"]]
+            e["skills"] = rng.sample(pool, k=min(3, len(pool)))
+            e["rating"] = rng.choice(["Exceeds", "Meets", "Meets", "Meets", "Developing"])
+            e["badge"] = f"B-7{n:04d}"
+            e["clearance"] = ("board" if e["grade"] in ("X1", "X2")
+                              else ("elevated" if e["dept"] in ("SEC", "FIN", "HR") else "standard"))
+            e["fte"] = "1.0" if rng.random() < 0.88 else "0.8"
+            e["hash"] = random_hash(rng)
+            e["last_login"] = (f"2026-11-{rng.randint(2, 29):02d}T{rng.randint(7, 18):02d}:"
+                               f"{rng.randint(0, 59):02d}:{rng.randint(0, 59):02d}Z")
+            e["mfa"] = "enrolled" if rng.random() < 0.85 else "not-enrolled"
+        assert self.by_id["E1042"]["user"] == "amelia.hart"
+        assert self.by_id["E1104"]["user"] == "jordan.reyes"
+
+    def dept_name(self, code: str) -> str:
+        if code == "CORPDEV":
+            return "Corporate Development"
+        if code == "FAC":
+            return "Facilities"
+        return UNIT[code][1]
+
+    # ---- documents
+    def employee_element(self, parent: ET.Element, e: dict) -> ET.Element:
+        emp = sub(parent, "employee", id=e["id"], status=e["status"], listed=e["listed"], type=e["type"])
+        name = sub(emp, "name")
+        sub(name, "first", e["first"])
+        sub(name, "last", e["last"])
+        sub(name, "display", e["display"])
+        sub(emp, "title", e["title"])
+        sub(emp, "department", self.dept_name(e["dept"]), ref=e["dept"])
+        mgr = e["manager"]
+        sub(emp, "manager", self.by_id[mgr]["display"] if mgr else "", ref=mgr or "")
+        site_name, country = SITES[e["site"]]
+        sub(emp, "location", site_name, site=e["site"], country=country)
+        contact = sub(emp, "contact")
+        sub(contact, "email", f"{e['user']}@nexacorp.example")
+        sub(contact, "phone", e["phone"], type="desk")
+        sub(contact, "extension", e["ext"])
+        employment = sub(emp, "employment")
+        sub(employment, "start-date", e["start"])
+        if e.get("left"):
+            sub(employment, "end-date", e["left"])
+        sub(employment, "grade", e["grade"])
+        sub(employment, "contract", e["type"])
+        sub(employment, "fte", e["fte"])
+        skills = sub(emp, "skills")
+        for i, s in enumerate(e["skills"]):
+            sub(skills, "skill", s, level=["expert", "advanced", "working"][i % 3])
+        comp = sub(emp, "compensation", currency="CAD" if e["site"] == "TOR" else "GBP", band=e["grade"])
+        sub(comp, "base", e["base"])
+        sub(comp, "bonus-target", f"{e['bonus']}%")
+        if e["grade"] in ("X1", "X2"):
+            num = int(e["id"][1:])
+            ref = "" if e["id"] == "E1003" else f"EQ-{2016 + num % 9}-{num * 7 % 9000 + 1000}"
+            sub(comp, "equity", grant_ref=ref, vesting="4y-1y-cliff")
+        hr = sub(emp, "hr-record", confidential="true")
+        if e["status"] == "leaver":
+            hr.set("legal-hold", "true")
+        sub(hr, "rating", e["rating"], cycle="2026")
+        sub(hr, "notes", "Retained under legal hold (matter LH-2026-03)." if e["status"] == "leaver"
+            else "No open employee relations cases.")
+        sub(emp, "access", badge=e["badge"], clearance=e["clearance"], provisioning_code="")
+        return emp
+
+    def directory(self, *, accounts: bool = False, onboarding: bool = False, saved: bool = False) -> ET.Element:
+        root = ET.Element("directory", {"source": "hris-export", "exported": "2026-11-30T02:00:00Z", "schema": "4.2"})
+        for e in self.employees:
+            self.employee_element(root, e)
+        if accounts:
+            acc = sub(root, "accounts")
+            for e in self.employees:
+                a = sub(acc, "account", id="U" + e["id"][1:],
+                        status="disabled" if e["status"] == "leaver" else "active")
+                sub(a, "username", e["user"])
+        if saved:
+            ss = sub(root, "saved-searches")
+            for sid, owner, name, dept, kw in [
+                ("SS-0001", "U1104", "Finance team", "FIN", ""),
+                ("SS-0002", "U1104", "Manchester NOC", "NOC", ""),
+                ("SS-0003", "U1077", "Service desk", "SDM", ""),
+                ("SS-0004", "U1120", "BI colleagues", "BI", ""),
+            ]:
+                s = sub(ss, "search", id=sid, owner=owner, created="2026-10-02T09:15:00Z")
+                sub(s, "name", name)
+                sub(s, "department", dept)
+                sub(s, "keyword", kw)
+        if onboarding:
+            ob = sub(root, "onboarding")
+            for rid, user, display, title, dept, mgr, status, start in [
+                ("ONB-0406", "r.tanaka", "Rina Tanaka", "Service Desk Analyst", "SDM", "E1077", "activated", "2026-10-05"),
+                ("ONB-0407", "m.osei", "Michael Osei", "NOC Engineer", "NOC", "E1022", "activated", "2026-10-19"),
+                ("ONB-0408", "s.ferreira", "Sofia Ferreira", "Data Analyst", "BI", "E1021", "activated", "2026-11-02"),
+                ("ONB-0409", "k.nyambura", "Kendi Nyambura", "Security Analyst", "SEC", "E1024", "pending", "2026-12-14"),
+                ("ONB-0410", "p.oconnell", "Patrick OConnell", "Account Manager", "SALES", "E1006", "pending", "2027-01-04"),
+                ("ONB-0411", "a.varga", "Anna Varga", "QA Engineer", "ENG", "E1023", "pending", "2027-01-11"),
+                ("ONB-0412", "d.kowalczyk", "Dawid Kowalczyk", "Service Delivery Lead (contract)", "SDM", "E1077",
+                 "approved", "2026-12-07"),
+            ]:
+                r = sub(ob, "request", id=rid, status=status, manager=mgr, start=start, department=dept)
+                sub(r, "username", user)
+                sub(r, "display", display)
+                sub(r, "title", title)
+                sub(r, "temporary-password", "")
+        return root
+
+    def identity(self) -> ET.Element:
+        root = ET.Element("identity", {"source": "nexacorp-sso", "exported": "2026-11-30T02:00:00Z"})
+        accounts = sub(root, "accounts")
+        for e in self.employees:
+            uid = "U" + e["id"][1:]
+            attrs = dict(id=uid, employee=e["id"], status="disabled" if e["status"] == "leaver" else "active",
+                         mfa=e["mfa"])
+            if e["id"] in PUBLISHED_ACCOUNTS:
+                attrs["published"] = "true"
+            a = sub(accounts, "account", **attrs)
+            sub(a, "username", e["user"])
+            sub(a, "display", e["display"])
+            h = "" if e["id"] in PUBLISHED_ACCOUNTS | SEEDED_ACCOUNTS else e["hash"]
+            sub(a, "password-hash", h, alg="sha256")
+            roles = sub(a, "roles")
+            for r in self.roles_for(e):
+                sub(roles, "role", ref=r)
+            sub(a, "last-login", e["last_login"])
+        for uid, user, disp, h in [("U9001", "svc.backup", "Backup service", "1"),
+                                   ("U9002", "svc.hris-sync", "HRIS synchronisation", "2"),
+                                   ("U9003", "svc.reporting", "Reporting service", "3")]:
+            a = sub(accounts, "account", id=uid, employee="", status="active", mfa="not-applicable")
+            sub(a, "username", user)
+            sub(a, "display", disp)
+            sub(a, "password-hash", hashlib.sha256(f"nexacorp-service-{h}-unpublished".encode()).hexdigest(), alg="sha256")
+            roles = sub(a, "roles")
+            sub(roles, "role", ref="service")
+            sub(a, "last-login", "2026-11-30T02:00:00Z")
+        roles = sub(root, "roles")
+        for rid, name, perms in ROLES:
+            r = sub(roles, "role", id=rid)
+            sub(r, "name", name)
+            for p in perms:
+                sub(r, "permission", p)
+        return root
+
+    def roles_for(self, e: dict) -> list[str]:
+        roles = ["employee"]
+        heads = {u[4] for u in UNITS}
+        if e["id"] in heads or e["grade"] in ("M1", "M2", "D1", "D2", "X1", "X2"):
+            roles.append("manager")
+        if e["grade"] in ("X1", "X2"):
+            roles.append("executive")
+        if e["dept"] == "HR" and e["grade"] in ("D1", "D2"):
+            roles += ["hr-director", "audit-viewer"]
+        if e["dept"] in ("BI", "FIN", "SALES", "CS"):
+            roles.append("crm-read")
+        if e["dept"] == "BI":
+            roles += ["analytics", "report-author"]
+        if e["dept"] == "LEGAL":
+            roles.append("records-manager")
+        if e["dept"] == "SEC" and e["grade"] in ("D1", "M2"):
+            roles += ["it-admin", "audit-viewer"]
+        return roles
+
+    def organization(self, *, governance: bool) -> ET.Element:
+        root = ET.Element("organization", {"name": "NexaCorp Group plc", "updated": "2026-11-28"})
+        nodes: dict[str, ET.Element] = {}
+        counts: dict[str, int] = {}
+        for e in self.employees:
+            if e["status"] == "active" and e["listed"] == "true":
+                counts[e["dept"]] = counts.get(e["dept"], 0) + 1
+        for code, name, typ, parent, head, cc, site, desc in UNITS:
+            holder = root if parent is None else nodes[parent]
+            u = sub(holder, "unit", code=code, type=typ)
+            sub(u, "name", name)
+            sub(u, "head", self.by_id[head]["display"], ref=head)
+            sub(u, "cost-centre", cc)
+            sub(u, "site", SITES[site][0], ref=site)
+            sub(u, "headcount", counts.get(code, 0))
+            sub(u, "description", desc)
+            nodes[code] = u
+        if governance:
+            gov = sub(root, "governance")
+            gov.append(ET.Comment(" migrated from the board portal 2025-11 "))
+            strat = sub(gov, "board-committee", name="Strategy", chair="E1001")
+            ini = sub(strat, "initiative", ref="SI-07", status="confidential", opened="2026-09-14")
+            sub(ini, "designation", scheme="board", label="")
+            brief = sub(ini, "brief")
+            sub(brief, "title", "Strategy Committee briefing: proposed acquisition and integration")
+            sub(brief, "summary", "Board-only briefing on the proposed acquisition of a regional managed "
+                "services provider, integration sequencing and the communication plan for staff and customers.")
+            for item in ["Valuation range and financing (treasury facility headroom)",
+                         "Integration lead and Corporate Development staffing",
+                         "Customer communication plan for Strategic accounts",
+                         "Day-one organisation chart and reporting lines"]:
+                sub(brief, "item", item)
+            audit = sub(gov, "board-committee", name="Audit and Risk", chair="E1005")
+            ini2 = sub(audit, "initiative", ref="SI-04", status="closed", opened="2025-03-02")
+            sub(ini2, "designation", scheme="board", label="ATLAS-22")
+            brief2 = sub(ini2, "brief")
+            sub(brief2, "title", "Audit and Risk briefing: records retention review")
+            sub(brief2, "summary", "Closed review of records retention and legal hold procedures.")
+        return root
+
+
+ROLES = [
+    ("employee", "Employee", ["portal.use", "people.read", "documents.read"]),
+    ("manager", "Line manager", ["people.read.team", "onboarding.create"]),
+    ("executive", "Executive", ["projects.read.restricted", "documents.read.restricted"]),
+    ("hr-director", "HR director", ["people.read.confidential", "onboarding.approve"]),
+    ("crm-read", "CRM reader", ["customers.read"]),
+    ("analytics", "Analytics", ["analytics.read"]),
+    ("report-author", "Report author", ["reports.create", "reports.run"]),
+    ("records-manager", "Records manager", ["documents.archives"]),
+    ("audit-viewer", "Audit viewer", ["audit.read"]),
+    ("it-admin", "IT administrator", ["users.read", "roles.read"]),
+    ("service", "Service account", ["api.batch"]),
+]
+
+
+# ------------------------------------------------------------------------------------------ CRM
+class Crm:
+    def __init__(self, rng: random.Random, people: People):
+        self.rng = rng
+        self.people = people
+        managers = [e for e in people.employees
+                    if e["dept"] in ("SALES", "CS") and e["status"] == "active" and e["listed"] == "true"]
+        fixed_nums = {int(c[2:]) for c in FIXED_CUSTOMERS}
+        pool = sorted(set(rng.sample(range(20401, 20640), 80)) - fixed_nums)
+        ids = sorted({f"C-{n}" for n in pool[:59]} | set(FIXED_CUSTOMERS))
+        assert len(ids) == 64, len(ids)
+        used = set()
+        self.customers: list[dict] = []
+        for cid in ids:
+            if cid in FIXED_CUSTOMERS:
+                name, industry, segment, region, domain, watch = FIXED_CUSTOMERS[cid]
+            else:
+                while True:
+                    a = rng.choice(COMPANY_A)
+                    bi = rng.randrange(len(COMPANY_B))
+                    name = f"{a} {COMPANY_B[bi]}"
+                    if name not in used:
+                        break
+                industry = INDUSTRIES[bi]
+                segment = rng.choices(SEGMENTS, weights=[5, 4, 3, 1])[0]
+                region = rng.choice(REGIONS)
+                domain = ascii_slug(a) + "-" + ascii_slug(COMPANY_B[bi].split()[0]) + ".example"
+                watch = False
+            used.add(name)
+            am = people.by_id["E1088"] if cid == "C-20418" else rng.choice(managers)
+            value = {"Standard": (18000, 60000), "Silver": (60000, 140000), "Gold": (140000, 300000),
+                     "Strategic": (300000, 650000)}[segment]
+            contacts = []
+            for i in range(rng.randint(2, 3)):
+                f, l = rng.choice(FIRST), rng.choice(LAST)
+                if i == 0 and cid == "C-20418":
+                    f, l = "Ingrid", "Solberg"
+                if i == 0 and cid == "C-20437":
+                    f, l = "Eleanor", "Marsh"
+                if i == 0 and cid == "C-20402":
+                    f, l = "Sam", "Fennwick"
+                contacts.append(dict(name=f"{f} {l}", email=f"{ascii_slug(f)}.{ascii_slug(l)}@{domain}",
+                                     title=rng.choice(["Finance Director", "IT Manager", "Operations Director",
+                                                       "Procurement Lead", "Head of IT", "Office Manager"]),
+                                     phone=(f"+44 20 7946 0{rng.randint(100, 999)}" if region in ("UKI", "EMEA")
+                                            else f"+1 416 555 01{rng.randint(0, 99):02d}")))
+            self.customers.append(dict(
+                id=cid, name=name, industry=industry, segment=segment, region=region, domain=domain, watch=watch,
+                am=am, value=rng.randrange(value[0], value[1], 500), credit=rng.randrange(25000, 300000, 5000),
+                currency={"UKI": "GBP", "EMEA": "EUR", "NA": "CAD", "APAC": "USD"}[region],
+                terms=rng.choice(["NET30", "NET30", "NET45", "NET60"]), since=date(rng, 2015, 2025),
+                status="active" if (rng.random() < 0.94 or cid in FIXED_CUSTOMERS) else "dormant", contacts=contacts,
+                city=rng.choice({"UKI": ["London", "Leeds", "Bristol", "Glasgow", "Belfast"],
+                                 "EMEA": ["Oslo", "Rotterdam", "Hamburg", "Lyon", "Gothenburg"],
+                                 "NA": ["Toronto", "Chicago", "Boston", "Montreal"],
+                                 "APAC": ["Singapore", "Sydney", "Auckland"]}[region]),
+            ))
+        self.by_id = {c["id"]: c for c in self.customers}
+        for c in self.customers:
+            c["invoices"] = []
+            for _ in range(rng.randint(3, 6)):
+                amount = round(c["value"] / 12 * rng.uniform(0.8, 1.2), 2)
+                issued = f"2026-{rng.randint(1, 11):02d}-{rng.randint(1, 28):02d}"
+                c["invoices"].append(dict(number=f"INV-26-{rng.randint(1000, 9999)}", issued=issued,
+                                          amount=f"{amount:.2f}",
+                                          status=rng.choice(["paid", "paid", "paid", "open", "overdue"])))
+            c["invoices"].sort(key=lambda i: i["issued"])
+        # portal accounts: Fennwick first, Halvorsen 7th in document order
+        small = sorted(rng.sample(range(10024, 10442), 5))
+        large = sorted(set(rng.sample(range(10443, 10999), 40)) - {10587})[:32]
+        numbers = sorted([10023] + small + [10442, 10587] + large)
+        assert numbers.index(10442) == 6 and len(numbers) == 40
+        others = [c for c in self.customers if c["id"] not in ("C-20402", "C-20418", "C-20437")]
+        rng.shuffle(others)
+        self.accounts: list[dict] = []
+        for num in numbers:
+            cust = {10023: self.by_id["C-20402"], 10442: self.by_id["C-20418"],
+                    10587: self.by_id["C-20437"]}.get(num) or others.pop()
+            self.accounts.append(dict(id=f"PA-{num - 10000:04d}", number=f"CA-{num}", cust=cust,
+                                      email=f"accounts@{cust['domain']}", contact=cust["contacts"][0]["email"],
+                                      hash=random_hash(rng),
+                                      status=("locked" if rng.random() < 0.05 and num not in (10023, 10442, 10587)
+                                              else "active")))
+        # projects
+        self.projects = []
+        names = ["Service Desk Modernisation", "NOC Tooling Refresh", "Customer Portal 3.0", "Data Centre Exit",
+                 "SD-WAN Rollout", "ISO 27001 Recertification", "Finance Systems Upgrade", "HRIS Migration",
+                 "Self-Service Analytics", "Zero Trust Access", "Contact Centre Telephony", "Backup Platform Renewal",
+                 "Field Engineer App", "Billing Automation", "Supplier Risk Review", "Green Office Programme",
+                 "Managed SOC Launch", "Endpoint Fleet Refresh", "Knowledge Base Revamp", "Capacity Forecasting",
+                 "Customer Health Scoring", "Contract Lifecycle Management", "Toronto Office Fit-out",
+                 "Manchester Engineering Hub", "Incident Postmortem Tooling", "API Gateway Consolidation",
+                 "Payroll Outsourcing Review", "Brand Refresh", "Graduate Programme 2027", "Disaster Recovery Test",
+                 "Asset Register Cleanse", "Mobile Device Management", "Customer Onboarding Automation",
+                 "Records Digitisation", "Partner Portal", "Network Monitoring Upgrade", "Sustainability Reporting",
+                 "Cloud Cost Optimisation", "Learning Platform", "Procurement Portal", "Major Incident Drills",
+                 "Quarterly Business Reviews", "Service Catalogue Redesign", "Identity Governance",
+                 "Warehouse Wi-Fi Programme"]
+        restricted = {
+            "PRJ-2026-031": ("Project Halcyon", "active", "Confidential acquisition and integration programme."),
+            "PRJ-2025-019": ("Project Ember", "closed", "Confidential review of a potential divestment."),
+            "PRJ-2027-004": ("Project Northstar", "planned", "Confidential programme for a second acquisition."),
+        }
+        execs = ["E1001", "E1002", "E1003", "E1004", "E1006"]
+        pms = [e["id"] for e in people.employees if e["grade"] in ("M1", "M2", "A3") and e["listed"] == "true"]
+        seq = {2025: 1, 2026: 1, 2027: 1}
+        for i, nm in enumerate(names):
+            year = [2025, 2026, 2026, 2027][i % 4]
+            while True:
+                pid = f"PRJ-{year}-{seq[year]:03d}"
+                seq[year] += rng.randint(1, 3)
+                if pid not in restricted:
+                    break
+            status = {2025: "closed", 2026: rng.choice(["active", "active", "planned"]), 2027: "planned"}[year]
+            cust = rng.choice(self.customers) if rng.random() < 0.4 else None
+            budget = rng.randrange(40000, 900000, 5000)
+            spent_ratio = {"closed": rng.uniform(0.85, 1.05), "active": rng.uniform(0.2, 0.8), "planned": 0}[status]
+            self.projects.append(dict(id=pid, name=nm, year=year, status=status, cls="internal",
+                                      sponsor=rng.choice(execs), manager=rng.choice(pms), customer=cust,
+                                      budget=budget, spent=int(budget * spent_ratio),
+                                      progress={"closed": 100, "active": rng.randint(15, 85), "planned": 0}[status],
+                                      desc=f"{nm} for NexaCorp Group plc."))
+        for pid, (nm, status, desc) in restricted.items():
+            self.projects.append(dict(id=pid, name=nm, year=int(pid[4:8]), status=status, cls="restricted",
+                                      sponsor="E1001", manager="E1198" if pid == "PRJ-2026-031" else "E1002",
+                                      customer=None, budget=rng.randrange(1500000, 4000000, 50000), spent=0,
+                                      progress={"active": 35, "closed": 100, "planned": 0}[status], desc=desc))
+        self.projects.sort(key=lambda p: p["id"])
+        self.tickets = []
+        subjects = ["VPN drops every afternoon", "Invoice query", "New starter laptop", "Monthly service report missing",
+                    "Firewall rule change", "Backup job failed", "Printer offline at reception",
+                    "Password reset for site manager", "Request for additional licences", "Slow response from ERP",
+                    "Email delivery delays", "Wi-Fi coverage in warehouse"]
+        agents = [e for e in people.employees if e["dept"] == "SDM" and e["listed"] == "true"]
+        for n in range(1, 91):
+            c = rng.choice(self.customers)
+            self.tickets.append(dict(
+                id=f"TCK-{24000 + n}", customer=c,
+                status=rng.choice(["open", "open", "pending", "resolved", "resolved", "closed"]),
+                priority=rng.choice(["P1", "P2", "P3", "P3", "P4"]),
+                created=(f"2026-{rng.randint(8, 11):02d}-{rng.randint(1, 28):02d}T{rng.randint(7, 18):02d}:"
+                         f"{rng.randint(0, 59):02d}:00Z"),
+                subject=rng.choice(subjects), assignee=rng.choice(agents)["display"]))
+
+    def customer_element(self, parent: ET.Element, c: dict) -> ET.Element:
+        el = sub(parent, "customer", id=c["id"], segment=c["segment"], region=c["region"], status=c["status"],
+                 watchlist="true" if c["watch"] else "false")
+        sub(el, "name", c["name"])
+        sub(el, "industry", c["industry"])
+        sub(el, "account-manager", c["am"]["display"], ref=c["am"]["id"])
+        sub(el, "website", "https://www." + c["domain"])
+        sub(el, "address", c["city"])
+        sub(el, "since", c["since"])
+        contacts = sub(el, "contacts")
+        for i, ct in enumerate(c["contacts"]):
+            x = sub(contacts, "contact", primary="true" if i == 0 else "false")
+            sub(x, "name", ct["name"])
+            sub(x, "title", ct["title"])
+            sub(x, "email", ct["email"])
+            sub(x, "phone", ct["phone"])
+        billing = sub(el, "billing", currency=c["currency"])
+        sub(billing, "terms", c["terms"])
+        sub(billing, "annual-value", c["value"])
+        sub(billing, "credit-limit", c["credit"])
+        inv = sub(billing, "invoices")
+        for i in c["invoices"]:
+            sub(inv, "invoice", number=i["number"], issued=i["issued"], amount=i["amount"], status=i["status"])
+        if c["watch"]:
+            sub(el, "credit", "Payment behaviour under review by Finance. Do not extend credit.",
+                status="under-review", case=f"CR-2026-{int(c['id'][2:]) % 97 + 10:03d}")
+        return el
+
+    def portal_accounts(self, parent: ET.Element, seeded: set) -> None:
+        pa = sub(parent, "portal-accounts")
+        for a in self.accounts:
+            el = sub(pa, "account", id=a["id"], status=a["status"])
+            if a["number"] == "CA-10023":
+                el.set("published", "true")
+            sub(el, "number", a["number"])
+            sub(el, "company", a["cust"]["name"], ref=a["cust"]["id"])
+            sub(el, "email", a["email"])
+            sub(el, "contact-email", a["contact"])
+            h = "" if (a["number"] == "CA-10023" or a["id"] in seeded) else a["hash"]
+            sub(el, "password-hash", h, alg="sha256")
+            sub(el, "recovery", code="", requested="", expires="")
+
+    def portfolio(self, parent: ET.Element) -> None:
+        pf = sub(parent, "portfolio")
+        for p in self.projects:
+            el = sub(pf, "project", id=p["id"], fiscal_year=p["year"], status=p["status"], classification=p["cls"])
+            sub(el, "name", p["name"])
+            sub(el, "description", p["desc"])
+            sub(el, "sponsor", self.people.by_id[p["sponsor"]]["display"], ref=p["sponsor"])
+            sub(el, "manager", self.people.by_id[p["manager"]]["display"], ref=p["manager"])
+            if p["customer"]:
+                sub(el, "customer", p["customer"]["name"], ref=p["customer"]["id"])
+            sub(el, "budget", p["budget"], currency="GBP")
+            sub(el, "spent", p["spent"], currency="GBP")
+            sub(el, "progress", p["progress"])
+
+    def finance(self, parent: ET.Element) -> None:
+        fin = sub(parent, "finance")
+        tr = sub(fin, "treasury")
+        sub(tr, "facility", lender="Northgate Commercial Bank", reference="", limit="15000000", currency="GBP",
+            margin="2.15", maturity="2029-06-30")
+        sub(tr, "cash-position", "8420000", currency="GBP", date="2026-11-27")
+        integ = sub(parent, "integrations")
+        pay = sub(integ, "payments", provider="Paylane")
+        sub(pay, "settlement", account_ref="", currency="GBP", schedule="daily")
+        sub(integ, "erp", vendor="Ledgerline", endpoint="erp.nexacorp.example", sync="hourly")
+
+    def reporting(self, parent: ET.Element) -> None:
+        rep = sub(parent, "reporting")
+        defs = sub(rep, "definitions")
+        runs = sub(rep, "runs")
+        for did, owner, name, region, segment in [("RPT-001", "U1021", "EMEA strategic accounts", "EMEA", "Strategic"),
+                                                  ("RPT-002", "U1120", "UK and Ireland gold accounts", "UKI", "Gold"),
+                                                  ("RPT-003", "U1021", "North America silver accounts", "NA", "Silver")]:
+            d = sub(defs, "definition", id=did, owner=owner, created="2026-09-14T10:00:00Z")
+            sub(d, "name", name)
+            sub(d, "dataset", "customers")
+            sub(d, "region", region)
+            sub(d, "segment", segment)
+            cols = sub(d, "columns")
+            for col in ["name", "region", "segment", "account-manager", "annual-value"]:
+                sub(cols, "column", col)
+            run = sub(runs, "run", id=f"RUN-{did[4:]}1", definition=did, owner=owner, status="complete",
+                      mode="baseline", trigger="scheduled", queued="2026-11-28T06:00:00Z",
+                      executed="2026-11-28T06:00:04Z")
+            for c in self.customers:
+                if c["region"] == region and c["segment"] == segment and not c["watch"]:
+                    row = sub(run, "row", customer=c["id"])
+                    sub(row, "cell", c["name"], name="name")
+                    sub(row, "cell", c["region"], name="region")
+                    sub(row, "cell", c["segment"], name="segment")
+                    sub(row, "cell", c["am"]["display"], name="account-manager")
+                    sub(row, "cell", c["value"], name="annual-value")
+
+    def support(self, parent: ET.Element) -> None:
+        sup = sub(parent, "support")
+        for t in self.tickets:
+            c = t["customer"]
+            el = sub(sup, "ticket", id=t["id"], customer=c["id"], status=t["status"], priority=t["priority"],
+                     created=t["created"])
+            sub(el, "subject", t["subject"])
+            sub(el, "assignee", t["assignee"])
+            sub(el, "message", f"Hello, {c['contacts'][0]['name'].split()[0]} here from {c['name']}. "
+                "Could you take a look please?", author="customer", time=t["created"])
+            sub(el, "message", "Thanks for raising this. An engineer is looking into it and will update you shortly.",
+                author="nexacorp", time=t["created"])
+
+    def document(self, *, customers=True, portal=False, seeded_accounts=frozenset(), portfolio=True,
+                 finance=True, reporting=True, support=False) -> ET.Element:
+        root = ET.Element("crm", {"tenant": "NexaCorp Group plc", "exported": "2026-11-30T02:00:00Z", "schema": "7.1"})
+        if customers:
+            cs = sub(root, "customers")
+            for c in self.customers:
+                self.customer_element(cs, c)
+        if portal:
+            self.portal_accounts(root, set(seeded_accounts))
+        if portfolio:
+            self.portfolio(root)
+        if finance:
+            self.finance(root)
+        if reporting:
+            self.reporting(root)
+        if support:
+            self.support(root)
+        return root
+
+
+# ------------------------------------------------------------------------------------------ intranet
+class Intranet:
+    def __init__(self, rng: random.Random, people: People):
+        self.rng = rng
+        self.people = people
+        self.docs: list[dict] = []
+        owners = [e for e in people.employees
+                  if e["listed"] == "true" and e["grade"] in ("M1", "M2", "D1", "D2", "X1", "X2")]
+        used = set()
+        seq = {2024: 1, 2025: 1, 2026: 1}
+        fixed = {
+            "DOC-2026-0187": dict(title="Board pack: Project Halcyon, December session", type="board-pack",
+                                  cls="restricted", owner="E1001", dept="EXEC",
+                                  keywords="board acquisition halcyon december", version=2, updated="2026-11-27",
+                                  summary="Valuation, financing and integration plan for the proposed acquisition."),
+            "DOC-2026-0203": dict(title="Legal hold notice: Orion Freight dispute", type="notice", cls="restricted",
+                                  owner="E1005", dept="LEGAL", keywords="legal hold orion dispute preservation",
+                                  version=1, updated="2026-11-12",
+                                  summary="Preservation notice for records relating to the Orion Freight Brokers dispute."),
+        }
+        for n in range(178):
+            year = rng.choice([2024, 2025, 2026, 2026])
+            while True:
+                did = f"DOC-{year}-{seq[year]:04d}"
+                seq[year] += rng.randint(1, 4)
+                if did not in fixed:
+                    break
+            typ = rng.choices(["policy"] + DOC_TYPES[1:], weights=[6, 4, 3, 3, 3, 2, 2, 1])[0]
+            title = rng.choice(POLICY_TITLES) if typ == "policy" else rng.choice(OTHER_TITLES[typ])
+            if title in used:
+                title = f"{title} ({year})"
+            if title in used:
+                title = f"{title} rev {n}"
+            used.add(title)
+            owner = rng.choice(owners)
+            cls = rng.choices(["public", "internal", "confidential", "restricted"], weights=[20, 105, 30, 10])[0]
+            words = [w.lower() for w in title.replace("(", "").replace(")", "").split() if len(w) > 3]
+            updated = date(rng, year, year) if year < 2026 else f"2026-{rng.randint(1, 11):02d}-{rng.randint(1, 28):02d}"
+            self.docs.append(dict(id=did, title=title, type=typ, cls=cls, owner=owner["id"], dept=owner["dept"],
+                                  keywords=" ".join(words + [typ]), version=rng.randint(1, 6), updated=updated,
+                                  summary=f"{title} for NexaCorp Group plc staff. Owned by "
+                                          f"{self.people.dept_name(owner['dept'])}.",
+                                  status=rng.choice(["published", "published", "published", "draft"])))
+        for did, d in fixed.items():
+            self.docs.append(dict(id=did, status="published", **d))
+        # exactly 12 restricted documents (the two fixed ones included)
+        restricted = [d for d in self.docs if d["cls"] == "restricted" and d["id"] not in fixed]
+        for d in restricted[10:]:
+            d["cls"] = "confidential"
+        for d in self.docs:
+            if sum(1 for x in self.docs if x["cls"] == "restricted") >= 12:
+                break
+            if d["cls"] == "internal" and d["type"] in ("report", "minutes", "contract"):
+                d["cls"] = "restricted"
+        self.docs.sort(key=lambda d: d["id"])
+        self.archive_items = {}
+        for aid in ("LH-2025-02", "LH-2026-01", "LH-2026-03"):
+            pool = [x for x in self.docs if x["type"] in ("contract", "minutes", "report", "notice")]
+            self.archive_items[aid] = rng.sample(pool, 4)
+
+    def registry(self) -> ET.Element:
+        root = ET.Element("registry", {"system": "NexaCorp Document Registry", "exported": "2026-11-30T02:00:00Z"})
+        for d in self.docs:
+            el = sub(root, "document", id=d["id"], classification=d["cls"])
+            sub(el, "title", d["title"])
+            sub(el, "type", d["type"])
+            sub(el, "version", d["version"])
+            sub(el, "owner", self.people.by_id[d["owner"]]["display"], ref=d["owner"])
+            sub(el, "department", d["dept"])
+            sub(el, "status", d["status"])
+            sub(el, "keywords", d["keywords"])
+            sub(el, "summary", d["summary"])
+            sub(el, "updated", d["updated"])
+            if d["cls"] == "restricted":
+                sub(el, "release", code="", attempts="0")
+        arch = sub(root, "archives")
+        for aid, matter, created in [("LH-2025-02", "Former supplier contract dispute", "2025-05-19"),
+                                     ("LH-2026-01", "Employment tribunal claim 2026/014", "2026-02-03"),
+                                     ("LH-2026-03", "Orion Freight dispute", "2026-11-12")]:
+            a = sub(arch, "archive", id=aid, matter=matter, custodian="LEGAL", created=created, passphrase="")
+            for d in self.archive_items[aid]:
+                sub(a, "item", d["title"], doc=d["id"])
+        return root
+
+    def intranet(self) -> ET.Element:
+        root = ET.Element("intranet", {"site": "NexaCorp Intranet", "exported": "2026-11-30T02:00:00Z"})
+        deps = sub(root, "departments")
+        pages = [(u[0], u[1], u[4], u[5], u[6], u[7], "true") for u in UNITS]
+        pages.append(("FAC", "Facilities", "E1002", "CC-900", "LDN-CW",
+                      "Offices, health and safety, travel and meeting rooms.", "true"))
+        pages.append(("CORPDEV", "Corporate Development", "E1001", "CC-150", "LDN-CW",
+                      "Acquisitions, partnerships and integration programmes.", "false"))
+        for code, name, head, cc, site, mission, published in pages:
+            d = sub(deps, "department", code=code, published=published)
+            sub(d, "name", name)
+            sub(d, "head", self.people.by_id[head]["display"], ref=head, title=self.people.by_id[head]["title"])
+            sub(d, "cost-centre", cc)
+            sub(d, "location", SITES[site][0])
+            sub(d, "mission", mission)
+            members = sub(d, "members")
+            for e in self.people.employees:
+                if e["dept"] == code and e["status"] == "active":
+                    sub(members, "member", e["display"], ref=e["id"], title=e["title"])
+            page = sub(d, "page")
+            if code == "CORPDEV":
+                for para in ["Corporate Development leads NexaCorp's acquisition and partnership programmes.",
+                             "Project Halcyon: integration planning workstreams report to the Strategy Committee. "
+                             "Contractor access is managed by the programme office; team members are not listed "
+                             "in the staff directory.",
+                             "Deal room access is by invitation from the Chief Executive's office."]:
+                    sub(page, "p", para)
+            else:
+                sub(page, "p", f"Welcome to the {name} page. {mission}")
+                sub(page, "p", f"Contact the {name} team through the IT Service Desk or extension 4000.")
+        ann = sub(root, "announcements")
+        items = [("Office closure for the holiday period", "FAC", "The London, Manchester and Toronto offices close from 24 December."),
+                 ("New expense tool goes live", "FIN", "Expense claims move to the new tool on 1 December."),
+                 ("Information Security awareness month", "SEC", "Complete the annual phishing module by 15 December."),
+                 ("Welcome to our new starters", "HR", "Please welcome the colleagues who joined in November."),
+                 ("Customer Portal 3.0 pilot", "ENG", "Pilot customers will see the new portal from January."),
+                 ("Quarterly town hall", "EXEC", "Join Victoria Ashdown for the Q4 town hall on 11 December."),
+                 ("NOC rota changes", "NOC", "The overnight rota changes to a four-on four-off pattern."),
+                 ("Updated travel policy", "LEGAL", "The Travel and Expenses Policy has been updated."),
+                 ("Manchester engineering hub", "TECH", "The new engineering space on floor 6 opens in February."),
+                 ("Customer satisfaction results", "CS", "Customer satisfaction rose to 4.6 out of 5 this quarter."),
+                 ("Brand refresh preview", "MKT", "See the new templates on the Brand Guidelines page."),
+                 ("Payroll date change", "FIN", "December salaries will be paid on 19 December."),
+                 ("Service desk hours over the holidays", "SDM", "The service desk stays open 24x7, with reduced staffing."),
+                 ("Wellbeing week", "HR", "Sessions on sleep, nutrition and movement all week."),
+                 ("Records retention review", "LEGAL", "Department records owners: please review retention schedules."),
+                 ("Pension scheme update", "HR", "The pension scheme notice has been published."),
+                 ("Cyber Essentials Plus renewed", "SEC", "We renewed Cyber Essentials Plus in November."),
+                 ("New meeting room booking system", "FAC", "Rooms are now booked through the portal calendar."),
+                 ("Volunteering days", "HR", "Every colleague can take two volunteering days a year."),
+                 ("Q3 results", "FIN", "Revenue grew 11% year on year."),
+                 ("Toronto office fit-out complete", "FAC", "The Toronto office has reopened on King Street West."),
+                 ("Graduate programme 2027", "HR", "Applications for the 2027 graduate programme are open."),
+                 ("Major incident drill", "OPS", "A major incident drill takes place on 9 December."),
+                 ("Partner portal launch", "SALES", "Partners can now register deals in the partner portal.")]
+        for i, (title, dept, body) in enumerate(items):
+            a = sub(ann, "announcement", id=f"ANN-2026-{i + 1:03d}",
+                    date=f"2026-{11 - i // 8:02d}-{28 - (i % 8) * 3:02d}", department=dept)
+            sub(a, "title", title)
+            sub(a, "body", body)
+        return root
+
+
+# ------------------------------------------------------------------------------------------ audit
+def audit_log(rng: random.Random, people: People, actions: list[str], n: int) -> ET.Element:
+    root = ET.Element("audit-log", {"retention": "400d"})
+    actors = [e for e in people.employees if e["status"] == "active" and e["listed"] == "true"]
+    events = []
+    for _ in range(n):
+        e = rng.choice(actors)
+        events.append((f"2026-{rng.randint(10, 11):02d}-{rng.randint(1, 28):02d}T{rng.randint(6, 20):02d}:"
+                       f"{rng.randint(0, 59):02d}:{rng.randint(0, 59):02d}Z",
+                       "U" + e["id"][1:], rng.choice(actions),
+                       f"10.{rng.choice([20, 30, 40])}.{rng.randint(1, 9)}.{rng.randint(10, 250)}"))
+    events.sort()
+    for i, (t, actor, action, ip) in enumerate(events, start=1):
+        sub(root, "event", seq=i, time=t, actor=actor, action=action, ip=ip)
+    return root
+
+
+# ------------------------------------------------------------------------------------------ main
+def build() -> dict:
+    rng = random.Random(SEED)
+    people = People(rng)
+    crm = Crm(rng, people)
+    intra = Intranet(rng, people)
+    out: dict = {}
+    # baselines (pages that are not labs)
+    out["services/people/data/baseline/directory.xml"] = people.directory(onboarding=True)
+    out["services/people/data/baseline/identity.xml"] = people.identity()
+    out["services/people/data/baseline/organization.xml"] = people.organization(governance=False)
+    out["services/people/data/baseline/audit-log.xml"] = audit_log(
+        rng, people, ["signin.success", "directory.search", "profile.view", "signin.failure"], 200)
+    out["services/crm/data/baseline/crm.xml"] = crm.document(portal=True, support=True)
+    out["services/crm/data/baseline/audit-log.xml"] = audit_log(
+        rng, people, ["customer.view", "report.run", "project.view", "analytics.view"], 200)
+    out["services/intranet/data/baseline/intranet.xml"] = intra.intranet()
+    out["services/intranet/data/baseline/registry.xml"] = intra.registry()
+    out["services/intranet/data/baseline/audit-log.xml"] = audit_log(
+        rng, people, ["document.view", "document.search", "department.view", "announcement.view"], 200)
+
+    def lab(lab_id: str, name: str) -> str:
+        return f"labs/{lab_id}/data/{name}"
+
+    # lab datasets (labs/<lab-id>/data/)
+    out[lab("auth-employee-signin", "identity.xml")] = people.identity()
+    out[lab("basic-employee-directory", "directory.xml")] = people.directory()
+    out[lab("extract-profile-sections", "directory.xml")] = people.directory()
+    out[lab("blind-username-availability", "directory.xml")] = people.directory(accounts=True, onboarding=True)
+    out[lab("xpath1-org-chart-traversal", "organization.xml")] = people.organization(governance=True)
+    out[lab("second-order-saved-searches", "directory.xml")] = people.directory(saved=True)
+    out[lab("api-employee-lookup", "directory.xml")] = people.directory()
+    out[lab("auth-customer-portal", "crm-portal.xml")] = crm.document(
+        portal=True, seeded_accounts={"PA-0442"}, portfolio=False, finance=False, reporting=False)
+    out[lab("basic-project-year-filter", "crm-portfolio.xml")] = crm.document(
+        customers=False, finance=False, reporting=False)
+    out[lab("extract-customer-search-union", "crm.xml")] = crm.document()
+    out[lab("error-revenue-analytics", "crm.xml")] = crm.document()
+    out[lab("error-password-recovery", "crm-portal.xml")] = crm.document(
+        portal=True, portfolio=False, finance=False, reporting=False)
+    out[lab("second-order-report-builder", "crm.xml")] = crm.document()
+    out[lab("basic-department-lookup", "intranet.xml")] = intra.intranet()
+    out[lab("blind-document-search", "registry.xml")] = intra.registry()
+    out[lab("xpath1-expert-search-axes", "registry.xml")] = intra.registry()
+    out[lab("api-document-search", "registry.xml")] = intra.registry()
+    return {path: serialize(el) for path, el in out.items()}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--check", action="store_true", help="only compare with the files on disk")
+    args = ap.parse_args()
+    files = build()
+    differ = []
+    for rel, data in sorted(files.items()):
+        path = ROOT / rel
+        if args.check:
+            if not path.exists() or path.read_bytes() != data:
+                differ.append(rel)
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    if args.check:
+        for rel in differ:
+            print(f"differs: {rel}")
+        print("all datasets up to date" if not differ else f"{len(differ)} dataset(s) differ")
+        return 1 if differ else 0
+    total = sum(len(d) for d in files.values())
+    print(f"wrote {len(files)} XML files, {total / 1024:.0f} KB")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

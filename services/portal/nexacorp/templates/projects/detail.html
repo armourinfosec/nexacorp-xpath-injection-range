@@ -1,0 +1,33 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, badge %}
+{% block title %}{{ project.name or project.id }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", "/projects"), ("Portfolio", "/projects?year=" ~ (project.year or "2026")), (project.name or project.id, None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><span class="mono">{{ project.id }}</span> · Fiscal year {{ project.year }}</p>
+    <h1>{{ project.name or project.id }}</h1>
+    <p class="subtitle">{{ badge(project.status) }} {{ badge(project.classification) }}</p>
+  </div>
+</div>
+<div class="grid grid-4 stat-grid">
+  <div class="kpi"><span class="kpi-label">Budget</span><span class="kpi-value">{{ project.budget|money(project.currency or "GBP") }}</span></div>
+  <div class="kpi"><span class="kpi-label">Spent to date</span><span class="kpi-value">{{ project.spent|money(project.currency or "GBP") }}</span></div>
+  <div class="kpi"><span class="kpi-label">Progress</span><span class="kpi-value">{{ project.progress }}%</span></div>
+  <div class="kpi"><span class="kpi-label">Customer</span><span class="kpi-text">{% if project.customer is mapping and project.customer.id and can("customers") %}<a href="/customers/{{ project.customer.id }}">{{ project.customer|name_of }}</a>{% else %}{{ project.customer|name_of or "Internal" }}{% endif %}</span></div>
+</div>
+<div class="split">
+  <section class="card prose">
+    <h2>About this project</h2>
+    <p>{{ project.description or "No description yet." }}</p>
+  </section>
+  <section class="card">
+    <h2>People</h2>
+    <dl class="facts">
+      <dt>Sponsor</dt><dd>{% if project.sponsor is mapping and project.sponsor.id %}<a href="/employees/{{ project.sponsor.id }}">{{ project.sponsor|name_of }}</a>{% else %}{{ project.sponsor|name_of }}{% endif %}</dd>
+      <dt>Project manager</dt><dd>{% if project.manager is mapping and project.manager.id %}<a href="/employees/{{ project.manager.id }}">{{ project.manager|name_of }}</a>{% else %}{{ project.manager|name_of }}{% endif %}</dd>
+      <dt>Classification</dt><dd>{{ project.classification|humanise }}</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}

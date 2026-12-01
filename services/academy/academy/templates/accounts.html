@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<h1>Accounts</h1>
+<p class="muted">Synthetic NexaCorp Portal accounts of the fictional NexaCorp Group plc (<code>nexacorp.example</code>).
+  They exist only inside this range. Every lab names the account it uses.</p>
+<section class="card card-pad">
+  <div class="tbl-wrap">
+  <table class="tbl">
+    <thead><tr><th>Username</th><th>Password</th><th>Role</th><th class="hide-sm">Sign in at</th><th class="hide-sm">Used in</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><code>{{ row.username }}</code></td>
+          <td><code>{{ settings.account_password }}</code></td>
+          <td>{{ row.display }} <span class="small muted">{{ row.role }}</span></td>
+          <td class="hide-sm"><a href="{{ settings.public_portal_url }}{{ row.sign_in }}" target="_blank" rel="noopener"><code>{{ row.sign_in }}</code></a></td>
+          <td class="hide-sm acct-labs">{% for lab in row.labs %}<a href="{{ url_for('academy.lab_detail', lab_id=lab.id) }}"><code>{{ lab.lab_code }}</code></a>{% else %}—{% endfor %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<div class="grid halves">
+  <section class="card card-pad">
+    <h2>Signing in</h2>
+    <p>Employees sign in at <code>/login</code>; the customer account signs in to the customer portal at
+      <code>/account/login</code>. The password is the same for every published account and comes from
+      <code>LAB_ACCOUNT_PASSWORD</code> in <code>.env</code>.</p>
+    {% if no_account %}<p class="muted small">No account needed for {% for lab in no_account %}<a href="{{ url_for('academy.lab_detail', lab_id=lab.id) }}">{{ lab.lab_code }}</a>{{ ', ' if not loop.last }}{% endfor %}: the lab starts at the sign-in page.</p>{% endif %}
+  </section>
+  <section class="card card-pad">
+    <h2>Other accounts</h2>
+    <p class="muted">NexaCorp Portal lists about 140 staff and many customer accounts. Their passwords are random and not
+      published: when a lab targets one of them (for example a director's or a customer's account), getting in without
+      its password is the objective.</p>
+  </section>
+</div>
+{% endblock %}

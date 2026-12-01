@@ -1,0 +1,25 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, icon %}
+{% block title %}Document search{% endblock %}
+{% block crumbs %}{{ crumbs([("Documents", "/documents"), ("Search", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Document search</h1><p class="subtitle">Search titles and keywords across the registry.</p></div>
+  <div class="head-actions"><a class="btn" href="/documents/search/advanced">{{ icon("filter") }}Expert search</a></div>
+</div>
+<form class="filters" method="get" action="/documents/search" role="search">
+  <div class="field field-grow">
+    <label for="q">Search for</label>
+    <input id="q" type="search" name="q" value="{{ q or '' }}" placeholder="For example: retention policy">
+  </div>
+  <div class="filter-actions"><button class="btn btn-primary" type="submit">Search</button></div>
+</form>
+{% if documents is not none %}
+  {% if not documents %}
+    {{ empty("No documents match your search.", "Try fewer or different words.") }}
+  {% else %}
+    <p class="result-count">{{ documents|length }} {{ "document" if documents|length == 1 else "documents" }}{% if q %} for &ldquo;{{ q }}&rdquo;{% endif %}</p>
+    {% include "documents/_table.html" %}
+  {% endif %}
+{% endif %}
+{% endblock %}

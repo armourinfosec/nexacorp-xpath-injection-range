@@ -1,0 +1,1432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<identity source="nexacorp-sso" exported="2026-11-30T02:00:00Z">
+  <accounts>
+    <account id="U1001" employee="E1001" status="active" mfa="enrolled">
+      <username>victoria.ashdown</username>
+      <display>Victoria Ashdown</display>
+      <password-hash alg="sha256">efaa8afbcb6bb8fafba9d73f5774291a95b2adc37d8d23f7f94a00c958f9a262</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+        <role ref="executive" />
+      </roles>
+      <last-login>2026-11-17T13:42:00Z</last-login>
+    </account>
+    <account id="U1002" employee="E1002" status="active" mfa="not-enrolled">
+      <username>marcus.oyelaran</username>
+      <display>Marcus Oyelaran</display>
+      <password-hash alg="sha256">327820bfb7b0ac1635f9f14b81142a83b7acdb548cc1a6e32a39a50a9c72f463</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+        <role ref="executive" />
+      </roles>
+      <last-login>2026-11-25T11:06:40Z</last-login>
+    </account>
+    <account id="U1003" employee="E1003" status="active" mfa="enrolled">
+      <username>priya.natarajan</username>
+      <display>Priya Natarajan</display>
+      <password-hash alg="sha256">bd33c6e7bda9f85af94ad5ca46ff4d60deb777b5da13f415a51282800e575399</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+        <role ref="executive" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-14T12:04:36Z</last-login>
+    </account>
+    <account id="U1004" employee="E1004" status="active" mfa="enrolled">
+      <username>daniel.whitcombe</username>
+      <display>Daniel Whitcombe</display>
+      <password-hash alg="sha256">ed26f0c0d8d73de3bc07f576f11913cdea74abee1d3e441ba7f1b6a8dd145584</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+        <role ref="executive" />
+      </roles>
+      <last-login>2026-11-10T09:43:10Z</last-login>
+    </account>
+    <account id="U1005" employee="E1005" status="active" mfa="enrolled">
+      <username>helena.sorensen</username>
+      <display>Helena Sorensen</display>
+      <password-hash alg="sha256">d88c49d49eb81effef71e6a699826e445bda0b044f070c2445f60953365a9c40</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+        <role ref="executive" />
+        <role ref="records-manager" />
+      </roles>
+      <last-login>2026-11-14T10:37:18Z</last-login>
+    </account>
+    <account id="U1006" employee="E1006" status="active" mfa="enrolled">
+      <username>rafael.ortega</username>
+      <display>Rafael Ortega</display>
+      <password-hash alg="sha256">269fe95cd2471035d795ad023b89df801fc215dc7b60afbc942424c0133828c3</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+        <role ref="executive" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-15T13:34:21Z</last-login>
+    </account>
+    <account id="U1007" employee="E1007" status="active" mfa="not-enrolled">
+      <username>imogen.clarke</username>
+      <display>Imogen Clarke</display>
+      <password-hash alg="sha256">e2ba51e92ec1fa07873d6b771efe66ed2c0e58b6b28194ddfae1b08c75490d05</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+      </roles>
+      <last-login>2026-11-17T07:27:38Z</last-login>
+    </account>
+    <account id="U1020" employee="E1020" status="active" mfa="enrolled">
+      <username>gareth.lloyd</username>
+      <display>Gareth Lloyd</display>
+      <password-hash alg="sha256">8ef68015794fe8931f0ffd387889d9ca1846de558f91a17537bd52395ef3b0c2</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+      </roles>
+      <last-login>2026-11-19T17:49:14Z</last-login>
+    </account>
+    <account id="U1021" employee="E1021" status="active" mfa="enrolled">
+      <username>aisling.murphy</username>
+      <display>Aisling Murphy</display>
+      <password-hash alg="sha256">1280725f87b07a0ffca1a5b3040b84eb0ed563ca2649b6219cc3fdecb6fdad85</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+        <role ref="crm-read" />
+        <role ref="analytics" />
+        <role ref="report-author" />
+      </roles>
+      <last-login>2026-11-04T15:04:44Z</last-login>
+    </account>
+    <account id="U1022" employee="E1022" status="active" mfa="enrolled">
+      <username>kwame.asante</username>
+      <display>Kwame Asante</display>
+      <password-hash alg="sha256">f4dd8b142b99bda701c91fdee2dd829baa9e162c78a57b755a0f7c6202b731e1</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+      </roles>
+      <last-login>2026-11-04T07:22:35Z</last-login>
+    </account>
+    <account id="U1023" employee="E1023" status="active" mfa="enrolled">
+      <username>sophie.lambert</username>
+      <display>Sophie Lambert</display>
+      <password-hash alg="sha256">30045c486a17ae9fb424f82670076428b7f145d6b8db54f6be4791b6a80da2f2</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+      </roles>
+      <last-login>2026-11-02T13:05:38Z</last-login>
+    </account>
+    <account id="U1024" employee="E1024" status="active" mfa="enrolled">
+      <username>ravi.menon</username>
+      <display>Ravi Menon</display>
+      <password-hash alg="sha256">729bf899e888d211564e1e135bcd775f810f3767b2ed85e27e645553618be7aa</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+        <role ref="it-admin" />
+        <role ref="audit-viewer" />
+      </roles>
+      <last-login>2026-11-02T11:49:16Z</last-login>
+    </account>
+    <account id="U1025" employee="E1025" status="active" mfa="enrolled">
+      <username>grace.okafor</username>
+      <display>Grace Okafor</display>
+      <password-hash alg="sha256">63c7d52c697283e66d19f87fd3231e6301b0a52a63c46db7f5bc68478d516fab</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-29T16:25:55Z</last-login>
+    </account>
+    <account id="U1042" employee="E1042" status="active" mfa="not-enrolled">
+      <username>amelia.hart</username>
+      <display>Amelia Hart</display>
+      <password-hash alg="sha256" />
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+        <role ref="hr-director" />
+        <role ref="audit-viewer" />
+      </roles>
+      <last-login>2026-11-27T10:51:50Z</last-login>
+    </account>
+    <account id="U1077" employee="E1077" status="active" mfa="enrolled" published="true">
+      <username>nina.patel</username>
+      <display>Nina Patel</display>
+      <password-hash alg="sha256" />
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+      </roles>
+      <last-login>2026-11-14T08:32:23Z</last-login>
+    </account>
+    <account id="U1088" employee="E1088" status="active" mfa="enrolled">
+      <username>tomas.brennan</username>
+      <display>Tomas Brennan</display>
+      <password-hash alg="sha256">6cb445f65d378250047d3cf71b914fd8c003d0102854927d432a177a43c9c2f4</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="manager" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-03T16:31:29Z</last-login>
+    </account>
+    <account id="U1104" employee="E1104" status="active" mfa="enrolled" published="true">
+      <username>jordan.reyes</username>
+      <display>Jordan Reyes</display>
+      <password-hash alg="sha256" />
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-06T10:24:31Z</last-login>
+    </account>
+    <account id="U1120" employee="E1120" status="active" mfa="not-enrolled" published="true">
+      <username>leo.martins</username>
+      <display>Leo Martins</display>
+      <password-hash alg="sha256" />
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+        <role ref="analytics" />
+        <role ref="report-author" />
+      </roles>
+      <last-login>2026-11-13T07:44:26Z</last-login>
+    </account>
+    <account id="U1008" employee="E1008" status="active" mfa="enrolled">
+      <username>dev.hughes</username>
+      <display>Dev Hughes</display>
+      <password-hash alg="sha256">d629d4309b3bd2a6fe036ac5322e5a682f79ff9a3da5ed2696c64066c8327f7c</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-22T17:26:43Z</last-login>
+    </account>
+    <account id="U1009" employee="E1009" status="active" mfa="enrolled">
+      <username>amara.novak</username>
+      <display>Amara Novak</display>
+      <password-hash alg="sha256">c780431ab43c5881411096b8658b1938bb153ecec850bc3125bb3ef1c62e8149</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-21T08:52:40Z</last-login>
+    </account>
+    <account id="U1010" employee="E1010" status="active" mfa="enrolled">
+      <username>ryan.vance</username>
+      <display>Ryan Vance</display>
+      <password-hash alg="sha256">66f06e6c1797c32d86f4d98bf45b4718b0b11e118f412634537c094cc866e010</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-20T15:53:59Z</last-login>
+    </account>
+    <account id="U1011" employee="E1011" status="active" mfa="enrolled">
+      <username>chen.perera</username>
+      <display>Chen Perera</display>
+      <password-hash alg="sha256">d1a5fdcac6b76e4767d432e68e82cd0bf2be0d251ff79a9824400977ae638ffe</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-03T12:21:27Z</last-login>
+    </account>
+    <account id="U1012" employee="E1012" status="active" mfa="not-enrolled">
+      <username>theo.lewis</username>
+      <display>Theo Lewis</display>
+      <password-hash alg="sha256">4a4bdbe83c5c431b0d4d7bbeb7731fa124e11e8b68c5d11435d9a9724cba3dee</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-23T10:18:55Z</last-login>
+    </account>
+    <account id="U1013" employee="E1013" status="active" mfa="enrolled">
+      <username>yusuf.walsh</username>
+      <display>Yusuf Walsh</display>
+      <password-hash alg="sha256">05f28fe5354df375dde22557311c79a7a189472365de36ddcd37670d7600d2c1</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-20T17:35:06Z</last-login>
+    </account>
+    <account id="U1014" employee="E1014" status="active" mfa="enrolled">
+      <username>harriet.rossi</username>
+      <display>Harriet Rossi</display>
+      <password-hash alg="sha256">29ba7c2c0c6099a26adde9424f12544c9bb7f7c9f87dcde25f284de11f04c82c</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-17T14:50:13Z</last-login>
+    </account>
+    <account id="U1015" employee="E1015" status="active" mfa="enrolled">
+      <username>caleb.rahman</username>
+      <display>Caleb Rahman</display>
+      <password-hash alg="sha256">631da2c363a9a8860697b16c5ff0180d73edeb6b06bffbe98f53119690b3f8d6</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="records-manager" />
+      </roles>
+      <last-login>2026-11-12T17:52:07Z</last-login>
+    </account>
+    <account id="U1016" employee="E1016" status="active" mfa="enrolled">
+      <username>cormac.oliveira</username>
+      <display>Cormac Oliveira</display>
+      <password-hash alg="sha256">d34d30351f0cd4370d89f610d05fd3095115cafb114251311a7e237919c06177</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-09T12:51:54Z</last-login>
+    </account>
+    <account id="U1017" employee="E1017" status="active" mfa="enrolled">
+      <username>cormac.wilde</username>
+      <display>Cormac Wilde</display>
+      <password-hash alg="sha256">7bc5ba2c0135bad9d089b0e9cf4660450c6e8773413dc77d143b572df0e23a8f</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-16T14:54:42Z</last-login>
+    </account>
+    <account id="U1018" employee="E1018" status="active" mfa="enrolled">
+      <username>alexei.walsh</username>
+      <display>Alexei Walsh</display>
+      <password-hash alg="sha256">5e63c09e8a6c1cc8a50df6a4b4ddf3662d3f7d38b289d61d25607bf72b237ebb</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-05T14:43:58Z</last-login>
+    </account>
+    <account id="U1019" employee="E1019" status="active" mfa="enrolled">
+      <username>nora.shah</username>
+      <display>Nora Shah</display>
+      <password-hash alg="sha256">eb1ce67485d84a1b1facb672763eb23e01ed50c17154a7aef0e173821d764419</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-06T11:06:34Z</last-login>
+    </account>
+    <account id="U1026" employee="E1026" status="active" mfa="not-enrolled">
+      <username>camila.jones</username>
+      <display>Camila Jones</display>
+      <password-hash alg="sha256">ca30767f5b06bacdb7b92cf4b55a9b0d056c1e2c0d391dc4ee41610f3b334526</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-19T11:16:09Z</last-login>
+    </account>
+    <account id="U1027" employee="E1027" status="active" mfa="not-enrolled">
+      <username>nadia.reid</username>
+      <display>Nadia Reid</display>
+      <password-hash alg="sha256">e4c99b849e97e2c90d44ae11b4cd82dcb19747883ed6fa32cc4483dbc3f9fb68</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-06T18:34:29Z</last-login>
+    </account>
+    <account id="U1028" employee="E1028" status="active" mfa="enrolled">
+      <username>yusuf.maddox</username>
+      <display>Yusuf Maddox</display>
+      <password-hash alg="sha256">c58695dae4a7ff55df988c66bf8ada517a203643d6b953d4008807aeb486c540</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-08T11:25:51Z</last-login>
+    </account>
+    <account id="U1029" employee="E1029" status="active" mfa="enrolled">
+      <username>amara.iqbal</username>
+      <display>Amara Iqbal</display>
+      <password-hash alg="sha256">26cc88f95af92527babea591982d1ef7af26297aa253b9a82bb7549d1e4db5a0</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-04T12:10:15Z</last-login>
+    </account>
+    <account id="U1030" employee="E1030" status="active" mfa="enrolled">
+      <username>yara.iqbal</username>
+      <display>Yara Iqbal</display>
+      <password-hash alg="sha256">6c4b32c0a25dc32342e12cd4ee5a22f7d6e2f9cfb1cbfb40c641df4b9cbb62fc</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-13T15:12:12Z</last-login>
+    </account>
+    <account id="U1031" employee="E1031" status="active" mfa="enrolled">
+      <username>kate.rossi</username>
+      <display>Kate Rossi</display>
+      <password-hash alg="sha256">b764fd463d31d7574acdcbdf6ef807254f0e0f805402e319691f324c6e803a3a</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-05T18:59:19Z</last-login>
+    </account>
+    <account id="U1032" employee="E1032" status="active" mfa="enrolled">
+      <username>sofia.rossi</username>
+      <display>Sofia Rossi</display>
+      <password-hash alg="sha256">54c578412270803667b2b9b1d24aebc8ff6dab3d3c76d03697cf14349a6f89a5</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-15T17:23:08Z</last-login>
+    </account>
+    <account id="U1033" employee="E1033" status="active" mfa="enrolled">
+      <username>laura.palmer</username>
+      <display>Laura Palmer</display>
+      <password-hash alg="sha256">fe989e8aa549531a3f7df6f50cbde2ee8c02dd73d03a0a647580a6eeb383578b</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-11T17:05:16Z</last-login>
+    </account>
+    <account id="U1034" employee="E1034" status="active" mfa="not-enrolled">
+      <username>maya.obi</username>
+      <display>Maya Obi</display>
+      <password-hash alg="sha256">230505dc9d2a43a2c52dc52035049d2a56eae42d600f0e4917b681cfa68c7566</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-24T15:26:31Z</last-login>
+    </account>
+    <account id="U1035" employee="E1035" status="active" mfa="enrolled">
+      <username>chiara.das</username>
+      <display>Chiara Das</display>
+      <password-hash alg="sha256">0016432311be3b82a7f549331683a58f3268eb9239b5c0aace8ce75fc35d12b5</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-02T08:07:28Z</last-login>
+    </account>
+    <account id="U1036" employee="E1036" status="active" mfa="not-enrolled">
+      <username>rhys.garcia</username>
+      <display>Rhys Garcia</display>
+      <password-hash alg="sha256">7785c9b2b1e9e0c41b7825c3255ead9bb052f5b9daa1b1cca204529431a84045</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-03T09:07:49Z</last-login>
+    </account>
+    <account id="U1037" employee="E1037" status="active" mfa="enrolled">
+      <username>aisha.barlow</username>
+      <display>Aisha Barlow</display>
+      <password-hash alg="sha256">86a107e946cf53e03d406d71bf8b60e9940119fb2bce9e9c7a07d90dfe94fe30</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-20T10:15:27Z</last-login>
+    </account>
+    <account id="U1038" employee="E1038" status="active" mfa="enrolled">
+      <username>bianca.gordon</username>
+      <display>Bianca Gordon</display>
+      <password-hash alg="sha256">b7404815298299cb0752e87f64ad973d21b62e938dedf508da52bd3fbb8b5354</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-16T13:40:09Z</last-login>
+    </account>
+    <account id="U1039" employee="E1039" status="active" mfa="not-enrolled">
+      <username>ryan.varga</username>
+      <display>Ryan Varga</display>
+      <password-hash alg="sha256">a8928e388777e5061758fb02fae761707aa407b059c2ee7ce064d54ee52b3f57</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-12T12:35:33Z</last-login>
+    </account>
+    <account id="U1040" employee="E1040" status="active" mfa="enrolled">
+      <username>ana.blake</username>
+      <display>Ana Blake</display>
+      <password-hash alg="sha256">7b9a8ecb0ffa8084681b18b92442a1baee16810b701cb9fbcd4d60ed27b7bcfd</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-19T18:47:31Z</last-login>
+    </account>
+    <account id="U1041" employee="E1041" status="active" mfa="enrolled">
+      <username>victor.quinn</username>
+      <display>Victor Quinn</display>
+      <password-hash alg="sha256">29aced609e62fe2c59341dc1b7f9cb7eed67e6cc1ebcfec7307a49a85a5bf333</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-17T10:52:33Z</last-login>
+    </account>
+    <account id="U1043" employee="E1043" status="active" mfa="not-enrolled">
+      <username>kenji.jansen</username>
+      <display>Kenji Jansen</display>
+      <password-hash alg="sha256">97fe5c6277758843ecc69540356d0c6e710c2342ccb22039201ef07f4db93308</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-08T13:51:51Z</last-login>
+    </account>
+    <account id="U1044" employee="E1044" status="active" mfa="enrolled">
+      <username>zoe.duarte</username>
+      <display>Zoe Duarte</display>
+      <password-hash alg="sha256">e847f4cc12f2d01223740a2ddba8a09c92a2f894e1a46ce2019c7496336bb1fb</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-02T16:41:20Z</last-login>
+    </account>
+    <account id="U1045" employee="E1045" status="active" mfa="not-enrolled">
+      <username>maria.larsen</username>
+      <display>Maria Larsen</display>
+      <password-hash alg="sha256">5ee5ff40fadaa9245707bc8710c8b195980b75b9b53973cb36f4c97f7958f82c</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-27T15:50:53Z</last-login>
+    </account>
+    <account id="U1046" employee="E1046" status="active" mfa="enrolled">
+      <username>cormac.parry</username>
+      <display>Cormac Parry</display>
+      <password-hash alg="sha256">a89fb85bf1e12e8566d1163db0087f73556d4145774fc0a82bb0b42383aec2fe</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-22T12:28:17Z</last-login>
+    </account>
+    <account id="U1047" employee="E1047" status="active" mfa="enrolled">
+      <username>zoe.bennett</username>
+      <display>Zoe Bennett</display>
+      <password-hash alg="sha256">7014f9546b48d08e83d0d9315af5f672b1f0bb245eeb52c7956d2672bf2cb63e</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-17T10:51:27Z</last-login>
+    </account>
+    <account id="U1048" employee="E1048" status="active" mfa="enrolled">
+      <username>victor.foster</username>
+      <display>Victor Foster</display>
+      <password-hash alg="sha256">e366789572e091d6ccb1b0731009d7cf94d5200d73d4caecdbd5e6283ea6e73e</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-20T08:15:48Z</last-login>
+    </account>
+    <account id="U1049" employee="E1049" status="active" mfa="enrolled">
+      <username>nora.fleming</username>
+      <display>Nora Fleming</display>
+      <password-hash alg="sha256">829ecb4ac25398cc65b015fe41b1cb1fc7c8705e1714735d151bd86e1d636770</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+        <role ref="analytics" />
+        <role ref="report-author" />
+      </roles>
+      <last-login>2026-11-06T13:27:02Z</last-login>
+    </account>
+    <account id="U1050" employee="E1050" status="active" mfa="enrolled">
+      <username>caleb.reid</username>
+      <display>Caleb Reid</display>
+      <password-hash alg="sha256">990bd6981689b372441ca1b8ed1ff53aa992f4ce38fe92025e19402d65e9e104</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-26T18:33:20Z</last-login>
+    </account>
+    <account id="U1051" employee="E1051" status="active" mfa="not-enrolled">
+      <username>delia.ziegler</username>
+      <display>Delia Ziegler</display>
+      <password-hash alg="sha256">51b61a07289828fd084b5769b1dd7e6a7a36c65bfc5e364316edc7c414c24f15</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-20T10:24:37Z</last-login>
+    </account>
+    <account id="U1052" employee="E1052" status="active" mfa="enrolled">
+      <username>fatima.ghosh</username>
+      <display>Fatima Ghosh</display>
+      <password-hash alg="sha256">c5966d6968af9f6327ec1bb1feade044c99f33391c9079bc05db9580ed0430b7</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-12T16:15:54Z</last-login>
+    </account>
+    <account id="U1053" employee="E1053" status="active" mfa="enrolled">
+      <username>seren.ziegler</username>
+      <display>Seren Ziegler</display>
+      <password-hash alg="sha256">43426d4eb057145419c7a9629e45a3b89e5bb8f03bce762c7e1308640fc33369</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-27T17:31:29Z</last-login>
+    </account>
+    <account id="U1054" employee="E1054" status="active" mfa="enrolled">
+      <username>will.hughes</username>
+      <display>Will Hughes</display>
+      <password-hash alg="sha256">9b55c22c4b9563666d09c8267ccefea492495dac79f71b50741931c301a1e3a5</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-27T11:24:47Z</last-login>
+    </account>
+    <account id="U1055" employee="E1055" status="active" mfa="not-enrolled">
+      <username>alexei.lucas</username>
+      <display>Alexei Lucas</display>
+      <password-hash alg="sha256">60953f7515d9cdfa659a4c5cd249587806e4303b2c4fcb76b471c6cc646bab82</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="records-manager" />
+      </roles>
+      <last-login>2026-11-10T07:50:12Z</last-login>
+    </account>
+    <account id="U1056" employee="E1056" status="active" mfa="not-enrolled">
+      <username>maria.costa</username>
+      <display>Maria Costa</display>
+      <password-hash alg="sha256">481695fc3279fd19950525893a37ff2dd8a9902f6723496f23ffb1a9a9cfec0a</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-09T17:46:30Z</last-login>
+    </account>
+    <account id="U1057" employee="E1057" status="active" mfa="enrolled">
+      <username>ben.gill</username>
+      <display>Ben Gill</display>
+      <password-hash alg="sha256">e8a4e0c65cf24779bd5c2e6517f4ab8bb228eef0677a476a691221003a785cfd</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-18T09:09:55Z</last-login>
+    </account>
+    <account id="U1058" employee="E1058" status="active" mfa="enrolled">
+      <username>seren.costa</username>
+      <display>Seren Costa</display>
+      <password-hash alg="sha256">4044f2861178a781de1795a76ad426c0d1dde46b57ea191ba64df555e4d034ff</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-29T14:47:28Z</last-login>
+    </account>
+    <account id="U1059" employee="E1059" status="active" mfa="enrolled">
+      <username>ana.hale</username>
+      <display>Ana Hale</display>
+      <password-hash alg="sha256">16561db9e33937ff5c2a03959b5d3d64d108511c5523907eaf17c408ae58a8b7</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-22T16:18:47Z</last-login>
+    </account>
+    <account id="U1060" employee="E1060" status="active" mfa="enrolled">
+      <username>simon.blake</username>
+      <display>Simon Blake</display>
+      <password-hash alg="sha256">6c710f5023647a3806a1057ebc8e7bd690d12008df953d10e4d788bb359b748f</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-03T07:32:03Z</last-login>
+    </account>
+    <account id="U1061" employee="E1061" status="active" mfa="enrolled">
+      <username>leon.aldridge</username>
+      <display>Leon Aldridge</display>
+      <password-hash alg="sha256">a5d95291fad702da3877b78691f37be44bc1b3efe3d851cbf2fabf1a81ba926b</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-17T07:13:50Z</last-login>
+    </account>
+    <account id="U1062" employee="E1062" status="active" mfa="enrolled">
+      <username>ines.castillo</username>
+      <display>Ines Castillo</display>
+      <password-hash alg="sha256">29c63d55ec12e7cdb6debbfdf7a24ebc29b2590dc450a54f468062a1ca9212f2</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-16T12:28:49Z</last-login>
+    </account>
+    <account id="U1063" employee="E1063" status="active" mfa="enrolled">
+      <username>ryan.marsh</username>
+      <display>Ryan Marsh</display>
+      <password-hash alg="sha256">2bf0bb380825ed34c06f69011c21fe1a904e43f7df52b82fee862a4c96084060</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-12T15:25:44Z</last-login>
+    </account>
+    <account id="U1064" employee="E1064" status="active" mfa="enrolled">
+      <username>connor.gordon</username>
+      <display>Connor Gordon</display>
+      <password-hash alg="sha256">2ec8eccb3931193367c2da7babe2273f63dc249eb1b27bb67af9fef1cccb78c7</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-17T09:29:44Z</last-login>
+    </account>
+    <account id="U1065" employee="E1065" status="active" mfa="not-enrolled">
+      <username>pia.maddox</username>
+      <display>Pia Maddox</display>
+      <password-hash alg="sha256">d41f7cf6ac9ee4ee9571481f85c470473ea077ef09b0d6cd2076a9dcf85d39a3</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-07T12:52:59Z</last-login>
+    </account>
+    <account id="U1066" employee="E1066" status="active" mfa="enrolled">
+      <username>aisha.tan</username>
+      <display>Aisha Tan</display>
+      <password-hash alg="sha256">0a3572e6308a3c0b57641130fd18dc448e6e54f428cc857e81deaf144c623604</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-19T08:26:13Z</last-login>
+    </account>
+    <account id="U1067" employee="E1067" status="active" mfa="enrolled">
+      <username>gianni.kowalski</username>
+      <display>Gianni Kowalski</display>
+      <password-hash alg="sha256">31befaa702675fd17c60d3ce321681bf9573149f68be3be235223cde1403c1d3</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+        <role ref="analytics" />
+        <role ref="report-author" />
+      </roles>
+      <last-login>2026-11-23T09:51:41Z</last-login>
+    </account>
+    <account id="U1068" employee="E1068" status="active" mfa="enrolled">
+      <username>sana.jones</username>
+      <display>Sana Jones</display>
+      <password-hash alg="sha256">e7e85bd967242285d935158cc5c623bef22b8aab04afd88758874d302c6dfd05</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-29T14:08:59Z</last-login>
+    </account>
+    <account id="U1069" employee="E1069" status="active" mfa="enrolled">
+      <username>olivia.lucas</username>
+      <display>Olivia Lucas</display>
+      <password-hash alg="sha256">82e22aea8c457b3ae7851e36b6b3d8fbe0a098ff97c93055f031e55004dc9553</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-26T09:56:56Z</last-login>
+    </account>
+    <account id="U1070" employee="E1070" status="active" mfa="enrolled">
+      <username>mateo.lopez</username>
+      <display>Mateo Lopez</display>
+      <password-hash alg="sha256">a70745efc34d4a2f758ae97e9e0ee96e04954b9dcf39d73c937fd8ff1bd7c31f</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-28T12:43:30Z</last-login>
+    </account>
+    <account id="U1071" employee="E1071" status="active" mfa="not-enrolled">
+      <username>fatima.dalton</username>
+      <display>Fatima Dalton</display>
+      <password-hash alg="sha256">591b6a578d908e34030cd817ceb226fe664ce2aee9a3dcecbd5c9be237678ec5</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-11T11:53:11Z</last-login>
+    </account>
+    <account id="U1072" employee="E1072" status="active" mfa="enrolled">
+      <username>bianca.saunders</username>
+      <display>Bianca Saunders</display>
+      <password-hash alg="sha256">e1bf7299da20292e5eb7c619765c299334334afedf34b9054c8b5757ab091772</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-21T17:12:28Z</last-login>
+    </account>
+    <account id="U1073" employee="E1073" status="active" mfa="not-enrolled">
+      <username>yara.miller</username>
+      <display>Yara Miller</display>
+      <password-hash alg="sha256">56d469ce7e9416b415ed0b0ea89f370d78ccf9377f782de77d0fe24535682c80</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-06T13:24:16Z</last-login>
+    </account>
+    <account id="U1074" employee="E1074" status="active" mfa="enrolled">
+      <username>delia.maddox</username>
+      <display>Delia Maddox</display>
+      <password-hash alg="sha256">af632fe7baa5de1657a2ee51159717b753b6255da7ba91a7bdbc83f6553692ae</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-18T16:36:10Z</last-login>
+    </account>
+    <account id="U1075" employee="E1075" status="active" mfa="enrolled">
+      <username>emeka.ghosh</username>
+      <display>Emeka Ghosh</display>
+      <password-hash alg="sha256">eb4960aa58eb3bacdddb26080a1d5f4f55870ab0b54833ad4451ef33043edcc5</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-08T18:49:38Z</last-login>
+    </account>
+    <account id="U1076" employee="E1076" status="active" mfa="enrolled">
+      <username>simon.cooper</username>
+      <display>Simon Cooper</display>
+      <password-hash alg="sha256">0a84afe7661fd02605ba93eec6a9d28a08b0e17f540c836c954308b7ff3fe2e6</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-07T12:07:16Z</last-login>
+    </account>
+    <account id="U1078" employee="E1078" status="active" mfa="enrolled">
+      <username>maria.rahman</username>
+      <display>Maria Rahman</display>
+      <password-hash alg="sha256">faf6717b2c605a0aee05b806c8bda273189caa4967990dfc42db4798869ecbf5</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-13T08:27:47Z</last-login>
+    </account>
+    <account id="U1079" employee="E1079" status="active" mfa="enrolled">
+      <username>chen.nolan</username>
+      <display>Chen Nolan</display>
+      <password-hash alg="sha256">69dcd3116c44b1b145b2a0d26a5169f93a3a02641f99f87fb6c4470c18901e56</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-04T10:15:22Z</last-login>
+    </account>
+    <account id="U1080" employee="E1080" status="active" mfa="enrolled">
+      <username>maya.rahman</username>
+      <display>Maya Rahman</display>
+      <password-hash alg="sha256">bdae6ebcab672461082dd92c67d0b7a8087a1466f8537bfd41a401b8cae1ea17</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-11T11:32:50Z</last-login>
+    </account>
+    <account id="U1081" employee="E1081" status="active" mfa="enrolled">
+      <username>anika.chow</username>
+      <display>Anika Chow</display>
+      <password-hash alg="sha256">7d60f77a6c107cadea868a15baa95cdc419c4d47ae8edbe99e2bfe8c6590e3b8</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-11T15:46:46Z</last-login>
+    </account>
+    <account id="U1082" employee="E1082" status="active" mfa="enrolled">
+      <username>maria.walsh</username>
+      <display>Maria Walsh</display>
+      <password-hash alg="sha256">430a13a50bfa42b8b78ddad4c8e6fcb8f4c6ac3d40926b05f0c21b15abb9540f</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-10T11:24:37Z</last-login>
+    </account>
+    <account id="U1083" employee="E1083" status="active" mfa="enrolled">
+      <username>cormac.zhang</username>
+      <display>Cormac Zhang</display>
+      <password-hash alg="sha256">9beb94db528da15f0a83bd323f126a76f2d96ef3784331a127afa63995428c21</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-15T16:01:07Z</last-login>
+    </account>
+    <account id="U1084" employee="E1084" status="active" mfa="enrolled">
+      <username>hana.moran</username>
+      <display>Hana Moran</display>
+      <password-hash alg="sha256">6ce64435a91e14f84b19c5518296fde6dc70049cb697800702bbd33169a47690</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-24T11:24:26Z</last-login>
+    </account>
+    <account id="U1085" employee="E1085" status="active" mfa="enrolled">
+      <username>david.castillo</username>
+      <display>David Castillo</display>
+      <password-hash alg="sha256">30ecacace1ab11bbd7d7b0acc9fde313be62a83bcb21cbfe32b5b91dabecdcb8</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-26T07:35:28Z</last-login>
+    </account>
+    <account id="U1086" employee="E1086" status="active" mfa="enrolled">
+      <username>maeve.wong</username>
+      <display>Maeve Wong</display>
+      <password-hash alg="sha256">fee2c3cd443cc244c73d529d2d1b0a4aa7cd98b52fc4df72340e614f107d5ca7</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-14T08:45:51Z</last-login>
+    </account>
+    <account id="U1087" employee="E1087" status="active" mfa="enrolled">
+      <username>noah.fischer</username>
+      <display>Noah Fischer</display>
+      <password-hash alg="sha256">359bad15187cb3ffa6100fb36bb2e5d78ff7c45493f9baf944cb76f1799ea44c</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-24T18:09:49Z</last-login>
+    </account>
+    <account id="U1089" employee="E1089" status="active" mfa="enrolled">
+      <username>maeve.kaur</username>
+      <display>Maeve Kaur</display>
+      <password-hash alg="sha256">4e669160bb2fb5fb54c54c13d31777f799043608cfa887172468cb2e94c1ff3a</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-21T07:47:46Z</last-login>
+    </account>
+    <account id="U1090" employee="E1090" status="active" mfa="enrolled">
+      <username>elif.hale</username>
+      <display>Elif Hale</display>
+      <password-hash alg="sha256">4dcde28cb6e680347d8da9960d5906f6554ba9238076abd66cb416ca43f43991</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-05T10:49:42Z</last-login>
+    </account>
+    <account id="U1091" employee="E1091" status="active" mfa="not-enrolled">
+      <username>camila.amari</username>
+      <display>Camila Amari</display>
+      <password-hash alg="sha256">9a64533160cab283eeb0475888c5dbe3dc10a2ba3d8609aeeb62fb81957abb1d</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-14T17:47:39Z</last-login>
+    </account>
+    <account id="U1092" employee="E1092" status="active" mfa="enrolled">
+      <username>dev.gill</username>
+      <display>Dev Gill</display>
+      <password-hash alg="sha256">20b1b9dd15e63ea3771b0ef688a62443e2e2c0ac79bab00c14b1de2b740130da</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-20T12:40:52Z</last-login>
+    </account>
+    <account id="U1093" employee="E1093" status="active" mfa="enrolled">
+      <username>ben.abbott</username>
+      <display>Ben Abbott</display>
+      <password-hash alg="sha256">8b47348b28a25148c60f5a257d9128aab480aaafca8f9f4c47186082e2693883</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-26T12:12:05Z</last-login>
+    </account>
+    <account id="U1094" employee="E1094" status="active" mfa="enrolled">
+      <username>delia.ghosh</username>
+      <display>Delia Ghosh</display>
+      <password-hash alg="sha256">3c314884f8b1088c23d5ad2a7dd9286024c7e31e6415f0972aab25c3c61d7675</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-09T07:48:16Z</last-login>
+    </account>
+    <account id="U1095" employee="E1095" status="active" mfa="not-enrolled">
+      <username>ana.das</username>
+      <display>Ana Das</display>
+      <password-hash alg="sha256">fa73c9639179b4deb0410a649218c70ae6c23eb35d0d64474defb018e4a5e317</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-28T16:11:37Z</last-login>
+    </account>
+    <account id="U1096" employee="E1096" status="active" mfa="enrolled">
+      <username>nadia.palmer</username>
+      <display>Nadia Palmer</display>
+      <password-hash alg="sha256">b085d3b0ef999f521e823ef0f8d7a81e2873de0c06660f0ddc18f79deac6eaee</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-17T07:40:07Z</last-login>
+    </account>
+    <account id="U1097" employee="E1097" status="active" mfa="enrolled">
+      <username>cormac.novak</username>
+      <display>Cormac Novak</display>
+      <password-hash alg="sha256">b287a93fce1c249240ead0734d14f9add25325616c5ccc8b1f5e9699069342df</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-07T09:42:59Z</last-login>
+    </account>
+    <account id="U1098" employee="E1098" status="active" mfa="enrolled">
+      <username>kate.quinn</username>
+      <display>Kate Quinn</display>
+      <password-hash alg="sha256">7c12480a35e4b559ea792c6bb178dea708b1f7ce3a1d6800a6904cc4b4d5d4d0</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-08T16:51:08Z</last-login>
+    </account>
+    <account id="U1099" employee="E1099" status="active" mfa="enrolled">
+      <username>nora.gordon</username>
+      <display>Nora Gordon</display>
+      <password-hash alg="sha256">8cdf5b1d28d9d3311f77bbc2300a574704b10ceb537d4b92900f0287d87066f2</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-23T17:17:08Z</last-login>
+    </account>
+    <account id="U1100" employee="E1100" status="active" mfa="enrolled">
+      <username>rhys.palmer</username>
+      <display>Rhys Palmer</display>
+      <password-hash alg="sha256">f5176dc053aa84f7c8f49b467dcc57ea899f351d1ab579bf4451a3e7f4b756c3</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-14T15:40:55Z</last-login>
+    </account>
+    <account id="U1101" employee="E1101" status="active" mfa="enrolled">
+      <username>tobias.novak</username>
+      <display>Tobias Novak</display>
+      <password-hash alg="sha256">70c4f22894124714a4346327994bddc55eca984cad40eca74be408ab06d3aaf8</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-03T12:33:11Z</last-login>
+    </account>
+    <account id="U1102" employee="E1102" status="active" mfa="enrolled">
+      <username>rachel.ibrahim</username>
+      <display>Rachel Ibrahim</display>
+      <password-hash alg="sha256">f4676d8afe2254cf7a5732994dad393d2b9473ce89d46df12ff64abf905a2b92</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-12T11:10:55Z</last-login>
+    </account>
+    <account id="U1103" employee="E1103" status="active" mfa="enrolled">
+      <username>isaac.reid</username>
+      <display>Isaac Reid</display>
+      <password-hash alg="sha256">5aeb1887fbf119abeafbd0b1fc2fecd56fa3a7447ba6d08bcba47a35db76706f</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-15T11:08:17Z</last-login>
+    </account>
+    <account id="U1105" employee="E1105" status="active" mfa="enrolled">
+      <username>elena.miller</username>
+      <display>Elena Miller</display>
+      <password-hash alg="sha256">4db2aee03165a272ae03b237516ce8e3af0829d2b03dc35d061589b3d2428fb5</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-21T07:10:33Z</last-login>
+    </account>
+    <account id="U1106" employee="E1106" status="active" mfa="enrolled">
+      <username>javier.taylor</username>
+      <display>Javier Taylor</display>
+      <password-hash alg="sha256">1177c91220b4d3c8c7fff67d4504bb07ecef35f69f066d9eb3d1d214f0fde580</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-26T13:25:04Z</last-login>
+    </account>
+    <account id="U1107" employee="E1107" status="active" mfa="enrolled">
+      <username>emily.nolan</username>
+      <display>Emily Nolan</display>
+      <password-hash alg="sha256">8a113070898d4d96691dc5b75bc231b34a6c1ee591120e07387e8bd3a23da6bd</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-05T15:26:56Z</last-login>
+    </account>
+    <account id="U1108" employee="E1108" status="active" mfa="enrolled">
+      <username>amara.hayes</username>
+      <display>Amara Hayes</display>
+      <password-hash alg="sha256">205703b4c868c3c2d612d73515f7b404498a3fa1266ab24d44fb71b3611f5e9f</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-22T13:54:33Z</last-login>
+    </account>
+    <account id="U1109" employee="E1109" status="active" mfa="enrolled">
+      <username>anika.silva</username>
+      <display>Anika Silva</display>
+      <password-hash alg="sha256">7cddf1e9242d1647e40c329f06fd1566cdb3ee5e89add858ec96d6d5bed86d2b</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-04T18:57:18Z</last-login>
+    </account>
+    <account id="U1110" employee="E1110" status="active" mfa="enrolled">
+      <username>elif.russo</username>
+      <display>Elif Russo</display>
+      <password-hash alg="sha256">2aaa7aaf8d9fdfdfc7c88910e1b41e092adc976d8ac9a0419559ab0e51048493</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-02T11:15:02Z</last-login>
+    </account>
+    <account id="U1111" employee="E1111" status="active" mfa="enrolled">
+      <username>ahmed.bowen</username>
+      <display>Ahmed Bowen</display>
+      <password-hash alg="sha256">f08bd35904d59659c75bdd17fba8cedc554024f539d7147187eaeb9b628432ba</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-07T10:43:06Z</last-login>
+    </account>
+    <account id="U1112" employee="E1112" status="active" mfa="not-enrolled">
+      <username>maria.quinn</username>
+      <display>Maria Quinn</display>
+      <password-hash alg="sha256">3443be4a22fbb1fd29d1b5e5a9298ad79c8adb398d34e283f6c0806f4661228f</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-03T10:49:13Z</last-login>
+    </account>
+    <account id="U1113" employee="E1113" status="active" mfa="enrolled">
+      <username>malik.lim</username>
+      <display>Malik Lim</display>
+      <password-hash alg="sha256">05cef6ead34309d26531bb3fd0165ccc121fa7f73f87e85ba1d7a04d0ab06aa7</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-14T17:19:52Z</last-login>
+    </account>
+    <account id="U1114" employee="E1114" status="active" mfa="not-enrolled">
+      <username>victor.hughes</username>
+      <display>Victor Hughes</display>
+      <password-hash alg="sha256">0e317fe02474c03e24c7af209f718fa7a6cd3697a3e7d8073c4f66b716165c37</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-17T11:02:03Z</last-login>
+    </account>
+    <account id="U1115" employee="E1115" status="active" mfa="enrolled">
+      <username>emily.lucas</username>
+      <display>Emily Lucas</display>
+      <password-hash alg="sha256">e9137430171f5b3d087b6e8421e3e1de7c8396ddd54ddad92b4c4cf91c93749a</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-06T17:28:44Z</last-login>
+    </account>
+    <account id="U1116" employee="E1116" status="active" mfa="enrolled">
+      <username>delia.ellis</username>
+      <display>Delia Ellis</display>
+      <password-hash alg="sha256">8e220d376117f4be1cc6a49ab7cac1a118c68231933b5afe169b208338f251ec</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="records-manager" />
+      </roles>
+      <last-login>2026-11-12T17:01:20Z</last-login>
+    </account>
+    <account id="U1117" employee="E1117" status="active" mfa="enrolled">
+      <username>uma.gupta</username>
+      <display>Uma Gupta</display>
+      <password-hash alg="sha256">f5c310ad8a3fef8d9e548aab7984351ae17d0f2e0b404d8d3bf1be7f8e8bcf99</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-13T10:29:38Z</last-login>
+    </account>
+    <account id="U1118" employee="E1118" status="active" mfa="enrolled">
+      <username>karin.blake</username>
+      <display>Karin Blake</display>
+      <password-hash alg="sha256">0186a91d484e9bd16ac9cf6643e23f60eeabf1074bfaf5d2e0623393744aece7</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-26T07:45:44Z</last-login>
+    </account>
+    <account id="U1119" employee="E1119" status="active" mfa="enrolled">
+      <username>dalia.iqbal</username>
+      <display>Dalia Iqbal</display>
+      <password-hash alg="sha256">ec507ee1c3f4e8963bdab8403d0c30719fc8df1f66dfbe73a6c95f4b54f48d98</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-06T17:48:36Z</last-login>
+    </account>
+    <account id="U1121" employee="E1121" status="active" mfa="enrolled">
+      <username>naomi.lopez</username>
+      <display>Naomi Lopez</display>
+      <password-hash alg="sha256">7ec9ff78c89f03b62b2924bbb29037b4e9057a92a154bcad0ccc32a41332a3e7</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-14T14:18:04Z</last-login>
+    </account>
+    <account id="U1122" employee="E1122" status="active" mfa="enrolled">
+      <username>maeve.nash</username>
+      <display>Maeve Nash</display>
+      <password-hash alg="sha256">20f4734ba0e660e05431ab9d167fce656caa6ba1687d4905fef09034196fe449</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-25T18:09:23Z</last-login>
+    </account>
+    <account id="U1123" employee="E1123" status="active" mfa="enrolled">
+      <username>yusuf.quinn</username>
+      <display>Yusuf Quinn</display>
+      <password-hash alg="sha256">203290230ed459c8fbc224b46b823de88a8b0dcbf8bfadf5a61f0226a244421b</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-21T09:52:31Z</last-login>
+    </account>
+    <account id="U1124" employee="E1124" status="active" mfa="not-enrolled">
+      <username>jade.hayes</username>
+      <display>Jade Hayes</display>
+      <password-hash alg="sha256">1e241828c718915b4689b8569327a6d962ef95e54d15b1a081332ba64a76174a</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-20T10:37:03Z</last-login>
+    </account>
+    <account id="U1125" employee="E1125" status="active" mfa="enrolled">
+      <username>elena.larsen</username>
+      <display>Elena Larsen</display>
+      <password-hash alg="sha256">d4ed4d1a7fc8415715ea3a90fc70d4ca92b70f0b87af755064fff3e5c9256831</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+        <role ref="analytics" />
+        <role ref="report-author" />
+      </roles>
+      <last-login>2026-11-21T11:11:45Z</last-login>
+    </account>
+    <account id="U1126" employee="E1126" status="active" mfa="enrolled">
+      <username>connor.keane</username>
+      <display>Connor Keane</display>
+      <password-hash alg="sha256">4b603c1f792251b092a1847c69c01b6211274f48cea3e2f737cc773e888803c7</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="records-manager" />
+      </roles>
+      <last-login>2026-11-18T17:33:51Z</last-login>
+    </account>
+    <account id="U1127" employee="E1127" status="active" mfa="enrolled">
+      <username>paolo.fleming</username>
+      <display>Paolo Fleming</display>
+      <password-hash alg="sha256">674961ce32d7327e688c8a7d252c0c9128121c2648c7f0054fdeee57faade181</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-16T10:16:32Z</last-login>
+    </account>
+    <account id="U1194" employee="E1194" status="active" mfa="enrolled">
+      <username>oskar.brandt</username>
+      <display>Oskar Brandt</display>
+      <password-hash alg="sha256">04d69a3fd4c5df63c1447bce1d7c20e10b6bc90824bf899700199526d0a7a075</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-28T09:49:23Z</last-login>
+    </account>
+    <account id="U1195" employee="E1195" status="active" mfa="enrolled">
+      <username>mei.takahashi</username>
+      <display>Mei Takahashi</display>
+      <password-hash alg="sha256">9cf82c4a6cdc8a8728ed00b7ec8477a0a1bdee9304bad6531a348f4cffae56bb</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-21T16:24:16Z</last-login>
+    </account>
+    <account id="U1196" employee="E1196" status="active" mfa="enrolled">
+      <username>felix.hartmann</username>
+      <display>Felix Hartmann</display>
+      <password-hash alg="sha256">12c71780cf660d380b88d27b93c58bb927cfdca1fd2da20908d9ea1ebb58388f</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-02T17:52:04Z</last-login>
+    </account>
+    <account id="U1197" employee="E1197" status="active" mfa="enrolled">
+      <username>zara.haddad</username>
+      <display>Zara Haddad</display>
+      <password-hash alg="sha256">cac156dca216a50b7001e740713dacaf6afde81fcf6de0a18c46cf2b72538b29</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-20T14:11:22Z</last-login>
+    </account>
+    <account id="U1198" employee="E1198" status="active" mfa="enrolled">
+      <username>lucas.moreau</username>
+      <display>Lucas Moreau</display>
+      <password-hash alg="sha256">66673636688d420e05b12a0da02ad682d4f1638115bf231b6f6d8d0a37f36085</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-27T10:31:06Z</last-login>
+    </account>
+    <account id="U1199" employee="E1199" status="active" mfa="enrolled">
+      <username>tomasz.wierzbicki</username>
+      <display>Tomasz Wierzbicki</display>
+      <password-hash alg="sha256">e240be57e1e05270670b91719be45965fe414d8676190ae4b870085b7a0685d6</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-29T08:07:11Z</last-login>
+    </account>
+    <account id="U0863" employee="E0863" status="disabled" mfa="not-enrolled">
+      <username>bethany.cole</username>
+      <display>Bethany Cole</display>
+      <password-hash alg="sha256">9fe00705da9c0a525a0926eb1376d42c7b48e5ac9f007ec2f2b52cb22e6a3f4a</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-03T09:59:27Z</last-login>
+    </account>
+    <account id="U0864" employee="E0864" status="disabled" mfa="enrolled">
+      <username>arjun.pillai</username>
+      <display>Arjun Pillai</display>
+      <password-hash alg="sha256">782899d30fde63cd6b2a4364d1391c56d6c7434a0c5065f865ee14509c27208e</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-10T09:27:03Z</last-login>
+    </account>
+    <account id="U0865" employee="E0865" status="disabled" mfa="enrolled">
+      <username>chloe.dubois</username>
+      <display>Chloe Dubois</display>
+      <password-hash alg="sha256">3ae451e7448d66b8838f65bc379f52f2240ae8233e105a8e4bb8e85ea116321d</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-04T16:25:58Z</last-login>
+    </account>
+    <account id="U0866" employee="E0866" status="disabled" mfa="enrolled">
+      <username>owen.price</username>
+      <display>Owen Price</display>
+      <password-hash alg="sha256">60c146cd64e3c6d81a7d23418f0b9a17fb962423f7beb60fda56e6447af04f90</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-26T13:06:28Z</last-login>
+    </account>
+    <account id="U0867" employee="E0867" status="disabled" mfa="not-enrolled">
+      <username>hannah.weiss</username>
+      <display>Hannah Weiss</display>
+      <password-hash alg="sha256">871101384dbe9c28e77feb913568534af0669aac1a7eedb2dfa1dbd96c37fa56</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-27T08:32:06Z</last-login>
+    </account>
+    <account id="U0868" employee="E0868" status="disabled" mfa="enrolled">
+      <username>samuel.adeyemi</username>
+      <display>Samuel Adeyemi</display>
+      <password-hash alg="sha256">e7c890d9e5cd59e0293d9b1067b822d68013271186a7ddbc13157c32b869b2ca</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-02T11:30:06Z</last-login>
+    </account>
+    <account id="U0869" employee="E0869" status="disabled" mfa="enrolled">
+      <username>lena.novak</username>
+      <display>Lena Novak</display>
+      <password-hash alg="sha256">dac5dea6cb0818e1fe45b9b38d15dff4a905bc8ef6120e75d32ced44af7efd02</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="records-manager" />
+      </roles>
+      <last-login>2026-11-26T14:31:27Z</last-login>
+    </account>
+    <account id="U0870" employee="E0870" status="disabled" mfa="enrolled">
+      <username>diego.ramirez</username>
+      <display>Diego Ramirez</display>
+      <password-hash alg="sha256">b12de79742d20d48843fb91b06fbe6c41afe3a2856e9afa8e1c84e62db997242</password-hash>
+      <roles>
+        <role ref="employee" />
+      </roles>
+      <last-login>2026-11-15T16:48:12Z</last-login>
+    </account>
+    <account id="U0871" employee="E0871" status="disabled" mfa="enrolled">
+      <username>callum.rhodes</username>
+      <display>Callum Rhodes</display>
+      <password-hash alg="sha256">594cdfe8d9610bfa01fdd05fc299b4de5d667b1bed414d0540d076fcde0bdad3</password-hash>
+      <roles>
+        <role ref="employee" />
+        <role ref="crm-read" />
+      </roles>
+      <last-login>2026-11-28T09:58:20Z</last-login>
+    </account>
+    <account id="U9001" employee="" status="active" mfa="not-applicable">
+      <username>svc.backup</username>
+      <display>Backup service</display>
+      <password-hash alg="sha256">ff0d7c347845d747a76256b80df30155c850b0c82d2ff4d316704b6fee7e5a1b</password-hash>
+      <roles>
+        <role ref="service" />
+      </roles>
+      <last-login>2026-11-30T02:00:00Z</last-login>
+    </account>
+    <account id="U9002" employee="" status="active" mfa="not-applicable">
+      <username>svc.hris-sync</username>
+      <display>HRIS synchronisation</display>
+      <password-hash alg="sha256">0ba63b17b880f65bc22ca394824e1ff826a5bc8968698b778e2e7518ceea7bff</password-hash>
+      <roles>
+        <role ref="service" />
+      </roles>
+      <last-login>2026-11-30T02:00:00Z</last-login>
+    </account>
+    <account id="U9003" employee="" status="active" mfa="not-applicable">
+      <username>svc.reporting</username>
+      <display>Reporting service</display>
+      <password-hash alg="sha256">43bf5f783a49085b41059f8a1ff86d13fde857abe4943de55e44891908bb1192</password-hash>
+      <roles>
+        <role ref="service" />
+      </roles>
+      <last-login>2026-11-30T02:00:00Z</last-login>
+    </account>
+  </accounts>
+  <roles>
+    <role id="employee">
+      <name>Employee</name>
+      <permission>portal.use</permission>
+      <permission>people.read</permission>
+      <permission>documents.read</permission>
+    </role>
+    <role id="manager">
+      <name>Line manager</name>
+      <permission>people.read.team</permission>
+      <permission>onboarding.create</permission>
+    </role>
+    <role id="executive">
+      <name>Executive</name>
+      <permission>projects.read.restricted</permission>
+      <permission>documents.read.restricted</permission>
+    </role>
+    <role id="hr-director">
+      <name>HR director</name>
+      <permission>people.read.confidential</permission>
+      <permission>onboarding.approve</permission>
+    </role>
+    <role id="crm-read">
+      <name>CRM reader</name>
+      <permission>customers.read</permission>
+    </role>
+    <role id="analytics">
+      <name>Analytics</name>
+      <permission>analytics.read</permission>
+    </role>
+    <role id="report-author">
+      <name>Report author</name>
+      <permission>reports.create</permission>
+      <permission>reports.run</permission>
+    </role>
+    <role id="records-manager">
+      <name>Records manager</name>
+      <permission>documents.archives</permission>
+    </role>
+    <role id="audit-viewer">
+      <name>Audit viewer</name>
+      <permission>audit.read</permission>
+    </role>
+    <role id="it-admin">
+      <name>IT administrator</name>
+      <permission>users.read</permission>
+      <permission>roles.read</permission>
+    </role>
+    <role id="service">
+      <name>Service account</name>
+      <permission>api.batch</permission>
+    </role>
+  </roles>
+</identity>

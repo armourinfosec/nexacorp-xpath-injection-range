@@ -1,0 +1,41 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, badge %}
+{% block title %}{{ ticket.id }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Support", "/support"), ("Service desk queue", "/support"), (ticket.id, None)]) }}{% endblock %}
+{% block content %}
+{% set cid = ticket.customer.id if ticket.customer is mapping else (ticket.customer_id or ticket.customer) %}
+{% set cname = ticket.customer_name or (ticket.customer|name_of) %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><span class="mono">{{ ticket.id }}</span>{% if cname %} · {{ cname }}{% endif %}</p>
+    <h1>{{ ticket.subject }}</h1>
+    <p class="subtitle">{{ badge(ticket.priority, ticket.priority) }} {{ badge(ticket.status) }}</p>
+  </div>
+</div>
+<div class="dash-grid">
+  <div class="dash-main">
+    <section class="card">
+      <h2>Conversation</h2>
+      {% if not ticket.messages %}<p class="muted">No messages yet.</p>{% endif %}
+      <ol class="thread">
+        {% for m in ticket.messages or [] %}
+        <li class="msg msg-{{ 'staff' if m.author in ('nexacorp', 'staff', 'agent') else 'customer' }}">
+          <p class="msg-meta"><strong>{{ "NexaCorp Service Desk" if m.author in ('nexacorp', 'staff', 'agent') else (m.name or cname or "Customer") }}</strong><span class="muted">{{ m.time|date }}</span></p>
+          <p>{{ m.text or m.body }}</p>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+  <div class="dash-side">
+    <section class="card">
+      <h2>Details</h2>
+      <dl class="facts facts-stacked">
+        <dt>Customer</dt><dd>{% if cid is string and cid and can("customers") %}<a href="/customers/{{ cid }}">{{ cname }}</a>{% else %}{{ cname }}{% endif %}{% if cid is string and cid and cname != cid %}<br><span class="muted mono">{{ cid }}</span>{% endif %}</dd>
+        <dt>Assignee</dt><dd>{{ ticket.assignee|name_of }}</dd>
+        <dt>Raised</dt><dd>{{ ticket.created|date }}</dd>
+      </dl>
+    </section>
+  </div>
+</div>
+{% endblock %}

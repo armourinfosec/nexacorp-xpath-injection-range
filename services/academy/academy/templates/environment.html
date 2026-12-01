@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Environment{% endblock %}
+{% macro flag(value, good, yes='yes', no='no') -%}
+  {%- if value is none -%}<span class="muted">—</span>
+  {%- elif value == good -%}<span class="good">{{ yes if value else no }}</span>
+  {%- else -%}<span class="bad">{{ yes if value else no }}</span>{%- endif -%}
+{%- endmacro %}
+{% block content %}
+<h1>Environment</h1>
+<p class="muted">NexaCorp Portal never evaluates XPath itself: every lab operation runs in one of three XML data services.
+  The versions and parser settings below are reported by the services themselves through the validator.</p>
+
+{% set online_n = services | selectattr('online') | list | length %}
+<div class="grid thirds page-block">
+  <div class="card card-pad kpi"><span class="dot {{ 'ok' if portal.reachable else 'bad' }}"></span>
+    <div><strong>NexaCorp Portal</strong><span class="small muted">{{ 'Running' if portal.reachable else 'Unreachable' }}</span></div></div>
+  <div class="card card-pad kpi"><span class="dot {{ 'ok' if validator_online else 'bad' }}"></span>
+    <div><strong>Validator</strong><span class="small muted">{{ 'Running' if validator_online else 'Unreachable: is the range running?' }}</span></div></div>
+  <div class="card card-pad kpi"><span class="dot {{ 'ok' if online_n == services | length else ('warn' if online_n else 'bad') }}"></span>
+    <div><strong>XML data services</strong><span class="small muted">{{ online_n }} of {{ services | length }} running</span></div></div>
+</div>
+
+<section class="card card-pad page-block">
+  <h2>XPath engines</h2>
+  <div class="tbl-wrap">
+  <table class="tbl env-tbl">
+    <thead><tr><th>Service</th><th>Status</th><th>Engine</th><th>Binding</th><th>XPath</th><th>Variable binding</th><th>Labs</th></tr></thead>
+    <tbody>
+      {% for s in services %}
+        {% set h = s.health %}
+        <tr class="{{ 'row-off' if not s.online }}">
+          <td><span class="dot {{ 'ok' if s.online else 'bad' }}"></span> <code>{{ s.name }}</code></td>
+          {% if s.online %}
+            <td>Running</td>
+            <td>{{ h.engine or '—' }} {{ h.engine_version or '' }}</td>
+            <td>{{ h.binding or '—' }} <span class="muted">{{ h.binding_version or '' }}</span></td>
+            <td>{{ h.xpath_version or (s.info.xpath_version if s.info else '—') }}</td>
+            <td>{% if s.info.variable_binding is defined %}{{ 'Supported' if s.info.variable_binding else 'Not supported' }}{% else %}—{% endif %}</td>
+          {% else %}
+            <td colspan="5" class="muted">{{ (s.errors.values() | list | first) or 'Not answering' }}</td>
+          {% endif %}
+          <td class="acct-labs">{% for lab in s.labs %}<a href="{{ url_for('academy.lab_detail', lab_id=lab.id) }}"><code>{{ lab.lab_code }}</code></a>{% endfor %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card card-pad page-block">
+  <h2>Parser and process self-report</h2>
+  <p class="muted small">From each service's <code>/v1/control/info</code>. The parsers refuse DTDs and external entities: the
+    labs are about XPath injection, not XXE.</p>
+  <div class="tbl-wrap">
+  <table class="tbl env-tbl">
+    <thead><tr><th>Service</th><th>Entities resolved</th><th>DTD loading</th><th>Network</th><th>DOCTYPE</th><th>Max body</th><th>Max document</th><th>Extension functions</th><th>User</th><th>Read-only root</th><th>Egress</th></tr></thead>
+    <tbody>
+      {% for s in services %}
+        {% set p = s.parser %}{% set pr = s.process %}
+        <tr class="{{ 'row-off' if not s.info }}">
+          <td><code>{{ s.name }}</code></td>
+          {% if s.info %}
+            <td>{{ flag(p.resolve_entities, false) }}</td>
+            <td>{{ flag(p.load_dtd, false) }}</td>
+            <td>{{ flag(p.network, false) }}</td>
+            <td>{{ p.doctype or '—' }}</td>
+            <td>{{ p.max_body_bytes | size }}</td>
+            <td>{{ p.max_document_bytes | size }}</td>
+            <td>{{ p.extension_functions or '—' }}</td>
+            <td><code>{{ pr.uid if pr.uid is not none else '—' }}</code></td>
+            <td>{{ flag(pr.read_only_root, true) }}</td>
+            <td>{% if pr.egress is none %}<span class="muted">—</span>{% elif pr.egress %}<span class="bad">possible</span>{% else %}<span class="good">blocked</span>{% endif %}</td>
+          {% else %}
+            <td colspan="10" class="muted">{{ s.errors.info or 'Not answering' }}</td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card card-pad page-block">
+  <div class="row between">
+    <h2>Lab builds</h2>
+    <div class="row">
+      <form method="post" action="{{ url_for('academy.reset_all') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="next" value="environment">
+        <button class="btn btn-secondary" type="submit" data-confirm="Reset every lab? Each gets new per-reset values, every dataset and the baseline data are reloaded and every NexaCorp Portal session is signed out. Progress is kept.">Reset all labs</button>
+      </form>
+      <form method="post" action="{{ url_for('academy.mode_all') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="next" value="environment">
+        <input type="hidden" name="mode" value="vulnerable">
+        <button class="btn btn-secondary" type="submit">All labs vulnerable</button>
+      </form>
+      <form method="post" action="{{ url_for('academy.mode_all') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="next" value="environment">
+        <input type="hidden" name="mode" value="secure">
+        <button class="btn btn-secondary" type="submit">All labs secure</button>
+      </form>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+  <table class="tbl env-tbl">
+    <thead><tr><th>Lab</th><th>Title</th><th>Service</th><th>Build</th><th>Seeded</th><th>Requests</th><th>Solved</th></tr></thead>
+    <tbody>
+      {% for lab in labs %}
+        {% set st = states.get(lab.id, {}) %}
+        <tr>
+          <td><a href="{{ url_for('academy.lab_detail', lab_id=lab.id) }}"><code>{{ lab.lab_code }}</code></a></td>
+          <td>{{ lab.title }}</td>
+          <td><code>{{ lab.service }}</code></td>
+          <td>{% if st.mode == 'secure' %}<span class="badge b-active">Secure</span>{% elif st.mode %}<span class="badge b-advanced">Vulnerable</span>{% else %}—{% endif %}</td>
+          <td>{% if not st %}—{% elif st.seeded %}<span class="good">yes</span>{% else %}<span class="bad">no</span>{% endif %}</td>
+          <td class="num">{{ st.observations if st.observations is defined else '—' }}</td>
+          <td>{% if st.solved %}<span class="good">{{ st.solved_at | when }}</span>{% elif st %}no{% else %}—{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<div class="grid halves">
+  <section class="card card-pad">
+    <h2>Controls in place</h2>
+    <ul class="clean">
+      <li>Only the gateway publishes ports, on <code>127.0.0.1</code>: <code>8780</code> (portal) and <code>8790</code> (this academy).</li>
+      <li>The XML data services sit on an internal network with no egress, no host address and no external DNS.</li>
+      <li>Every container: read-only root, no capabilities, <code>no-new-privileges</code>, a non-root user, process and memory limits.</li>
+      <li>XPath 1.0 cannot run code, read files or open connections: an injection reads only the lab's own in-memory document.</li>
+    </ul>
+  </section>
+  <section class="card card-pad">
+    <h2>Stop and remove everything</h2>
+    <p>From the project folder:</p>
+    <pre><code>./nexacorp down</code></pre>
+    <p class="muted small">Removes every container, network, volume and image of the range.</p>
+  </section>
+</div>
+{% endblock %}

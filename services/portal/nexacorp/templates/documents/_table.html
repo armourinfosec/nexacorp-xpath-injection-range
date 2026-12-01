@@ -1,0 +1,18 @@
+{% from "macros.html" import badge %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Document</th><th>Type</th><th>Owner</th><th>Version</th><th>Updated</th><th>Classification</th></tr></thead>
+  <tbody>
+  {% for d in documents %}
+    <tr>
+      <td><a href="/documents/{{ d.id }}">{{ d.title or d.id }}</a><span class="cell-sub mono">{{ d.id }}</span></td>
+      <td>{{ d.type|humanise }}</td>
+      <td>{{ d.owner|name_of }}</td>
+      <td>{% if d.version %}v{{ d.version }}{% endif %}</td>
+      <td>{{ d.updated|date }}</td>
+      <td>{{ badge(d.classification) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

@@ -1,0 +1,319 @@
+# NexaCorp XPath Injection Range
+#
+# INTENTIONALLY VULNERABLE SECURITY TRAINING ENVIRONMENT. Run it on your own machine only.
+#
+#   ./nexacorp up     build and start   NexaCorp Portal     http://127.0.0.1:8780
+#                                       XPath Range (Academy) http://127.0.0.1:8790
+#   ./nexacorp down   stop and remove containers, networks, volumes and images
+#
+# Isolation model (docs/architecture.md, docs/security-model.md):
+#   * Only `gateway` publishes ports, and only on 127.0.0.1 (BIND_ADDRESS).
+#   * XPath is evaluated only in the three data services (people: libxml2 via lxml, crm: JDK 21
+#     JAXP, intranet: PHP 8.4 DOMXPath). They sit only on `xmlnet`: internal, with an isolated
+#     gateway (Docker Engine 28+), so they cannot reach the internet, the host or external DNS.
+#   * Every container: read-only root, no capabilities, no-new-privileges, non-root user,
+#     process and memory limits, named volumes and tmpfs only. No bind mounts, no Docker socket.
+name: nexacorp-xpath-injection-range
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  init: true
+
+x-service-env: &service-env
+  SERVICE_KEY: ${SERVICE_KEY:-nexacorp-local-service-key}
+  LAB_ACCOUNT_PASSWORD: ${LAB_ACCOUNT_PASSWORD:-NexaCorp!2026}
+  NEXACORP_DEFAULT_MODE: ${NEXACORP_DEFAULT_MODE:-vulnerable}
+  DATA_DIR: /opt/nexacorp/data
+  LABS_DIR: /opt/nexacorp/labs
+  STATE_DIR: /var/lib/nexacorp/state
+
+x-control-keys: &control-keys
+  PEOPLE_CONTROL_KEY: ${PEOPLE_CONTROL_KEY:-nexacorp-local-people-control}
+  CRM_CONTROL_KEY: ${CRM_CONTROL_KEY:-nexacorp-local-crm-control}
+  INTRANET_CONTROL_KEY: ${INTRANET_CONTROL_KEY:-nexacorp-local-intranet-control}
+
+x-service-urls: &service-urls
+  PEOPLE_URL: http://people:8700
+  CRM_URL: http://crm:8700
+  INTRANET_URL: http://intranet:8700
+  VALIDATOR_URL: http://validator:7100
+
+services:
+  # ------------------------------------------------------------------ the only published service
+  gateway:
+    <<: *hardening
+    build: { context: ., dockerfile: services/gateway/Dockerfile, network: "${BUILD_NETWORK:-host}" }
+    image: nexacorp-xpath-injection-range/gateway:1.0
+    hostname: gateway
+    user: "101:101"
+    tmpfs:
+      - /tmp:size=16m,uid=101,gid=101,mode=0700
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORTAL_PORT-8780}:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:${DASHBOARD_PORT-8790}:8090"
+    networks: [edge, front]
+    pids_limit: 32
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/gateway-health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    depends_on:
+      portal: { condition: service_healthy }
+      academy: { condition: service_healthy }
+
+  # ------------------------------------------------------------------ NexaCorp Portal (business app)
+  portal:
+    <<: *hardening
+    build: { context: ., dockerfile: services/portal/Dockerfile, network: "${BUILD_NETWORK:-host}" }
+    image: nexacorp-xpath-injection-range/portal:1.0
+    hostname: portal
+    user: "10001:10001"
+    environment:
+      <<: *service-urls
+      SERVICE_KEY: ${SERVICE_KEY:-nexacorp-local-service-key}
+      OBSERVER_TOKEN: ${OBSERVER_TOKEN:-nexacorp-local-observer-token}
+      LAB_CONTROL_TOKEN: ${LAB_CONTROL_TOKEN:-nexacorp-local-lab-control-token}
+      PORTAL_SECRET_KEY: ${PORTAL_SECRET_KEY:-nexacorp-local-portal-secret}
+      DATABASE_PATH: /data/portal.db
+    volumes:
+      - portal-data:/data
+    tmpfs:
+      - /tmp:size=32m,uid=10001,gid=10001,mode=1777
+    networks: [front, xmlnet]
+    pids_limit: 128
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 1.0
+    ulimits: { nofile: { soft: 1024, hard: 1024 } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    depends_on:
+      people: { condition: service_healthy }
+      crm: { condition: service_healthy }
+      intranet: { condition: service_healthy }
+
+  # ------------------------------------------------------------------ XML data services (XPath engines)
+  people:
+    <<: *hardening
+    build: { context: ., dockerfile: services/people/Dockerfile, network: "${BUILD_NETWORK:-host}" }
+    image: nexacorp-xpath-injection-range/people:1.0
+    hostname: people
+    user: "10001:10001"
+    environment:
+      <<: *service-env
+      CONTROL_KEY: ${PEOPLE_CONTROL_KEY:-nexacorp-local-people-control}
+    volumes:
+      - people-state:/var/lib/nexacorp/state
+    tmpfs:
+      - /tmp:size=16m,uid=10001,gid=10001,mode=1777
+    networks: [xmlnet]
+    pids_limit: 64
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 0.5
+    ulimits: { nofile: { soft: 1024, hard: 1024 }, core: 0 }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8700/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  crm:
+    <<: *hardening
+    build: { context: ., dockerfile: services/crm/Dockerfile, network: "${BUILD_NETWORK:-host}" }
+    image: nexacorp-xpath-injection-range/crm:1.0
+    hostname: crm
+    user: "10001:10001"
+    environment:
+      <<: *service-env
+      CONTROL_KEY: ${CRM_CONTROL_KEY:-nexacorp-local-crm-control}
+      JAVA_TOOL_OPTIONS: "-Xmx160m -XX:MaxMetaspaceSize=96m -Xss512k -XX:+UseSerialGC -XX:-UsePerfData -Djava.io.tmpdir=/tmp"
+    volumes:
+      - crm-state:/var/lib/nexacorp/state
+    tmpfs:
+      - /tmp:size=16m,uid=10001,gid=10001,mode=1777
+    networks: [xmlnet]
+    pids_limit: 128
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: 0.5
+    ulimits: { nofile: { soft: 1024, hard: 1024 }, core: 0 }
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8700 && printf 'GET /healthz HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+
+  intranet:
+    <<: *hardening
+    build: { context: ., dockerfile: services/intranet/Dockerfile, network: "${BUILD_NETWORK:-host}" }
+    image: nexacorp-xpath-injection-range/intranet:1.0
+    hostname: intranet
+    user: "33:33"
+    environment:
+      <<: *service-env
+      CONTROL_KEY: ${INTRANET_CONTROL_KEY:-nexacorp-local-intranet-control}
+    volumes:
+      - intranet-state:/var/lib/nexacorp/state
+    tmpfs:
+      - /tmp:size=16m,uid=33,gid=33,mode=1777
+      - /var/run/apache2:size=1m,uid=33,gid=33,mode=0755
+      - /var/lock/apache2:size=1m,uid=33,gid=33,mode=0755
+    networks: [xmlnet]
+    pids_limit: 64
+    mem_limit: 192m
+    memswap_limit: 192m
+    cpus: 0.5
+    ulimits: { nofile: { soft: 1024, hard: 1024 }, core: 0 }
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8700/healthz') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # ------------------------------------------------------------------ training side
+  validator:
+    <<: *hardening
+    build: { context: ., dockerfile: services/validator/Dockerfile, network: "${BUILD_NETWORK:-host}" }
+    image: nexacorp-xpath-injection-range/validator:1.0
+    hostname: validator
+    user: "10001:10001"
+    environment:
+      <<: [*service-urls, *control-keys]
+      OBSERVER_TOKEN: ${OBSERVER_TOKEN:-nexacorp-local-observer-token}
+      ACADEMY_TOKEN: ${ACADEMY_TOKEN:-nexacorp-local-academy-token}
+      LAB_CONTROL_TOKEN: ${LAB_CONTROL_TOKEN:-nexacorp-local-lab-control-token}
+      PORTAL_INTERNAL_URL: http://portal:9000
+      NEXACORP_DEFAULT_MODE: ${NEXACORP_DEFAULT_MODE:-vulnerable}
+      LABS_DIR: /opt/nexacorp/labs
+      DATABASE_PATH: /data/validator.db
+    volumes:
+      - validator-data:/data
+    tmpfs:
+      - /tmp:size=16m,uid=10001,gid=10001,mode=1777
+    networks: [xmlnet, control]
+    pids_limit: 64
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7100/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    depends_on:
+      people: { condition: service_healthy }
+      crm: { condition: service_healthy }
+      intranet: { condition: service_healthy }
+
+  academy:
+    <<: *hardening
+    build: { context: ., dockerfile: services/academy/Dockerfile, network: "${BUILD_NETWORK:-host}" }
+    image: nexacorp-xpath-injection-range/academy:1.0
+    hostname: academy
+    user: "10001:10001"
+    environment:
+      ACADEMY_SECRET_KEY: ${ACADEMY_SECRET_KEY:-nexacorp-local-academy-secret}
+      ACADEMY_TOKEN: ${ACADEMY_TOKEN:-nexacorp-local-academy-token}
+      VALIDATOR_URL: http://validator:7100
+      LAB_ACCOUNT_PASSWORD: ${LAB_ACCOUNT_PASSWORD:-NexaCorp!2026}
+      PUBLIC_PORTAL_URL: http://127.0.0.1:${PORTAL_PORT:-8780}
+      LABS_DIR: /opt/nexacorp/labs
+      DOCS_DIR: /opt/nexacorp/docs
+      SOURCES_DIR: /opt/nexacorp/sources
+      DATABASE_PATH: /data/academy.db
+    volumes:
+      - academy-data:/data
+    tmpfs:
+      - /tmp:size=16m,uid=10001,gid=10001,mode=1777
+    networks: [front, control]
+    pids_limit: 64
+    mem_limit: 192m
+    memswap_limit: 192m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    depends_on:
+      validator: { condition: service_healthy }
+
+  # ------------------------------------------------------------------ tests (profile "test" only)
+  e2e:
+    profiles: ["test"]
+    build: { context: ., dockerfile: tests/e2e/Dockerfile, network: "${BUILD_NETWORK:-host}" }
+    image: nexacorp-xpath-injection-range/e2e:1.0
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "10001:10001"
+    environment:
+      PORTAL_URL: http://gateway:8080
+      ACADEMY_URL: http://gateway:8090
+      VALIDATOR_URL: http://validator:7100
+      ACADEMY_TOKEN: ${ACADEMY_TOKEN:-nexacorp-local-academy-token}
+      LAB_ACCOUNT_PASSWORD: ${LAB_ACCOUNT_PASSWORD:-NexaCorp!2026}
+      LABS_DIR: /opt/nexacorp/labs
+    tmpfs:
+      - /tmp:size=32m,uid=10001,gid=10001,mode=1777
+    networks: [front, control]
+    pids_limit: 64
+    mem_limit: 256m
+
+networks:
+  # Publishing network: only the gateway is attached.
+  edge:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${EDGE_SUBNET:-172.30.80.0/24}
+  # Gateway <-> NexaCorp Portal and the Academy.
+  front:
+    internal: true
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${FRONT_SUBNET:-172.30.81.0/24}
+  # Portal and validator <-> the three XML data services. No egress, no host address.
+  xmlnet:
+    internal: true
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: ${XMLNET_SUBNET:-172.30.82.0/24}
+  # Academy <-> validator (and the e2e tests).
+  control:
+    internal: true
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: ${CONTROL_SUBNET:-172.30.83.0/24}
+
+volumes:
+  portal-data:
+  people-state:
+  crm-state:
+  intranet-state:
+  validator-data:
+  academy-data:

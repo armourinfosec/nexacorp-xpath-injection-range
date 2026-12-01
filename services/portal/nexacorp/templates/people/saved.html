@@ -1,0 +1,91 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, field_error, icon %}
+{% block title %}Saved searches{% endblock %}
+{% block crumbs %}{{ crumbs([("People", "/employees"), ("Saved searches", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Saved searches</h1><p class="subtitle">Keep an eye on a team. Each saved search shows its top results on your dashboard.</p></div>
+</div>
+
+<div class="split">
+  <section class="card">
+    <h2>New saved search</h2>
+    {% if errors.form %}<div class="alert alert-error">{{ errors.form }}</div>{% endif %}
+    <form method="post" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="name">Search name</label>
+        <input id="name" name="name" value="{{ form.name }}" maxlength="80" placeholder="For example: Manchester NOC">
+        {{ field_error(errors, "name") }}
+      </div>
+      <div class="field">
+        <label for="department">Department</label>
+        <select id="department" name="department">
+          <option value="">Choose a department</option>
+          {% for code, dname in DEPARTMENTS %}
+          <option value="{{ code }}"{% if form.department == code %} selected{% endif %}>{{ dname }}</option>
+          {% endfor %}
+        </select>
+        {{ field_error(errors, "department") }}
+      </div>
+      <div class="field">
+        <label for="keyword">Name contains <span class="muted">(optional)</span></label>
+        <input id="keyword" name="keyword" value="{{ form.keyword }}" placeholder="Leave empty for the whole department">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" name="action" value="save">Save search</button>
+        <button class="btn" type="submit" name="action" value="preview">Preview</button>
+      </div>
+    </form>
+    {% if preview is not none or preview_error %}
+    <div class="preview">
+      <h3>Preview</h3>
+      {% if preview_error %}
+        <div class="alert alert-error">{{ preview_error }}</div>
+      {% elif not preview %}
+        <p class="muted">No colleagues match these criteria.</p>
+      {% else %}
+        <p class="muted">{{ preview|length }} {{ "colleague" if preview|length == 1 else "colleagues" }} match.</p>
+        <ul class="people-list">
+          {% for person in preview[:10] %}
+          <li><span class="avatar avatar-sm">{{ person.display|initials }}</span>
+            <span class="people-main">{% if person.id %}<a href="/employees/{{ person.id }}">{{ person.display }}</a>{% else %}{{ person.display }}{% endif %}
+            <span class="muted">{{ person.title }}</span></span></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Your saved searches</h2>
+    {% if not searches %}
+      {{ empty("No saved searches yet.", "Create one with the form.") }}
+    {% else %}
+    <div class="table-wrap table-flat">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Department</th><th>Name contains</th><th>Created</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+      {% for s in searches %}
+        <tr>
+          <td><strong>{{ s.name }}</strong></td>
+          <td>{{ s.department|department_name }}</td>
+          <td>{% if s.keyword %}{{ s.keyword }}{% else %}<span class="muted">Anyone</span>{% endif %}</td>
+          <td>{{ s.created|date }}</td>
+          <td class="cell-actions">
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="id" value="{{ s.id }}">
+              <button class="btn btn-small btn-quiet" type="submit" name="action" value="delete">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

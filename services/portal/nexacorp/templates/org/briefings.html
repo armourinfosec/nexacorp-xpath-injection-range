@@ -1,0 +1,36 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, icon %}
+{% block title %}Board briefings{% endblock %}
+{% block crumbs %}{{ crumbs([("Organisation", "/organization"), ("Board briefings", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Board briefings</h1><p class="subtitle">Committee briefings are shared by invitation. Enter the initiative codename from your invitation to open one.</p></div>
+</div>
+{% if briefing %}
+<article class="card briefing">
+  <p class="eyebrow">{{ briefing.committee }}{% if briefing.ref %} · <span class="mono">{{ briefing.ref }}</span>{% endif %}</p>
+  <h2>{{ briefing.title }}</h2>
+  <p>{{ briefing.summary }}</p>
+  {% if briefing["items"] %}
+  <h3>Agenda</h3>
+  <ol class="agenda">
+    {% for item in briefing["items"] %}<li>{{ item|name_of }}</li>{% endfor %}
+  </ol>
+  {% endif %}
+  <p class="muted note">{{ icon("lock") }} Board confidential. Do not forward or print.</p>
+</article>
+{% else %}
+<section class="card card-narrow">
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="form" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="codename">Initiative codename</label>
+      <input id="codename" name="codename" value="{{ codename }}" autocapitalize="characters" spellcheck="false" required>
+      <p class="help">The codename is in your invitation from the Chief Executive's office.</p>
+    </div>
+    <button class="btn btn-primary" type="submit">{{ icon("lock") }}Open briefing</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

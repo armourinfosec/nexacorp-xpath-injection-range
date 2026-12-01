@@ -1,0 +1,104 @@
+/* lab-specific */
+/* XPath Range additions, loaded right after the shared academy.css (which stays byte-identical to
+   templates/academy-layout/academy.css). Tokens only (var(--…) and currentColor): no raw colours, so both
+   themes apply. */
+.hidden { display: none !important; }
+.flashes { margin-bottom: 16px; }
+.spacer { height: 16px; }
+.page-head { margin-bottom: 16px; }
+.page-head h1 { margin: 0; }
+.page-block { margin-bottom: 16px; }
+.actions-row { margin: 16px 0; }
+hr.rule { border: 0; border-top: 1px solid var(--border); margin: 18px 0 16px; }
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.grid.halves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.grid.thirds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.objective { border-left: 3px solid var(--accent); background: var(--accent-50); padding: 8px 12px; border-radius: 0 8px 8px 0; margin-top: 4px; }
+.objective p { margin: 0; }
+.stat-row .stat-text { min-width: 0; }
+.bars.wide .bar-line { grid-template-columns: 210px minmax(0, 1fr) 46px; }
+.show-sm { display: none; }
+/* Progress ring: the circles are outlines; colours come from academy.css (.ring-track, .ring-fill, .ring text). */
+.ring text { font: 700 19px var(--font); }
+.ring .ring-track, .ring .ring-fill { fill: none; stroke-width: 8; }
+.ring .ring-fill { stroke-linecap: round; }
+.lab-card .badges { gap: 6px; }
+.filters-bar { margin-bottom: 4px; }
+.filters-bar .filters { margin: 0; }
+.filters-bar .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 4px 0 16px; }
+.filters-bar .controls select.input { max-width: 220px; }
+.empty-state { padding: 28px; text-align: center; color: var(--muted); }
+.hint-list { margin: 0 0 10px; }
+.hint .hint-n { font-weight: 650; margin-right: 6px; color: var(--amber); }
+details.section > div > :last-child { margin-bottom: 0; }
+details.section h3 { margin-top: 12px; }
+ol.flow { padding-left: 1.3rem; margin: 0 0 .6rem; }
+ol.flow li { margin-bottom: 6px; }
+/* Code excerpts: one line per span; the lines that evaluate the expression are marked. Code blocks stay dark
+   in both themes (shared pre), so syntax colours are tokens mixed with the code text colour. */
+.code-block pre.src { padding: 10px 0; }
+.ln { display: block; padding: 0 14px 0 0; white-space: pre; }
+.ln-no { display: inline-block; width: 3.4em; padding-right: .9em; text-align: right; opacity: .45; user-select: none; }
+.ln.sink { background: color-mix(in srgb, var(--red) 22%, var(--ink)); box-shadow: inset 3px 0 0 color-mix(in srgb, var(--red) 55%, currentColor); }
+.code-secure .ln.sink { background: color-mix(in srgb, var(--green) 20%, var(--ink)); box-shadow: inset 3px 0 0 color-mix(in srgb, var(--green) 55%, currentColor); }
+.code-block .file .badge { margin-right: 6px; }
+.tok-k { color: color-mix(in srgb, var(--violet) 72%, currentColor); }
+.tok-s { color: color-mix(in srgb, var(--green) 72%, currentColor); }
+.tok-c { color: color-mix(in srgb, var(--muted) 55%, currentColor); font-style: italic; }
+.tok-n { color: color-mix(in srgb, var(--amber) 72%, currentColor); }
+.tok-f { color: color-mix(in srgb, var(--blue) 72%, currentColor); }
+.code-missing { color: var(--muted); font-style: italic; }
+details.section pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+details.section pre.src { white-space: pre; overflow-wrap: normal; }
+/* Live check panel */
+.result .result-title { font-weight: 650; display: block; margin-bottom: 2px; }
+.check-facts { margin-top: 10px; grid-template-columns: 130px minmax(0, 1fr); font-size: 12.5px; }
+.side-actions > * + * { margin-top: 16px; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; font-size: 12.5px; color: var(--accent); cursor: pointer; text-decoration: underline; }
+.tbl td .small { display: block; }
+.tbl .num { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tbl-wrap { overflow-x: auto; }
+.tbl .good, .good { color: var(--green); font-weight: 600; }
+.tbl .bad, .bad { color: var(--red); font-weight: 600; }
+.tbl tr.row-off td { color: var(--muted); }
+.mode-vulnerable { color: var(--red); font-weight: 600; }
+.mode-blocked { color: var(--blue); font-weight: 600; }
+.env-tbl { font-size: 12.5px; }
+.env-tbl th, .env-tbl td { padding: 8px 8px; }
+.env-tbl code, .env-tbl a, .env-tbl td:first-child { white-space: nowrap; overflow-wrap: normal; }
+.kpi { display: flex; gap: 12px; align-items: center; }
+.kpi strong { display: block; }
+.acct-labs a { margin-right: 4px; text-decoration: none; }
+/* Docs */
+.docs-grid { grid-template-columns: 240px minmax(0, 1fr); align-items: start; }
+.docs-nav ul { list-style: none; padding: 0; margin: 0; }
+.docs-nav li a { display: block; padding: 6px 10px; border-radius: 6px; text-decoration: none; color: var(--text); font-size: 13.5px; }
+.docs-nav li a:hover, .docs-nav li a.active { background: var(--accent-50); color: var(--accent-600); font-weight: 600; }
+.prose h1 { font-size: 1.45rem; }
+.prose h2 { margin-top: 1.4rem; }
+.prose h3 { margin-top: 1.1rem; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 13px; display: block; overflow-x: auto; }
+.prose th, .prose td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+.prose img { max-width: 100%; }
+.prose blockquote { margin: 0 0 .7rem; padding: 6px 12px; border-left: 3px solid var(--border); color: var(--muted); }
+.prose .align-left { text-align: left; }
+.prose .align-center { text-align: center; }
+.prose .align-right { text-align: right; }
+@media (max-width: 980px) {
+  .two-col, .grid.halves, .grid.thirds, .docs-grid { grid-template-columns: minmax(0, 1fr); }
+  .bars.wide .bar-line { grid-template-columns: 140px minmax(0, 1fr) 40px; }
+}
+@media (max-width: 640px) {
+  .container { padding: 0 14px; }
+  .topbar { padding: 10px 14px; gap: 10px 16px; }
+  .top-links { flex-wrap: wrap; }
+  .warning-bar { padding: 7px 14px; }
+  .hide-sm { display: none; }
+  .show-sm { display: block; margin-top: 4px; }
+  .badge.show-sm { display: table; }
+  .tbl th, .tbl td { padding: 8px 6px; }
+  .stat-row { gap: 14px; }
+  .labs { grid-template-columns: minmax(0, 1fr); }
+  .filters-bar .controls > * { flex: 1 1 140px; min-width: 0; }
+  .filters-bar .controls select.input { max-width: none; }
+}

@@ -1,0 +1,64 @@
+{% extends "layouts/account.html" %}
+{% from "macros.html" import badge, empty, icon %}
+{% block title %}Your account{% endblock %}
+{% block content %}
+{% set manager = customer.account_manager or data.account_manager %}
+{% set currency = customer.currency or (customer.billing.currency if customer.billing is mapping else "") or "GBP" %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Account <span class="mono">{{ account.number or actor.number }}</span></p>
+    <h1>{{ account.company or customer.name or actor.display }}</h1>
+    <p class="subtitle">Welcome to your NexaCorp Customer Portal.</p>
+  </div>
+  <div class="head-actions"><a class="btn btn-primary" href="/account/support">{{ icon("lifebuoy") }}Get support</a></div>
+</div>
+
+<div class="grid grid-3 stat-grid">
+  <div class="kpi"><span class="kpi-label">Account manager</span><span class="kpi-text">{{ manager|name_of or "Customer Success team" }}</span>{% if manager is mapping and manager.email %}<span class="kpi-sub"><a href="mailto:{{ manager.email }}">{{ manager.email }}</a></span>{% endif %}</div>
+  <div class="kpi"><span class="kpi-label">Open tickets</span><span class="kpi-value">{{ tickets|length }}</span></div>
+  <div class="kpi"><span class="kpi-label">Unpaid invoices</span><span class="kpi-value">{{ invoices|selectattr("status", "in", ["open", "overdue"])|list|length }}</span></div>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Invoices</h2><span class="muted">Last 12 months</span></div>
+  {% if not invoices %}
+    {{ empty("No invoices yet.") }}
+  {% else %}
+  <div class="table-wrap table-flat">
+  <table class="table">
+    <thead><tr><th>Invoice</th><th>Issued</th><th class="num">Amount</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for i in invoices %}
+      <tr><td class="mono">{{ i.number }}</td><td>{{ i.issued|date }}</td><td class="num">{{ i.amount|money(i.currency or currency) }}</td><td>{{ badge(i.status) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+
+<div class="split">
+  <section class="card">
+    <div class="card-head"><h2>Open support tickets</h2><a class="link-more" href="/account/support">All tickets</a></div>
+    {% if not tickets %}
+      <p class="muted">You have no open tickets.</p>
+    {% else %}
+    <ul class="run-list">
+      {% for t in tickets %}
+      <li><span class="mono">{{ t.id }}</span><span>{{ t.subject }}</span>{{ badge(t.status) }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>Shared documents</h2>
+    {% if not documents %}
+      <p class="muted">Your account manager hasn't shared any documents yet.</p>
+    {% else %}
+    <ul class="doc-list">
+      {% for d in documents %}<li>{{ icon("file") }}<span class="doc-main">{{ d.title }}<span class="muted">{{ d.type|humanise }}{% if d.updated %} · {{ d.updated|date }}{% endif %}</span></span></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

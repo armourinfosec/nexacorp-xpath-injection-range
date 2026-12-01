@@ -1,0 +1,44 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, icon %}
+{% block title %}{{ summary.id }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Documents", "/documents"), ("Legal archives", "/documents/archives"), (summary.id, None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Legal hold archive · <span class="mono">{{ summary.id }}</span></p>
+    <h1>{{ (archive.matter if archive else summary.matter) or summary.id }}</h1>
+    {% set held = summary["item_count"]|count_of %}
+    <p class="subtitle">Custodian: {{ summary.custodian|department_name }}{% if summary.created %} · opened {{ summary.created|date }}{% endif %}{% if held %} · {{ held }} preserved {{ "record" if held == "1" else "records" }}{% endif %}</p>
+  </div>
+</div>
+{% if archive %}
+<div class="alert alert-success" role="status">{{ icon("check") }} Archive unlocked. Access is recorded in the audit log.</div>
+<section class="card">
+  <h2>Preserved records</h2>
+  {% if not archive["items"] %}
+    <p class="muted">This archive is empty.</p>
+  {% else %}
+  <ul class="doc-list">
+    {% for item in archive["items"] %}
+    <li>{{ icon("file") }}<span class="doc-main">
+      {% if item is mapping %}{% if item.doc or item.id %}<a href="/documents/{{ item.doc or item.id }}">{{ item.title or item.name or item.doc }}</a><span class="muted mono">{{ item.doc or item.id }}</span>{% else %}{{ item.title or item.name }}{% endif %}{% else %}{{ item }}{% endif %}
+    </span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% else %}
+<section class="card card-narrow">
+  <div class="restricted-head">{{ icon("lock") }}<p><strong>This archive is locked.</strong> Enter the passphrase issued by Legal and Compliance.</p></div>
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="form" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="passphrase">Passphrase</label>
+      <input id="passphrase" name="passphrase" type="password" maxlength="64" required>
+    </div>
+    <button class="btn btn-primary" type="submit">Unlock archive</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

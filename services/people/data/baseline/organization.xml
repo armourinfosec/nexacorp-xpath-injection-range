@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<organization name="NexaCorp Group plc" updated="2026-11-28">
+  <unit code="EXEC" type="division">
+    <name>Executive Office</name>
+    <head ref="E1001">Victoria Ashdown</head>
+    <cost-centre>CC-100</cost-centre>
+    <site ref="LDN-CW">London, Canary Wharf</site>
+    <headcount>5</headcount>
+    <description>Group leadership, strategy and board relations.</description>
+    <unit code="FIN" type="department">
+      <name>Finance</name>
+      <head ref="E1003">Priya Natarajan</head>
+      <cost-centre>CC-200</cost-centre>
+      <site ref="LDN-CW">London, Canary Wharf</site>
+      <headcount>7</headcount>
+      <description>Financial planning, accounting, treasury and procurement.</description>
+      <unit code="BI" type="team">
+        <name>Business Intelligence</name>
+        <head ref="E1021">Aisling Murphy</head>
+        <cost-centre>CC-210</cost-centre>
+        <site ref="LDN-CW">London, Canary Wharf</site>
+        <headcount>5</headcount>
+        <description>Group reporting, dashboards and analytics.</description>
+      </unit>
+    </unit>
+    <unit code="OPS" type="department">
+      <name>Operations</name>
+      <head ref="E1020">Gareth Lloyd</head>
+      <cost-centre>CC-300</cost-centre>
+      <site ref="MAN">Manchester, Spinningfields</site>
+      <headcount>17</headcount>
+      <description>Managed service operations for NexaCorp customers.</description>
+      <unit code="SDM" type="team">
+        <name>Service Delivery</name>
+        <head ref="E1077">Nina Patel</head>
+        <cost-centre>CC-310</cost-centre>
+        <site ref="MAN">Manchester, Spinningfields</site>
+        <headcount>8</headcount>
+        <description>Service delivery management and customer service reviews.</description>
+      </unit>
+      <unit code="NOC" type="team">
+        <name>Network Operations Centre</name>
+        <head ref="E1022">Kwame Asante</head>
+        <cost-centre>CC-320</cost-centre>
+        <site ref="MAN">Manchester, Spinningfields</site>
+        <headcount>15</headcount>
+        <description>24x7 monitoring and incident response.</description>
+      </unit>
+    </unit>
+    <unit code="TECH" type="department">
+      <name>Technology</name>
+      <head ref="E1004">Daniel Whitcombe</head>
+      <cost-centre>CC-400</cost-centre>
+      <site ref="MAN">Manchester, Spinningfields</site>
+      <headcount>7</headcount>
+      <description>Platforms, engineering and information security.</description>
+      <unit code="ENG" type="team">
+        <name>Engineering</name>
+        <head ref="E1023">Sophie Lambert</head>
+        <cost-centre>CC-410</cost-centre>
+        <site ref="MAN">Manchester, Spinningfields</site>
+        <headcount>18</headcount>
+        <description>Internal platforms and customer integrations.</description>
+      </unit>
+      <unit code="SEC" type="team">
+        <name>Information Security</name>
+        <head ref="E1024">Ravi Menon</head>
+        <cost-centre>CC-420</cost-centre>
+        <site ref="LDN-CW">London, Canary Wharf</site>
+        <headcount>6</headcount>
+        <description>Security operations, risk and compliance.</description>
+      </unit>
+    </unit>
+    <unit code="HR" type="department">
+      <name>People</name>
+      <head ref="E1042">Amelia Hart</head>
+      <cost-centre>CC-500</cost-centre>
+      <site ref="LDN-CW">London, Canary Wharf</site>
+      <headcount>14</headcount>
+      <description>Recruitment, onboarding, reward and employee relations.</description>
+    </unit>
+    <unit code="SALES" type="department">
+      <name>Sales and Accounts</name>
+      <head ref="E1006">Rafael Ortega</head>
+      <cost-centre>CC-600</cost-centre>
+      <site ref="TOR">Toronto, King Street West</site>
+      <headcount>10</headcount>
+      <description>New business and account management.</description>
+      <unit code="CS" type="team">
+        <name>Customer Success</name>
+        <head ref="E1025">Grace Okafor</head>
+        <cost-centre>CC-610</cost-centre>
+        <site ref="TOR">Toronto, King Street West</site>
+        <headcount>2</headcount>
+        <description>Onboarding and adoption for managed service customers.</description>
+      </unit>
+    </unit>
+    <unit code="LEGAL" type="department">
+      <name>Legal and Compliance</name>
+      <head ref="E1005">Helena Sorensen</head>
+      <cost-centre>CC-700</cost-centre>
+      <site ref="LDN-CW">London, Canary Wharf</site>
+      <headcount>5</headcount>
+      <description>Contracts, regulatory compliance and records management.</description>
+    </unit>
+    <unit code="MKT" type="department">
+      <name>Marketing</name>
+      <head ref="E1007">Imogen Clarke</head>
+      <cost-centre>CC-800</cost-centre>
+      <site ref="LDN-CW">London, Canary Wharf</site>
+      <headcount>8</headcount>
+      <description>Brand, campaigns and communications.</description>
+    </unit>
+  </unit>
+</organization>

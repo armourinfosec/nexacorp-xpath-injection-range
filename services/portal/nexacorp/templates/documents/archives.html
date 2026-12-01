@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, icon %}
+{% block title %}Legal archives{% endblock %}
+{% block crumbs %}{{ crumbs([("Documents", "/documents"), ("Legal archives", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Legal archives</h1><p class="subtitle">Records preserved under legal hold. Each archive opens with the passphrase issued by Legal and Compliance.</p></div>
+</div>
+{% if not archives %}
+  {{ empty("There are no archives under legal hold.") }}
+{% else %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Archive</th><th>Matter</th><th>Custodian</th><th>Created</th><th class="num">Items</th></tr></thead>
+  <tbody>
+  {% for a in archives %}
+    <tr>
+      <td><a class="mono" href="/documents/archives/{{ a.id }}">{{ a.id }}</a></td>
+      <td>{{ icon("lock") }} {{ a.matter }}</td>
+      <td>{{ a.custodian|department_name }}</td>
+      <td>{{ a.created|date }}</td>
+      {% set held = a["item_count"] if a["item_count"] is defined and a["item_count"] is not none else a["items"] %}
+      <td class="num">{{ held|count_of }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

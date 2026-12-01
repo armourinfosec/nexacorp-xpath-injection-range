@@ -1,0 +1,245 @@
+#!/usr/bin/env bash
+# NexaCorp XPath Injection Range: helper commands.
+#
+#   ./nexacorp up                       build images and start the range (127.0.0.1 only)
+#   ./nexacorp stop                     stop containers but keep them and their data
+#   ./nexacorp down                     stop and REMOVE containers, networks, volumes and range images
+#   ./nexacorp status                   show container status and URLs
+#   ./nexacorp logs [service]           follow logs
+#   ./nexacorp reset [lab-id|all]       restore one lab (or every lab and all NexaCorp data)
+#   ./nexacorp mode <lab-id|all> <vulnerable|secure>   switch labs between the two builds
+#   ./nexacorp test                     run every test suite in a separate, throwaway copy of the range
+#
+# INTENTIONALLY VULNERABLE TRAINING ENVIRONMENT. NexaCorp Portal contains deliberate XPath injection
+# vulnerabilities. Keep it on 127.0.0.1 and never expose it to a network.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+PROJECT="nexacorp-xpath-injection-range"
+compose() { docker compose "$@"; }
+
+random_hex() { head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
+
+ensure_env() {
+  if [ ! -f .env ]; then
+    cp .env.example .env
+    local key
+    for key in $(grep -E '^[A-Z0-9_]+=change-me$' .env | cut -d= -f1); do
+      sed -i "s/^${key}=change-me$/${key}=$(random_hex)/" .env
+    done
+    echo "Created .env with random internal secrets."
+  fi
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+  case "${BIND_ADDRESS:-127.0.0.1}" in
+    127.0.0.1|localhost) ;;
+    *) echo "WARNING: BIND_ADDRESS=${BIND_ADDRESS} exposes an INTENTIONALLY VULNERABLE application beyond this machine." >&2 ;;
+  esac
+}
+
+check_docker() {
+  if ! command -v docker >/dev/null 2>&1; then
+    echo "Docker is required: https://docs.docker.com/engine/install/" >&2
+    exit 2
+  fi
+  local version major
+  version="$(docker version --format '{{.Server.Version}}' 2>/dev/null || echo 0)"
+  major="${version%%.*}"
+  if ! [ "${major:-0}" -ge 28 ] 2>/dev/null; then
+    echo "Docker Engine 28 or newer is required (isolated internal network gateway). Found: ${version}" >&2
+    exit 2
+  fi
+  if ! docker compose version >/dev/null 2>&1; then
+    echo "The Docker Compose plugin is required (docker compose)." >&2
+    exit 2
+  fi
+}
+
+check_ports() {
+  local port
+  for port in "${PORTAL_PORT:-8780}" "${DASHBOARD_PORT:-8790}"; do
+    if command -v ss >/dev/null 2>&1 && ss -ltnH "sport = :${port}" 2>/dev/null | grep -q . \
+       && ! compose ps --status running --services 2>/dev/null | grep -qx gateway; then
+      echo "Port ${port} is already in use on this machine. Free it or change PORTAL_PORT / DASHBOARD_PORT in .env." >&2
+      exit 2
+    fi
+  done
+}
+
+wait_ready() {
+  local portal="http://127.0.0.1:${PORTAL_PORT:-8780}" academy="http://127.0.0.1:${DASHBOARD_PORT:-8790}"
+  printf 'Waiting for NexaCorp Portal and the XPath Range dashboard'
+  for _ in $(seq 1 150); do
+    if curl -fsS -o /dev/null "${portal}/healthz" 2>/dev/null && curl -fsS -o /dev/null "${academy}/healthz" 2>/dev/null; then
+      echo " ready."
+      return 0
+    fi
+    printf '.'
+    sleep 2
+  done
+  echo
+  echo "Services did not become ready. Check: ./nexacorp logs" >&2
+  return 1
+}
+
+print_urls() {
+  cat <<EOF
+
+  !! INTENTIONALLY VULNERABLE TRAINING ENVIRONMENT: keep it on 127.0.0.1, never expose it. !!
+
+  NexaCorp Portal (business application):  http://127.0.0.1:${PORTAL_PORT:-8780}
+  XPath Range (training dashboard):         http://127.0.0.1:${DASHBOARD_PORT:-8790}
+  Accounts: jordan.reyes, nina.patel, leo.martins (employees)
+            accounts@fennwick-bakeries.example (customer portal)   password: ${LAB_ACCOUNT_PASSWORD:-NexaCorp!2026}
+  Reset a lab:                    ./nexacorp reset <lab-id>   (or: ./nexacorp reset all)
+  Patched build for a lab:        ./nexacorp mode <lab-id|all> secure
+  Stop and remove everything:     ./nexacorp down
+
+EOF
+}
+
+validator_call() {  # validator_call <method> <path> [json-body]
+  compose exec -T validator python - "$@" <<'PY'
+import json, os, sys, urllib.request
+method, path = sys.argv[1], sys.argv[2]
+body = sys.argv[3].encode() if len(sys.argv) > 3 else None
+req = urllib.request.Request("http://127.0.0.1:7100" + path, data=body, method=method,
+                             headers={"X-Academy-Token": os.environ["ACADEMY_TOKEN"], "Content-Type": "application/json"})
+with urllib.request.urlopen(req, timeout=60) as r:
+    print(r.read().decode()[:400])
+PY
+}
+
+known_lab() { [ -f "labs/$1/lab-manifest.yaml" ]; }
+
+do_reset() {
+  local target="${1:-all}"
+  if [ "$target" = "all" ]; then
+    compose exec -T validator python -m validator.reset all
+    echo "Every lab and all NexaCorp data restored. Dashboard progress is kept (clear it on the Progress page)."
+  else
+    if ! known_lab "$target"; then
+      echo "Unknown lab id: $target (see labs/)" >&2
+      exit 2
+    fi
+    compose exec -T validator python -m validator.reset "$target"
+    echo "Lab $target restored. Dashboard progress is kept."
+  fi
+}
+
+do_mode() {
+  local target="${1:-}" mode="${2:-}"
+  case "$mode" in vulnerable|secure) ;; *) echo "Usage: ./nexacorp mode <lab-id|all> <vulnerable|secure>" >&2; exit 2 ;; esac
+  if [ "$target" = "all" ]; then
+    validator_call POST /v1/mode-all "{\"mode\": \"$mode\"}" >/dev/null
+  elif known_lab "$target"; then
+    validator_call POST "/v1/labs/$target/mode" "{\"mode\": \"$mode\"}" >/dev/null
+  else
+    echo "Unknown lab id: $target (see labs/)" >&2
+    exit 2
+  fi
+  echo "Lab(s) $target now run the $mode build."
+}
+
+# A second, disposable copy of the range for tests: its own project name, networks, volumes and
+# random localhost ports, so a running range and its progress are never touched.
+ISO_PROJECT="${TEST_PROJECT:-nexacorp-xpathi-test}"
+iso() { docker compose -p "$ISO_PROJECT" "$@"; }
+
+run_isolated_image() {  # run_isolated_image <image> [-u uid] <command...>
+  local image="$1"; shift
+  local user="10001:10001"
+  if [ "${1:-}" = "-u" ]; then user="$2"; shift 2; fi
+  docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+    --user "$user" --pids-limit 256 --memory 768m \
+    --tmpfs "/tmp:size=64m,mode=1777" \
+    "$image" "$@"
+}
+
+cmd="${1:-help}"
+shift || true
+case "$cmd" in
+  up)
+    check_docker
+    ensure_env
+    check_ports
+    compose build
+    compose up -d --remove-orphans
+    wait_ready
+    print_urls
+    ;;
+  down)
+    compose --profile "*" down --volumes --remove-orphans --rmi all
+    echo "Environment removed (containers, networks, volumes and range images)."
+    ;;
+  stop)
+    compose --profile "*" stop
+    ;;
+  status)
+    ensure_env >/dev/null
+    compose ps
+    print_urls
+    ;;
+  logs)
+    compose logs -f "$@"
+    ;;
+  reset)
+    ensure_env >/dev/null
+    do_reset "${1:-all}"
+    ;;
+  mode)
+    ensure_env >/dev/null
+    do_mode "${1:-}" "${2:-}"
+    ;;
+  test)
+    check_docker
+    ensure_env
+    compose --profile "*" build
+    export EDGE_SUBNET=172.30.86.0/24 FRONT_SUBNET=172.30.87.0/24 XMLNET_SUBNET=172.30.88.0/24 \
+           CONTROL_SUBNET=172.30.89.0/24 PORTAL_PORT="" DASHBOARD_PORT=""
+    trap 'echo "== Removing the test environment"; iso --profile "*" down --volumes --remove-orphans >/dev/null 2>&1 || true' EXIT
+    status=0
+    declare -A results=()
+    run_suite() {  # run_suite <name> <command...>
+      local name="$1"; shift
+      echo
+      echo "== ${name}"
+      if "$@"; then results["$name"]="passed"; else results["$name"]="FAILED"; status=1; fi
+    }
+    run_suite "XML datasets are generated and up to date" python3 tools/generate_data.py --check
+    run_suite "people service: libxml2 via lxml (AUTH-01, INJ-01, EXT-01, BLIND-02, XP-01, SO-01, API-01)" \
+      run_isolated_image "$PROJECT/people:1.0" python -m pytest -q -p no:cacheprovider /opt/people/tests
+    run_suite "crm service: JDK 21 JAXP (AUTH-02, INJ-03, EXT-02, ERR-01, ERR-02, SO-02)" \
+      run_isolated_image "$PROJECT/crm:1.0" /opt/crm/run-tests
+    run_suite "intranet service: PHP 8.4 DOMXPath (INJ-02, BLIND-01, XP-02, API-02)" \
+      run_isolated_image "$PROJECT/intranet:1.0" -u 33:33 php /opt/intranet/tests/run.php
+    run_suite "NexaCorp Portal" \
+      run_isolated_image "$PROJECT/portal:1.0" python -m pytest -q -p no:cacheprovider /opt/portal/tests
+    run_suite "Validator" \
+      run_isolated_image "$PROJECT/validator:1.0" python -m pytest -q -p no:cacheprovider /opt/validator/tests
+    run_suite "Academy (training dashboard)" \
+      run_isolated_image "$PROJECT/academy:1.0" python -m pytest -q -p no:cacheprovider /opt/academy/tests
+    echo
+    echo "== Starting the disposable test copy of the range ($ISO_PROJECT)"
+    if iso up -d --wait --wait-timeout 300; then
+      run_suite "Host-side isolation inspection" python3 tools/verify_isolation.py --project "$ISO_PROJECT"
+      run_suite "In-container egress probes" python3 tools/verify_isolation.py --project "$ISO_PROJECT" --egress
+      run_suite "End-to-end: 17 labs, XXE rejection, realism" iso --profile test run --rm e2e "$@"
+    else
+      echo "The test copy of the range did not become healthy." >&2
+      iso ps >&2 || true
+      status=1
+      results["Start the test copy"]="FAILED"
+    fi
+    echo
+    echo "== Summary"
+    for name in "${!results[@]}"; do printf '  %-8s %s\n' "${results[$name]}" "$name"; done | sort -k2
+    if [ $status -eq 0 ]; then echo "ALL TEST SUITES PASSED"; else echo "SOME TESTS FAILED" >&2; fi
+    exit $status
+    ;;
+  *)
+    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+    ;;
+esac

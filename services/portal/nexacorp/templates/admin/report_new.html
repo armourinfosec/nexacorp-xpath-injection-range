@@ -1,0 +1,44 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, field_error %}
+{% block title %}New report{% endblock %}
+{% block crumbs %}{{ crumbs([("Admin", "/admin/reports"), ("Report builder", "/admin/reports"), ("New report", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>New report</h1><p class="subtitle">Choose which customers to include and the columns to show.</p></div>
+</div>
+<section class="card card-narrow">
+  {% if errors.form %}<div class="alert alert-error">{{ errors.form }}</div>{% endif %}
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="name">Report name</label>
+      <input id="name" name="name" value="{{ form.name }}" maxlength="80" placeholder="For example: EMEA gold accounts">
+      {{ field_error(errors, "name") }}
+    </div>
+    <div class="field">
+      <label for="region">Region code</label>
+      <input id="region" name="region" value="{{ form.region }}" maxlength="40" autocapitalize="characters" spellcheck="false" aria-describedby="region-help">
+      <p class="help" id="region-help">e.g. UKI, EMEA, NA, APAC</p>
+      {{ field_error(errors, "region") }}
+    </div>
+    <div class="field">
+      <label for="segment">Segment</label>
+      <select id="segment" name="segment">
+        {% for s in SEGMENTS %}<option value="{{ s }}"{% if form.segment == s %} selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      {{ field_error(errors, "segment") }}
+    </div>
+    <fieldset class="field checks">
+      <legend>Columns</legend>
+      {% for value, text in columns %}
+      <label class="check"><input type="checkbox" name="columns" value="{{ value }}"{% if value in form.columns %} checked{% endif %}> {{ text }}</label>
+      {% endfor %}
+      {{ field_error(errors, "columns") }}
+    </fieldset>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Save report</button>
+      <a class="btn" href="/admin/reports">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

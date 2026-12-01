@@ -1,0 +1,100 @@
+# EXT-01 · Employee profile tabs: selecting hidden nodes and attributes
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: extract-profile-sections
+number: 6
+code: EXT-01
+title: 'Employee profile tabs: selecting hidden nodes and attributes'
+category: Data extraction
+category_section: '4.3'
+difficulty: Intermediate
+summary: Profile tabs map straight to XML elements. Read the ones that are not tabs.
+scenario: Each employee profile has tabs (Overview, Contact, Employment, Skills). The developer implemented a tab
+  as 'the children of the element with the same name'.
+objective: Read the equity grant reference of Priya Natarajan, the Chief Financial Officer (E1003).
+application:
+  product: NexaCorp Portal
+  feature: Employee profile tabs
+  route: /employees/[employeeId]?section=
+  method: GET
+  operations:
+  - profile.section
+  vulnerable_parameter: section
+  other_parameters:
+  - employeeId (path, validated E\d{4})
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/extract-profile-sections/data/directory.xml
+  document_root: /directory
+  nodes_of_interest:
+  - /directory/employee[@id='E1003']/compensation/equity/@grant-ref
+engine:
+  service: people
+  name: libxml2
+  version: 2.14.6
+  binding: lxml
+  binding_version: 6.2.1
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Inject into a path step instead of a string
+- Use wildcards (`*`) and the attribute axis (`@*`)
+- Use the union operator `|` to absorb the rest of the path
+prerequisites:
+- INJ-01
+secrets:
+- name: grant_ref
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: EQ-
+completion:
+  type: value-disclosure
+  ops:
+  - profile.section
+  secret: grant_ref
+  condition: The CFO's per-reset equity grant reference appears in a vulnerable-mode profile response.
+  evidence: The value appears in the page the portal sent and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The people service drops the lab's journal, reloads labs/extract-profile-sections/data/directory.xml from its
+    image and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - directory.xml
+secure_implementation:
+  reference: services/people/directory_service/labs/profile_sections.py#secure
+  summary: Allowlisted sections, each a fixed compiled expression with $id bound.
+implementation:
+  vulnerable: services/people/directory_service/labs/profile_sections.py#vulnerable
+  secure: services/people/directory_service/labs/profile_sections.py#secure
+  region_marker: '# @region vulnerable|secure ... # @endregion'
+xpath:
+  vulnerable_template: /directory/employee[@id='{employee_id}']/{section}/*
+  secure_template: SECTIONS[section] (allowlist) → e.g. /directory/employee[@id=$id]/contact/*
+source_to_sink:
+- Tab parameter `section` (GET /employees/E1003?section=contact)
+- portal → people `profile.section {employee_id, section}`
+- vulnerable code splices section into the location path
+- 'sink: directory.xpath(expression) → each node becomes a row (name, value)'
+root_cause: A request parameter becomes a location-path step. No quotes involved, and no authorization for sensitive
+  branches.
+remediation:
+- Map tab names to server-owned expressions (allowlist).
+- Bind the employee id.
+- Never expose compensation, HR records or access data through this view.
+hints:
+- 'Open a profile and switch tabs: watch the `section` parameter.'
+- What does `section=*` select?
+- 'Attributes are not children: `@*` selects them.'
+- The application appends `/*` after your input. A union (`|`) with a harmless path absorbs it.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[extract-profile-sections]
+walkthrough: walkthrough.md

@@ -1,0 +1,40 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, badge, icon %}
+{% block title %}{{ document.title or document.id }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Documents", "/documents"), ("Document registry", "/documents"), (document.title or document.id, None)]) }}{% endblock %}
+{% block content %}
+{% if released %}<div class="alert alert-success" role="status">{{ icon("check") }} Release code accepted. This copy is watermarked to your account.</div>{% endif %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><span class="mono">{{ document.id }}</span> · {{ document.type|humanise }}</p>
+    <h1>{{ document.title or document.id }}</h1>
+    <p class="subtitle">{{ badge(document.classification) }} {% if document.status %}{{ badge(document.status) }}{% endif %}</p>
+  </div>
+</div>
+<div class="dash-grid">
+  <div class="dash-main">
+    <section class="card prose">
+      <h2>Summary</h2>
+      <p>{{ document.summary or "No summary provided." }}</p>
+      {% if document.body %}
+        {% if document.body is string %}<p>{{ document.body }}</p>{% else %}{% for para in document.body %}<p>{{ para|name_of }}</p>{% endfor %}{% endif %}
+      {% endif %}
+      {% if document.sections %}
+        {% for s in document.sections %}<h3>{{ s.heading or s.title }}</h3><p>{{ s.text or s.body }}</p>{% endfor %}
+      {% endif %}
+    </section>
+  </div>
+  <div class="dash-side">
+    <section class="card">
+      <h2>Details</h2>
+      <dl class="facts facts-stacked">
+        <dt>Owner</dt><dd>{% if document.owner is mapping and document.owner.id %}<a href="/employees/{{ document.owner.id }}">{{ document.owner|name_of }}</a>{% else %}{{ document.owner|name_of }}{% endif %}</dd>
+        <dt>Department</dt><dd>{{ document.department|department_name }}</dd>
+        <dt>Version</dt><dd>{{ document.version }}</dd>
+        <dt>Last updated</dt><dd>{{ document.updated|date }}</dd>
+        {% if document.keywords %}<dt>Keywords</dt><dd>{% for k in (document.keywords if document.keywords is not string else document.keywords.split()) %}<span class="tag">{{ k }}</span>{% endfor %}</dd>{% endif %}
+      </dl>
+    </section>
+  </div>
+</div>
+{% endblock %}

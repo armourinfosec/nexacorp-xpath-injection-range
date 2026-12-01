@@ -1,0 +1,26 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Customer Portal sign-in{% endblock %}
+{% block panel_class %} auth-panel-customer{% endblock %}
+{% block panel %}{% include "account/_panel.html" %}{% endblock %}
+{% block card %}
+<h1>Sign in to the Customer Portal</h1>
+<p class="muted">Use the e-mail address registered for your NexaCorp account.</p>
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="/account/login" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="email">E-mail address</label>
+    <input id="email" name="email" type="text" inputmode="email" value="{{ email }}" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+  </div>
+  <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+</form>
+<div class="auth-links">
+  <a href="/account/forgot">Forgotten your password?</a>
+  <a href="/account/recover">Have a recovery code? Reset your password</a>
+  <a href="/login">NexaCorp colleague? Sign in here</a>
+</div>
+{% endblock %}

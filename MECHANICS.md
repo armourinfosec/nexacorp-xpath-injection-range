@@ -1,0 +1,54 @@
+# Numbers that shape the range
+
+NexaCorp XPath Injection Range is a training platform, not a game. This sheet lists the values that decide how
+it behaves. `mechanics.json` holds the same values, and each entry names the file it comes from. Nothing here is
+estimated.
+
+## Labs
+
+| Value | Amount | Source |
+|---|---|---|
+| Labs | 17 | `labs/*/lab-manifest.yaml` |
+| Authentication bypass / Basic / Data extraction / Blind | 2 / 3 / 2 / 2 | manifest `category` |
+| Error-based / XPath 1.0 techniques / Second-order / XML APIs | 2 / 2 / 2 / 2 | manifest `category` |
+| Beginner / Intermediate / Advanced | 4 / 6 / 7 | manifest `difficulty` |
+| Engines | libxml2 2.14.6 via lxml 6.2.1 (7 labs), JDK 21.0.13 JAXP (6), PHP 8.4.27 DOMXPath on libxml2 2.9.14 (4) | manifest `engine`, measured in the images |
+| XPath version | 1.0 for every lab | manifest `engine.xpath_version` |
+| Labs whose secure build uses variable binding | 13 (lxml and JAXP); the 4 DOMXPath labs use constant expressions or `DOMXPath::quote()` literals | manifest `engine.variable_binding` |
+| Labs that show the built XPath in the dashboard | 4 (the Beginner labs) | manifest `academy.show_query_log` |
+| Hints per lab | 3–4, revealed one at a time | manifest `hints` |
+| CWE | CWE-643 for every lab (no XXE, so no CWE-611) | manifest `cwe` |
+
+## Validation
+
+| Value | Amount | Source |
+|---|---|---|
+| Target account passwords (AUTH-01, AUTH-02) | 24 random characters per reset, never shown | manifest `secrets` |
+| Release, recovery and codename (BLIND-01, ERR-02, XP-01) | 8 characters from 32 symbols (`A–Z`, `2–9`, no `I O 0 1`) per reset | manifest `secrets` |
+| Temporary password and passphrase (BLIND-02, XP-02) | 8 characters from 32 symbols (`a–z`, `2–9`, no `l o`) per reset | manifest `secrets` |
+| References (EXT-01, EXT-02, ERR-01, API-01) | prefix + 10 characters from 32 symbols per reset | manifest `secrets` |
+| Completion rules | session-as, record-exposure, value-disclosure, blind-use | manifest `completion.type`, validator |
+| Values typed into an input | never count (checked per field and joined) | validator (value-disclosure rule) |
+| Attempts on the release, recovery, activation, briefing and archive forms | 10 per 5 minutes, both builds | data services (rate limiter) |
+
+## Timing and limits
+
+| Value | Amount | Source |
+|---|---|---|
+| Validator reconciler (reseeds restarted services) | every 5 s | validator |
+| SO-02 report scheduler | every 2 s | crm service |
+| Dashboard status poll | every 3 s | academy `academy.js` |
+| Portal session lifetime | 8 h | portal |
+| XML request body limit | 64 KB (gateway, portal and data services) | `services/gateway/nginx.conf`, services |
+| XML dataset limit | 4 MB per document | data services' parsers |
+| JAXP expression limits | 10 groups, 100 operators per expression (JDK 21 defaults) | crm regression tests |
+| Container memory limits | 1,472 MB in total | `docker-compose.yml` |
+
+## Network
+
+| Value | Amount | Source |
+|---|---|---|
+| NexaCorp Portal | `127.0.0.1:8780` | `.env.example` |
+| Training dashboard | `127.0.0.1:8790` | `.env.example` |
+| Range subnets | `172.30.80.0/24`–`172.30.83.0/24` | `.env.example` |
+| Test project subnets | `172.30.86.0/24`–`172.30.89.0/24` | `nexacorp` (test) |

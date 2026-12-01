@@ -1,0 +1,97 @@
+# SO-01 · Saved searches: second-order injection on the dashboard
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: second-order-saved-searches
+number: 14
+code: SO-01
+title: 'Saved searches: second-order injection on the dashboard'
+category: Second-order injection
+category_section: '4.7'
+difficulty: Advanced
+summary: Saving a search is safe. Running it later on the dashboard is not.
+scenario: Employees can save directory searches. The save form previews results safely. The dashboard widget 'Your
+  saved searches' runs every saved search when the dashboard loads, with code written by another team.
+objective: Make your dashboard's saved-search widget show the legal-hold leaver Callum Rhodes (E0871).
+application:
+  product: NexaCorp Portal
+  feature: Saved directory searches
+  route: /employees/saved → /dashboard
+  method: POST, then GET
+  operations:
+  - searches.list
+  - searches.save
+  - searches.preview
+  - searches.delete
+  - searches.run_for_owner
+  vulnerable_parameter: keyword (of a saved search)
+  other_parameters:
+  - department
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/second-order-saved-searches/data/directory.xml
+  document_root: /directory
+  nodes_of_interest:
+  - /directory/employee[@id='E0871']
+engine:
+  service: people
+  name: libxml2
+  version: 2.14.6
+  binding: lxml
+  binding_version: 6.2.1
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Recognise a second-order sink
+- Store a payload through a safe entry point and trigger it later
+prerequisites:
+- INJ-01
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - searches.run_for_owner
+  object: E0871
+  trigger: dashboard
+  condition: E0871 is rendered by the dashboard widget's vulnerable-mode saved-search run.
+  evidence: 'The dashboard request carries no search input: the payload came from storage.'
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The people service drops the lab's journal, reloads labs/second-order-saved-searches/data/directory.xml from
+    its image and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - directory.xml
+secure_implementation:
+  reference: services/people/directory_service/labs/saved_searches.py#secure
+  summary: The runner uses the same bound expression as the preview.
+implementation:
+  vulnerable: services/people/directory_service/labs/saved_searches.py#vulnerable
+  secure: services/people/directory_service/labs/saved_searches.py#secure
+  region_marker: '# @region vulnerable|secure ... # @endregion'
+xpath:
+  vulnerable_template: /directory/employee[@listed='true' and department/@ref='{department}' and contains(name/display,'{keyword}')]
+  secure_template: /directory/employee[@listed='true' and department/@ref=$dept and contains(name/display, $k)]
+source_to_sink:
+- Saved search keyword (POST /employees/saved) stored with etree.SubElement(...).text (safe)
+- 'later: GET /dashboard → people `searches.run_for_owner`'
+- the runner concatenates the stored department and keyword
+- 'sink: directory.xpath(expression) → top 5 results in the widget'
+root_cause: Stored data is trusted when it is reused. The defect is in the later operation, not at entry.
+remediation:
+- Treat stored data as untrusted at every sink.
+- Share one safe, bound query builder between preview and runner.
+hints:
+- Save a search with a quote in the keyword. Nothing happens on the save page.
+- Now open the dashboard.
+- Leavers carry `status='leaver'`.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[second-order-saved-searches]
+walkthrough: walkthrough.md

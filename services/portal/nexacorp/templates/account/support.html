@@ -1,0 +1,45 @@
+{% extends "layouts/account.html" %}
+{% from "macros.html" import badge, empty, field_error %}
+{% block title %}Support{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Support</h1><p class="subtitle">Raise a ticket with the NexaCorp service desk. For a service outage, call +44 20 7946 0400 at any time.</p></div>
+</div>
+<div class="split split-wide">
+  <section class="card">
+    <h2>Your tickets</h2>
+    {% if not tickets %}
+      {{ empty("You haven't raised any tickets.") }}
+    {% else %}
+    <div class="table-wrap table-flat">
+    <table class="table">
+      <thead><tr><th>Ticket</th><th>Subject</th><th>Priority</th><th>Status</th><th>Raised</th></tr></thead>
+      <tbody>
+      {% for t in tickets %}
+        <tr><td class="mono">{{ t.id }}</td><td>{{ t.subject }}</td><td>{{ badge(t.priority, t.priority) }}</td><td>{{ badge(t.status) }}</td><td class="nowrap">{{ t.created|date }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>Raise a ticket</h2>
+    {% if errors.form %}<div class="alert alert-error">{{ errors.form }}</div>{% endif %}
+    <form method="post" action="/account/support" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="subject">Subject</label>
+        <input id="subject" name="subject" value="{{ form.subject }}" maxlength="120">
+        {{ field_error(errors, "subject") }}
+      </div>
+      <div class="field">
+        <label for="message">What's happening?</label>
+        <textarea id="message" name="message" rows="6" maxlength="4000">{{ form.message }}</textarea>
+        {{ field_error(errors, "message") }}
+      </div>
+      <button class="btn btn-primary" type="submit">Raise ticket</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
