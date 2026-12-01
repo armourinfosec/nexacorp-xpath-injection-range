@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # NexaCorp XPath Injection Range: helper commands.
 #
-#   ./nexacorp up                       build images and start the range (127.0.0.1 only)
+#   ./nexacorp up [address]             build images and start the range on 127.0.0.1, or on one of this
+#                                       machine's IPv4 addresses for a trusted lab network (this run only)
 #   ./nexacorp stop                     stop containers but keep them and their data
 #   ./nexacorp down                     stop and REMOVE containers, networks, volumes and range images
 #   ./nexacorp status                   show container status and URLs
@@ -11,7 +12,8 @@
 #   ./nexacorp test                     run every test suite in a separate, throwaway copy of the range
 #
 # INTENTIONALLY VULNERABLE TRAINING ENVIRONMENT. NexaCorp Portal contains deliberate XPath injection
-# vulnerabilities. Keep it on 127.0.0.1 and never expose it to a network.
+# vulnerabilities. It runs on 127.0.0.1 by default; another address makes it reachable by every machine that can
+# reach that address, so use one only on a trusted, isolated network.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -37,6 +39,39 @@ ensure_env() {
     127.0.0.1|localhost) ;;
     *) echo "WARNING: BIND_ADDRESS=${BIND_ADDRESS} exposes an INTENTIONALLY VULNERABLE application beyond this machine." >&2 ;;
   esac
+}
+
+# The address `up` binds to, for this run only: it reaches compose as BIND_ADDRESS in the environment and is
+# never written to .env or any other file. Prints the address, or exits 2 with a one-line reason.
+resolve_bind_address() {
+  local addr="${1:-}" octet
+  case "$addr" in
+    ""|127.0.0.1|localhost) echo "127.0.0.1"; return 0 ;;
+    0.0.0.0)
+      echo "Refusing 0.0.0.0 (every interface): name one of this machine's LAN addresses instead (ip -4 -o addr show)." >&2
+      exit 2 ;;
+  esac
+  if ! [[ "$addr" =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$ ]]; then
+    echo "Not an IPv4 address: '$addr' (hostnames are not accepted; use one of this machine's IPv4 addresses)." >&2
+    exit 2
+  fi
+  for octet in "${BASH_REMATCH[@]:1}"; do
+    if [ "$((10#$octet))" -gt 255 ]; then
+      echo "Not an IPv4 address: '$addr' (each part must be 0-255)." >&2
+      exit 2
+    fi
+  done
+  if ! command -v ip >/dev/null 2>&1 \
+     || ! ip -4 -o addr show 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | grep -qxF "$addr"; then
+    echo "$addr is not an address of this machine (see: ip -4 -o addr show)." >&2
+    exit 2
+  fi
+  echo "$addr"
+}
+
+# Address and port of the running range, read from the running gateway (never from a file).
+running_endpoint() {  # running_endpoint <container port> -> address:port, empty when not running
+  compose port gateway "$1" 2>/dev/null | head -n 1
 }
 
 check_docker() {
@@ -69,7 +104,8 @@ check_ports() {
 }
 
 wait_ready() {
-  local portal="http://127.0.0.1:${PORTAL_PORT:-8780}" academy="http://127.0.0.1:${DASHBOARD_PORT:-8790}"
+  local portal="http://${BIND_ADDRESS:-127.0.0.1}:${PORTAL_PORT:-8780}"
+  local academy="http://${BIND_ADDRESS:-127.0.0.1}:${DASHBOARD_PORT:-8790}"
   printf 'Waiting for NexaCorp Portal and the XPath Range dashboard'
   for _ in $(seq 1 150); do
     if curl -fsS -o /dev/null "${portal}/healthz" 2>/dev/null && curl -fsS -o /dev/null "${academy}/healthz" 2>/dev/null; then
@@ -85,18 +121,36 @@ wait_ready() {
 }
 
 print_urls() {
+  local portal dashboard address
+  portal="$(running_endpoint 8080)"
+  dashboard="$(running_endpoint 8090)"
+  [ -n "$portal" ] || portal="${BIND_ADDRESS:-127.0.0.1}:${PORTAL_PORT:-8780}"
+  [ -n "$dashboard" ] || dashboard="${BIND_ADDRESS:-127.0.0.1}:${DASHBOARD_PORT:-8790}"
+  address="${portal%:*}"
+  if [ "$address" = "127.0.0.1" ]; then
+    printf '\n  !! INTENTIONALLY VULNERABLE TRAINING ENVIRONMENT: keep it on 127.0.0.1, never expose it. !!\n'
+  else
+    remote_warning "$address"
+  fi
   cat <<EOF
 
-  !! INTENTIONALLY VULNERABLE TRAINING ENVIRONMENT: keep it on 127.0.0.1, never expose it. !!
-
-  NexaCorp Portal (business application):  http://127.0.0.1:${PORTAL_PORT:-8780}
-  XPath Range (training dashboard):         http://127.0.0.1:${DASHBOARD_PORT:-8790}
+  NexaCorp Portal (business application):  http://${portal}
+  XPath Range (training dashboard):         http://${dashboard}
   Accounts: jordan.reyes, nina.patel, leo.martins (employees)
             accounts@fennwick-bakeries.example (customer portal)   password: ${LAB_ACCOUNT_PASSWORD:-NexaCorp!2026}
   Reset a lab:                    ./nexacorp reset <lab-id>   (or: ./nexacorp reset all)
   Patched build for a lab:        ./nexacorp mode <lab-id|all> secure
   Stop and remove everything:     ./nexacorp down
 
+EOF
+}
+
+remote_warning() {
+  cat <<EOF
+
+  !! WARNING: the INTENTIONALLY VULNERABLE range is bound to $1, not 127.0.0.1.
+  !! Every machine that can reach $1 can exploit it. Use this only on a trusted, isolated lab network.
+  !! Run ./nexacorp up (no address) to return it to 127.0.0.1.
 EOF
 }
 
@@ -162,8 +216,10 @@ cmd="${1:-help}"
 shift || true
 case "$cmd" in
   up)
+    address="$(resolve_bind_address "${1:-}")" || exit 2   # refused before anything is built or started
     check_docker
     ensure_env
+    export BIND_ADDRESS="$address"                        # this run only; wins over .env
     check_ports
     compose build
     compose up -d --remove-orphans
@@ -196,6 +252,7 @@ case "$cmd" in
   test)
     check_docker
     ensure_env
+    export BIND_ADDRESS=127.0.0.1    # the disposable copy always runs on loopback with random ports
     compose --profile "*" build
     export EDGE_SUBNET=172.30.86.0/24 FRONT_SUBNET=172.30.87.0/24 XMLNET_SUBNET=172.30.88.0/24 \
            CONTROL_SUBNET=172.30.89.0/24 PORTAL_PORT="" DASHBOARD_PORT=""
@@ -209,6 +266,8 @@ case "$cmd" in
       if "$@"; then results["$name"]="passed"; else results["$name"]="FAILED"; status=1; fi
     }
     run_suite "XML datasets are generated and up to date" python3 tools/generate_data.py --check
+    run_suite "Launcher: start address (up [address])" \
+      python3 -m unittest -q tests/launcher/test_launcher_address.py
     run_suite "people service: libxml2 via lxml (AUTH-01, INJ-01, EXT-01, BLIND-02, XP-01, SO-01, API-01)" \
       run_isolated_image "$PROJECT/people:1.0" python -m pytest -q -p no:cacheprovider /opt/people/tests
     run_suite "crm service: JDK 21 JAXP (AUTH-02, INJ-03, EXT-02, ERR-01, ERR-02, SO-02)" \
@@ -240,6 +299,6 @@ case "$cmd" in
     exit $status
     ;;
   *)
-    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
     ;;
 esac

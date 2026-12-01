@@ -7,7 +7,8 @@
 #   ./nexacorp down   stop and remove containers, networks, volumes and images
 #
 # Isolation model (docs/architecture.md, docs/security-model.md):
-#   * Only `gateway` publishes ports, and only on 127.0.0.1 (BIND_ADDRESS).
+#   * Only `gateway` publishes ports, on 127.0.0.1 by default (BIND_ADDRESS). `./nexacorp up <address>` binds
+#     one of this machine's LAN addresses for that run only; the address is never written to a file.
 #   * XPath is evaluated only in the three data services (people: libxml2 via lxml, crm: JDK 21
 #     JAXP, intranet: PHP 8.4 DOMXPath). They sit only on `xmlnet`: internal, with an isolated
 #     gateway (Docker Engine 28+), so they cannot reach the internet, the host or external DNS.
@@ -232,7 +233,8 @@ services:
       ACADEMY_TOKEN: ${ACADEMY_TOKEN:-nexacorp-local-academy-token}
       VALIDATOR_URL: http://validator:7100
       LAB_ACCOUNT_PASSWORD: ${LAB_ACCOUNT_PASSWORD:-NexaCorp!2026}
-      PUBLIC_PORTAL_URL: http://127.0.0.1:${PORTAL_PORT:-8780}
+      # The dashboard links to the portal on the address the range is bound to (./nexacorp up [address]).
+      PUBLIC_PORTAL_URL: http://${BIND_ADDRESS:-127.0.0.1}:${PORTAL_PORT:-8780}
       LABS_DIR: /opt/nexacorp/labs
       DOCS_DIR: /opt/nexacorp/docs
       SOURCES_DIR: /opt/nexacorp/sources

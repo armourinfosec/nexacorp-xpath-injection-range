@@ -25,18 +25,21 @@ There is no XXE: every XML parser is hardened in both modes ([xml-parser-securit
 | Actor | Can | Must not be able to |
 |---|---|---|
 | Learner using NexaCorp Portal (the intended attacker) | Inject XPath into the 17 lab features; read any node of the document a lab's feature queries; sign in as the lab targets | Run code, read files, open connections, change documents through XPath, read another lab's document, reach the validator or the academy's API, reach the host or the internet from a data service |
-| Anyone on the local network | Nothing: the ports are published on `127.0.0.1` only | Reach the range at all, unless `BIND_ADDRESS` is changed |
+| Anyone on the local network | Nothing: the ports are published on `127.0.0.1` only | Reach the range at all, unless it was started with `./nexacorp up <address>` |
 | An injected XPath 1.0 expression | Evaluate against one lab's in-memory document, within the service's limits | Anything outside that document (see below) |
 | Someone with Docker access on the host | Everything: read `.env`, exec into containers, change state | This range does not try to defend against them |
 
 ## Exposure
 
-* **Loopback only.** Only `gateway` publishes ports: `${BIND_ADDRESS:-127.0.0.1}:8780` (NexaCorp Portal) and
-  `:8790` (the dashboard). `./nexacorp` prints a warning on every start, `status`, `reset` and `mode` if
-  `BIND_ADDRESS` is anything other than `127.0.0.1` or `localhost`:
+* **Loopback by default.** Only `gateway` publishes ports: `${BIND_ADDRESS:-127.0.0.1}:8780` (NexaCorp Portal)
+  and `:8790` (the dashboard). `./nexacorp up` always binds `127.0.0.1`. `./nexacorp up <address>` binds one of this
+  machine's IPv4 addresses for that run only (never `0.0.0.0`, never a host name, never an address that is not on
+  this machine; the address is never written to a file) and prints, on `up` and `status`:
 
   ```text
-  WARNING: BIND_ADDRESS=… exposes an INTENTIONALLY VULNERABLE application beyond this machine.
+  !! WARNING: the INTENTIONALLY VULNERABLE range is bound to <address>, not 127.0.0.1.
+  !! Every machine that can reach <address> can exploit it. Use this only on a trusted, isolated lab network.
+  !! Run ./nexacorp up (no address) to return it to 127.0.0.1.
   ```
 
 * **One entry point.** The gateway proxies only the portal's public port and the academy. It answers 404 for
@@ -176,8 +179,9 @@ Read these before using the range for anything beyond a personal workstation.
    system.
 4. **The academy has no login.** It is built for a single learner, like the other ranges. Progress and resets are
    open to anyone who can reach port 8790.
-5. **Do not expose it.** Changing `BIND_ADDRESS` to a routable address publishes all 17 labs, the dashboard and the
-   published accounts to anyone who can reach that address.
+5. **Do not expose it.** Starting it with `./nexacorp up <address>` publishes all 17 labs, the dashboard and the
+   published accounts to anyone who can reach that address. Do that only on a trusted, isolated lab network, and
+   run `./nexacorp up` to return to `127.0.0.1`.
 6. **Resource use.** An expensive expression can keep a data service busy up to its CPU and time limits. Other
    services and the host are protected by the per-container limits.
 

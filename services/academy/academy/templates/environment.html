@@ -128,7 +128,8 @@
   <section class="card card-pad">
     <h2>Controls in place</h2>
     <ul class="clean">
-      <li>Only the gateway publishes ports, on <code>127.0.0.1</code>: <code>8780</code> (portal) and <code>8790</code> (this academy).</li>
+      {% set bound = settings.public_portal_url.split("//", 1)[-1].rsplit(":", 1) %}
+      <li>Only the gateway publishes ports, on <code>{{ bound[0] }}</code>: <code>{{ bound[1] if bound|length > 1 else "8780" }}</code> (portal) and <code>{{ request.host.rsplit(":", 1)[-1] if ":" in request.host else "8790" }}</code> (this academy).{% if bound[0] != "127.0.0.1" %} This run is bound to a network address: every machine that can reach it can reach the range. <code>./nexacorp up</code> (no address) returns it to 127.0.0.1.{% endif %}</li>
       <li>The XML data services sit on an internal network with no egress, no host address and no external DNS.</li>
       <li>Every container: read-only root, no capabilities, <code>no-new-privileges</code>, a non-root user, process and memory limits.</li>
       <li>XPath 1.0 cannot run code, read files or open connections: an injection reads only the lab's own in-memory document.</li>

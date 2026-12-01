@@ -66,6 +66,13 @@ def _md_filter(text: str) -> Markup:
     return Markup(mdrender.render(text or ""))
 
 
+@bp.app_template_filter("portal_urls")
+def _portal_urls_filter(text: str) -> str:
+    """Walkthroughs show the portal at its default address; point them at the address this run is bound to
+    (./nexacorp up [address] sets PUBLIC_PORTAL_URL)."""
+    return (text or "").replace("http://127.0.0.1:8780", _settings().public_portal_url)
+
+
 @bp.app_template_filter("inline")
 def _inline_filter(text) -> Markup:
     """One manifest line: `code` spans only, everything else escaped."""

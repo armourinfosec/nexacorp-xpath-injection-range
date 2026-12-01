@@ -199,12 +199,12 @@ class FakeValidator(OfflineValidator):
 
 class Env:
     def __init__(self, tmp_path: Path, labs: Path = LABS_DIR, docs: Path | None = None,
-                 sources: Path | None = None):
+                 sources: Path | None = None, portal_url: str = "http://127.0.0.1:8780"):
         self.settings = load_settings(
             secret_key="test-secret", database_path=tmp_path / "academy.db", labs_dir=labs,
             docs_dir=docs or (tmp_path / "no-docs"), sources_dir=sources or (FIXTURES / "sources"),
             validator_url="http://validator.invalid", academy_token="academy-tok",
-            public_portal_url="http://127.0.0.1:8780", account_password=PASSWORD)
+            public_portal_url=portal_url, account_password=PASSWORD)
         self.validator = FakeValidator(labs)
         self.app = create_app(self.settings, validator=self.validator)
         self.app.config["TESTING"] = True
@@ -843,3 +843,21 @@ def test_screenshot_preview_app_renders_the_labs_page(tmp_path):
 
 def test_screenshot_preview_binds_to_loopback_only(capsys):
     assert preview_main(["--host", "0.0.0.0", "--port", "8791"]) == 2
+
+
+def test_links_follow_the_bound_address(tmp_path):
+    """./nexacorp up 192.168.1.7: every absolute link to the portal uses that address, and the Environment page says
+    where the range is published (PUBLIC_PORTAL_URL comes from BIND_ADDRESS in docker-compose.yml)."""
+    e = Env(tmp_path, portal_url="http://192.168.1.7:8780")
+    for page in ("/", "/labs/auth-employee-signin", "/accounts"):
+        html = e.get(page)
+        assert "http://192.168.1.7:8780/" in html, page
+        assert "http://127.0.0.1:8780" not in html, page
+    env_page = e.get("/environment")
+    assert "<code>192.168.1.7</code>" in env_page and "returns it to 127.0.0.1" in env_page
+
+
+def test_default_links_stay_on_loopback(env):
+    assert "http://127.0.0.1:8780/" in env.get("/")
+    env_page = env.get("/environment")
+    assert "<code>127.0.0.1</code>" in env_page and "returns it to 127.0.0.1" not in env_page

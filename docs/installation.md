@@ -1,7 +1,7 @@
 # Installation
 
 > **Intentionally vulnerable.** NexaCorp XPath Injection Range contains deliberate XPath injection
-> vulnerabilities (CWE-643). Run it only on your own machine, keep it bound to `127.0.0.1`, and never expose it
+> vulnerabilities (CWE-643). Run it only on your own machine, keep it on `127.0.0.1` (the default), and never expose it
 > to a network.
 
 ## Requirements
@@ -28,7 +28,9 @@ The first start:
 1. checks that Docker Engine 28+ and the Compose plugin are installed;
 2. copies `.env.example` to `.env` and replaces every `change-me` with a random value (24 random bytes, written
    as hexadecimal);
-3. warns loudly if `BIND_ADDRESS` is anything other than `127.0.0.1` or `localhost`;
+3. binds to `127.0.0.1`, or to the address you gave (`./nexacorp up <address>`, see
+   [Reaching the range from another machine](#reaching-the-range-from-another-machine)), and warns loudly when it is
+   not loopback;
 4. checks that ports 8780 and 8790 are free;
 5. builds the images (the first build takes a few minutes) and starts the range;
 6. waits until both sites answer on `/healthz` (up to five minutes), then prints:
@@ -44,6 +46,33 @@ Open the dashboard at <http://127.0.0.1:8790>, pick a lab, and press **Launch la
 account to use and has a link to NexaCorp Portal.
 
 `python3 main.py` does the same as `./nexacorp up` and then opens the dashboard in your browser.
+
+## Reaching the range from another machine
+
+By default everything listens on `127.0.0.1` only. To use the range from another machine on a **trusted, isolated
+lab network**, give `up` one of this machine's IPv4 addresses (see `ip -4 -o addr show`):
+
+```bash
+./nexacorp up 192.168.1.7
+```
+
+* The address applies to **this run only**. It reaches Docker Compose as `BIND_ADDRESS` in the launcher's
+  environment and is never written to `.env`, `.env.example`, `docker-compose.yml` or any other file.
+* Both published ports bind to that address (and no longer to `127.0.0.1`): NexaCorp Portal at
+  `http://192.168.1.7:8780`, the dashboard at `http://192.168.1.7:8790`. The dashboard's links to the portal, the
+  printed URLs and the launcher's readiness checks use the same address, so every lab is solvable from the other
+  machine.
+* `./nexacorp status` reads the address from the running gateway. `reset`, `mode`, `logs` and `stop` keep the range
+  where it is.
+* `./nexacorp up` (no address) returns the range to `127.0.0.1`. `./nexacorp test` always uses its own disposable
+  copy on loopback.
+* The launcher refuses, with a one-line reason and exit code 2 and before building or starting anything: `0.0.0.0`
+  (every interface), host names such as `example.com`, malformed addresses such as `999.1.1.1`, and addresses that
+  are not on this machine.
+
+> ⚠️ While the range is bound to a network address, **every machine that can reach that address can exploit all 17
+> labs**, use the dashboard and sign in with the published accounts. The launcher prints this warning on `up` and
+> `status`. Return it to `127.0.0.1` with `./nexacorp up` as soon as you are done.
 
 ## Accounts
 
@@ -64,7 +93,7 @@ targets of the sign-in labs get a new random password on every reset.
 
 | Command | What it does |
 |---|---|
-| `./nexacorp up` | Build (cached) and start everything; prints the URLs and accounts. |
+| `./nexacorp up [address]` | Build (cached) and start everything on `127.0.0.1`, or on one of this machine's IPv4 addresses for this run only; prints the URLs and accounts. |
 | `./nexacorp status` | Container status, URLs and accounts. |
 | `./nexacorp logs [service]` | Follow the logs of every service, or of one (`gateway`, `portal`, `people`, `crm`, `intranet`, `validator`, `academy`). |
 | `./nexacorp reset <lab-id>` | Restore one lab: new per-reset values, its dataset reloaded, the lab's target accounts signed out. |
@@ -85,7 +114,7 @@ revealed hints) survives `reset`; clear it on the dashboard's **Progress** page.
 
 | Variable | Default | Notes |
 |---|---|---|
-| `BIND_ADDRESS` | `127.0.0.1` | **Keep it.** Any other value publishes every lab to your network. The launcher warns on every start. |
+| `BIND_ADDRESS` | `127.0.0.1` | **Keep it.** `./nexacorp up` always binds `127.0.0.1`, and `./nexacorp up <address>` binds another address for one run without changing this file. |
 | `PORTAL_PORT` | `8780` | Host port of NexaCorp Portal |
 | `DASHBOARD_PORT` | `8790` | Host port of the dashboard |
 | `EDGE_SUBNET` | `172.30.80.0/24` | Publishing network (gateway only) |

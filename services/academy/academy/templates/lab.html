@@ -93,7 +93,7 @@
       </details>
       <details class="section">
         <summary>Solution walkthrough</summary>
-        <div class="prose">{% if lab.walkthrough_md %}{{ lab.walkthrough_md | md }}{% else %}<p class="muted">Walkthrough coming soon.</p>{% endif %}</div>
+        <div class="prose">{% if lab.walkthrough_md %}{{ lab.walkthrough_md | portal_urls | md }}{% else %}<p class="muted">Walkthrough coming soon.</p>{% endif %}</div>
       </details>
       <details class="section">
         <summary>Source-to-sink data flow</summary>
