@@ -1,6 +1,7 @@
 """HTTP contract, keys, limits, control API, meta fields and static guards."""
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -154,9 +155,11 @@ def test_meta_fields(svc, mode, name, actor, params):
 
 
 def test_ops_match_the_lab_manifests():
-    manifests = sorted(LABS_DIR.glob("*/lab-manifest.yaml"))
+    # The image ships only the datasets; ./nexacorp test mounts app/labs read-only and sets MANIFESTS_DIR.
+    manifests_dir = Path(os.environ.get("MANIFESTS_DIR") or LABS_DIR)
+    manifests = sorted(manifests_dir.glob("*/lab-manifest.yaml"))
     if not manifests:
-        pytest.skip("lab manifests are not shipped in the image")
+        pytest.skip("lab manifests are not shipped in the image (mount app/labs and set MANIFESTS_DIR)")
     declared: dict[str, str] = {}
     for manifest in manifests:
         text = manifest.read_text(encoding="utf-8")

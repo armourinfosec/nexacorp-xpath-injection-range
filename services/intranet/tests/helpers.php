@@ -20,6 +20,7 @@ final class T
     public static int $assertions = 0;
     /** @var list<string> */
     public static array $failures = [];
+    public static int $failedTests = 0;
     public static string $current = '';
     public static int $now = 1796083200; // 2026-12-01T00:00:00Z, the clock every test server uses
 }
@@ -33,6 +34,9 @@ function test(string $name, callable $body): void
         $body();
     } catch (Throwable $e) {
         fail(sprintf('uncaught %s: %s at %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
+    }
+    if (count(T::$failures) !== $before) {
+        T::$failedTests++;
     }
     echo (count(T::$failures) === $before ? '  ok    ' : '  FAIL  ') . $name . PHP_EOL;
 }

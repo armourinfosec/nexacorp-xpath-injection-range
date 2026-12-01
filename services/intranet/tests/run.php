@@ -28,4 +28,6 @@ echo PHP_EOL . sprintf('%d tests, %d assertions, %d failures', T::$tests, T::$as
 foreach (T::$failures as $failure) {
     echo '  - ' . $failure . PHP_EOL;
 }
+// Machine-readable line read by ./nexacorp test (tools/test_summary.py). This runner has no skip mechanism.
+echo sprintf('RESULT: passed=%d failed=%d skipped=0', T::$tests - T::$failedTests, T::$failedTests) . PHP_EOL;
 exit(T::$failures === [] ? 0 : 1);

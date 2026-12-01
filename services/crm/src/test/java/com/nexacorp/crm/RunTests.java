@@ -58,7 +58,9 @@ public final class RunTests {
 
     private int passed;
     private int failed;
+    private int skipped;
     private final List<String> failures = new ArrayList<>();
+    private final List<String> skips = new ArrayList<>();
     private final Map<String, String> notes = new TreeMap<>();
     private final Set<String> seedValues = new LinkedHashSet<>();
 
@@ -95,12 +97,15 @@ public final class RunTests {
         System.out.println("Observations:");
         t.notes.forEach((k, v) -> System.out.println("  " + k + ": " + v));
         System.out.println();
-        if (t.failed == 0) {
+        if (t.failed == 0 && t.skipped == 0) {
             System.out.println("ALL " + t.passed + " TESTS PASSED");
         } else {
-            System.out.println(t.failed + " FAILED, " + t.passed + " passed");
-            t.failures.forEach(f -> System.out.println("  - " + f));
+            System.out.println(t.failed + " FAILED, " + t.skipped + " SKIPPED, " + t.passed + " passed");
+            t.failures.forEach(f -> System.out.println("  - failed: " + f));
+            t.skips.forEach(s -> System.out.println("  - skipped: " + s));
         }
+        // Machine-readable line read by ./nexacorp test (tools/test_summary.py).
+        System.out.println("RESULT: passed=" + t.passed + " failed=" + t.failed + " skipped=" + t.skipped);
         System.exit(t.failed == 0 ? 0 : 1);
     }
 
@@ -143,6 +148,13 @@ public final class RunTests {
     void section(String name) {
         System.out.println();
         System.out.println(name);
+    }
+
+    /** A test that could not run here. Counted and reported: ./nexacorp test is not green while anything is skipped. */
+    void skip(String name, String reason) {
+        skipped++;
+        skips.add(name + " (" + reason + ")");
+        System.out.println("  SKIP  " + name + " (" + reason + ")");
     }
 
     void test(String name, Body body) {
@@ -1369,7 +1381,7 @@ public final class RunTests {
             }
         }
         if (manifests.size() != LabStore.DATASETS.size()) {
-            notes.put("manifest checks", "skipped (manifests not found)");
+            skip("manifest checks (op map, seeds, engine version)", "manifests not found");
         } else {
             test("the op → lab map matches application.operations of the six manifests", () -> {
                 for (Map.Entry<String, Manifest> e : manifests.entrySet()) {
@@ -1403,13 +1415,16 @@ public final class RunTests {
                     check(System.getProperty("java.version").startsWith("21."), "java.version");
                 });
             } else {
-                notes.put("engine version check", "skipped on JDK " + feature + " (the manifests name JDK 21)");
+                skip("the running engine version matches the manifests (JDK 21)",
+                        "running on JDK " + feature + "; the manifests name JDK 21");
             }
         }
-        Path sources = appDir == null ? null
-                : appDir.resolve("services/crm/src/main/java/com/nexacorp/crm/labs");
+        // The image ships compiled classes only; ./nexacorp test mounts the lab sources read-only (CRM_SOURCES_DIR).
+        String envSources = System.getenv("CRM_SOURCES_DIR");
+        Path sources = envSources != null && !envSources.isEmpty() ? Path.of(envSources)
+                : appDir == null ? null : appDir.resolve("services/crm/src/main/java/com/nexacorp/crm/labs");
         if (sources == null || !Files.isDirectory(sources)) {
-            notes.put("source region checks", "skipped (sources not in this image)");
+            skip("each lab class has one vulnerable and one secure region", "lab sources not found (set CRM_SOURCES_DIR)");
             return;
         }
         test("each lab class has one vulnerable and one secure region, markers on their own lines", () -> {

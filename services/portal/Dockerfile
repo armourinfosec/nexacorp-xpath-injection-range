@@ -14,7 +14,7 @@ RUN pip install -r /tmp/requirements.txt && rm /tmp/requirements.txt
 WORKDIR /opt/portal
 COPY services/portal/nexacorp ./nexacorp
 COPY services/portal/tests ./tests
-COPY services/portal/gunicorn.conf.py services/portal/pytest.ini ./
+COPY services/portal/gunicorn.conf.py services/portal/pytest.ini services/portal/requirements.txt ./
 RUN python -m compileall -q nexacorp \
  && chmod -R a-w /opt/portal \
  && mkdir -p /data && chown 10001:10001 /data

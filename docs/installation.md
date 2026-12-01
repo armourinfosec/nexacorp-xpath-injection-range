@@ -165,9 +165,11 @@ they load their datasets, so the new password applies as soon as the recreated c
 ```
 
 1. builds every image, including the `e2e` test image;
-2. checks that the committed XML datasets match the generator (`tools/generate_data.py --check`);
+2. checks that the committed XML datasets match the generator (`tools/generate_data.py --check`) and runs the
+   launcher's own tests (`tests/launcher`: the start address and the test summary);
 3. runs the unit suites of `people`, `crm`, `intranet`, `portal`, `validator` and `academy` inside their own images
-   with `--network none`, a read-only root and no capabilities;
+   with `--network none`, a read-only root and no capabilities. Tests that compare code with the lab manifests or
+   read the lab sources get them mounted read-only from this checkout, so nothing is skipped;
 4. starts a **separate throwaway compose project**, `nexacorp-xpathi-test` (change the name with the
    `TEST_PROJECT` environment variable), with subnets `172.30.86.0/24`–`172.30.89.0/24`, random localhost ports
    and its own volumes;
@@ -175,7 +177,10 @@ they load their datasets, so the new password applies as soon as the recreated c
 6. runs the end-to-end suite through the test copy's gateway: every lab exploited through NexaCorp Portal and
    confirmed solved by the validator, then replayed against the patched build (blocked, lab unsolved, feature
    still working), the XXE probes against both XML APIs in both modes, and the realism checks;
-7. prints a summary and *ALL TEST SUITES PASSED*, then removes the test copy.
+7. prints one line per suite (passed, failed and skipped counts) and a total, for example
+   `TOTAL: 854 passed, 0 failed, 0 skipped`, then removes the test copy. It prints *ALL TEST SUITES PASSED* and exits
+   0 only when nothing failed and nothing was skipped; a suite that crashes or reports no counts is a failure
+   (`tools/test_summary.py`).
 
 A running range and its progress are never touched. Extra arguments are passed to the end-to-end pytest run, for
 example `./nexacorp test -k auth-employee-signin`.

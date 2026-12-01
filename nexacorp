@@ -202,13 +202,19 @@ do_mode() {
 ISO_PROJECT="${TEST_PROJECT:-nexacorp-xpathi-test}"
 iso() { docker compose -p "$ISO_PROJECT" "$@"; }
 
-run_isolated_image() {  # run_isolated_image <image> [-u uid] <command...>
+run_isolated_image() {  # run_isolated_image <image> [-u uid] [-v host:container:ro] [-e VAR=value] <command...>
   local image="$1"; shift
-  local user="10001:10001"
-  if [ "${1:-}" = "-u" ]; then user="$2"; shift 2; fi
+  local user="10001:10001" extra=()
+  while :; do
+    case "${1:-}" in
+      -u) user="$2"; shift 2 ;;
+      -v|-e) extra+=("$1" "$2"); shift 2 ;;
+      *) break ;;
+    esac
+  done
   docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
     --user "$user" --pids-limit 256 --memory 768m \
-    --tmpfs "/tmp:size=64m,mode=1777" \
+    --tmpfs "/tmp:size=64m,mode=1777" "${extra[@]}" \
     "$image" "$@"
 }
 
@@ -256,46 +262,69 @@ case "$cmd" in
     compose --profile "*" build
     export EDGE_SUBNET=172.30.86.0/24 FRONT_SUBNET=172.30.87.0/24 XMLNET_SUBNET=172.30.88.0/24 \
            CONTROL_SUBNET=172.30.89.0/24 PORTAL_PORT="" DASHBOARD_PORT=""
-    trap 'echo "== Removing the test environment"; iso --profile "*" down --volumes --remove-orphans >/dev/null 2>&1 || true' EXIT
-    status=0
-    declare -A results=()
-    run_suite() {  # run_suite <name> <command...>
-      local name="$1"; shift
+    SUMMARY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/nexacorp-test.XXXXXX")"
+    trap 'echo "== Removing the test environment"; iso --profile "*" down --volumes --remove-orphans >/dev/null 2>&1 || true; rm -rf "$SUMMARY_DIR"' EXIT
+    RESULTS="$SUMMARY_DIR/results.jsonl"
+    : > "$RESULTS"
+    # run_suite <name> <kind> <command...>: runs one suite, shows its output, and records its counts
+    # (kind: pytest, unittest, result, checks or command; see tools/test_summary.py).
+    run_suite() {
+      local name="$1" kind="$2" log code
+      shift 2
+      log="$(mktemp "$SUMMARY_DIR/suite.XXXXXX")"
       echo
       echo "== ${name}"
-      if "$@"; then results["$name"]="passed"; else results["$name"]="FAILED"; status=1; fi
+      set +e
+      "$@" 2>&1 | tee "$log"
+      code=${PIPESTATUS[0]}
+      set -e
+      python3 tools/test_summary.py record --name "$name" --kind "$kind" --exit "$code" --log "$log" >> "$RESULTS"
     }
-    run_suite "XML datasets are generated and up to date" python3 tools/generate_data.py --check
-    run_suite "Launcher: start address (up [address])" \
-      python3 -m unittest -q tests/launcher/test_launcher_address.py
-    run_suite "people service: libxml2 via lxml (AUTH-01, INJ-01, EXT-01, BLIND-02, XP-01, SO-01, API-01)" \
-      run_isolated_image "$PROJECT/people:1.0" python -m pytest -q -p no:cacheprovider /opt/people/tests
-    run_suite "crm service: JDK 21 JAXP (AUTH-02, INJ-03, EXT-02, ERR-01, ERR-02, SO-02)" \
-      run_isolated_image "$PROJECT/crm:1.0" /opt/crm/run-tests
-    run_suite "intranet service: PHP 8.4 DOMXPath (INJ-02, BLIND-01, XP-02, API-02)" \
+    record_crash() {  # record_crash <name> <reason>: a step that could not run counts as a failure
+      local log
+      log="$(mktemp "$SUMMARY_DIR/suite.XXXXXX")"
+      echo "$2" > "$log"
+      python3 tools/test_summary.py record --name "$1" --kind pytest --exit 1 --log "$log" >> "$RESULTS"
+    }
+    run_suite "XML datasets are generated and up to date" command python3 tools/generate_data.py --check
+    run_suite "Launcher: start address (up [address])" unittest \
+      python3 -m unittest tests/launcher/test_launcher_address.py
+    run_suite "Launcher: test summary" unittest python3 -m unittest tests/launcher/test_summary.py
+    # The images hold only what the services run; the tests that compare code with the manifests or read the lab
+    # sources get them read-only from this checkout.
+    run_suite "people service: libxml2 via lxml (AUTH-01, INJ-01, EXT-01, BLIND-02, XP-01, SO-01, API-01)" pytest \
+      run_isolated_image "$PROJECT/people:1.0" -v "$PWD/labs:/opt/nexacorp/manifests:ro" \
+        -e MANIFESTS_DIR=/opt/nexacorp/manifests python -m pytest -q -p no:cacheprovider -rs /opt/people/tests
+    run_suite "crm service: JDK 21 JAXP (AUTH-02, INJ-03, EXT-02, ERR-01, ERR-02, SO-02)" result \
+      run_isolated_image "$PROJECT/crm:1.0" -v "$PWD/services/crm/src/main/java/com/nexacorp/crm/labs:/opt/crm/lab-sources:ro" \
+        -e CRM_SOURCES_DIR=/opt/crm/lab-sources /opt/crm/run-tests
+    run_suite "intranet service: PHP 8.4 DOMXPath (INJ-02, BLIND-01, XP-02, API-02)" result \
       run_isolated_image "$PROJECT/intranet:1.0" -u 33:33 php /opt/intranet/tests/run.php
-    run_suite "NexaCorp Portal" \
-      run_isolated_image "$PROJECT/portal:1.0" python -m pytest -q -p no:cacheprovider /opt/portal/tests
-    run_suite "Validator" \
-      run_isolated_image "$PROJECT/validator:1.0" python -m pytest -q -p no:cacheprovider /opt/validator/tests
-    run_suite "Academy (training dashboard)" \
-      run_isolated_image "$PROJECT/academy:1.0" python -m pytest -q -p no:cacheprovider /opt/academy/tests
+    run_suite "NexaCorp Portal" pytest \
+      run_isolated_image "$PROJECT/portal:1.0" python -m pytest -q -p no:cacheprovider -rs /opt/portal/tests
+    run_suite "Validator" pytest \
+      run_isolated_image "$PROJECT/validator:1.0" python -m pytest -q -p no:cacheprovider -rs /opt/validator/tests
+    run_suite "Academy (training dashboard)" pytest \
+      run_isolated_image "$PROJECT/academy:1.0" python -m pytest -q -p no:cacheprovider -rs /opt/academy/tests
     echo
     echo "== Starting the disposable test copy of the range ($ISO_PROJECT)"
     if iso up -d --wait --wait-timeout 300; then
-      run_suite "Host-side isolation inspection" python3 tools/verify_isolation.py --project "$ISO_PROJECT"
-      run_suite "In-container egress probes" python3 tools/verify_isolation.py --project "$ISO_PROJECT" --egress
-      run_suite "End-to-end: 17 labs, XXE rejection, realism" iso --profile test run --rm e2e "$@"
+      run_suite "Host-side isolation inspection" checks python3 tools/verify_isolation.py --project "$ISO_PROJECT"
+      run_suite "In-container egress probes" checks \
+        python3 tools/verify_isolation.py --project "$ISO_PROJECT" --egress
+      run_suite "End-to-end: 17 labs, XXE rejection, realism" pytest \
+        iso --profile test run --rm e2e -rs "$@"
     else
       echo "The test copy of the range did not become healthy." >&2
       iso ps >&2 || true
-      status=1
-      results["Start the test copy"]="FAILED"
+      record_crash "Start the disposable test copy" "the test copy of the range did not become healthy"
     fi
     echo
     echo "== Summary"
-    for name in "${!results[@]}"; do printf '  %-8s %s\n' "${results[$name]}" "$name"; done | sort -k2
-    if [ $status -eq 0 ]; then echo "ALL TEST SUITES PASSED"; else echo "SOME TESTS FAILED" >&2; fi
+    set +e
+    python3 tools/test_summary.py summarize "$RESULTS"
+    status=$?
+    set -e
     exit $status
     ;;
   *)
