@@ -116,7 +116,8 @@ Browser ─127.0.0.1:8790─┴─► gateway ─────┤                
 - **A solved lab is announced at once:** a toast and a banner in the dashboard, and (switch On by default) in
   NexaCorp Portal, through the shared solve-notification script the gateway adds to the portal's pages. The
   portal shows its small "Solve messages On | Off" pill on the **first launch only** (every page of the browser tab
-  that first opens it); after that the switch is on the dashboard's lab and Progress pages.
+  that first opens it), and only until you pick On or Off in it: that sets the switch and the pill goes, also after
+  a reload. After that the switch is on the dashboard's lab and Progress pages.
 - **The portal never parses XML or evaluates XPath.** Every data operation is a call to the XML data service that
   owns it. Each lab operation has a vulnerable and a secure implementation in the same image; the dashboard's
   *Run against the patched build* switch selects which one runs.
@@ -147,10 +148,11 @@ This runs every suite against a separate, throwaway copy of the range and remove
   extractor), confirm the validator marks it solved, then replay the same exploit against the patched build
   (blocked, lab unsolved, feature still working). They also send the XXE probes through the XML API in both builds
   and check that no portal page shows training wording;
-- 4 tests in a real headless Chromium on this machine (Node 22+ over the DevTools protocol): the portal's solve pill
-  shows on every page of the first tab only, and a later tab still gets the toast and the banner.
+- 6 tests in a real headless Chromium on this machine (Node 22+ over the DevTools protocol), each in a fresh
+  profile: the portal's solve pill shows on every page of the first tab only, a later tab still gets the toast and
+  the banner, and picking On or Off in the pill sets the switch and removes the pill for good in that tab.
 
-The run ends with one line across every suite, for example `TOTAL: 889 passed, 0 failed, 0 skipped`, and reports
+The run ends with one line across every suite, for example `TOTAL: 891 passed, 0 failed, 0 skipped`, and reports
 success (exit code 0) only when nothing failed and nothing was skipped. A suite that crashes counts as a failure.
 Tests that compare code with the manifests or read the lab sources get them mounted read-only from this checkout.
 

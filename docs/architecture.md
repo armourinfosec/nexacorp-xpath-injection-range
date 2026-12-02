@@ -291,8 +291,10 @@ contract of `templates/solve-notification.md`). This changes how a solve is *ann
   page), or from the portal's "Solve messages On | Off" pill, which shows on the portal's **first launch only**:
   every page of the browser tab that first opens it (`notify.js` remembers this in the portal origin's
   `localStorage` key `solve-notify:launched` and marks that tab in `sessionStorage` `solve-notify:first-launch`;
-  where storage is blocked the pill shows on every launch). Toasts and banners still appear in every portal tab
-  while the switch is On.
+  where storage is blocked the pill shows on every launch), and only until the learner picks On or Off in it. That
+  choice sets the switch, and the pill goes: `notify.js` clears the tab's `solve-notify:first-launch`, so it does
+  not come back on that tab's other pages or reloads. Toasts and banners still appear in every portal tab while the
+  switch is On.
 * **In the portal** the gateway adds `<script src="/__solve/notify.js" data-surface="app" defer>` before `</body>`
   of every HTML page (`sub_filter`). The portal's own code, routes and Content-Security-Policy are unchanged: the
   script, its stylesheet and the stream are same-origin, which `script-src 'self'` and `style-src 'self'` allow.

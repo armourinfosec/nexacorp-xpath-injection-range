@@ -1,6 +1,7 @@
 // Solve notification in a real browser (templates/solve-notification.md, "Done when"): in a fresh browser profile
 // the app's "Solve messages On | Off" pill shows on every page of the first tab that opens NexaCorp Portal, and not
-// in a tab opened after it, where a solve with the switch On still shows the toast and the banner.
+// in a tab opened after it, where a solve with the switch On still shows the toast and the banner. Picking On or
+// Off in the pill sets the switch and removes the pill, which stays gone after a reload of that tab.
 //
 // Runs on the host against the disposable test copy (./nexacorp test passes its URLs), driving headless Chromium
 // over the DevTools protocol with Node's own test runner, WebSocket and fetch (Node 22+, no packages):
@@ -41,10 +42,27 @@ function freePort() {
   });
 }
 
-let chrome, profile, debugPort;
+const browsers = [];
 
-async function openTab(url) {
-  const t = await (await fetch(`http://127.0.0.1:${debugPort}/json/new?${url}`, { method: "PUT" })).json();
+// A headless Chromium with its own fresh profile; returns its DevTools port.
+async function launchBrowser() {
+  const port = await freePort();
+  const profile = mkdtempSync(join(tmpdir(), "nexacorp-browser-"));
+  const proc = spawn(findChromium(), ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run",
+    "--no-default-browser-check", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
+    "--window-size=1280,800", "about:blank"], { stdio: "ignore" });
+  browsers.push({ proc, profile });
+  for (let i = 0; i < 100; i++) {
+    try { if ((await fetch(`http://127.0.0.1:${port}/json/version`)).ok) return port; } catch { /* starting */ }
+    await sleep(100);
+  }
+  throw new Error("Chromium did not start");
+}
+
+let debugPort;
+
+async function openTab(url, port = debugPort) {
+  const t = await (await fetch(`http://127.0.0.1:${port}/json/new?${url}`, { method: "PUT" })).json();
   const ws = new WebSocket(t.webSocketDebuggerUrl);
   await new Promise((r, j) => { ws.addEventListener("open", r, { once: true }); ws.addEventListener("error", j, { once: true }); });
   let id = 0;
@@ -107,23 +125,25 @@ async function setInApp(value) {
 
 before(async () => {
   assert.ok(PORTAL && ACADEMY, "PORTAL_URL and ACADEMY_URL must point at the test copy");
-  debugPort = await freePort();
-  profile = mkdtempSync(join(tmpdir(), "nexacorp-browser-"));     // a fresh browser profile
-  chrome = spawn(findChromium(), ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run",
-    "--no-default-browser-check", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`,
-    "--window-size=1280,800", "about:blank"], { stdio: "ignore" });
-  for (let i = 0; i < 100; i++) {
-    try { if ((await fetch(`http://127.0.0.1:${debugPort}/json/version`)).ok) break; } catch { /* starting */ }
-    await sleep(100);
-  }
+  debugPort = await launchBrowser();  // a fresh browser profile
   await setInApp(true);
   resetLab();                       // no earlier solve of this lab is replayed into the fresh browser
 });
 
-after(() => {
-  if (chrome) chrome.kill("SIGKILL");
-  if (profile) rmSync(profile, { recursive: true, force: true });
+after(async () => {
+  for (const { proc, profile } of browsers) {
+    proc.kill("SIGKILL");
+    rmSync(profile, { recursive: true, force: true });
+  }
+  if (PORTAL) await setInApp(true);  // the test copy's switch back to its default
 });
+
+async function getInApp() {
+  return (await (await fetch(`${PORTAL}/__solve/settings`)).json()).in_app;
+}
+
+const CLICK_PILL = (label) => `(() => { const h = document.querySelector('solve-notify');
+  const b = [...h.shadowRoot.querySelectorAll('.pill-btn')].find(x => x.textContent === '${label}'); b.click(); return true; })()`;
 
 let first;
 
@@ -166,5 +186,50 @@ test("with the switch On, a solve still shows the toast and the banner in that l
   assert.deepEqual(drawn.pill, [], "still no pill in the later tab");
   first.close();
   later.close();
+  resetLab();
+});
+
+test("in a fresh profile, picking Off in the pill sets the switch Off and the pill goes, also after a reload", async () => {
+  await setInApp(true);
+  const port = await launchBrowser();
+  const tab = await openTab(`${PORTAL}/login`, port);
+  let drawn = await waitFor(tab, DRAWN, (d) => d && d.ready && d.pill.length === 2);
+  assert.deepEqual(drawn.pill, ["On=true", "Off=false"], "the pill shows on the first launch");
+  await tab.eval(CLICK_PILL("Off"));
+  for (let i = 0; i < 25 && (await getInApp()) !== false; i++) await sleep(200);
+  assert.equal(await getInApp(), false, "GET /__solve/settings shows in_app false");
+  drawn = await waitFor(tab, DRAWN, (d) => d && d.pill.length === 0);
+  assert.deepEqual(drawn.pill, [], "the pill is gone");
+  assert.equal(await tab.eval("sessionStorage.getItem('solve-notify:first-launch')"), null);
+  await tab.reload();
+  drawn = await waitFor(tab, DRAWN, (d) => d && d.ready);
+  await sleep(1500);
+  assert.deepEqual((await tab.eval(DRAWN)).pill, [], "no pill after a reload of that tab");
+  tab.close();
+  await setInApp(true);
+});
+
+test("in another fresh profile, picking On removes the pill too, and a solve still shows the toast and the banner", async () => {
+  await setInApp(false);                              // so that picking On visibly changes the switch
+  resetLab();
+  const port = await launchBrowser();
+  const tab = await openTab(`${PORTAL}/login`, port);
+  let drawn = await waitFor(tab, DRAWN, (d) => d && d.ready && d.pill.length === 2);
+  assert.deepEqual(drawn.pill, ["On=false", "Off=true"], "the pill shows the current setting");
+  await tab.eval(CLICK_PILL("On"));
+  for (let i = 0; i < 25 && (await getInApp()) !== true; i++) await sleep(200);
+  assert.equal(await getInApp(), true, "GET /__solve/settings shows in_app true");
+  drawn = await waitFor(tab, DRAWN, (d) => d && d.pill.length === 0);
+  assert.deepEqual(drawn.pill, [], "the pill is gone");
+  await tab.reload();
+  await waitFor(tab, DRAWN, (d) => d && d.ready);
+  await sleep(1000);
+  assert.deepEqual((await tab.eval(DRAWN)).pill, [], "no pill after a reload");
+  await tab.eval(BYPASS);                             // a solve, with the switch On
+  drawn = await waitFor(tab, DRAWN, (d) => d && d.path === "/dashboard" && d.banner && d.toasts.length, 15000);
+  assert.ok(drawn.banner && drawn.banner.includes(TITLE), `banner: ${drawn.banner}`);
+  assert.ok(drawn.toasts.some((t) => t.includes("Lab solved") && t.includes(TITLE)), `toasts: ${drawn.toasts}`);
+  assert.deepEqual(drawn.pill, [], "and no pill");
+  tab.close();
   resetLab();
 });

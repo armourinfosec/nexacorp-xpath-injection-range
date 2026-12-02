@@ -178,11 +178,13 @@ they load their datasets, so the new password applies as soon as the recreated c
 6. runs the end-to-end suite through the test copy's gateway: every lab exploited through NexaCorp Portal and
    confirmed solved by the validator, then replayed against the patched build (blocked, lab unsolved, feature
    still working), the XXE probes against both XML APIs in both modes, and the realism checks;
-7. runs the browser suite (`tests/browser/`): a real headless Chromium on the host, in a fresh profile, opens the
+7. runs the browser suite (`tests/browser/`): a real headless Chromium on the host, in fresh profiles, opens the
    test copy's NexaCorp Portal and checks that the "Solve messages On | Off" pill shows on every page of the first
-   tab only, and that a tab opened later shows no pill but still gets the toast and the banner of a solve;
+   tab only, that a tab opened later shows no pill but still gets the toast and the banner of a solve, and that
+   picking Off or On in the pill sets the switch (`GET /__solve/settings`) and removes the pill, also after a
+   reload, while a solve with the switch On still shows the toast and the banner;
 8. prints one line per suite (passed, failed and skipped counts) and a total, for example
-   `TOTAL: 889 passed, 0 failed, 0 skipped`, then removes the test copy. It prints *ALL TEST SUITES PASSED* and exits
+   `TOTAL: 891 passed, 0 failed, 0 skipped`, then removes the test copy. It prints *ALL TEST SUITES PASSED* and exits
    0 only when nothing failed and nothing was skipped; a suite that crashes or reports no counts is a failure
    (`tools/test_summary.py`).
 

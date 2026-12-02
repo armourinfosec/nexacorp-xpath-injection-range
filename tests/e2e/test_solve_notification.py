@@ -25,7 +25,7 @@ PORTAL_CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 
 TAG = '<script src="/__solve/notify.js" data-surface="app" defer></script></body>'
 # SHA-256 of templates/solve-notification/notify.js and notify.css (the lab copies them unchanged).
 SHARED_SHA256 = {
-    "notify.js": "98f7cbcad094c62f59d181aba97bbdc74650737a7b17788ae46a799f0937c667",
+    "notify.js": "018f1ba786dbdccce6cf6cb3b19c01d88e86242e78377171a55fd3aa28f40353",
     "notify-worker.js": "97b7ce59b12ccea525d2e997b9c9140bde80375817f9ffe52469717a2e057527",
     "notify.css": "30e2dd8e1f4d5ea42e90a3015691dff5fcc66545225e95f551b790e581d9e852",
 }
