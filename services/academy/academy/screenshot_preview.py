@@ -49,7 +49,8 @@ class OfflineValidator:
         self.states = {
             lab.id: {"id": lab.id, "code": lab.lab_code, "service": lab.service, "mode": "vulnerable",
                      "service_online": True, "service_mode": "vulnerable", "seeded": True, "solved": False,
-                     "solved_at": None, "evidence": None, "last_reset_at": started, "observations": 0, "blocked": 0,
+                     "solved_at": None, "evidence": None, "last_reset_at": started, "generation": 1, "observations": 0,
+                     "blocked": 0,
                      "show_query_log": lab.show_query_log}
             for lab in self.catalog.labs}
 
@@ -74,7 +75,7 @@ class OfflineValidator:
 
     def _reset(self, lab_id: str) -> dict:
         self.states[lab_id].update(solved=False, solved_at=None, evidence=None, observations=0, blocked=0,
-                                   last_reset_at=_now())
+                                   last_reset_at=_now(), generation=self.states[lab_id].get("generation", 1) + 1)
         return {**self.states[lab_id], "ok": True, "problems": []}
 
     def launch(self, lab_id: str) -> dict:

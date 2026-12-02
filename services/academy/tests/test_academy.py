@@ -366,8 +366,13 @@ def check_shell(html: str, page: str) -> Node:
     assert icons == {("32x32", "/static/brand/armour-infosec-shield-32.png"),
                      ("192x192", "/static/brand/armour-infosec-shield-192.png")}
 
+    # the solve-notification script: same origin, in <head> right after theme.js, deferred, academy surface
+    solve = head_tags[first_script + 1]
+    assert solve.tag == "script" and solve.attrs.get("src") == "/__solve/notify.js", page
+    assert solve.attrs.get("data-surface") == "academy" and "defer" in solve.attrs, page
     for node in root.find_all("script"):
-        assert node.attrs.get("src", "").startswith("/static/"), page
+        src = node.attrs.get("src", "")
+        assert src.startswith("/static/") or src == "/__solve/notify.js", page
         assert not node.all_text().strip(), f"inline script on {page}"
     assert not re.search(r"\sstyle\s*=", html, re.I), f"style attribute on {page}"
     assert not re.search(r"\son[a-z]+\s*=", html), f"inline handler on {page}"
@@ -517,9 +522,18 @@ def test_lab_page_structure(env):
     assert side.find("h2").all_text() == "Lab environment"
     buttons = [(b.all_text().strip(), b.classes) for b in side.find_all(cls="btn")]
     assert [t for t, _ in buttons] == ["Launch lab", "Run against the patched build", "Reset lab",
-                                       "Open NexaCorp Portal ↗"]
+                                       "Open NexaCorp Portal ↗", "On", "Off", "Desktop alerts"]
     assert "btn-primary" in buttons[0][1] and "btn-secondary" in buttons[1][1] and "btn-danger" in buttons[2][1]
-    assert all("btn-block" in classes for _, classes in buttons)
+    assert all("btn-block" in classes for _, classes in buttons[:4] + buttons[6:])
+    # the solve-notification switch after "Open NexaCorp Portal", before the rule above "Check your solution"
+    switch = side.find("div", cls="solve-switch")
+    assert switch is not None and "data-solve-switch" in switch.attrs and switch.attrs.get("role") == "group"
+    assert switch.attrs.get("aria-label") == "Solve message in NexaCorp Portal"
+    assert [(b.attrs.get("data-solve-value"), b.attrs.get("aria-pressed")) for b in switch.find_all("button")] == \
+        [("on", "true"), ("off", "false")]
+    assert any("data-solve-desktop" in b.attrs for b in side.find_all("button"))
+    head_script = root.find("head").find_all("script")[1]
+    assert head_script.attrs.get("data-lab") == lab.id
     portal_link = side.find("a", cls="btn")
     assert portal_link.attrs["href"] == "http://127.0.0.1:8780/employees"
     assert side.find("hr") is not None
@@ -760,7 +774,9 @@ def test_progress_page_and_reset(env):
     assert [th.all_text() for th in table.find_all("th")][:5] == ["#", "Lab", "Category", "Difficulty", "Status"]
     assert len(table.find("tbody").find_all("tr")) == 17
     actions = [b.all_text() for b in root.find("div", cls="actions-row").find_all("button")]
-    assert actions == ["Reset all labs", "All labs vulnerable", "All labs secure"]
+    assert actions == ["Reset all labs", "All labs vulnerable", "All labs secure", "On", "Off", "Desktop alerts"]
+    switch = root.find("div", cls="actions-row").find("div", cls="solve-switch")
+    assert switch is not None and switch.attrs.get("aria-label") == "Solve message in NexaCorp Portal"
     assert env.store.progress("auth-employee-signin")["status"] == "solved"
     env.validator.reset("auth-employee-signin")   # the validator no longer reports it solved
     env.invalidate()

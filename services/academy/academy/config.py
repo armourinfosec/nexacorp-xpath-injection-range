@@ -31,6 +31,10 @@ class Settings:
     account_password: str
     validator_timeout: float = 6.0
     reset_timeout: float = 90.0
+    # Solve notification: the dashboard's published port (academy_url for requests from the portal origin), and
+    # whether this process may run the server-side solve check (the timer elects one process with a file lock).
+    public_dashboard_port: str = "8790"
+    solve_timer: bool = False
 
 
 def _persistent_key(database_path: Path) -> str:
@@ -73,6 +77,8 @@ def load_settings(**overrides) -> Settings:
         public_portal_url=env.get("PUBLIC_PORTAL_URL", "http://127.0.0.1:8780").rstrip("/"),
         account_password=env.get("LAB_ACCOUNT_PASSWORD", "NexaCorp!2026"),
         validator_timeout=float(env.get("VALIDATOR_TIMEOUT", "6")),
+        public_dashboard_port=env.get("PUBLIC_DASHBOARD_PORT") or "8790",
+        solve_timer=env.get("SOLVE_TIMER", "0") == "1",
     )
     for key, value in overrides.items():
         setattr(settings, key, value)

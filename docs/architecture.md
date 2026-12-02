@@ -270,6 +270,30 @@ values and its recorded mode, so a value a learner has already extracted stays v
   browsers share cookies for `127.0.0.1` across ports and the other training ranges use their own names.
 * Its pages use a strict Content Security Policy (`script-src 'self'`, no inline script).
 
+## Solve notification
+
+When a lab is solved the learner hears about it at once: a toast and a banner in the academy, and, behind an
+**On | Off** switch that starts On, the same toast and a banner inside NexaCorp Portal (the shared files and
+contract of `templates/solve-notification.md`). This changes how a solve is *announced*, never how it is
+*decided*: the validator's rules and every vulnerable and secure code path are unchanged.
+
+* **The feed lives in the academy.** It serves `/__solve/` itself: the shared `notify.js` and `notify.css`,
+  `GET`/`POST /__solve/settings` (JSON only; a form `POST` gets 415) and the `GET /__solve/events` stream. The
+  gateway proxies the portal origin's `/__solve/` to the academy too (`location ^~ /__solve/`, unbuffered), adding
+  `X-Solve-Surface: app` so `academy_url` uses the dashboard's published port on the address the learner used.
+* **A server-side check, not a page view.** The academy used to mirror the validator's verdicts only when a page
+  asked. A timer now runs that same check every 2 s in one academy process (an exclusive file lock elects it) and
+  records each lab's current generation and its solve in the academy's SQLite store. Every stream reads that
+  store every half second, so a solve reaches it within about 3 s with no academy page open, and a switch change
+  reaches every open page within a second. The validator's answer to the portal still carries no outcome.
+* **The switch** (`in_app`) is kept in the same store: it survives `stop`, `up` and every reset; `down` removes the
+  volume and returns it to On.
+* **In the portal** the gateway adds `<script src="/__solve/notify.js" data-surface="app" defer>` before `</body>`
+  of every HTML page (`sub_filter`). The portal's own code, routes and Content-Security-Policy are unchanged: the
+  script, its stylesheet and the stream are same-origin, which `script-src 'self'` and `style-src 'self'` allow.
+  JSON and XML answers pass through untouched. The validator never loads portal pages, so its verdicts cannot
+  change.
+
 ## Secrets and keys
 
 All of these are generated into `.env` on the first `./nexacorp up`.

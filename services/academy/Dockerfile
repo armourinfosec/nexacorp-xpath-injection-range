@@ -47,5 +47,7 @@ ENV LABS_DIR=/opt/nexacorp/labs \
 USER 10001:10001
 EXPOSE 8100
 VOLUME ["/data"]
-CMD ["gunicorn", "--bind", "0.0.0.0:8100", "--workers", "2", "--threads", "4", "--timeout", "60", \
+# 32 threads per worker: each open solve-notification stream (/__solve/events) holds one, so 16 or more can be
+# open at once (the gateway caps them at 20 per client) without starving the academy's pages.
+CMD ["gunicorn", "--bind", "0.0.0.0:8100", "--workers", "2", "--threads", "32", "--timeout", "60", \
      "--worker-tmp-dir", "/tmp", "--access-logfile", "-", "academy.wsgi:app"]

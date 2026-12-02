@@ -235,6 +235,10 @@ services:
       LAB_ACCOUNT_PASSWORD: ${LAB_ACCOUNT_PASSWORD:-NexaCorp!2026}
       # The dashboard links to the portal on the address the range is bound to (./nexacorp up [address]).
       PUBLIC_PORTAL_URL: http://${BIND_ADDRESS:-127.0.0.1}:${PORTAL_PORT:-8780}
+      # Solve notification (/__solve/): the dashboard's published port for academy_url, and the server-side
+      # solve check (one academy process runs it).
+      PUBLIC_DASHBOARD_PORT: ${DASHBOARD_PORT:-8790}
+      SOLVE_TIMER: "1"
       LABS_DIR: /opt/nexacorp/labs
       DOCS_DIR: /opt/nexacorp/docs
       SOURCES_DIR: /opt/nexacorp/sources

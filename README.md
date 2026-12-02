@@ -113,6 +113,8 @@ Browser ─127.0.0.1:8790─┴─► gateway ─────┤                
                            service)
 ```
 
+- **A solved lab is announced at once:** a toast and a banner in the dashboard, and (switch On by default) in
+  NexaCorp Portal, through the shared solve-notification script the gateway adds to the portal's pages.
 - **The portal never parses XML or evaluates XPath.** Every data operation is a call to the XML data service that
   owns it. Each lab operation has a vulnerable and a secure implementation in the same image; the dashboard's
   *Run against the patched build* switch selects which one runs.

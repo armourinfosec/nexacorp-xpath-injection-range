@@ -102,3 +102,8 @@ details.section pre.src { white-space: pre; overflow-wrap: normal; }
   .filters-bar .controls > * { flex: 1 1 140px; min-width: 0; }
   .filters-bar .controls select.input { max-width: none; }
 }
+
+/* Solve notification switch (templates/academy-layout.md, "Solve notification"). */
+.solve-switch { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.solve-switch .btn { padding: 4px 12px; }
+.solve-switch .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }

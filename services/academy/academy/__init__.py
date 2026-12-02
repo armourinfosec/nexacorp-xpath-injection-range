@@ -4,12 +4,14 @@ from __future__ import annotations
 import hmac
 import secrets
 import threading
+from pathlib import Path
 
 from flask import Flask, abort, request, session
 
 from .catalog import Catalog
 from .clients import ValidatorClient
 from .config import Settings, load_settings
+from .solve import SolveStore, SolveTimer
 from .store import ProgressStore
 
 __all__ = ["create_app", "CSP"]
@@ -36,9 +38,12 @@ def create_app(settings: Settings | None = None, validator=None) -> Flask:
         settings.validator_url, settings.academy_token, timeout=settings.validator_timeout,
         reset_timeout=settings.reset_timeout)
     app.extensions["cache"] = {"lock": threading.Lock(), "entries": {}}
+    app.extensions["solve_store"] = SolveStore(settings.database_path)
 
     @app.before_request
     def _csrf_protect():
+        if request.path.startswith("/__solve/"):
+            return  # the solve-notification contract: outside CSRF and session handling (JSON-only POST)
         if request.method == "POST":
             expected = session.get("csrf_token", "")
             supplied = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token", "")
@@ -61,7 +66,14 @@ def create_app(settings: Settings | None = None, validator=None) -> Flask:
             response.headers.setdefault("Cache-Control", "no-store")
         return response
 
+    from .solve import bp as solve_bp
     from .views import bp
 
     app.register_blueprint(bp)
+    app.register_blueprint(solve_bp)
+    if settings.solve_timer:
+        # The server-side check behind /__solve/events: one process runs it (file lock next to the database).
+        timer = SolveTimer(app, Path(str(settings.database_path) + ".solve-timer.lock"))
+        app.extensions["solve_timer"] = timer
+        timer.start()
     return app

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}XPath Range{% endblock %} · XPath Range</title>
   <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <script src="/__solve/notify.js" data-surface="academy"{% if lab is defined and lab and lab.id %} data-lab="{{ lab.id }}"{% endif %} defer></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='academy.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='lab.css') }}">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='brand/armour-infosec-shield-32.png') }}">

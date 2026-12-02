@@ -164,6 +164,7 @@ class LabService:
             "solved_at": iso(state["solved_at"]),
             "evidence": state["evidence"],
             "last_reset_at": iso(state["last_reset_at"]),
+            "generation": state["generation"],      # the lab's reset generation (the academy's solve feed)
             "observations": state["attempts"],
             "blocked": state["blocked"],
             "show_query_log": lab.show_query_log,
