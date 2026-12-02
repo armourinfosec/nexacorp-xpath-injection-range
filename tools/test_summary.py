@@ -10,6 +10,8 @@ Kinds and the output they are counted from:
                skipped, xpassed as failed)
     unittest   "Ran N tests" and "OK" / "OK (skipped=K)" / "FAILED (failures=F, errors=E, skipped=K)"
     result     a "RESULT: passed=N failed=M skipped=K" line (the crm and intranet runners)
+    node       node --test with the TAP reporter: "# pass N", "# fail N", "# cancelled N", "# skipped N", "# todo N"
+               (cancelled counts as failed, todo as skipped)
     checks     "X/Y ... checks passed" or "X/Y services ..." (tools/verify_isolation.py)
     command    a single check: passed when the command exits 0
 
@@ -80,6 +82,13 @@ def parse(name: str, kind: str, exit_code: int, text: str) -> Suite:
         if m:
             found = True
             s.passed, s.failed, s.skipped = (int(g) for g in m.groups())
+    elif kind == "node":
+        counts = {k: int(v) for k, v in re.findall(r"^# (pass|fail|cancelled|skipped|todo) (\d+)\s*$", text, re.M)}
+        if "pass" in counts and "fail" in counts:
+            found = True
+            s.passed = counts["pass"]
+            s.failed = counts["fail"] + counts.get("cancelled", 0)
+            s.skipped = counts.get("skipped", 0) + counts.get("todo", 0)
     elif kind == "checks":
         m = _last(r"^(\d+)/(\d+) (?:isolation checks passed|services have no egress)", text)
         if m:
@@ -130,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     rec = sub.add_parser("record")
     rec.add_argument("--name", required=True)
-    rec.add_argument("--kind", required=True, choices=["pytest", "unittest", "result", "checks", "command"])
+    rec.add_argument("--kind", required=True, choices=["pytest", "unittest", "result", "node", "checks", "command"])
     rec.add_argument("--exit", type=int, required=True)
     rec.add_argument("--log", type=Path, required=True)
     summ = sub.add_parser("summarize")

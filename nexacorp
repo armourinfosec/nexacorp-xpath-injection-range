@@ -314,6 +314,11 @@ case "$cmd" in
         python3 tools/verify_isolation.py --project "$ISO_PROJECT" --egress
       run_suite "End-to-end: 17 labs, XXE rejection, realism" pytest \
         iso --profile test run --rm e2e -rs "$@"
+      # A real browser on this machine (headless Chromium over the DevTools protocol, Node 22+): the app's solve
+      # pill shows on the first launch only, and a later tab still gets the toast and the banner.
+      run_suite "Browser: solve notification pill (headless Chromium)" node \
+        env PORTAL_URL="http://$(iso port gateway 8080)" ACADEMY_URL="http://$(iso port gateway 8090)" \
+          COMPOSE_PROJECT="$ISO_PROJECT" node --test --test-reporter=tap tests/browser/solve_pill.test.mjs
     else
       echo "The test copy of the range did not become healthy." >&2
       iso ps >&2 || true

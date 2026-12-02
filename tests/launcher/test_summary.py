@@ -51,6 +51,16 @@ class Parsing(unittest.TestCase):
         s = suite("RESULT: passed=30 failed=1 skipped=0\n", "result", 1)
         self.assertEqual((s.passed, s.failed), (30, 1))
 
+    def test_node_test_runner(self):
+        tap = "TAP version 13\nok 1 - a\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n"
+        s = suite(tap, "node")
+        self.assertEqual((s.passed, s.failed, s.skipped, s.crashed), (4, 0, 0, False))
+        s = suite("# tests 4\n# pass 2\n# fail 1\n# cancelled 1\n# skipped 0\n# todo 0\n", "node", 1)
+        self.assertEqual((s.passed, s.failed, s.skipped), (2, 2, 0))
+        s = suite("# tests 3\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 1\n# todo 0\n", "node")
+        self.assertEqual((s.passed, s.skipped), (2, 1))
+        self.assertTrue(suite("Error: no Chromium-based browser\n", "node", 1).crashed)
+
     def test_check_counts(self):
         s = suite("120/120 isolation checks passed across 7 containers\n", "checks")
         self.assertEqual((s.passed, s.failed), (120, 0))
@@ -146,11 +156,15 @@ class Launcher(unittest.TestCase):
         self.assertGreaterEqual(len(calls), 10)
         for call in calls:
             kind = call.split('"')[2].split()[0] if call.count('"') >= 2 else ""
-            self.assertIn(kind, {"pytest", "unittest", "result", "checks", "command"}, call)
+            self.assertIn(kind, {"pytest", "unittest", "result", "node", "checks", "command"}, call)
 
     def test_exit_status_comes_from_the_summary(self):
         self.assertIn("tools/test_summary.py summarize", self.test_branch)
         self.assertNotIn('echo "ALL TEST SUITES PASSED"', self.test_branch)
+
+    def test_the_browser_suite_runs_against_the_test_copy(self):
+        self.assertIn('run_suite "Browser: solve notification pill (headless Chromium)" node', self.test_branch)
+        self.assertIn("--test-reporter=tap", self.test_branch)
 
     def test_a_copy_that_does_not_start_is_recorded_as_a_failure(self):
         self.assertIn('record_crash "Start the disposable test copy"', self.test_branch)

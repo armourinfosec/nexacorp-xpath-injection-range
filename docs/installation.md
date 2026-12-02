@@ -16,6 +16,7 @@
 | Internet access **while building** only | Base images and packages are downloaded during the first `./nexacorp up`. The running range needs no internet. |
 | `bash` and `curl` | The launcher is a bash script and waits for both sites with `curl`. If `ss` is installed it also checks that the ports are free. |
 | `python3` | Only for `./nexacorp test` (it runs `tools/generate_data.py --check` and `tools/verify_isolation.py` on the host) and for `main.py` |
+| Node.js 22+ and Chromium (or Google Chrome) | Only for `./nexacorp test`: its browser suite drives a real headless Chromium on the host |
 
 ## First start
 
@@ -177,8 +178,11 @@ they load their datasets, so the new password applies as soon as the recreated c
 6. runs the end-to-end suite through the test copy's gateway: every lab exploited through NexaCorp Portal and
    confirmed solved by the validator, then replayed against the patched build (blocked, lab unsolved, feature
    still working), the XXE probes against both XML APIs in both modes, and the realism checks;
-7. prints one line per suite (passed, failed and skipped counts) and a total, for example
-   `TOTAL: 854 passed, 0 failed, 0 skipped`, then removes the test copy. It prints *ALL TEST SUITES PASSED* and exits
+7. runs the browser suite (`tests/browser/`): a real headless Chromium on the host, in a fresh profile, opens the
+   test copy's NexaCorp Portal and checks that the "Solve messages On | Off" pill shows on every page of the first
+   tab only, and that a tab opened later shows no pill but still gets the toast and the banner of a solve;
+8. prints one line per suite (passed, failed and skipped counts) and a total, for example
+   `TOTAL: 889 passed, 0 failed, 0 skipped`, then removes the test copy. It prints *ALL TEST SUITES PASSED* and exits
    0 only when nothing failed and nothing was skipped; a suite that crashes or reports no counts is a failure
    (`tools/test_summary.py`).
 
