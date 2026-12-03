@@ -1,0 +1,13 @@
+{
+  "service": "crm",
+  "fields": {
+    "Query.creditCheck": {"op": "gql.credit_check", "auth": "partner",
+                          "limit": {"requests_per_minute": 3, "per_operation": 10}},
+    "Query.creditNotes": {"op": "gql.credit_notes", "auth": "partner"},
+    "Mutation.fileClaim": {"op": "gql.file_claim", "auth": "partner"},
+    "Mutation.importRemittance": {"op": "gql.import_remittance", "auth": "partner",
+                                  "screen": ["'", " or ", "|", "//", "&#"]},
+    "Mutation.impersonateReseller": {"op": "gql.impersonate_reseller", "auth": "partner"},
+    "Query.resellerAccounts": {"op": "gql.reseller_accounts", "auth": "partner"}
+  }
+}

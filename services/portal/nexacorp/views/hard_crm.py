@@ -19,6 +19,11 @@ Routes here:
 - POST /api/v2/forecasts/<id>/unlock: a board forecast's pack for its unlock code.
 - /customers/credit-control and /customers/credit-control/<id>: Credit control (analytics team): the overdue
   accounts still with Credit Control, and an account's credit file.
+- /customers/partners: Partner network (CRM users): the resellers, their channel managers and the accounts they
+  manage, and how the channel desk works with them.
+
+Partner GraphQL fields of these labs are in nexacorp/graphql/partners.hard-crm.graphql (and .json): creditCheck,
+creditNotes, fileClaim, importRemittance, impersonateReseller and resellerAccounts.
 
 SOAP services here: TreasuryServices (FindFacility, ReleaseFacility; documented on /developers/soap) and
 CreditControl (ListOverdueAccounts, GetEscalationSummary; used by the collections system, linked from the Credit
@@ -52,6 +57,7 @@ NAV_ITEMS: list = [
     ("Analytics", ("Email digests", "/analytics/digests", "analytics", "mail")),
     ("Admin", ("Integrations", "/admin/integrations", "reports", "key")),
     ("Customers", ("Credit control", "/customers/credit-control", "analytics", "clock")),
+    ("Customers", ("Partner network", "/customers/partners", "customers", "users")),
 ]
 SOAP_SERVICES: dict = {
     "TreasuryServices": Endpoint("crm", True, {
@@ -263,6 +269,17 @@ def credit_file(customer_id: str):
                            collection=collection if isinstance(collection, dict) else None,
                            review=review if isinstance(review, dict) else None,
                            invoices=dicts(res.result.get("overdue_invoices")))
+
+
+# ------------------------------------------------------------------------------------------ partner network
+@bp.get("/customers/partners")
+@auth.gate_required("customers")
+def partner_network():
+    res = services.op("crm", "channel.partners", {})
+    error = None if res.ok else "The partner network is not available right now."
+    return render_template("hard/crm/partners.html", resellers=dicts(res.result.get("resellers")),
+                           programme=str(res.result.get("programme") or "NexaCorp Partner Network"),
+                           desk=str(res.result.get("desk") or "Channel Partnerships"), error=error)
 
 
 # ------------------------------------------------------------------------------------------ OpenAPI

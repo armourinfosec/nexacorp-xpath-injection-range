@@ -1,0 +1,113 @@
+"Office codes: London Canary Wharf, Manchester Spinningfields, Toronto King Street West."
+enum OfficeCode {
+  LDN_CW
+  MAN
+  TOR
+}
+
+enum EmploymentType {
+  PERMANENT
+  CONTRACTOR
+}
+
+extend type Query {
+  """
+  Colleague search for the Workplace mobile app. where narrows the search: department, office and employment type
+  are codes, and or lists alternatives on the job title and on skills; a colleague matches when any one of them
+  does. Listed colleagues only, at most 50, ordered by surname.
+  """
+  employeeSearch(where: EmployeeSearchWhere!): [Employee!]!
+
+  "Your directory card: the details colleagues see next to your name."
+  myDirectoryCard: DirectoryCard
+
+  "The Board committee packs the company secretariat has prepared or distributed, newest meeting first."
+  boardPacks: [BoardPackSummary!]!
+
+  """
+  Download a distributed Board committee pack. Committee members receive the distribution phrase from the company
+  secretariat with the meeting notice. 10 attempts every 5 minutes.
+  """
+  boardPack(id: ID!, distributionPhrase: String!): BoardPack!
+}
+
+extend type Mutation {
+  "Update your directory card. Only the fields you send change."
+  updateDirectoryCard(input: DirectoryCardInput!): DirectoryCard!
+}
+
+"Conditions for employeeSearch. Every condition given must hold."
+input EmployeeSearchWhere {
+  department: DepartmentCode
+  office: OfficeCode
+  employment: EmploymentType
+  "Up to 5 alternatives: a colleague matches when any one of them holds."
+  or: [EmployeeSearchCondition!]
+}
+
+"One alternative of employeeSearch. When it has both conditions, both must hold."
+input EmployeeSearchCondition {
+  "The job title."
+  title: TextCondition
+  "One of the colleague's skills, such as ITIL 4."
+  skill: TextCondition
+}
+
+"A text condition: give equals or contains, up to 32 characters. Case is ignored."
+input TextCondition {
+  equals: String
+  contains: String
+}
+
+"The details colleagues see on a directory card."
+type DirectoryCard {
+  employeeId: ID!
+  displayName: String!
+  pronouns: String!
+  "Desk or hot-desk zone, such as MAN-2-14."
+  desk: String!
+  "A short status, such as working hours or an absence."
+  statusMessage: String!
+  "The team the card is grouped with."
+  teamTag: String!
+  "When the card last changed (UTC)."
+  updated: String!
+}
+
+"Changes to your directory card. Send an empty string to clear a field."
+input DirectoryCardInput {
+  "Up to 30 characters."
+  pronouns: String
+  "Up to 20 characters."
+  desk: String
+  "Up to 120 characters."
+  statusMessage: String
+  """
+  The team colleagues are grouped with on directory cards, up to 160 characters. Kept in step with the HR system,
+  whose nightly sync sets it through this mutation.
+  """
+  teamTag: String
+}
+
+"A Board committee pack."
+type BoardPackSummary {
+  id: ID!
+  committee: String!
+  meetingDate: String!
+  "in preparation, distributed or archived."
+  status: String!
+}
+
+"A distributed Board committee pack, ready to download."
+type BoardPack {
+  id: ID!
+  committee: String!
+  meetingDate: String!
+  status: String!
+  "The encrypted pack file."
+  file: String!
+  "Opens the pack file in the board portal's reader."
+  downloadKey: String!
+  "When the download stops working (UTC)."
+  expires: String!
+}

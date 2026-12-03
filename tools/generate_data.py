@@ -1074,8 +1074,22 @@ def build() -> dict:
     out[lab("soap-ins-sealed-records-index", "registry.xml")] = with_sealed_boxes(intra.registry(), seeded="BOX-8814")
     out[lab("soap-ins-records-alerts", "registry.xml")] = with_hold_notices(intra.registry(), seeded="LH-2025-02")
     # Hard labs (GraphQL): people
-    # Hard labs (GraphQL): crm
+    out[lab("graphql-vh-nested-employee-filter", "directory.xml")] = people.directory()
+    out[lab("graphql-ins-directory-card-tag", "directory.xml")] = with_directory_cards(
+        people.directory(), seeded="BP-REM-2026-12")
+    # Hard labs (GraphQL): crm (GQL-VH-01, GQL-VH-03, GQL-INS-03)
+    out[lab("graphql-vh-credit-check-batching", "crm.xml")] = with_credit_notes(crm.document(portal=True),
+                                                                               seeded="CN-2026-0417")
+    out[lab("graphql-vh-remittance-import", "crm.xml")] = with_remittances(crm.document(portal=True))
+    out[lab("graphql-ins-reseller-impersonation", "crm.xml")] = with_channel_rebates(
+        crm.document(portal=True, portfolio=False, reporting=False), seeded="RSL-07")
     # Hard labs (GraphQL): intranet
+    out[lab("graphql-vh-retention-rule-errors", "registry.xml")] = with_retention_calendar(
+        intra.registry(), seeded="DA-2026-07")
+    out[lab("graphql-ins-legal-reviewer-pass", "registry.xml")] = with_legal_review(intra.registry(),
+                                                                                    seeded="LM-2026-031")
+    out[lab("graphql-ins-revision-officer", "registry.xml")] = with_revision_history(intra.registry(),
+                                                                                     seeded="DOC-2024-0040")
     return {path: serialize(el) for path, el in out.items()}
 
 
@@ -1954,10 +1968,276 @@ def with_hold_notices(root: ET.Element, seeded: str) -> ET.Element:
 
 
 # Hard lab helpers (GraphQL): people
+BOARD_PACKS = (  # id, committee, meeting, status
+    ("BP-AUD-2026-11", "Audit and Risk Committee", "2026-11-12", "archived"),
+    ("BP-REM-2026-12", "Remuneration Committee", "2026-12-10", "distributed"),
+    ("BP-NOM-2027-01", "Nomination Committee", "2027-01-21", "in preparation"),
+)
+
+
+def with_directory_cards(root: ET.Element, seeded: str) -> ET.Element:
+    """Directory cards, the details colleagues see next to a name (desk, pronouns, a status message and the team tag
+    the HR system's nightly sync sets: department and office), for every listed active employee; and the company
+    secretariat's Board committee packs. The distributed pack's distribution phrase, and its download key in the
+    secretariat's own section, are set at each reset."""
+    cards = sub(root, "directory-cards", source="hris-sync", synced="2026-11-30T02:00:00Z")
+    for emp in root.iterfind("employee"):
+        if emp.get("listed") != "true" or emp.get("status") != "active":
+            continue
+        emp_id, site = emp.get("id"), emp.find("location").get("site")
+        desk = f"{site}-{stable_number('desk-floor:' + emp_id, 1, 4)}-{stable_number('desk:' + emp_id, 1, 40):02d}"
+        city = SITES[site][0].split(",")[0]
+        sub(cards, "card", employee=emp_id, desk=desk, pronouns="", status="",
+            team_tag=f"{emp.findtext('department')} ({city})", updated="2026-11-30T02:00:00Z")
+    packs = sub(root, "board-packs", secretariat="Company Secretariat", portal="Diligent Boards")
+    for pack_id, committee, meeting, status in BOARD_PACKS:
+        attrs = {"id": pack_id, "committee": committee, "meeting": meeting, "status": status}
+        if pack_id == seeded:
+            attrs["distribution_phrase"] = ""
+        sub(packs, "pack", **attrs)
+    secretariat = sub(root, "secretariat", office="Company Secretariat")
+    sub(secretariat, "download", pack=seeded, file=f"{seeded}.pdf.enc", key="")
+    return root
+
 
 # Hard lab helpers (GraphQL): crm
+# Credit notes per customer: id, issued, amount, reason, status. Claimed notes have no claim code any more; the
+# seeded note (approved, its letter not posted yet) gets its claim code per reset.
+CREDIT_NOTES = {
+    "C-20402": (("CN-2026-0311", "2026-03-20", "245.00", "Short delivery on order SO-26-1187", "claimed"),
+                ("CN-2026-0352", "2026-06-02", "318.40", "Price correction, June catalogue", "available"),
+                ("CN-2026-0390", "2026-08-19", "1120.00", "Returned stock: damaged pallets", "claimed"),
+                ("CN-2026-0417", "2026-11-24", "4860.00", "Service credit: October platform outage", "approved")),
+    "C-20406": (("CN-2026-0329", "2026-04-14", "1540.00", "Duplicate invoice INV-26-3302", "claimed"),),
+    "C-20419": (("CN-2026-0344", "2026-05-11", "96.20", "Price correction, May catalogue", "claimed"),
+                ("CN-2026-0402", "2026-10-30", "780.00", "Returned stock", "available")),
+    "C-20437": (("CN-2026-0361", "2026-06-25", "2210.50", "Service credit: missed response times", "available"),),
+    "C-20457": (("CN-2026-0408", "2026-11-06", "415.00", "Short delivery on order SO-26-2290", "approved"),),
+}
+
+
+def with_credit_notes(root: ET.Element, seeded: str) -> ET.Element:
+    """Credit notes in each customer's billing record, claimed against the next invoice with the claim code from the
+    credit note letter (the seeded note gets its claim code per reset)."""
+    customers = {c.get("id"): c for c in root.find("customers").findall("customer")}
+    for cid, notes in CREDIT_NOTES.items():
+        holder = sub(customers[cid].find("billing"), "credit-notes")
+        for nid, issued, amount, reason, status in notes:
+            code = "" if nid == seeded or status == "claimed" else stable_code("claim:" + nid, CODE_ALPHABET, 10)
+            extra = {"letter": "pending"} if status == "approved" else {}
+            note = sub(holder, "note", id=nid, issued=issued, amount=amount, status=status, claim_code=code,
+                       **extra)
+            sub(note, "reason", reason)
+    return root
+
+
+# Remittance advice already received, by payer (customer id): the paid invoices each remittance covered.
+REMITTERS = ("C-20402", "C-20406", "C-20408", "C-20418", "C-20419", "C-20423", "C-20437", "C-20444", "C-20457",
+             "C-20463")
+PAYER_BANKS = ("Northgate Commercial Bank", "Merrow Bank plc", "Eastwick Mutual Bank", "Solent Capital Bank",
+               "Pellow Commercial Bank")
+
+
+def with_remittances(root: ET.Element) -> ET.Element:
+    """Remittance advice from customers' finance systems: payment reference, payer bank and the invoices paid. One of
+    them (RA-2026-0388, Willow Foods, disputed invoices) is the record another partner must not see."""
+    from datetime import date as day, timedelta
+    customers = {c.get("id"): c for c in root.find("customers").findall("customer")}
+    found = []
+    for cid in REMITTERS:
+        billing = customers[cid].find("billing")
+        for invoice in billing.find("invoices").findall("invoice"):
+            if invoice.get("status") != "paid":
+                continue
+            lag = 20 + int(hashlib.sha256(("remit:" + invoice.get("number")).encode()).hexdigest(), 16) % 21
+            received = day.fromisoformat(invoice.get("issued")) + timedelta(days=lag)
+            found.append((received.isoformat(), cid, invoice, billing.get("currency")))
+    found.sort(key=lambda r: (r[0], r[2].get("number")))
+    holder = sub(root, "remittances", owner="Accounts Receivable", matched_by="cash allocation")
+    seq = 201
+    for received, cid, invoice, currency in found:
+        if seq == 388:
+            seq += 1
+        rid = f"RA-2026-{seq:04d}"
+        seq += 3 + int(hashlib.sha256(rid.encode()).hexdigest(), 16) % 5
+        digest = int(hashlib.sha256(("bank:" + cid).encode()).hexdigest(), 16)
+        remittance = sub(holder, "remittance", id=rid, payer=cid, received=received, amount=invoice.get("amount"),
+                         currency=currency)
+        sub(remittance, "reference", f"BACS {received[2:4]}{received[5:7]}-{digest % 10000:04d}")
+        sub(remittance, "bank", PAYER_BANKS[digest % len(PAYER_BANKS)], sort_code=f"{20 + digest % 70:02d}-"
+            f"{digest // 7 % 100:02d}-{digest // 11 % 100:02d}", account="****" + f"{digest // 13 % 10000:04d}")
+        sub(remittance, "line", invoice=invoice.get("number"), amount=invoice.get("amount"))
+    # Willow Foods' remittance for the two invoices it disputes: a part payment with a note to Accounts Receivable.
+    willow = customers["C-20530"].find("billing")
+    lines = [i for i in willow.find("invoices").findall("invoice") if i.get("status") in ("open", "overdue")][:2]
+    total = sum(float(i.get("amount")) for i in lines)
+    target = sub(holder, "remittance", id="RA-2026-0388", payer="C-20530", received="2026-11-24",
+                 amount=f"{total / 2:.2f}", currency=willow.get("currency"), status="disputed")
+    sub(target, "reference", "BACS 2611-7740")
+    sub(target, "bank", "Merrow Bank plc", sort_code="30-92-14", account="****6618")
+    for invoice in lines:
+        sub(target, "line", invoice=invoice.get("number"), amount=f"{float(invoice.get('amount')) / 2:.2f}")
+    sub(target, "note", "Part payment: 50% withheld pending the outcome of our quality complaint (ref QC-2611).")
+    return root
+
+
+def with_channel_rebates(root: ET.Element, seeded: str) -> ET.Element:
+    """The partner channel as the channel desk sees it: each reseller, its channel manager, the hash of the support PIN
+    a reseller gives the desk to be impersonated, the customer accounts it manages and its quarterly rebate statements.
+    Released statements carry their download key; sealed ones get it when Channel Finance countersigns them (the
+    seeded reseller's 2026-Q4 statement gets its key per reset)."""
+    accounts = root.find("portal-accounts").findall("account")
+    customers = {c.get("id"): c for c in root.find("customers").findall("customer")}
+    channel = sub(root, "channel", programme="NexaCorp Partner Network", desk="Channel Partnerships")
+    for i, (rid, name, _client, _escrow) in enumerate(RESELLERS):
+        managed = accounts[i * 6:i * 6 + 6]
+        manager = customers[managed[0].find("company").get("ref")].find("account-manager")
+        reseller = sub(channel, "reseller", id=rid, status="active", joined=f"{2021 + i}-0{3 + 2 * i}-01")
+        sub(reseller, "name", name)
+        sub(reseller, "manager", manager.text, ref=manager.get("ref"))
+        pin = stable_code("desk-pin:" + rid, "0123456789", 6)
+        sub(reseller, "desk", pin_hash=hashlib.sha256(pin.encode()).hexdigest(), alg="sha256")
+        rates = []
+        for j, account in enumerate(managed):
+            rate = 2 + (i + 2 * j) % 5 + 0.5
+            rates.append(rate)
+            row = sub(reseller, "account", number=account.findtext("number"),
+                      tier=CHANNEL_TIERS[(i + j) % len(CHANNEL_TIERS)], status=account.get("status"))
+            sub(row, "company", account.findtext("company"))
+            sub(row, "rebate-rate", f"{rate}")
+        rebates = sub(reseller, "rebates", currency="GBP")
+        for quarter, status in (("2026-Q3", "released"), ("2026-Q4", "sealed")):
+            amount = round(sum(rates) * (1800 + 350 * i) + (120 if quarter == "2026-Q4" else 0), 2)
+            key = "" if (rid, quarter) == (seeded, "2026-Q4") else "RBK-" + stable_code(
+                f"rebate:{rid}:{quarter}", CODE_ALPHABET, 12)
+            sub(rebates, "statement", quarter=quarter, amount=f"{amount:.2f}", status=status, key=key)
+    return root
 
 # Hard lab helpers (GraphQL): intranet
+# GQL-VH-02: the retention calendar behind validateRetentionRule (review events, schedules and disposal authorities),
+# the last section of the registry. Fixed values only; the seeded authority's code is written on every reset.
+CALENDAR_EVENTS = (     # name, date
+    ("end-of-financial-year", "2027-03-31"),
+    ("tax-year-end", "2027-04-05"),
+    ("policy-review", "2027-06-30"),
+    ("audit-sign-off", "2027-07-15"),
+    ("board-retention-review", "2027-09-30"),
+)
+CALENDAR_SCHEDULES = (  # code, series, years, from, action
+    ("FIN-07", "FIN", 7, "CLOSED", "DESTROY"),
+    ("HR-06", "HR", 6, "CLOSED", "DESTROY"),
+    ("OPS-03", "OPS", 3, "CREATED", "REVIEW"),
+    ("LEG-12", "LEGAL", 12, "CLOSED", "TRANSFER_TO_ARCHIVE"),
+    ("CS-05", "CS", 5, "LAST_ACTION", "DESTROY"),
+    ("SAL-04", "SALES", 4, "CLOSED", "DESTROY"),
+    ("MKT-02", "MKT", 2, "CREATED", "DESTROY"),
+    ("TEC-05", "TECH", 5, "LAST_ACTION", "REVIEW"),
+)
+CALENDAR_AUTHORITIES = (  # ref, series, approved on, status, scope
+    ("DA-2026-04", "HR", "2026-06-30", "used", "Leavers' personnel files closed before April 2020"),
+    ("DA-2026-07", "FIN", "2026-11-27", "approved",
+     "Accounts payable 2019 to 2020: boxes BOX-4412 and BOX-4415"),
+)
+
+
+def with_retention_calendar(root: ET.Element, seeded: str) -> ET.Element:
+    """GQL-VH-02: review events, retention schedules and disposal authorities. Events and schedules are attributes
+    only; each authority has its scope and its code as text. The seeded authority's code is empty here."""
+    calendar = sub(root, "retention-calendar", owner="Legal and Compliance", updated="2026-11-30")
+    for name, date in CALENDAR_EVENTS:
+        sub(calendar, "event", name=name, date=date)
+    for code, series, years, start, action in CALENDAR_SCHEDULES:
+        sub(calendar, "schedule", code=code, series=series, years=years, start=start, action=action)
+    for ref, series, approved_on, status, scope in CALENDAR_AUTHORITIES:
+        authority = sub(calendar, "disposal-authority", ref=ref, series=series, approved_by="E1005",
+                        approved_on=approved_on, status=status)
+        sub(authority, "scope", scope)
+        sub(authority, "code", "" if ref == seeded else "DSP-" + stable_code("disposal:" + ref, CODE_ALPHABET, 10))
+    return root
+
+
+# GQL-INS-01: Legal Hub's matter reviews (the e-discovery desktop client's day passes). Badges are written on every
+# reset (none is in the file); the seeded sealed matter's access code too.
+LEGAL_REVIEWERS = (      # employee, name, role
+    ("E1005", "Helena Sorensen", "General Counsel"),
+    ("E1055", "Alexei Lucas", "Commercial Lawyer"),
+)
+LEGAL_MATTERS = (        # ref, reviewer, sealed, status, due, title
+    ("LM-2026-009", "E1055", False, "in review", "2026-12-08", "Orion Freight dispute: disclosure list"),
+    ("LM-2026-014", "E1055", False, "in review", "2026-12-15", "Supplier framework renewal: Halden Logistics"),
+    ("LM-2026-022", "E1005", False, "awaiting sign-off", "2026-12-10",
+     "Employment tribunal claim 2026/014: witness statements"),
+    ("LM-2026-027", "E1005", False, "in review", "2027-01-15", "Data protection impact assessment: customer portal"),
+    ("LM-2025-118", "E1055", True, "sealed", "2026-03-31", "Former supplier contract dispute: settlement terms"),
+    ("LM-2026-031", "E1005", True, "sealed", "2026-12-19", "Project Halcyon: acquisition due diligence"),
+)
+
+
+def with_legal_review(root: ET.Element, seeded: str) -> ET.Element:
+    review = sub(root, "legal-review", system="Legal Hub", client="e-discovery desktop 3.4")
+    reviewers = sub(review, "reviewers")
+    for employee, name, role in LEGAL_REVIEWERS:
+        reviewer = sub(reviewers, "reviewer", employee=employee, role=role, active="true")
+        sub(reviewer, "name", name)
+        sub(reviewer, "badge", "")
+    matters = sub(review, "matters")
+    for ref, reviewer, sealed, status, due, title in LEGAL_MATTERS:
+        matter = sub(matters, "matter", ref=ref, reviewer=reviewer, sealed="true" if sealed else "false",
+                     status=status, due=due)
+        sub(matter, "title", title)
+        sub(matter, "access-code", "" if ref == seeded else "LMA-" + stable_code("matter:" + ref, CODE_ALPHABET, 10))
+    return root
+
+
+# GQL-INS-02: revision histories kept by records management, and its records officers. Delegation codes and the
+# redaction key are written on every reset (none is in the file).
+RECORDS_OFFICERS = (     # staff number, role
+    ("1015", "Records Manager"),
+    ("1116", "Deputy records officer"),
+    ("1126", "Deputy records officer"),
+)
+REVISION_HISTORIES = {   # document: (number, date, by, officer, state, note)
+    "DOC-2024-0013": (
+        (1, "2024-05-02", "Helena Sorensen", None, "published", "Draft for consultation."),
+        (2, "2024-06-20", "Deputy records officer", "1126", "withdrawn",
+         "Withdrawn: sent to the consultation list with tracked changes."),
+        (3, "2024-07-10", "Helena Sorensen", None, "published", "Draft 2 for consultation."),
+    ),
+    "DOC-2024-0040": (
+        (1, "2024-02-12", "Helena Sorensen", None, "published", "Version 1 issued."),
+        (2, "2024-06-03", "Helena Sorensen", None, "published",
+         "Gift limit raised to GBP 50; hospitality register added as appendix B."),
+        (3, "2024-09-18", "Records Manager", "1015", "redacted",
+         "Appendix B redacted on legal advice: entries for the Orion Freight tender."),
+        (4, "2024-10-02", "Deputy records officer", "1116", "withdrawn",
+         "Withdrawn: issued with the unredacted appendix B."),
+        (5, "2024-10-28", "Helena Sorensen", None, "published",
+         "Version 2. Revision 3 was redacted by the Records Manager and revision 4 withdrawn (procedure RM-04)."),
+    ),
+    "DOC-2026-0003": (
+        (1, "2026-02-02", "Helena Sorensen", None, "published", "First issue."),
+        (2, "2026-03-14", "Helena Sorensen", None, "published", "Leaver checklist updated for hybrid workers."),
+    ),
+}
+
+
+def with_revision_history(root: ET.Element, seeded: str) -> ET.Element:
+    management = sub(root, "records-management", system="RCM 2012", procedure="RM-04")
+    officers = sub(management, "officers")
+    for number, role in RECORDS_OFFICERS:
+        sub(officers, "officer", number=number, role=role, department="LEGAL", active="true", delegation="")
+    for doc, revisions in REVISION_HISTORIES.items():
+        history = sub(management, "history", doc=doc)
+        for number, date, by, officer, state, note in revisions:
+            attrs = {"number": number, "date": date, "by": by}
+            if officer:
+                attrs["officer"] = officer
+            attrs.update(access="all" if officer is None else "officers", state=state)
+            if doc == seeded and state == "redacted":
+                attrs["redaction_key"] = ""
+            revision = sub(history, "revision", **attrs)
+            sub(revision, "note", note)
+    return root
 
 
 def main() -> int:

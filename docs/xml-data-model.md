@@ -406,6 +406,14 @@ through one lab's feature can read only that lab's copy.
 | SOAP-INS-02 | crm | `crm.xml` | customers, portfolio, finance, integrations, reporting, credit control |
 | SOAP-INS-03 | intranet | `registry.xml` | document, archives, records archive |
 | SOAP-INS-04 | intranet | `registry.xml` | document, archives, records archive |
+| GQL-VH-01 | crm | `crm.xml` | customers, portal accounts, portfolio, finance, integrations, reporting |
+| GQL-VH-02 | intranet | `registry.xml` | document, archives, retention calendar |
+| GQL-VH-03 | crm | `crm.xml` | customers, portal accounts, portfolio, finance, integrations, reporting, remittances |
+| GQL-VH-04 | people | `directory.xml` | employee |
+| GQL-INS-01 | intranet | `registry.xml` | document, archives, legal review |
+| GQL-INS-02 | intranet | `registry.xml` | document, archives, records management |
+| GQL-INS-03 | crm | `crm.xml` | customers, portal accounts, finance, integrations, channel |
+| GQL-INS-04 | people | `directory.xml` | employee, directory cards, board packs, secretariat |
 
 The lab's manifest names the file (`xml.data_source`), its root (`xml.document_root`) and the nodes that matter
 (`xml.nodes_of_interest`).
@@ -423,7 +431,7 @@ service's `/v1/data/` endpoint, which is always the safe implementation:
 
 ## The generator
 
-All 67 files are produced by `tools/generate_data.py` and committed. It is deterministic: Python's random number
+All 75 files are produced by `tools/generate_data.py` and committed. It is deterministic: Python's random number
 generator is seeded with **20261201**, so every run writes byte-identical files. The input lists (sites, units,
 the fixed people, name and word lists) are in the script itself.
 
@@ -437,7 +445,7 @@ datasets into their images at build time, so run `./nexacorp up` after regenerat
 
 ## Per-reset values
 
-Fifty-eight labs, forty-five secrets. The validator generates each value from the lab manifest's `secrets` entry (name,
+Sixty-six labs, fifty-four secrets. The validator generates each value from the lab manifest's `secrets` entry (name,
 alphabet, length, prefix) on every reset and sends it to the owning service:
 
 ```http
@@ -498,6 +506,15 @@ passwords, as the SHA-256 hex digest of the value.
 | SOAP-INS-03 | `seal_code` | `records-archive/hold[@ref='LH-2026-01']/box[@id='BOX-8814']/seal/@code` | `SC-` + 10 characters from 32 symbols |
 | SOAP-INS-04 | `override_code` | `records-archive/holds/hold[@ref='LH-2025-02']/lift/@override` | 8 characters from 32 symbols |
 | SOAP-INS-04 | `release_reference` | `records-archive/holds/hold[@ref='LH-2025-02']/lift/@reference` | `RR-` + 10 characters from 32 symbols |
+| GQL-VH-01 | `claim_code` | `customers/customer[@id='C-20402']/billing/credit-notes/note[@id='CN-2026-0417']/@claim-code` | 10 characters from 32 symbols |
+| GQL-VH-02 | `disposal_code` | `retention-calendar/disposal-authority[@ref='DA-2026-07']/code` | `DSP-` + 10 characters from 32 symbols |
+| GQL-INS-01 | `reviewer_badge` | `legal-review/reviewers/reviewer/badge` | 6 digits |
+| GQL-INS-01 | `access_code` | `legal-review/matters/matter[@ref='LM-2026-031']/access-code` | `LMA-` + 10 characters from 32 symbols |
+| GQL-INS-02 | `delegation_code` | `records-management/officers/officer[@number='1015']/@delegation` | `DLG-` + 8 digits |
+| GQL-INS-02 | `redaction_key` | `records-management/history[@doc='DOC-2024-0040']/revision[@number='3']/@redaction-key` | `RDK-` + 10 characters from 32 symbols |
+| GQL-INS-03 | `rebate_key` | `channel/reseller[@id='RSL-07']/rebates/statement[@quarter='2026-Q4']/@key` | `RBK-` + 12 characters from 32 symbols |
+| GQL-INS-04 | `distribution_phrase` | `board-packs/pack[@id='BP-REM-2026-12']/@distribution-phrase` | 8 characters from 32 lower-case symbols |
+| GQL-INS-04 | `pack_key` | `secretariat/download[@pack='BP-REM-2026-12']/@key` | `BPK-` + 12 characters from 32 symbols |
 
 The alphabets avoid characters that are easy to confuse:
 
@@ -509,9 +526,9 @@ The alphabets avoid characters that are easy to confuse:
 
 An 8-character value from 32 symbols has about 1.1 × 10¹² possibilities, and the forms that accept one allow 10
 attempts per 5 minutes, so guessing is not a way to solve a lab. INJ-01, INJ-02, INJ-03, SO-01, SO-02, API-02,
-REST-01, REST-07, REST-08, SOAP-01, SOAP-06, SOAP-08, GQL-01, GQL-06, GQL-07, REST-VH-03 and SOAP-VH-03 have no
-secret: their targets are fixed records. The REST-02 and GQL-03 PINs have about 4.3 × 10⁷ values; the partner
-sign-ins have no attempt limit, so guessing one takes tens of millions of requests.
+REST-01, REST-07, REST-08, SOAP-01, SOAP-06, SOAP-08, GQL-01, GQL-06, GQL-07, REST-VH-03, SOAP-VH-03, GQL-VH-03 and
+GQL-VH-04 have no secret: their targets are fixed records. The REST-02 and GQL-03 PINs have about 4.3 × 10⁷ values;
+the partner sign-ins have no attempt limit, so guessing one takes tens of millions of requests.
 
 When a service restarts, every lab starts with `seeded: false` and empty placeholders; the validator's reconciler
 writes the **stored** values back within 5 seconds, so an extracted value stays valid until a real reset.

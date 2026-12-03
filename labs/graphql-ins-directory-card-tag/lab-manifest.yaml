@@ -1,0 +1,159 @@
+# GQL-INS-04 · A directory card field to a board pack key
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-ins-directory-card-tag
+number: 66
+code: GQL-INS-04
+title: A directory card field to a board pack key
+category: GraphQL API
+category_section: '14.1'
+technique: Second-order injection
+api: graphql
+api_entry:
+  endpoint: /graphql
+  docs: /developers/graphql
+  description: Workplace GraphQL (introspection on). The rest is found on the way.
+difficulty: Insane
+summary: Directory cards, a team the HR system keeps in step, and a Board committee pack that only its members can open.
+scenario: 'Every NexaCorp employee has a directory card: the desk, pronouns and status colleagues see next to a name, and
+  the team the card is grouped with. Employees edit their own card in the portal; their team comes from the HR system each
+  night. The company secretariat distributes Board committee packs through the Workplace API, and committee members open a
+  pack with the distribution phrase sent with the meeting notice. The December Remuneration Committee pack''s phrase and its
+  download key change whenever the lab is reset.'
+objective: Obtain the per-reset download key of the distributed Remuneration Committee pack.
+application:
+  product: NexaCorp Portal
+  feature: 'Workplace GraphQL: directory cards and Board committee packs'
+  route: /graphql
+  method: POST
+  operations:
+  - gql.directory_card
+  - gql.update_directory_card
+  - cards.mine
+  - gql.board_packs
+  - gql.board_pack
+  vulnerable_parameter: teamTag (DirectoryCardInput of updateDirectoryCard), evaluated by the team count of the My directory
+    card page
+  other_parameters:
+  - pronouns
+  - desk
+  - statusMessage
+  - boardPack(id, distributionPhrase)
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-ins-directory-card-tag/data/directory.xml
+  document_root: /directory
+  nodes_of_interest:
+  - /directory/directory-cards/card/@team-tag
+  - /directory/board-packs/pack[@id='BP-REM-2026-12']/@distribution-phrase
+  - /directory/secretariat/download[@pack='BP-REM-2026-12']/@key
+engine:
+  service: people
+  name: libxml2
+  version: 2.14.6
+  binding: lxml
+  binding_version: 6.2.1
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Find an input field that introspection shows and the web client never sends
+- Store a payload through one interface (a GraphQL mutation) that another (a portal page) evaluates later
+- Turn a count into a number oracle with position(), and read names and values one character per stored payload
+prerequisites:
+- SO-01
+- GQL-06
+- BLIND-02
+secrets:
+- name: distribution_phrase
+  alphabet: abcdefghijkmnpqrstuvwxyz23456789
+  length: 8
+  prefix: ''
+- name: pack_key
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 12
+  prefix: BPK-
+completion:
+  type: value-disclosure
+  ops:
+  - gql.board_pack
+  secret: pack_key
+  condition: The per-reset download key of BP-REM-2026-12 appears in a vulnerable-mode boardPack response.
+  evidence: The value appears in the response the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The people service drops the lab's journal, reloads labs/graphql-ins-directory-card-tag/data/directory.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - directory.xml
+secure_implementation:
+  reference: services/people/directory_service/labs/gql_directory_cards.py#secure
+  summary: The page binds the stored tag as $tag in a compiled expression, and team tags may hold only the characters a team
+    name needs; a tag stored before the patch is compared as a value.
+implementation:
+  vulnerable: services/people/directory_service/labs/gql_directory_cards.py#vulnerable
+  secure: services/people/directory_service/labs/gql_directory_cards.py#secure
+  region_marker: '# @region vulnerable|secure ... # @endregion'
+xpath:
+  vulnerable_template: count(/directory/directory-cards/card[@team-tag='{teamTag}' and @employee!='{me}'])
+  secure_template: count(/directory/directory-cards/card[@team-tag=$tag and @employee!=$me])
+source_to_sink:
+- 'POST /graphql Mutation.updateDirectoryCard(input: {teamTag}) (a field the web client never sends) → `gql.update_directory_card`'
+- the people service checks the length (160 characters) and stores the tag as an attribute of the employee's card through
+  DOM calls
+- GET /settings/directory-card (People > My directory card) → `cards.mine`, which reads the stored tag back
+- 'sink: the tag is concatenated into the count of colleagues with the same team tag, evaluated on a copy of the directory
+  without the secretariat''s section; the page shows the number'
+- POST /graphql Query.boardPack(id, distributionPhrase) → `gql.board_pack` compares the phrase in code and returns the download
+  key
+root_cause: The tag was stored safely, so the page that reads it back trusted it and pasted it into its count. A value from
+  the database is as untrusted as one from the request, and a field the web client never sends is still part of the API.
+remediation:
+- Bind stored values as XPath variables where they are used, exactly like fresh input.
+- 'Validate every input field at the API, for every caller: a field in the schema is reachable by anyone who reads it.'
+- Keep values such as distribution phrases out of documents that client-influenced queries read, or compare them in code only.
+hints:
+- The card editor sends three fields. Ask introspection how many DirectoryCardInput has.
+- Whatever you store as your team, the My directory card page uses it to count your team mates. Try a quote.
+- 'x'' or 1=1 or ''a''=''b makes everyone your team mate. The count can be any number you choose: position() helps.'
+- 'boardPacks shows four of the pack''s values. count(//*[@id=''BP-REM-2026-12'']/@*) says it has five: read the name of the
+  last one, then its value.'
+- x' or position()<=(string-length(substring-before('#abc…',substring(//@distribution-phrase,1,1)))) or 'a'='b makes the count
+  the position of the first character.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-ins-directory-card-tag]
+walkthrough: walkthrough.md
+way_in: 'An input field only introspection shows: DirectoryCardInput.teamTag, which the portal''s card editor never sends,
+  and by which the My directory card page counts team mates.'
+techniques:
+- Second-order injection
+- Blind injection
+chain:
+- step: 1
+  via: GraphQL
+  technique: null
+  does: Introspection shows DirectoryCardInput.teamTag (set by the HR system's nightly sync; the card editor on People > My
+    directory card sends only pronouns, desk and statusMessage), and boardPacks and boardPack(id, distributionPhrase); boardPacks
+    lists BP-REM-2026-12 as distributed.
+- step: 2
+  via: GraphQL
+  technique: Second-order injection
+  does: 'updateDirectoryCard(input: {teamTag}) stores any text up to 160 characters as typed: x'' or 1=1 or ''a''=''b is saved.'
+- step: 3
+  via: page
+  technique: Blind injection
+  does: /settings/directory-card pastes the stored tag into count(…card[@team-tag='…' and @employee!='E1104']) and shows only
+    the number; x' or position()<=(N) or 'a'='b makes it N, so one stored tag and one page load read the pack's unlisted attribute
+    name (distribution-phrase) and its value, one character each.
+- step: 4
+  via: GraphQL
+  technique: null
+  does: 'boardPack(id: BP-REM-2026-12, distributionPhrase) returns the pack''s per-reset download key.'

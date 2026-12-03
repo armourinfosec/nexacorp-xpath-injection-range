@@ -46,6 +46,8 @@ COPY labs/rest-ins-payroll-export-batch/data /opt/nexacorp/labs/rest-ins-payroll
 COPY labs/soap-vh-payrun-diagnostics/data /opt/nexacorp/labs/soap-vh-payrun-diagnostics/data
 COPY labs/soap-vh-starter-import-file/data /opt/nexacorp/labs/soap-vh-starter-import-file/data
 COPY labs/soap-ins-payroll-supervisor/data /opt/nexacorp/labs/soap-ins-payroll-supervisor/data
+COPY labs/graphql-vh-nested-employee-filter/data /opt/nexacorp/labs/graphql-vh-nested-employee-filter/data
+COPY labs/graphql-ins-directory-card-tag/data /opt/nexacorp/labs/graphql-ins-directory-card-tag/data
 
 # Snapshots of mutable lab data (saved searches, onboarding) and the audit log live on this volume only.
 RUN mkdir -p /var/lib/nexacorp/state && chown 10001:10001 /var/lib/nexacorp/state

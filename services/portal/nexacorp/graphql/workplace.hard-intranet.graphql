@@ -1,0 +1,163 @@
+extend type Query {
+  """
+  Check a retention rule before it is sent to the Records Centre: the retention schedule it falls under, the
+  registry documents of the series it would reach and the date of its next review. Nothing is saved.
+  """
+  validateRetentionRule(rule: RetentionRuleInput!): RetentionRuleCheck!
+
+  """
+  Your Legal Hub review queue: the matters assigned to you for review, soonest due first. Sealed matters are not
+  listed; they are opened in the Legal Hub reading room.
+  """
+  reviewQueue(
+    "Your reviewer day pass."
+    pass: String!
+    "Part of a matter reference, such as LM-2026. Leave it out to list every matter in your queue."
+    matter: String
+  ): [LegalReviewItem!]!
+
+  """
+  Open a withdrawn or redacted revision of a registry document (records officers): the revision id and the
+  delegation code of the officer who withdrew or redacted it.
+  """
+  revision(
+    "Revision id, such as DOC-2024-0040-R2."
+    id: ID!
+    "The officer's delegation code, as on their RM-04 delegation letter: DLG- followed by 8 digits."
+    delegation: String!
+  ): RevisionRecord
+}
+
+extend type Mutation {
+  """
+  Issue a reviewer day pass for the e-discovery desktop client to a matter reviewer in Legal and Compliance (the
+  General Counsel or a commercial lawyer): their employee id and the six-digit number on their Legal Hub badge.
+  """
+  issueReviewerPass(reviewer: ID!, badge: String!): LegalReviewerPass
+    @deprecated(reason: "Legal Hub signs reviewers in with single sign-on since November 2026. Kept until the e-discovery desktop client 3.x is retired.")
+}
+
+extend type Document {
+  """
+  The document's revision history, oldest first. Records officers pass asOfficer, their staff number (their
+  employee id without the E), to include withdrawn and redacted revisions.
+  """
+  revisions(asOfficer: ID): [DocumentRevision!]!
+}
+
+"A retention rule, as the records-management system stores it."
+input RetentionRuleInput {
+  "The record series the rule covers: the owning department's code."
+  series: RetentionSeries!
+  "What happens to the records when the retention period ends."
+  action: RetentionAction!
+  schedule: RetentionScheduleInput!
+}
+
+"Record series: the departments whose records the Records Centre keeps."
+enum RetentionSeries {
+  FIN
+  HR
+  OPS
+  LEGAL
+  CS
+  SALES
+  MKT
+  TECH
+}
+
+enum RetentionAction {
+  DESTROY
+  REVIEW
+  TRANSFER_TO_ARCHIVE
+}
+
+"The event a retention period runs from."
+enum RetentionTrigger {
+  CREATED
+  CLOSED
+  LAST_ACTION
+}
+
+"How long the records are kept, and when the rule is reviewed."
+input RetentionScheduleInput {
+  "Years the records are kept, 1 to 100."
+  years: Int!
+  from: RetentionTrigger!
+  "When the rule is next reviewed. Leave it out for rules without a review."
+  review: RetentionReviewInput
+}
+
+input RetentionReviewInput {
+  """
+  A date (2027-03-31) or an event of the retention calendar, such as end-of-financial-year, tax-year-end or
+  policy-review. At most 40 characters.
+  """
+  after: String!
+}
+
+"The outcome of a retention rule check."
+type RetentionRuleCheck {
+  "Whether the Records Centre would accept the rule as it is."
+  valid: Boolean!
+  series: RetentionSeries!
+  action: RetentionAction!
+  "The retention schedule of the series, such as FIN-07."
+  schedule: String
+  "Registry documents of the series today."
+  recordsAffected: Int!
+  "The date of the rule's next review (YYYY-MM-DD). Null for rules without a review."
+  nextReview: String
+  "Differences from the series' retention schedule."
+  warnings: [String!]!
+}
+
+"A reviewer day pass for the e-discovery desktop client."
+type LegalReviewerPass {
+  "Send it with reviewQueue."
+  pass: String!
+  reviewer: ID!
+  name: String!
+  role: String!
+  "When the pass stops working (UTC)."
+  expires: String!
+}
+
+"A matter in a reviewer's Legal Hub queue."
+type LegalReviewItem {
+  "Matter reference, such as LM-2026-009."
+  matter: String!
+  title: String!
+  status: String!
+  "Review due date (YYYY-MM-DD)."
+  due: String!
+  sealed: Boolean!
+  "The code that opens the matter's documents in the Legal Hub reading room."
+  accessCode: String!
+}
+
+"A revision of a registry document."
+type DocumentRevision {
+  "Revision id, such as DOC-2024-0040-R2."
+  id: ID!
+  number: Int!
+  "Date of the revision (YYYY-MM-DD)."
+  date: String!
+  "published, withdrawn or redacted."
+  state: String!
+  "Who made the revision: a name, or the role of the records officer who withdrew or redacted it."
+  editedBy: String!
+  note: String
+}
+
+"A withdrawn or redacted revision, opened by a records officer."
+type RevisionRecord {
+  id: ID!
+  number: Int!
+  date: String!
+  state: String!
+  editedBy: String!
+  note: String
+  "The key that opens a redacted revision's original in the Records Centre reading room. Null for withdrawn revisions."
+  redactionKey: String
+}

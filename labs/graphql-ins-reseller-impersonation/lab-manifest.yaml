@@ -1,0 +1,158 @@
+# GQL-INS-03 · Partner suggestions to a reseller's rebate key
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-ins-reseller-impersonation
+number: 65
+code: GQL-INS-03
+title: Partner suggestions to a reseller's rebate key
+category: GraphQL API
+category_section: '14.1'
+technique: Data extraction
+api: graphql
+api_entry:
+  endpoint: /partners/graphql
+  docs: /developers/graphql
+  description: Partner GraphQL (introspection off). The rest is found on the way.
+difficulty: Insane
+summary: Resellers in the NexaCorp Partner Network, a channel desk that helps them, and quarterly rebate statements that stay
+  sealed until Channel Finance countersigns them.
+scenario: Resellers manage customer accounts for NexaCorp and earn a rebate on their spend. Each quarter Channel Finance issues
+  a rebate statement to each reseller, sealed until it is countersigned. When a reseller's integration shows the wrong accounts
+  or rebates, the channel desk helps it on the Partner API, with a support PIN the reseller reads out. CRM users see the resellers
+  in the portal. Northwind Channel Partners' 2026-Q4 statement is sealed, and its download key changes whenever the lab is
+  reset.
+objective: Obtain the download key of Northwind Channel Partners' sealed 2026-Q4 rebate statement.
+application:
+  product: NexaCorp Portal
+  feature: 'Partner GraphQL: the channel desk''s reseller support'
+  route: /partners/graphql
+  method: POST
+  operations:
+  - channel.partners
+  - gql.impersonate_reseller
+  - gql.reseller_accounts
+  vulnerable_parameter: tier (Query.resellerAccounts), after reseller (Mutation.impersonateReseller) bypasses the support
+    PIN
+  other_parameters:
+  - pin (impersonateReseller)
+  - session (resellerAccounts)
+  accounts:
+  - username: leo.martins
+    role: Reporting Analyst (CRM, analytics, report author)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-ins-reseller-impersonation/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/channel/reseller[@id='RSL-07']/desk/@pin-hash
+  - /crm/channel/reseller[@id='RSL-07']/rebates/statement[@quarter='2026-Q4']/@key
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- 'Map a GraphQL schema with introspection off from its validation errors: field, argument and union member suggestions'
+- Bypass a PIN that is checked in the same predicate as the identifier
+- Continue a location path from a filter so that the query returns records of another type, which the API then serialises
+  as members of a union
+prerequisites:
+- GQL-05
+- AUTH-01
+- EXT-01
+secrets:
+- name: rebate_key
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 12
+  prefix: RBK-
+completion:
+  type: value-disclosure
+  ops:
+  - gql.reseller_accounts
+  secret: rebate_key
+  condition: The per-reset key of RSL-07's sealed 2026-Q4 rebate statement appears in a vulnerable-mode resellerAccounts response.
+  evidence: The value appears in the response the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/graphql-ins-reseller-impersonation/data/crm.xml from its image and
+    writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/ResellerDesk.java#secure
+  summary: The reseller id and the PIN's hash are bound ($id, $hash), exactly one active reseller must match and the hash
+    is compared again in constant time; the tier must be Gold, Silver or Registered and is bound as $tier, only account elements
+    become accounts, and a key is returned only once its statement is released.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/ResellerDesk.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/ResellerDesk.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/channel/reseller[@id='{reseller}' and desk/@pin-hash='{sha256(pin)}' and @status='active']; then
+    /crm/channel/reseller[@id='{session reseller}']/account[@tier='{tier}']
+  secure_template: /crm/channel/reseller[@id=$id and desk/@pin-hash=$hash and @status='active'] (exactly one, hash compared
+    again in constant time); then /crm/channel/reseller[@id=$id]/account[$tier='' or @tier=$tier] (tier in Gold, Silver, Registered;
+    account elements only)
+source_to_sink:
+- 'GET /customers/partners (CRM users) → `channel.partners`: reseller ids and the channel desk''s procedure'
+- 'POST /partners/graphql Mutation.impersonateReseller(reseller, pin) → `gql.impersonate_reseller`: the reseller id is concatenated
+  into the PIN check''s predicate next to the PIN''s SHA-256; one matching reseller gets a signed eight-hour session'
+- 'POST /partners/graphql Query.resellerAccounts(session, tier) → `gql.reseller_accounts`: the session is verified in code'
+- 'sink: the tier is concatenated into the accounts path; every selected element is typed by its name (account → ManagedAccount,
+  statement → RebateStatement with its key), then the reseller''s statements are appended with sealed keys withheld'
+root_cause: The PIN was checked in the same pasted predicate as the reseller id, and the tier filter was pasted into a path
+  whose results were trusted to be accounts. The key was withheld only where the code expected statements, not where the query
+  could bring them in.
+remediation:
+- Bind identifiers, hashes and filters as XPath variables, and compare secrets in code in constant time.
+- Validate filters against their allowed values (Gold, Silver, Registered).
+- Check the type of every selected node before serialising it, and withhold secrets in one place for every path that can return
+  them.
+- Keep field suggestions off where introspection is off.
+hints:
+- Customers > Partner network says how the channel desk helps resellers. Leo Martins can open it.
+- Introspection is off on /partners/graphql, but GraphQL still corrects your spelling. What would a desk that impersonates
+  resellers call its fields?
+- The PIN is checked in the same query as the reseller id. End the id's literal and the PIN no longer matters.
+- The records are a union of two types, and the errors name them. A sealed statement's key is withheld only in the list, and
+  the tier is pasted into a path.
+- x' or 1=1]/../rebates/statement[@quarter='2026-Q4 as the tier.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-ins-reseller-impersonation]
+walkthrough: walkthrough.md
+way_in: 'Field suggestions with introspection off: Customers > Partner network says the channel desk impersonates resellers
+  on the Partner API, and misspelt field names there get impersonateReseller and resellerAccounts suggested.'
+techniques:
+- Data extraction
+- Authentication bypass
+chain:
+- step: 1
+  via: page
+  technique: null
+  does: Customers > Partner network (/customers/partners, CRM users such as leo.martins) lists the resellers with their ids
+    (Northwind Channel Partners is RSL-07) and says the channel desk impersonates a reseller on the Partner API with the support
+    PIN the reseller reads out.
+- step: 2
+  via: GraphQL
+  technique: null
+  does: 'With introspection off, validation errors suggest impersonateReseller(reseller: ID!, pin: String!) and resellerAccounts(session:
+    String!, tier), and name the union''s types ManagedAccount and RebateStatement.'
+- step: 3
+  via: GraphQL
+  technique: Authentication bypass
+  does: 'impersonateReseller(reseller: "RSL-07'' or ''a''=''a", pin: any) returns a session for RSL-07: the id is pasted into
+    the PIN check''s predicate.'
+- step: 4
+  via: GraphQL
+  technique: Data extraction
+  does: 'resellerAccounts(session, tier: "x'' or 1=1]/../rebates/statement[@quarter=''2026-Q4") returns the sealed 2026-Q4
+    rebate statement with its per-reset key, which the list withholds.'

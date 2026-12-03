@@ -156,6 +156,11 @@ LAB_SPECS: dict[str, LabSpec] = {spec.lab_id: spec for spec in (
     LabSpec("soap-ins-payroll-supervisor", "directory.xml", seeds=(
         SeedTarget("supervisor_passcode", "gateway/supervisor[@username='priya.natarajan']", "passcode"),
         SeedTarget("bank_file_key", "bankfiles/bankfile[@period='2026-12']", "key"))),
+    # Very Hard and Insane GraphQL labs (PLAN §14)
+    LabSpec("graphql-vh-nested-employee-filter", "directory.xml"),
+    LabSpec("graphql-ins-directory-card-tag", "directory.xml", mutable=True, seeds=(
+        SeedTarget("distribution_phrase", "board-packs/pack[@id='BP-REM-2026-12']", "distribution-phrase"),
+        SeedTarget("pack_key", "secretariat/download[@pack='BP-REM-2026-12']", "key"))),
 )}
 
 

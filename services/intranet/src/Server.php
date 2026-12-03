@@ -15,11 +15,14 @@ use NexaCorp\Intranet\Labs\DocumentApi;
 use NexaCorp\Intranet\Labs\DocumentMetadata;
 use NexaCorp\Intranet\Labs\DocumentSearch;
 use NexaCorp\Intranet\Labs\ExpertSearch;
+use NexaCorp\Intranet\Labs\LegalReview;
 use NexaCorp\Intranet\Labs\RecordsCdataSearch;
 use NexaCorp\Intranet\Labs\RecordsDocumentArray;
 use NexaCorp\Intranet\Labs\RecordAlerts;
 use NexaCorp\Intranet\Labs\RecordsImportPreview;
 use NexaCorp\Intranet\Labs\RetentionCheck;
+use NexaCorp\Intranet\Labs\RetentionRules;
+use NexaCorp\Intranet\Labs\RevisionHistory;
 use NexaCorp\Intranet\Labs\SavedWatches;
 use NexaCorp\Intranet\Labs\SealedBoxes;
 use NexaCorp\Intranet\Labs\SearchContentTypes;
@@ -58,11 +61,14 @@ final class Server
         RetentionCheck::ID => RetentionCheck::class,
         SealedBoxes::ID => SealedBoxes::class,
         RecordAlerts::ID => RecordAlerts::class,
+        RetentionRules::ID => RetentionRules::class,
+        LegalReview::ID => LegalReview::class,
+        RevisionHistory::ID => RevisionHistory::class,
     ];
 
     /** Forms limited to 10 attempts per 5 minutes per lab, in both modes. */
     public const RATE_LIMITED = ['documents.release', 'archives.unlock', 'rest.documents_release',
-        'soap.archive_release', 'soap.archive_lift_hold'];
+        'soap.archive_release', 'soap.archive_lift_hold', 'gql.issue_reviewer_pass', 'gql.revision_open'];
 
     /** Operations that act for the signed-in employee: the actor's id is passed to the lab as `actor`. */
     private const ACTOR_OPS = ['alerts.keyword', 'alerts.save', 'soap.archive_my_alerts'];
@@ -77,7 +83,10 @@ final class Server
         'soap.archive_my_alerts' => ['envelope'], 'soap.archive_lift_hold' => ['envelope'],
         'gql.document' => GraphQL::JSON_PARAMS, 'gql.document_metadata' => GraphQL::JSON_PARAMS,
         'gql.save_watch' => GraphQL::JSON_PARAMS, 'gql.my_watches' => GraphQL::JSON_PARAMS,
-        'gql.watch_matches' => GraphQL::JSON_PARAMS, 'gql.search_documents' => GraphQL::JSON_PARAMS];
+        'gql.watch_matches' => GraphQL::JSON_PARAMS, 'gql.search_documents' => GraphQL::JSON_PARAMS,
+        'gql.validate_retention_rule' => GraphQL::JSON_PARAMS, 'gql.issue_reviewer_pass' => GraphQL::JSON_PARAMS,
+        'gql.review_queue' => GraphQL::JSON_PARAMS, 'gql.document_revisions' => GraphQL::JSON_PARAMS,
+        'gql.revision_open' => GraphQL::JSON_PARAMS];
 
     private const SERVICE_KEY_HEADER = 'x-nexacorp-service-key';
     private const CONTROL_KEY_HEADER = 'x-nexacorp-control-key';
@@ -228,8 +237,11 @@ final class Server
         if ($result->ok) {
             return [200, ['ok' => true, 'result' => $result->result, 'meta' => $meta]];
         }
-        return [200, ['ok' => false, 'error' => ['kind' => $result->errorKind, 'message' => $result->message],
-            'meta' => $meta]];
+        $error = ['kind' => $result->errorKind, 'message' => $result->message];
+        if ($result->detail !== null) {
+            $error['detail'] = $result->detail;
+        }
+        return [200, ['ok' => false, 'error' => $error, 'meta' => $meta]];
     }
 
     /** A private copy of the lab's pristine dataset with the current seed written in through DOM calls. */

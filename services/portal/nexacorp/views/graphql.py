@@ -97,8 +97,12 @@ def _allow(key: str, per_minute: int) -> bool:
 
 
 def _limit(field: str, limit: dict, actor: dict | None) -> None:
+    """``requests_per_minute`` counts HTTP requests (a batch is one), ``per_request`` the field's uses in the whole
+    HTTP request and ``per_operation`` its uses in one operation of a batch."""
     uses = g.setdefault("gql_uses", defaultdict(int))
     uses[field] += 1
+    in_operation = g.setdefault("gql_operation_uses", defaultdict(int))
+    in_operation[field] += 1
     if uses[field] == 1:
         caller = (actor or {}).get("id") or request.remote_addr or "?"
         if not _allow(f"graphql:{field}:{caller}", int(limit.get("requests_per_minute", 60))):
@@ -108,6 +112,17 @@ def _limit(field: str, limit: dict, actor: dict | None) -> None:
     if uses[field] > int(limit.get("per_request", 1000)):
         raise gql_error(f"A request can use {field.split('.')[1]} at most {limit.get('per_request')} times.",
                         "TOO_MANY_ALIASES")
+    if "per_operation" in limit and in_operation[field] > int(limit["per_operation"]):
+        raise gql_error(f"An operation can use {field.split('.')[1]} at most {limit['per_operation']} times.",
+                        "TOO_MANY_ALIASES")
+
+
+def _screen(rules: list[str]) -> None:
+    """The gateway's content rules for a field: refused when the operation's query text contains one of them
+    (case-insensitive). Like the gateway, they read the query text only, not the variables."""
+    text = g.get("gql_query", "").lower()
+    if any(rule.lower() in text for rule in rules):
+        raise gql_error("The request was blocked by the API gateway's content rules.", "REQUEST_BLOCKED")
 
 
 # ------------------------------------------------------------------------------------------ resolvers
@@ -125,6 +140,8 @@ def _issue_partner_token(data) -> dict:
 def operation_resolver(field: str, spec: dict):
     def resolve(parent, info, **args):
         actor = _authorize(spec.get("auth", "employee"))
+        if spec.get("screen"):
+            _screen(spec["screen"])
         if spec.get("limit"):
             _limit(field, spec["limit"], actor)
         parent_value = parent if isinstance(parent, (dict, list)) else None
@@ -234,6 +251,8 @@ class Endpoint:
                 if isinstance(definition, OperationDefinitionNode) and definition.operation != OperationType.QUERY \
                         and (operation_name is None or (definition.name and definition.name.value == operation_name)):
                     return {"errors": [{"message": "Send mutations with POST."}]}
+        g.gql_query = body["query"]
+        g.gql_operation_uses = defaultdict(int)
         result = execute(self.schema, document, variable_values=variables, operation_name=operation_name)
         out = {"data": result.data}
         if result.errors:

@@ -20,6 +20,7 @@ final class Result
         public readonly array $selected,
         public readonly ?string $expression,
         public readonly ?array $event,
+        public readonly ?string $detail = null,
     ) {
     }
 
@@ -33,9 +34,10 @@ final class Result
         return new self(true, $result, null, null, array_values($selected), $expression, $event);
     }
 
-    public static function error(string $kind, string $message, ?string $expression = null): self
+    /** $detail, when given, goes back to the caller as error.detail (a GraphQL error's extensions.detail). */
+    public static function error(string $kind, string $message, ?string $expression = null, ?string $detail = null): self
     {
-        return new self(false, [], $kind, $message, [], $expression, null);
+        return new self(false, [], $kind, $message, [], $expression, null, $detail);
     }
 
     /**

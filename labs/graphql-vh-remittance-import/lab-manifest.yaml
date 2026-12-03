@@ -1,0 +1,129 @@
+# GQL-VH-03 · Remittance import: an XML file in a variable
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-vh-remittance-import
+number: 61
+code: GQL-VH-03
+title: 'Remittance import: an XML file in a variable'
+category: GraphQL API
+category_section: '14.1'
+technique: XML API injection
+api: graphql
+api_entry:
+  endpoint: /partners/graphql
+  docs: /developers/graphql
+  description: Partner GraphQL over HTTP (POST JSON); introspection off; a partner token from partnerLogin
+difficulty: Very Hard
+summary: Partners check a remittance advice through the Partner API before they pay, so that no invoice is paid twice. Two
+  content screens stand in the way.
+scenario: 'Partners'' finance systems use the Partner GraphQL API at `/partners/graphql`. Before a payment is sent, `importRemittance(file)`
+  checks the remittance advice, an XML document: each line is matched to the partner''s invoice and to the remittances Accounts
+  Receivable already holds for it, so that an invoice is not paid twice. The API gateway screens requests to the field, and
+  the import screens the file before it reads it. Remittance RA-2026-0388, from another partner, is disputed. The sandbox
+  partner''s sign-in is on the developer documentation.'
+objective: Make the remittance import return remittance RA-2026-0388, which another partner sent.
+application:
+  product: NexaCorp Portal
+  feature: 'Partner GraphQL: remittance advice check'
+  route: /partners/graphql
+  method: POST
+  operations:
+  - gql.import_remittance
+  vulnerable_parameter: line/@invoice inside the XMLDocument file of Mutation.importRemittance, sent as a variable with character
+    references
+  other_parameters:
+  - payer/@account
+  - payment/@reference
+  - line/@amount
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-vh-remittance-import/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/remittances/remittance[@id='RA-2026-0388']
+  - /crm/remittances/remittance/line/@invoice
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- 'Find which layer decodes what: GraphQL variables and escapes after the gateway, XML character references after the import''s
+  screen'
+- Inject through an attribute of an XML document passed as a GraphQL custom scalar
+- Write a precise 40-character payload when a blanket condition returns only the first three records
+prerequisites:
+- GQL-07
+- GQL-03
+- INJ-02
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - gql.import_remittance
+  object: RA-2026-0388
+  condition: Remittance RA-2026-0388 (payer C-20530, Willow Foods) is returned by a vulnerable-mode importRemittance of another
+    partner.
+  evidence: The crm service reports the remittance ids it returned; the portal relays them to the validator.
+reset:
+  procedure:
+  - The validator clears the lab's observations (this lab has no per-reset values).
+  - The crm service drops the lab's journal, reloads labs/graphql-vh-remittance-import/data/crm.xml from its image and keeps
+    no per-reset values (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/RemittanceImport.java#secure
+  summary: A line's invoice must be an invoice number (INV-26-1813); it is bound as $invoice with the payer as $payer, and
+    only remittance elements are returned.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/RemittanceImport.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/RemittanceImport.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/remittances/remittance[@payer='{customer}' and line/@invoice='{invoice}']
+  secure_template: /crm/remittances/remittance[@payer=$payer and line/@invoice=$invoice]
+source_to_sink:
+- POST /partners/graphql (Mutation.importRemittance) with a partner token; the API gateway refuses the request when the query
+  text contains ', or, |, // or &# (variables are not part of the text)
+- the portal calls `gql.import_remittance` with the file as a string
+- the crm service screens the file's text (', |, //, or, and, <!), then parses it with the hardened parser, which decodes
+  character references
+- the payer must be the partner's account; each line's invoice is at most 40 characters
+- 'sink: the invoice is concatenated into the duplicate check''s predicate next to the payer; up to three remittances a line
+  are returned'
+root_cause: 'Each layer screened text that a later layer still decoded: the gateway read the query text but not the variables,
+  and the import read the file before the XML parser turned character references into quotes. The value that reached the query
+  had passed both screens and was pasted in as a literal.'
+remediation:
+- Bind the invoice number as an XPath variable and validate its format after parsing.
+- Screen values where they are used, after every decoding step, or better, do not depend on screens.
+- Restrict the duplicate check to the partner's own remittances in code as well.
+hints:
+- Each line of the file is looked up among the remittances already received. The invoice number is the value to work on.
+- A quote in the query text never passes the gateway. A variable does, but the import refuses a quote in the file.
+- The import reads the file's text before the XML parser does. XML has its own way of writing a quote.
+- '&#39; for the quote and &#32; for the spaces around or. Only three earlier remittances come back per line, so ask for the
+  one you want.'
+- x&#39;&#32;or&#32;@id=&#39;RA-2026-0388 as a line's invoice, the file in a variable.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-vh-remittance-import]
+walkthrough: walkthrough.md
+very_hard_rules:
+- 'Layered defences: the API gateway refuses '', or, |, // and &# in the query text; the import refuses '', |, //, or, and
+  and <! in the file''s text; invoice numbers are at most 40 characters, and at most three earlier remittances come back per
+  line, so a blanket condition shows only the three oldest.'
+- 'Unusual way in: the injectable value is an attribute in an XML document, passed as the XMLDocument custom scalar of a mutation.'
+- 'Quirk to identify first: the order of decoding. GraphQL decodes variables and \u escapes after the gateway''s screen, and
+  the XML parser decodes character references (&#39;, &#32;) after the import''s screen.'

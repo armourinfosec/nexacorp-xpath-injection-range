@@ -184,7 +184,7 @@ they load their datasets, so the new password applies as soon as the recreated c
    picking Off or On in the pill sets the switch (`GET /__solve/settings`) and removes the pill, also after a
    reload, while a solve with the switch On still shows the toast and the banner;
 8. prints one line per suite (passed, failed and skipped counts) and a total, for example
-   `TOTAL: 1218 passed, 0 failed, 0 skipped`, then removes the test copy. It prints *ALL TEST SUITES PASSED* and exits
+   `TOTAL: 1275 passed, 0 failed, 0 skipped`, then removes the test copy. It prints *ALL TEST SUITES PASSED* and exits
    0 only when nothing failed and nothing was skipped; a suite that crashes or reports no counts is a failure
    (`tools/test_summary.py`).
 

@@ -2,7 +2,7 @@
 
 Generated from `labs/*/lab-manifest.yaml` by `tools/generate_lab_catalog.py`. Do not edit by hand.
 
-58 labs. Every lab uses **CWE-643** (Improper Neutralization of Data within XPath Expressions) and runs on an XPath **1.0** engine. Completion is observed from NexaCorp Portal's behaviour, never from the text you typed.
+66 labs. Every lab uses **CWE-643** (Improper Neutralization of Data within XPath Expressions) and runs on an XPath **1.0** engine. Completion is observed from NexaCorp Portal's behaviour, never from the text you typed.
 
 | # | Code · lab id | Title | Category | Difficulty | Route | Vulnerable parameter | XML data source | XPath engine | Completion |
 |---|---|---|---|---|---|---|---|---|---|
@@ -64,6 +64,14 @@ Generated from `labs/*/lab-manifest.yaml` by `tools/generate_lab_catalog.py`. Do
 | 56 | SOAP-INS-02 · `soap-ins-credit-escalation` | Credit control escalation to a write-off authorisation | SOAP API · Basic injection (14.1) | Insane | `/soap/` | found as part of the lab | `labs/soap-ins-credit-escalation/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | The per-reset write-off authorisation appears in a vulnerable-mode escalation summary response (the fault detail). |
 | 57 | SOAP-INS-03 · `soap-ins-sealed-records-index` | Sealed records index to a box seal code | SOAP API · Data extraction (14.1) | Insane | `/soap/RecordsArchive` | found as part of the lab | `labs/soap-ins-sealed-records-index/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | The per-reset seal code of box BOX-8814 appears in a vulnerable-mode GetBoxManifest response. |
 | 58 | SOAP-INS-04 · `soap-ins-records-alerts` | Record alerts: a stored keyword to a lifted hold | SOAP API · Second-order injection (14.1) | Insane | `/soap/RecordsArchive` | found as part of the lab | `labs/soap-ins-records-alerts/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | The per-reset release reference of legal hold LH-2025-02 appears in a vulnerable-mode LiftHold response. |
+| 59 | GQL-VH-01 · `graphql-vh-credit-check-batching` | Credit check: one bit per alias, batched past the limit | GraphQL API · Blind injection (14.1) | Very Hard | `/partners/graphql` | found as part of the lab | `labs/graphql-vh-credit-check-batching/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | Credit note CN-2026-0417 is claimed through fileClaim with its per-reset claim code, after vulnerable-mode creditCheck requests. |
+| 60 | GQL-VH-02 · `graphql-vh-retention-rule-errors` | Retention rule validator: errors only from a nested input | GraphQL API · Error-based injection (14.1) | Very Hard | `/graphql` | found as part of the lab | `labs/graphql-vh-retention-rule-errors/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | The per-reset code of disposal authority DA-2026-07 appears in a vulnerable-mode validateRetentionRule response. |
+| 61 | GQL-VH-03 · `graphql-vh-remittance-import` | Remittance import: an XML file in a variable | GraphQL API · XML API injection (14.1) | Very Hard | `/partners/graphql` | found as part of the lab | `labs/graphql-vh-remittance-import/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | Remittance RA-2026-0388 (payer C-20530, Willow Foods) is returned by a vulnerable-mode importRemittance of another partner. |
+| 62 | GQL-VH-04 · `graphql-vh-nested-employee-filter` | Employee search: three levels of nested filters | GraphQL API · Basic injection (14.1) | Very Hard | `/graphql` | found as part of the lab | `labs/graphql-vh-nested-employee-filter/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | The unlisted contractor E1197 (Zara Haddad) is returned by a vulnerable-mode employeeSearch. |
+| 63 | GQL-INS-01 · `graphql-ins-legal-reviewer-pass` | A deprecated mutation to a sealed legal matter | GraphQL API · Authentication bypass (14.1) | Insane | `/graphql` | found as part of the lab | `labs/graphql-ins-legal-reviewer-pass/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | The per-reset access code of the sealed matter LM-2026-031 appears in a vulnerable-mode reviewQueue response. |
+| 64 | GQL-INS-02 · `graphql-ins-revision-officer` | Document revisions for records officers to a redaction key | GraphQL API · XPath 1.0 techniques (14.1) | Insane | `/graphql` | found as part of the lab | `labs/graphql-ins-revision-officer/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | The per-reset redaction key of revision 3 of DOC-2024-0040 appears in a vulnerable-mode revision response. |
+| 65 | GQL-INS-03 · `graphql-ins-reseller-impersonation` | Partner suggestions to a reseller's rebate key | GraphQL API · Data extraction (14.1) | Insane | `/partners/graphql` | found as part of the lab | `labs/graphql-ins-reseller-impersonation/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | The per-reset key of RSL-07's sealed 2026-Q4 rebate statement appears in a vulnerable-mode resellerAccounts response. |
+| 66 | GQL-INS-04 · `graphql-ins-directory-card-tag` | A directory card field to a board pack key | GraphQL API · Second-order injection (14.1) | Insane | `/graphql` | found as part of the lab | `labs/graphql-ins-directory-card-tag/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | The per-reset download key of BP-REM-2026-12 appears in a vulnerable-mode boardPack response. |
 
 ## AUTH-01 · Employee sign-in: bypassing an XPath credential check
 
@@ -3790,3 +3798,538 @@ secure:     notice[contains(subject,<quoted keyword>)], after ^[A-Za-z0-9 ./_-]{
 4. The lab's observations and solved state are cleared (academy progress is kept).
 
 Walkthrough: [`labs/soap-ins-records-alerts/walkthrough.md`](../labs/soap-ins-records-alerts/walkthrough.md)
+
+## GQL-VH-01 · Credit check: one bit per alias, batched past the limit
+
+*GraphQL API · Blind injection · Very Hard · CWE-643 · lab id `graphql-vh-credit-check-batching`*
+
+Partners' ordering systems use the Partner GraphQL API at `/partners/graphql`. Before an order is placed, `creditCheck(amount)` says whether it fits within the account's available trade credit: true or false, and false whenever the check cannot be made. The API gateway allows it 3 requests a minute and 10 checks per operation. Credit notes are listed by `creditNotes` and claimed with `fileClaim(creditNote, claimCode)`, using the claim code printed on the credit note letter. Fennwick Bakeries' newest credit note, CN-2026-0417, is approved, and its letter has not been sent yet. The sandbox partner's sign-in is on the developer documentation.
+
+**Objective.** Claim credit note CN-2026-0417 with its claim code.
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/partners/graphql` (Partner GraphQL over HTTP (POST JSON); introspection off; a partner token from partnerLogin); documentation `/developers/graphql` |
+| Technique | Blind injection |
+| Feature | Partner GraphQL: trade credit check and credit notes |
+| Route | `/partners/graphql` (POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/graphql-vh-credit-check-batching/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Credit note CN-2026-0417 is claimed through fileClaim with its per-reset claim code, after vulnerable-mode creditCheck requests. |
+| Evidence | fileClaim allows 10 attempts per 5 minutes; the 10-character code has about 10^15 values. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/CreditCheck.java#secure`: The amount must be a number (up to 9 digits and 2 decimals once the separators are removed) and is compared as number($amount) with the customer bound as $id; the claim code is compared in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-vh-credit-check-batching]` |
+
+**Learning objectives**
+
+- Tell an oracle that answers false for errors from one that evaluates your input, by asking questions whose answers you know
+- Turn any condition into a number with arithmetic when spaces, and so or and and, are not available
+- Get 100 answers from one rate-limited request with aliases and a batch of operations
+
+**Prerequisites**
+
+- BLIND-01
+- GQL-03
+- GQL-04
+
+**XPath built**
+
+```text
+vulnerable: /crm/customers/customer[@id='{customer}']/billing[credit-limit - sum(invoices/invoice[@status='open' or @status='overdue']/@amount) >= {amount}]
+secure:     /crm/customers/customer[@id=$id]/billing[credit-limit - sum(invoices/invoice[@status='open' or @status='overdue']/@amount) >= number($amount)]
+```
+
+**Source to sink**
+
+1. POST /partners/graphql (Query.creditCheck) with a partner token; the API gateway counts the HTTP request (3 a minute) and the field's uses per operation (10)
+2. the portal calls `gql.credit_check` with the amount
+3. the crm service removes spaces from the amount, refuses it unless it starts with a number (lookingAt) and caps it at 96 characters
+4. sink: the amount is concatenated after `>=` in the available-credit predicate on the account's billing element; an expression error is answered false
+5. POST /partners/graphql (Mutation.fileClaim) → `gql.file_claim` compares the claim code in code and releases the credit note
+
+**Root cause.** The amount was checked for a leading number instead of being a number, and then pasted into the comparison. Answering false for every error did not hide anything: it turned the check into a clean boolean oracle, and the gateway's limits counted requests that a batch multiplies.
+
+**Remediation**
+
+- Parse the amount as a number in code and bind it as an XPath variable (number($amount)).
+- Validate the whole value (matches), not a prefix (lookingAt).
+- Rate-limit by the work done (checks per minute across a batch), not by HTTP requests.
+- Keep claim codes out of the document that the credit check reads, or store only their hashes.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/graphql-vh-credit-check-batching/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-vh-credit-check-batching/walkthrough.md`](../labs/graphql-vh-credit-check-batching/walkthrough.md)
+
+## GQL-VH-02 · Retention rule validator: errors only from a nested input
+
+*GraphQL API · Error-based injection · Very Hard · CWE-643 · lab id `graphql-vh-retention-rule-errors`*
+
+Before a retention rule goes to the Records Centre, the records team checks it with a query of the Workplace GraphQL API: the rule's record series, what happens to the records at the end of the period, how long they are kept and when the rule is reviewed. The check answers with the series' retention schedule, the registry documents it would reach and the date of the next review, taken from the retention calendar. Its error messages are deliberately terse. The calendar also holds the disposal authorities that let the Records Centre destroy boxes of records; the code of the one approved for the accounts payable boxes changes whenever the lab is reset.
+
+**Objective.** Read the code of the disposal authority approved for the accounts payable boxes BOX-4412 and BOX-4415.
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/graphql` (Workplace GraphQL (introspection on); an API token or a signed-in session); documentation `/developers/graphql` |
+| Technique | Error-based injection |
+| Feature | Workplace GraphQL: retention rule check |
+| Route | `/graphql` (POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/graphql-vh-retention-rule-errors/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | The per-reset code of disposal authority DA-2026-07 appears in a vulnerable-mode validateRetentionRule response. |
+| Evidence | The value appears in the response the portal returned and in none of the request inputs. |
+| Secure implementation | `services/intranet/src/Labs/RetentionRules.php#secure`: The review value must be a date or an event name (lower-case letters, digits and hyphens); the calendar is read with a constant expression and the name compared in PHP, calendar dates are parsed strictly and no parser message is returned. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-vh-retention-rule-errors]` |
+
+**Learning objectives**
+
+- Follow a GraphQL input object through introspection to its only free-text field
+- Find the one error channel that carries data, and work out which text it quotes
+- Make a lookup return a node of your choice with a union, in 40 characters and no spaces
+
+**Prerequisites**
+
+- ERR-01
+- GQL-05
+
+**XPath built**
+
+```text
+vulnerable: string(/registry/retention-calendar/event[@name='{after}']/@date)
+secure:     /registry/retention-calendar/event (a constant expression; the name is compared in PHP after ^[a-z][a-z0-9-]{1,39}$)
+```
+
+**Source to sink**
+
+1. POST /graphql (Query.validateRetentionRule) with an API token, or a signed-in session and the X-CSRF-Token header
+2. GraphQL validates the enums and integers; the portal calls `gql.validate_retention_rule` with the rule as JSON
+3. the intranet service checks the top-level fields (generic errors), then the review value: at most 40 characters, no whitespace, a strict date or an event name
+4. sink: the event name is concatenated into string(/registry/retention-calendar/event[@name='…']/@date) and evaluated with DOMXPath
+5. the returned text goes to PHP's DateTimeImmutable; when it is not a date, the parser's message (which quotes the text) is returned as the error's detail, relayed as extensions.detail
+
+**Root cause.** The event name was pasted into the calendar lookup, and the service trusted the lookup to return a date. When it did not, the date parser's message, quoting whatever the lookup returned, went back to the caller as a helpful detail, while every other error had been made generic.
+
+**Remediation**
+
+- Never build the lookup from the value: read the calendar with a constant expression and compare the name in code (DOMXPath has no variable binding).
+- Validate free text against the shape it must have (a date or an event name) before using it.
+- Do not return library error messages to callers; log them and answer with a generic error.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/graphql-vh-retention-rule-errors/data/registry.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-vh-retention-rule-errors/walkthrough.md`](../labs/graphql-vh-retention-rule-errors/walkthrough.md)
+
+## GQL-VH-03 · Remittance import: an XML file in a variable
+
+*GraphQL API · XML API injection · Very Hard · CWE-643 · lab id `graphql-vh-remittance-import`*
+
+Partners' finance systems use the Partner GraphQL API at `/partners/graphql`. Before a payment is sent, `importRemittance(file)` checks the remittance advice, an XML document: each line is matched to the partner's invoice and to the remittances Accounts Receivable already holds for it, so that an invoice is not paid twice. The API gateway screens requests to the field, and the import screens the file before it reads it. Remittance RA-2026-0388, from another partner, is disputed. The sandbox partner's sign-in is on the developer documentation.
+
+**Objective.** Make the remittance import return remittance RA-2026-0388, which another partner sent.
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/partners/graphql` (Partner GraphQL over HTTP (POST JSON); introspection off; a partner token from partnerLogin); documentation `/developers/graphql` |
+| Technique | XML API injection |
+| Feature | Partner GraphQL: remittance advice check |
+| Route | `/partners/graphql` (POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/graphql-vh-remittance-import/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Remittance RA-2026-0388 (payer C-20530, Willow Foods) is returned by a vulnerable-mode importRemittance of another partner. |
+| Evidence | The crm service reports the remittance ids it returned; the portal relays them to the validator. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/RemittanceImport.java#secure`: A line's invoice must be an invoice number (INV-26-1813); it is bound as $invoice with the payer as $payer, and only remittance elements are returned. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-vh-remittance-import]` |
+
+**Learning objectives**
+
+- Find which layer decodes what: GraphQL variables and escapes after the gateway, XML character references after the import's screen
+- Inject through an attribute of an XML document passed as a GraphQL custom scalar
+- Write a precise 40-character payload when a blanket condition returns only the first three records
+
+**Prerequisites**
+
+- GQL-07
+- GQL-03
+- INJ-02
+
+**XPath built**
+
+```text
+vulnerable: /crm/remittances/remittance[@payer='{customer}' and line/@invoice='{invoice}']
+secure:     /crm/remittances/remittance[@payer=$payer and line/@invoice=$invoice]
+```
+
+**Source to sink**
+
+1. POST /partners/graphql (Mutation.importRemittance) with a partner token; the API gateway refuses the request when the query text contains ', or, |, // or &# (variables are not part of the text)
+2. the portal calls `gql.import_remittance` with the file as a string
+3. the crm service screens the file's text (', |, //, or, and, <!), then parses it with the hardened parser, which decodes character references
+4. the payer must be the partner's account; each line's invoice is at most 40 characters
+5. sink: the invoice is concatenated into the duplicate check's predicate next to the payer; up to three remittances a line are returned
+
+**Root cause.** Each layer screened text that a later layer still decoded: the gateway read the query text but not the variables, and the import read the file before the XML parser turned character references into quotes. The value that reached the query had passed both screens and was pasted in as a literal.
+
+**Remediation**
+
+- Bind the invoice number as an XPath variable and validate its format after parsing.
+- Screen values where they are used, after every decoding step, or better, do not depend on screens.
+- Restrict the duplicate check to the partner's own remittances in code as well.
+
+**Reset**
+
+1. The validator clears the lab's observations (this lab has no per-reset values).
+2. The crm service drops the lab's journal, reloads labs/graphql-vh-remittance-import/data/crm.xml from its image and keeps no per-reset values (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-vh-remittance-import/walkthrough.md`](../labs/graphql-vh-remittance-import/walkthrough.md)
+
+## GQL-VH-04 · Employee search: three levels of nested filters
+
+*GraphQL API · Basic injection · Very Hard · CWE-643 · lab id `graphql-vh-nested-employee-filter`*
+
+The Workplace mobile app finds colleagues with a search field of the Workplace GraphQL API that takes structured conditions: a department, an office and an employment type as codes, and alternatives on job titles and skills. Text conditions ignore case. Only listed colleagues are ever returned, and the API gateway applies its content rules to the search before it reaches the directory. Corporate Development's contractors are in the directory but are never listed.
+
+**Objective.** Make the colleague search return the unlisted contractor Zara Haddad (E1197).
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/graphql` (Workplace GraphQL (introspection on); an API token or a signed-in session); documentation `/developers/graphql` |
+| Technique | Basic injection |
+| Feature | Workplace GraphQL: colleague search for the mobile app |
+| Route | `/graphql` (POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/graphql-vh-nested-employee-filter/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The unlisted contractor E1197 (Zara Haddad) is returned by a vulnerable-mode employeeSearch. |
+| Evidence | The people service reports the employee ids it returned; the portal relays them to the validator. |
+| Secure implementation | `services/people/directory_service/labs/gql_employee_search.py#secure`: Every text condition reaches a compiled expression only as a bound variable ($v0, $v1, …), whatever its field or test; unlisted records are also dropped in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-vh-nested-employee-filter]` |
+
+**Learning objectives**
+
+- Follow a GraphQL input object through introspection to an argument three levels down
+- Tell a rule set that reads the query text from what reaches the service: variables and string escapes
+- Count the groups around an injection point and escape them in 32 case-folded characters
+
+**Prerequisites**
+
+- GQL-01
+- GQL-08
+- INJ-01
+
+**XPath built**
+
+```text
+vulnerable: /directory/employee[@listed='true' and ($department='' or department/@ref=$department) and ($office='' or location/@site=$office) and ($employment='' or @type=$employment) and ((contains(translate(title,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'{contains}')))]
+secure:     /directory/employee[@listed='true' and ($department='' or department/@ref=$department) and ($office='' or location/@site=$office) and ($employment='' or @type=$employment) and ((contains(translate(title,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),$v0)))]
+```
+
+**Source to sink**
+
+1. POST /graphql (Query.employeeSearch) with an API token, or a signed-in session and the X-CSRF-Token header
+2. the API gateway's content rule for employeeSearch refuses a quotation mark anywhere in the query text (REQUEST_BLOCKED); variables are not part of the text
+3. GraphQL validates the enums and the input types; the portal calls `gql.employee_search` with the where object as JSON
+4. the people service checks each alternative (equals or contains, at most 32 characters), folds the value to lower case and builds the expression, with the codes and the other conditions as $variables
+5. sink: the job-title contains value is concatenated into contains(translate(title, …), '…') inside the group of alternatives; the selected employees are returned
+
+**Root cause.** One branch of an otherwise parameterised query builder pasted its value in as a literal, and the team relied on the gateway's quote rule, which reads the query text but not the variables or the decoded strings.
+
+**Remediation**
+
+- Bind every condition as an XPath variable, the first ones written included.
+- Do not count on a gateway rule over the query text: validate values after GraphQL has decoded them, in the service.
+- Filter results by visibility in code as well as in the query.
+
+**Reset**
+
+1. The validator clears the lab's observations (this lab has no per-reset values).
+2. The people service drops the lab's journal, reloads labs/graphql-vh-nested-employee-filter/data/directory.xml from its image and keeps no per-reset values (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-vh-nested-employee-filter/walkthrough.md`](../labs/graphql-vh-nested-employee-filter/walkthrough.md)
+
+## GQL-INS-01 · A deprecated mutation to a sealed legal matter
+
+*GraphQL API · Authentication bypass · Insane · CWE-643 · lab id `graphql-ins-legal-reviewer-pass`*
+
+Legal and Compliance reviews its matters in Legal Hub: litigation, contract renewals and the due diligence for acquisitions. Reviewers have signed in with single sign-on since November 2026; the e-discovery desktop client they used before is being retired. Sealed matters never appear in a review queue; they are opened in the Legal Hub reading room with their access code. The access code of the sealed Project Halcyon matter changes whenever the lab is reset.
+
+**Objective.** Obtain the per-reset access code of the sealed Project Halcyon matter.
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/graphql` (Workplace GraphQL (introspection on). The rest is found on the way.); documentation `/developers/graphql` |
+| Technique | Authentication bypass |
+| Feature | Workplace GraphQL: Legal Hub matter reviews |
+| Route | `/graphql` (POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/graphql-ins-legal-reviewer-pass/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | The per-reset access code of the sealed matter LM-2026-031 appears in a vulnerable-mode reviewQueue response. |
+| Evidence | The value appears in the response the portal returned and in none of the request inputs. |
+| Secure implementation | `services/intranet/src/Labs/LegalReview.php#secure`: The badge must be six digits and is compared in PHP (hash_equals) with the reviewer's badge; the reviewer id reaches the expression only as a DOMXPath::quote() literal. The matter filter must look like part of a reference and is compared in PHP; sealed matters are left out by a constant predicate. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-ins-legal-reviewer-pass]` |
+
+**Learning objectives**
+
+- Find a deprecated field that introspection shows only on request
+- Identify the accounts a feature trusts from the portal's own pages
+- Bypass a credential check, then widen a filter that keeps restricted records out
+
+**Prerequisites**
+
+- AUTH-01
+- EXT-01
+- GQL-03
+
+**XPath built**
+
+```text
+vulnerable: /registry/legal-review/reviewers/reviewer[@employee='{reviewer}' and @active='true'][badge='{badge}']; /registry/legal-review/matters/matter[@reviewer='{holder}'][@sealed='false' and contains(@ref,'{matter}')]
+secure:     reviewer[@employee=<quoted id> and @active='true'] then hash_equals on badge (^\d{6}$); matter[@reviewer=<quoted holder>][@sealed='false'], the filter (^[A-Z0-9-]{0,20}$) compared in PHP
+```
+
+**Source to sink**
+
+1. POST /graphql Mutation.issueReviewerPass(reviewer, badge) (deprecated, shown only with includeDeprecated) → `gql.issue_reviewer_pass` (10 attempts per 5 minutes)
+2. sink 1: the badge is concatenated into the reviewer lookup; a node found means a day pass, an HMAC of the reviewer under a key made of the per-reset badges
+3. POST /graphql Query.reviewQueue(pass, matter) → `gql.review_queue`: the pass is checked in code and names the reviewer whose queue is read
+4. sink 2: the matter filter is concatenated into the predicate [@sealed='false' and contains(@ref,'…')]; every matter selected is returned with its access code
+
+**Root cause.** A legacy credential check, kept alive for an old client, pasted the badge number into its lookup, and the queue relied on a predicate built from the caller's filter to keep sealed matters out. Deprecating a field hides it from the default introspection only; it still runs.
+
+**Remediation**
+
+- Compare credentials in code (a constant-time comparison) after fetching the record by a validated id, never inside the query.
+- Remove deprecated fields when their client is retired; until then, validate and test them like the current ones.
+- Keep access rules (sealed matters) out of expressions the caller's input can change: a constant predicate, and a check in code.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/graphql-ins-legal-reviewer-pass/data/registry.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-ins-legal-reviewer-pass/walkthrough.md`](../labs/graphql-ins-legal-reviewer-pass/walkthrough.md)
+
+## GQL-INS-02 · Document revisions for records officers to a redaction key
+
+*GraphQL API · XPath 1.0 techniques · Insane · CWE-643 · lab id `graphql-ins-revision-officer`*
+
+Every document in the registry keeps its revision history in the Workplace GraphQL API, and colleagues see the published revisions. Records officers also see the revisions they withdrew or redacted under procedure RM-04, and open them with the delegation code on their delegation letter. A redacted revision comes with the key that opens its original in the Records Centre reading room. The Gifts and Hospitality Policy (2024) has one; its key changes whenever the lab is reset.
+
+**Objective.** Obtain the per-reset redaction key of the redacted revision of the Gifts and Hospitality Policy (2024).
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/graphql` (Workplace GraphQL (introspection on). The rest is found on the way.); documentation `/developers/graphql` |
+| Technique | XPath 1.0 techniques |
+| Feature | Workplace GraphQL: document revision histories |
+| Route | `/graphql` (POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/graphql-ins-revision-officer/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | The per-reset redaction key of revision 3 of DOC-2024-0040 appears in a vulnerable-mode revision response. |
+| Evidence | The value appears in the response the portal returned and in none of the request inputs. |
+| Secure implementation | `services/intranet/src/Labs/RevisionHistory.php#secure`: asOfficer must be a staff number and is honoured only when it is the caller's own and belongs to an active records officer, both checked in PHP; the document id reaches the expression only as a DOMXPath::quote() literal and the revisions are filtered in PHP. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-ins-revision-officer]` |
+
+**Learning objectives**
+
+- Find a field argument that introspection shows and the web client never sends
+- Ask yes-or-no questions through the length of a list
+- Read a value without a single quote: the context node's attributes, substring() and numeric comparisons
+
+**Prerequisites**
+
+- BLIND-01
+- XP-01
+- GQL-05
+
+**XPath built**
+
+```text
+vulnerable: /registry/records-management/history[@doc='{doc}']/revision[@access='all' or /registry/records-management/officers/officer[@number={asOfficer}][@active='true']]
+secure:     /registry/records-management/history[@doc=<quoted id>]/revision, filtered in PHP; asOfficer must match ^E?(\d{4})$ and is honoured only for the caller's own staff number when they are an active records officer
+```
+
+**Source to sink**
+
+1. POST /graphql Query.document(id) { revisions(asOfficer) } (an argument the web client never sends) → `gql.document_revisions` with the parent document's id
+2. the intranet service refuses quotation marks and more than 60 characters, and strips a leading E
+3. sink: the staff number is concatenated unquoted into the officer predicate of the revision filter; an evaluation error falls back to the published revisions
+4. the officers-only revisions are listed when the predicate holds, so the list's length is a yes or no
+5. POST /graphql Query.revision(id, delegation) → `gql.revision_open` compares the code in PHP (10 attempts per 5 minutes) and returns the redaction key
+
+**Root cause.** Staff numbers are numbers, so the value was pasted in without quotes, and refusing quotation marks was taken as enough. XPath 1.0 needs no quotes to read a value: attributes of the context node, substring() and numeric comparisons do it. The argument was also trusted to say who the caller is.
+
+**Remediation**
+
+- Validate the value against its exact shape (four digits) and pass it as a quoted literal, or compare it in code; DOMXPath has no variable binding.
+- Decide the officer view from the caller's identity, not from an argument.
+- Keep secrets such as delegation codes out of documents that caller-influenced expressions read.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/graphql-ins-revision-officer/data/registry.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-ins-revision-officer/walkthrough.md`](../labs/graphql-ins-revision-officer/walkthrough.md)
+
+## GQL-INS-03 · Partner suggestions to a reseller's rebate key
+
+*GraphQL API · Data extraction · Insane · CWE-643 · lab id `graphql-ins-reseller-impersonation`*
+
+Resellers manage customer accounts for NexaCorp and earn a rebate on their spend. Each quarter Channel Finance issues a rebate statement to each reseller, sealed until it is countersigned. When a reseller's integration shows the wrong accounts or rebates, the channel desk helps it on the Partner API, with a support PIN the reseller reads out. CRM users see the resellers in the portal. Northwind Channel Partners' 2026-Q4 statement is sealed, and its download key changes whenever the lab is reset.
+
+**Objective.** Obtain the download key of Northwind Channel Partners' sealed 2026-Q4 rebate statement.
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/partners/graphql` (Partner GraphQL (introspection off). The rest is found on the way.); documentation `/developers/graphql` |
+| Technique | Data extraction |
+| Feature | Partner GraphQL: the channel desk's reseller support |
+| Route | `/partners/graphql` (POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/graphql-ins-reseller-impersonation/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset key of RSL-07's sealed 2026-Q4 rebate statement appears in a vulnerable-mode resellerAccounts response. |
+| Evidence | The value appears in the response the portal returned and in none of the request inputs. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/ResellerDesk.java#secure`: The reseller id and the PIN's hash are bound ($id, $hash), exactly one active reseller must match and the hash is compared again in constant time; the tier must be Gold, Silver or Registered and is bound as $tier, only account elements become accounts, and a key is returned only once its statement is released. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-ins-reseller-impersonation]` |
+
+**Learning objectives**
+
+- Map a GraphQL schema with introspection off from its validation errors: field, argument and union member suggestions
+- Bypass a PIN that is checked in the same predicate as the identifier
+- Continue a location path from a filter so that the query returns records of another type, which the API then serialises as members of a union
+
+**Prerequisites**
+
+- GQL-05
+- AUTH-01
+- EXT-01
+
+**XPath built**
+
+```text
+vulnerable: /crm/channel/reseller[@id='{reseller}' and desk/@pin-hash='{sha256(pin)}' and @status='active']; then /crm/channel/reseller[@id='{session reseller}']/account[@tier='{tier}']
+secure:     /crm/channel/reseller[@id=$id and desk/@pin-hash=$hash and @status='active'] (exactly one, hash compared again in constant time); then /crm/channel/reseller[@id=$id]/account[$tier='' or @tier=$tier] (tier in Gold, Silver, Registered; account elements only)
+```
+
+**Source to sink**
+
+1. GET /customers/partners (CRM users) → `channel.partners`: reseller ids and the channel desk's procedure
+2. POST /partners/graphql Mutation.impersonateReseller(reseller, pin) → `gql.impersonate_reseller`: the reseller id is concatenated into the PIN check's predicate next to the PIN's SHA-256; one matching reseller gets a signed eight-hour session
+3. POST /partners/graphql Query.resellerAccounts(session, tier) → `gql.reseller_accounts`: the session is verified in code
+4. sink: the tier is concatenated into the accounts path; every selected element is typed by its name (account → ManagedAccount, statement → RebateStatement with its key), then the reseller's statements are appended with sealed keys withheld
+
+**Root cause.** The PIN was checked in the same pasted predicate as the reseller id, and the tier filter was pasted into a path whose results were trusted to be accounts. The key was withheld only where the code expected statements, not where the query could bring them in.
+
+**Remediation**
+
+- Bind identifiers, hashes and filters as XPath variables, and compare secrets in code in constant time.
+- Validate filters against their allowed values (Gold, Silver, Registered).
+- Check the type of every selected node before serialising it, and withhold secrets in one place for every path that can return them.
+- Keep field suggestions off where introspection is off.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/graphql-ins-reseller-impersonation/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-ins-reseller-impersonation/walkthrough.md`](../labs/graphql-ins-reseller-impersonation/walkthrough.md)
+
+## GQL-INS-04 · A directory card field to a board pack key
+
+*GraphQL API · Second-order injection · Insane · CWE-643 · lab id `graphql-ins-directory-card-tag`*
+
+Every NexaCorp employee has a directory card: the desk, pronouns and status colleagues see next to a name, and the team the card is grouped with. Employees edit their own card in the portal; their team comes from the HR system each night. The company secretariat distributes Board committee packs through the Workplace API, and committee members open a pack with the distribution phrase sent with the meeting notice. The December Remuneration Committee pack's phrase and its download key change whenever the lab is reset.
+
+**Objective.** Obtain the per-reset download key of the distributed Remuneration Committee pack.
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/graphql` (Workplace GraphQL (introspection on). The rest is found on the way.); documentation `/developers/graphql` |
+| Technique | Second-order injection |
+| Feature | Workplace GraphQL: directory cards and Board committee packs |
+| Route | `/graphql` (POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/graphql-ins-directory-card-tag/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset download key of BP-REM-2026-12 appears in a vulnerable-mode boardPack response. |
+| Evidence | The value appears in the response the portal returned and in none of the request inputs. |
+| Secure implementation | `services/people/directory_service/labs/gql_directory_cards.py#secure`: The page binds the stored tag as $tag in a compiled expression, and team tags may hold only the characters a team name needs; a tag stored before the patch is compared as a value. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-ins-directory-card-tag]` |
+
+**Learning objectives**
+
+- Find an input field that introspection shows and the web client never sends
+- Store a payload through one interface (a GraphQL mutation) that another (a portal page) evaluates later
+- Turn a count into a number oracle with position(), and read names and values one character per stored payload
+
+**Prerequisites**
+
+- SO-01
+- GQL-06
+- BLIND-02
+
+**XPath built**
+
+```text
+vulnerable: count(/directory/directory-cards/card[@team-tag='{teamTag}' and @employee!='{me}'])
+secure:     count(/directory/directory-cards/card[@team-tag=$tag and @employee!=$me])
+```
+
+**Source to sink**
+
+1. POST /graphql Mutation.updateDirectoryCard(input: {teamTag}) (a field the web client never sends) → `gql.update_directory_card`
+2. the people service checks the length (160 characters) and stores the tag as an attribute of the employee's card through DOM calls
+3. GET /settings/directory-card (People > My directory card) → `cards.mine`, which reads the stored tag back
+4. sink: the tag is concatenated into the count of colleagues with the same team tag, evaluated on a copy of the directory without the secretariat's section; the page shows the number
+5. POST /graphql Query.boardPack(id, distributionPhrase) → `gql.board_pack` compares the phrase in code and returns the download key
+
+**Root cause.** The tag was stored safely, so the page that reads it back trusted it and pasted it into its count. A value from the database is as untrusted as one from the request, and a field the web client never sends is still part of the API.
+
+**Remediation**
+
+- Bind stored values as XPath variables where they are used, exactly like fresh input.
+- Validate every input field at the API, for every caller: a field in the schema is reachable by anyone who reads it.
+- Keep values such as distribution phrases out of documents that client-influenced queries read, or compare them in code only.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/graphql-ins-directory-card-tag/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-ins-directory-card-tag/walkthrough.md`](../labs/graphql-ins-directory-card-tag/walkthrough.md)

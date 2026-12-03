@@ -1,0 +1,8 @@
+{"service": "intranet",
+ "fields": {
+   "Query.validateRetentionRule": {"op": "gql.validate_retention_rule", "auth": "employee"},
+   "Mutation.issueReviewerPass":  {"op": "gql.issue_reviewer_pass", "auth": "employee"},
+   "Query.reviewQueue":           {"op": "gql.review_queue", "auth": "employee"},
+   "Document.revisions":          {"op": "gql.document_revisions", "auth": "employee"},
+   "Query.revision":              {"op": "gql.revision_open", "auth": "employee"}
+ }}

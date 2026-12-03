@@ -1336,3 +1336,163 @@ notice[contains(subject,<quoted keyword>)], after ^[A-Za-z0-9 ./_-]{1,60}$ when 
 **Root cause:** A keyword saved through the portal is trusted when GetMyAlerts reads it back and is concatenated into a literal; the count of matching notices answers any yes/no question about the document.
 
 **Remediation:** treat stored values as untrusted wherever they are used: validate when saving, quote when using; quote values with DOMXPath::quote(); keep override codes out of the document that user-defined alerts are matched against.
+
+### GQL-VH-01 · Partner GraphQL: trade credit check and credit notes (JAXP)
+
+**Why it is Very Hard:** Weak oracle: creditCheck answers only true or false, and false also when the expression fails, so one check is one bit and a broken payload looks like an order that does not fit; Layered defences: the API gateway allows creditCheck 3 requests a minute and 10 uses per operation (a batch of up to 10 operations is one request), and the service removes spaces from the amount (so or and and cannot be written), checks only that it starts with a number and caps it at 96 characters, which leaves room for one short relative path per check.
+
+**Vulnerable:**
+
+```text
+/crm/customers/customer[@id='{customer}']/billing[credit-limit - sum(invoices/invoice[@status='open' or @status='overdue']/@amount) >= {amount}]
+```
+
+**Secure:** The amount must be a number (up to 9 digits and 2 decimals once the separators are removed) and is compared as number($amount) with the customer bound as $id; the claim code is compared in code.
+
+```text
+/crm/customers/customer[@id=$id]/billing[credit-limit - sum(invoices/invoice[@status='open' or @status='overdue']/@amount) >= number($amount)]
+```
+
+**Root cause:** The amount was checked for a leading number instead of being a number, and then pasted into the comparison. Answering false for every error did not hide anything: it turned the check into a clean boolean oracle, and the gateway's limits counted requests that a batch multiplies.
+
+**Remediation:** parse the amount as a number in code and bind it as an XPath variable (number($amount)); validate the whole value (matches), not a prefix (lookingAt); rate-limit by the work done (checks per minute across a batch), not by HTTP requests; keep claim codes out of the document that the credit check reads, or store only their hashes.
+
+### GQL-VH-02 · Workplace GraphQL: retention rule check (DOMXPath)
+
+**Why it is Very Hard:** Unusual way in: the only free text of validateRetentionRule is three levels down a nested input (rule.schedule.review.after); every top-level field is an enum or a number; Quirk to identify first: the expression's own errors are generic; the one channel is PHP's date parser, whose message in extensions.detail quotes the text the calendar lookup returned (not the text sent), so the lookup must be made to return text that is not a date; Layered defences: generic errors at the top level, at most 40 characters and no whitespace, so the payload reaches the data with unions and /*/*[last()] instead of named paths.
+
+**Vulnerable:**
+
+```text
+string(/registry/retention-calendar/event[@name='{after}']/@date)
+```
+
+**Secure:** The review value must be a date or an event name (lower-case letters, digits and hyphens); the calendar is read with a constant expression and the name compared in PHP, calendar dates are parsed strictly and no parser message is returned.
+
+```text
+/registry/retention-calendar/event (a constant expression; the name is compared in PHP after ^[a-z][a-z0-9-]{1,39}$)
+```
+
+**Root cause:** The event name was pasted into the calendar lookup, and the service trusted the lookup to return a date. When it did not, the date parser's message, quoting whatever the lookup returned, went back to the caller as a helpful detail, while every other error had been made generic.
+
+**Remediation:** never build the lookup from the value: read the calendar with a constant expression and compare the name in code (DOMXPath has no variable binding); validate free text against the shape it must have (a date or an event name) before using it; do not return library error messages to callers; log them and answer with a generic error.
+
+### GQL-VH-03 · Partner GraphQL: remittance advice check (JAXP)
+
+**Why it is Very Hard:** Layered defences: the API gateway refuses ', or, |, // and &# in the query text; the import refuses ', |, //, or, and and <! in the file's text; invoice numbers are at most 40 characters, and at most three earlier remittances come back per line, so a blanket condition shows only the three oldest; Unusual way in: the injectable value is an attribute in an XML document, passed as the XMLDocument custom scalar of a mutation; Quirk to identify first: the order of decoding. GraphQL decodes variables and \u escapes after the gateway's screen, and the XML parser decodes character references (&#39;, &#32;) after the import's screen.
+
+**Vulnerable:**
+
+```text
+/crm/remittances/remittance[@payer='{customer}' and line/@invoice='{invoice}']
+```
+
+**Secure:** A line's invoice must be an invoice number (INV-26-1813); it is bound as $invoice with the payer as $payer, and only remittance elements are returned.
+
+```text
+/crm/remittances/remittance[@payer=$payer and line/@invoice=$invoice]
+```
+
+**Root cause:** Each layer screened text that a later layer still decoded: the gateway read the query text but not the variables, and the import read the file before the XML parser turned character references into quotes. The value that reached the query had passed both screens and was pasted in as a literal.
+
+**Remediation:** bind the invoice number as an XPath variable and validate its format after parsing; screen values where they are used, after every decoding step, or better, do not depend on screens; restrict the duplicate check to the partner's own remittances in code as well.
+
+### GQL-VH-04 · Workplace GraphQL: colleague search for the mobile app (lxml)
+
+**Why it is Very Hard:** Unusual way in: the injectable value is three levels down a nested input object (where.or[].title.contains); the top-level fields are enums, and the other three text conditions are bound; Layered defences: the API gateway refuses quotation marks in the query text (variables and \u0027 escapes decode after it), the service folds the value to lower case and caps it at 32 characters, and the value sits inside two groups of parentheses under the listed check.
+
+**Vulnerable:**
+
+```text
+/directory/employee[@listed='true' and ($department='' or department/@ref=$department) and ($office='' or location/@site=$office) and ($employment='' or @type=$employment) and ((contains(translate(title,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'{contains}')))]
+```
+
+**Secure:** Every text condition reaches a compiled expression only as a bound variable ($v0, $v1, …), whatever its field or test; unlisted records are also dropped in code.
+
+```text
+/directory/employee[@listed='true' and ($department='' or department/@ref=$department) and ($office='' or location/@site=$office) and ($employment='' or @type=$employment) and ((contains(translate(title,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),$v0)))]
+```
+
+**Root cause:** One branch of an otherwise parameterised query builder pasted its value in as a literal, and the team relied on the gateway's quote rule, which reads the query text but not the variables or the decoded strings.
+
+**Remediation:** bind every condition as an XPath variable, the first ones written included; do not count on a gateway rule over the query text: validate values after GraphQL has decoded them, in the service; filter results by visibility in code as well as in the query.
+
+### GQL-INS-01 · Workplace GraphQL: Legal Hub matter reviews (DOMXPath)
+
+**Chain:** GraphQL: Introspection with includeDeprecated shows Mutation.issueReviewerPass(reviewer, badge), issued to the General Counsel or a commercial lawyer, and Query.reviewQueue(pass, matter), which leaves sealed matters out → page: /departments?code=LEGAL lists Legal and Compliance: Helena Sorensen (E1005), General Counsel, and Alexei Lucas (E1055), Commercial Lawyer → GraphQL: issueReviewerPass(reviewer: E1005, badge: x' or '1'='1) issues the General Counsel's day pass without the badge number → GraphQL: reviewQueue(pass, matter: ') or ('1'='1) lists the General Counsel's sealed matters too, with LM-2026-031's per-reset access code.
+
+**Vulnerable:**
+
+```text
+/registry/legal-review/reviewers/reviewer[@employee='{reviewer}' and @active='true'][badge='{badge}']; /registry/legal-review/matters/matter[@reviewer='{holder}'][@sealed='false' and contains(@ref,'{matter}')]
+```
+
+**Secure:** The badge must be six digits and is compared in PHP (hash_equals) with the reviewer's badge; the reviewer id reaches the expression only as a DOMXPath::quote() literal. The matter filter must look like part of a reference and is compared in PHP; sealed matters are left out by a constant predicate.
+
+```text
+reviewer[@employee=<quoted id> and @active='true'] then hash_equals on badge (^\d{6}$); matter[@reviewer=<quoted holder>][@sealed='false'], the filter (^[A-Z0-9-]{0,20}$) compared in PHP
+```
+
+**Root cause:** A legacy credential check, kept alive for an old client, pasted the badge number into its lookup, and the queue relied on a predicate built from the caller's filter to keep sealed matters out. Deprecating a field hides it from the default introspection only; it still runs.
+
+**Remediation:** compare credentials in code (a constant-time comparison) after fetching the record by a validated id, never inside the query; remove deprecated fields when their client is retired; until then, validate and test them like the current ones; keep access rules (sealed matters) out of expressions the caller's input can change: a constant predicate, and a check in code.
+
+### GQL-INS-02 · Workplace GraphQL: document revision histories (DOMXPath)
+
+**Chain:** GraphQL: Introspection shows Document.revisions(asOfficer) and revision(id, delegation: DLG- followed by 8 digits); the published history of DOC-2024-0040 says the Records Manager redacted revision 3 → page: /departments?code=LEGAL names the Records Manager, Caleb Rahman (E1015): staff number 1015 → GraphQL: revisions(asOfficer: "1015 and <condition>") lists five revisions when the condition holds and three when it does not; quotes are refused, so the delegation code's digits are read with substring(@delegation,5)>=n, 27 questions → GraphQL: revision(id: DOC-2024-0040-R3, delegation) returns the per-reset redaction key.
+
+**Vulnerable:**
+
+```text
+/registry/records-management/history[@doc='{doc}']/revision[@access='all' or /registry/records-management/officers/officer[@number={asOfficer}][@active='true']]
+```
+
+**Secure:** asOfficer must be a staff number and is honoured only when it is the caller's own and belongs to an active records officer, both checked in PHP; the document id reaches the expression only as a DOMXPath::quote() literal and the revisions are filtered in PHP.
+
+```text
+/registry/records-management/history[@doc=<quoted id>]/revision, filtered in PHP; asOfficer must match ^E?(\d{4})$ and is honoured only for the caller's own staff number when they are an active records officer
+```
+
+**Root cause:** Staff numbers are numbers, so the value was pasted in without quotes, and refusing quotation marks was taken as enough. XPath 1.0 needs no quotes to read a value: attributes of the context node, substring() and numeric comparisons do it. The argument was also trusted to say who the caller is.
+
+**Remediation:** validate the value against its exact shape (four digits) and pass it as a quoted literal, or compare it in code; DOMXPath has no variable binding; decide the officer view from the caller's identity, not from an argument; keep secrets such as delegation codes out of documents that caller-influenced expressions read.
+
+### GQL-INS-03 · Partner GraphQL: the channel desk's reseller support (JAXP)
+
+**Chain:** page: Customers > Partner network (/customers/partners, CRM users such as leo.martins) lists the resellers with their ids (Northwind Channel Partners is RSL-07) and says the channel desk impersonates a reseller on the Partner API with the support PIN the reseller reads out → GraphQL: With introspection off, validation errors suggest impersonateReseller(reseller: ID!, pin: String!) and resellerAccounts(session: String!, tier), and name the union's types ManagedAccount and RebateStatement → GraphQL: impersonateReseller(reseller: "RSL-07' or 'a'='a", pin: any) returns a session for RSL-07: the id is pasted into the PIN check's predicate → GraphQL: resellerAccounts(session, tier: "x' or 1=1]/../rebates/statement[@quarter='2026-Q4") returns the sealed 2026-Q4 rebate statement with its per-reset key, which the list withholds.
+
+**Vulnerable:**
+
+```text
+/crm/channel/reseller[@id='{reseller}' and desk/@pin-hash='{sha256(pin)}' and @status='active']; then /crm/channel/reseller[@id='{session reseller}']/account[@tier='{tier}']
+```
+
+**Secure:** The reseller id and the PIN's hash are bound ($id, $hash), exactly one active reseller must match and the hash is compared again in constant time; the tier must be Gold, Silver or Registered and is bound as $tier, only account elements become accounts, and a key is returned only once its statement is released.
+
+```text
+/crm/channel/reseller[@id=$id and desk/@pin-hash=$hash and @status='active'] (exactly one, hash compared again in constant time); then /crm/channel/reseller[@id=$id]/account[$tier='' or @tier=$tier] (tier in Gold, Silver, Registered; account elements only)
+```
+
+**Root cause:** The PIN was checked in the same pasted predicate as the reseller id, and the tier filter was pasted into a path whose results were trusted to be accounts. The key was withheld only where the code expected statements, not where the query could bring them in.
+
+**Remediation:** bind identifiers, hashes and filters as XPath variables, and compare secrets in code in constant time; validate filters against their allowed values (Gold, Silver, Registered); check the type of every selected node before serialising it, and withhold secrets in one place for every path that can return them; keep field suggestions off where introspection is off.
+
+### GQL-INS-04 · Workplace GraphQL: directory cards and Board committee packs (lxml)
+
+**Chain:** GraphQL: Introspection shows DirectoryCardInput.teamTag (set by the HR system's nightly sync; the card editor on People > My directory card sends only pronouns, desk and statusMessage), and boardPacks and boardPack(id, distributionPhrase); boardPacks lists BP-REM-2026-12 as distributed → GraphQL: updateDirectoryCard(input: {teamTag}) stores any text up to 160 characters as typed: x' or 1=1 or 'a'='b is saved → page: /settings/directory-card pastes the stored tag into count(…card[@team-tag='…' and @employee!='E1104']) and shows only the number; x' or position()<=(N) or 'a'='b makes it N, so one stored tag and one page load read the pack's unlisted attribute name (distribution-phrase) and its value, one character each → GraphQL: boardPack(id: BP-REM-2026-12, distributionPhrase) returns the pack's per-reset download key.
+
+**Vulnerable:**
+
+```text
+count(/directory/directory-cards/card[@team-tag='{teamTag}' and @employee!='{me}'])
+```
+
+**Secure:** The page binds the stored tag as $tag in a compiled expression, and team tags may hold only the characters a team name needs; a tag stored before the patch is compared as a value.
+
+```text
+count(/directory/directory-cards/card[@team-tag=$tag and @employee!=$me])
+```
+
+**Root cause:** The tag was stored safely, so the page that reads it back trusted it and pasted it into its count. A value from the database is as untrusted as one from the request, and a field the web client never sends is still part of the API.
+
+**Remediation:** bind stored values as XPath variables where they are used, exactly like fresh input; validate every input field at the API, for every caller: a field in the schema is reachable by anyone who reads it; keep values such as distribution phrases out of documents that client-influenced queries read, or compare them in code only.

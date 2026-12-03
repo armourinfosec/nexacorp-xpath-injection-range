@@ -1,0 +1,154 @@
+# GQL-INS-01 · A deprecated mutation to a sealed legal matter
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-ins-legal-reviewer-pass
+number: 63
+code: GQL-INS-01
+title: A deprecated mutation to a sealed legal matter
+category: GraphQL API
+category_section: '14.1'
+technique: Authentication bypass
+api: graphql
+api_entry:
+  endpoint: /graphql
+  docs: /developers/graphql
+  description: Workplace GraphQL (introspection on). The rest is found on the way.
+difficulty: Insane
+summary: Legal Hub's matter reviews, a desktop client from before single sign-on, and a sealed acquisition matter.
+scenario: 'Legal and Compliance reviews its matters in Legal Hub: litigation, contract renewals and the due diligence for
+  acquisitions. Reviewers have signed in with single sign-on since November 2026; the e-discovery desktop client they used
+  before is being retired. Sealed matters never appear in a review queue; they are opened in the Legal Hub reading room with
+  their access code. The access code of the sealed Project Halcyon matter changes whenever the lab is reset.'
+objective: Obtain the per-reset access code of the sealed Project Halcyon matter.
+application:
+  product: NexaCorp Portal
+  feature: 'Workplace GraphQL: Legal Hub matter reviews'
+  route: /graphql
+  method: POST
+  operations:
+  - gql.issue_reviewer_pass
+  - gql.review_queue
+  vulnerable_parameter: badge (issueReviewerPass, a deprecated mutation), then matter (reviewQueue)
+  other_parameters:
+  - reviewer
+  - pass
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-ins-legal-reviewer-pass/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/legal-review/reviewers/reviewer/badge
+  - /registry/legal-review/matters/matter[@ref='LM-2026-031']/access-code
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Find a deprecated field that introspection shows only on request
+- Identify the accounts a feature trusts from the portal's own pages
+- Bypass a credential check, then widen a filter that keeps restricted records out
+prerequisites:
+- AUTH-01
+- EXT-01
+- GQL-03
+secrets:
+- name: reviewer_badge
+  alphabet: 0123456789
+  length: 6
+  prefix: ''
+- name: access_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: LMA-
+completion:
+  type: value-disclosure
+  ops:
+  - gql.review_queue
+  secret: access_code
+  condition: The per-reset access code of the sealed matter LM-2026-031 appears in a vulnerable-mode reviewQueue response.
+  evidence: The value appears in the response the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/graphql-ins-legal-reviewer-pass/data/registry.xml from its
+    image and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/LegalReview.php#secure
+  summary: The badge must be six digits and is compared in PHP (hash_equals) with the reviewer's badge; the reviewer id reaches
+    the expression only as a DOMXPath::quote() literal. The matter filter must look like part of a reference and is compared
+    in PHP; sealed matters are left out by a constant predicate.
+implementation:
+  vulnerable: services/intranet/src/Labs/LegalReview.php#vulnerable
+  secure: services/intranet/src/Labs/LegalReview.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/legal-review/reviewers/reviewer[@employee='{reviewer}' and @active='true'][badge='{badge}'];
+    /registry/legal-review/matters/matter[@reviewer='{holder}'][@sealed='false' and contains(@ref,'{matter}')]
+  secure_template: reviewer[@employee=<quoted id> and @active='true'] then hash_equals on badge (^\d{6}$); matter[@reviewer=<quoted
+    holder>][@sealed='false'], the filter (^[A-Z0-9-]{0,20}$) compared in PHP
+source_to_sink:
+- POST /graphql Mutation.issueReviewerPass(reviewer, badge) (deprecated, shown only with includeDeprecated) → `gql.issue_reviewer_pass`
+  (10 attempts per 5 minutes)
+- 'sink 1: the badge is concatenated into the reviewer lookup; a node found means a day pass, an HMAC of the reviewer under
+  a key made of the per-reset badges'
+- 'POST /graphql Query.reviewQueue(pass, matter) → `gql.review_queue`: the pass is checked in code and names the reviewer
+  whose queue is read'
+- 'sink 2: the matter filter is concatenated into the predicate [@sealed=''false'' and contains(@ref,''…'')]; every matter
+  selected is returned with its access code'
+root_cause: A legacy credential check, kept alive for an old client, pasted the badge number into its lookup, and the queue
+  relied on a predicate built from the caller's filter to keep sealed matters out. Deprecating a field hides it from the default
+  introspection only; it still runs.
+remediation:
+- Compare credentials in code (a constant-time comparison) after fetching the record by a validated id, never inside the query.
+- Remove deprecated fields when their client is retired; until then, validate and test them like the current ones.
+- 'Keep access rules (sealed matters) out of expressions the caller''s input can change: a constant predicate, and a check
+  in code.'
+hints:
+- Introspection hides deprecated fields unless you ask for them.
+- The mutation's description says who it issues passes to. A department page says who they are.
+- You do not have the badge number. Does the lookup really need it?
+- Sealed matters are left out by the same predicate that applies your matter filter. 'and' binds tighter than 'or'.
+- Badge x' or '1'='1 for E1005, then ') or ('1'='1 as the matter filter.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-ins-legal-reviewer-pass]
+walkthrough: walkthrough.md
+way_in: 'A deprecated mutation that only introspection with includeDeprecated shows: issueReviewerPass, kept for the e-discovery
+  desktop client, which issues Legal Hub reviewer day passes.'
+techniques:
+- Authentication bypass
+- Data extraction
+chain:
+- step: 1
+  via: GraphQL
+  technique: null
+  does: Introspection with includeDeprecated shows Mutation.issueReviewerPass(reviewer, badge), issued to the General Counsel
+    or a commercial lawyer, and Query.reviewQueue(pass, matter), which leaves sealed matters out.
+- step: 2
+  via: page
+  technique: null
+  does: '/departments?code=LEGAL lists Legal and Compliance: Helena Sorensen (E1005), General Counsel, and Alexei Lucas (E1055),
+    Commercial Lawyer.'
+- step: 3
+  via: GraphQL
+  technique: Authentication bypass
+  does: 'issueReviewerPass(reviewer: E1005, badge: x'' or ''1''=''1) issues the General Counsel''s day pass without the badge
+    number.'
+- step: 4
+  via: GraphQL
+  technique: Data extraction
+  does: 'reviewQueue(pass, matter: '') or (''1''=''1) lists the General Counsel''s sealed matters too, with LM-2026-031''s
+    per-reset access code.'

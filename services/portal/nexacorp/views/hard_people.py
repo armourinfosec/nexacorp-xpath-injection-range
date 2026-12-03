@@ -13,6 +13,8 @@ Routes here:
 - Skills matrix and learning vouchers: /api/v2/skills/matrix, /api/v2/learning/vouchers...
 - Team exports for people managers: the /team/exports page and /api/v2/exports/... (not in the published
   OpenAPI document; the page documents them).
+- Directory card: the /settings/directory-card page (the card, and how many colleagues share its team tag); the page's
+  script saves changes with the Workplace GraphQL mutation updateDirectoryCard (graphql/workplace.hard-people.*).
 
 SOAP services here:
 - PayrollGateway (SOAP 1.2, API token): pay-run totals, starter imports, supervisor sessions and pay-run exports
@@ -46,7 +48,8 @@ SOAP_DOCS: list = [
     ("PayrollGateway", "Pay-run totals, starter imports and pay-run exports for the payroll bureau", "API token",
      "SOAP 1.2"),
 ]
-NAV_ITEMS: list = [("People", ("Team exports", "/team/exports", "onboarding", "file"))]
+NAV_ITEMS: list = [("People", ("Team exports", "/team/exports", "onboarding", "file")),
+                   ("People", ("My directory card", "/settings/directory-card", None, "id"))]
 
 EXPORT_COLUMNS = (("name", "Full name"), ("title", "Job title"), ("department", "Department"),
                   ("site", "Site code"), ("email", "E-mail"), ("extension", "Extension"), ("start", "Start date"))
@@ -116,6 +119,16 @@ def team_exports():
         error = "Your team export couldn't be loaded."
     return render_template("hard/people/team_exports.html", rows=rows, error=error, columns=EXPORT_COLUMNS,
                            schema_paths=SCHEMA_PATHS)
+
+
+@bp.get("/settings/directory-card")
+@auth.employee_required
+def directory_card():
+    res = services.op("people", "cards.mine", {})
+    card = (res.result.get("card") if res.ok else None) or None
+    team_mates = res.result.get("team_mates") if res.ok else None
+    return render_template("hard/people/directory_card.html", card=card, team_mates=team_mates,
+                           unavailable=not res.ok)
 
 
 @bp.get("/api/v2/exports/team")

@@ -5,7 +5,8 @@ Each module keeps its mode-dependent code between ``# @region vulnerable`` / ``#
 """
 from __future__ import annotations
 
-from . import (api_employees, auth_signin, directory_search, gql_department_staff, gql_employee_filter,
+from . import (api_employees, auth_signin, directory_search, gql_department_staff, gql_directory_cards,
+               gql_employee_filter, gql_employee_search,
                gql_username_aliases, org_chart, profile_sections, rest_batch_cards, rest_door_badges, rest_internal_headcount,
                rest_site_employees, rest_skills_matrix, rest_team_exports, saved_searches, soap_find_employees, soap_payroll_verify, soap_team_profile,
                soap_payroll_supervisor, soap_payrun_total, soap_starter_import, username_check)
@@ -61,4 +62,11 @@ OPERATIONS = {
     "soap.payroll_import_starters": ("soap-vh-starter-import-file", soap_starter_import.import_starters),
     "soap.payroll_open_session": ("soap-ins-payroll-supervisor", soap_payroll_supervisor.open_session),
     "soap.payroll_export_payrun": ("soap-ins-payroll-supervisor", soap_payroll_supervisor.export_payrun),
+    # Very Hard and Insane GraphQL labs (PLAN §14; mapping in services/portal/nexacorp/graphql/workplace.hard-people.json)
+    "gql.employee_search": ("graphql-vh-nested-employee-filter", gql_employee_search.employee_search),
+    "gql.directory_card": ("graphql-ins-directory-card-tag", gql_directory_cards.directory_card),
+    "gql.update_directory_card": ("graphql-ins-directory-card-tag", gql_directory_cards.update_directory_card),
+    "cards.mine": ("graphql-ins-directory-card-tag", gql_directory_cards.my_card),
+    "gql.board_packs": ("graphql-ins-directory-card-tag", gql_directory_cards.board_packs),
+    "gql.board_pack": ("graphql-ins-directory-card-tag", gql_directory_cards.board_pack),
 }

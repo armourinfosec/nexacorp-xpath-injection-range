@@ -1,0 +1,159 @@
+"""
+An XML document sent as a string (UTF-8), such as a remittance advice exported by your finance system. Document type
+declarations are not accepted.
+"""
+scalar XMLDocument
+
+extend type Query {
+  """
+  Whether an order of this amount fits within your account's available trade credit: the credit limit less your
+  open and overdue invoices. Send the order value in your account's currency (2500.00; spaces as thousands
+  separators are accepted). False when the order does not fit or the check cannot be made. Limited to 3 requests a
+  minute and 10 checks per operation.
+  """
+  creditCheck(amount: String!): Boolean!
+
+  "Your account's credit notes, oldest first."
+  creditNotes: [CreditNote!]!
+
+  """
+  For the channel desk: the accounts a reseller manages, of one tier (Gold, Silver or Registered) or all, then the
+  reseller's rebate statements. Pass the session from impersonateReseller.
+  """
+  resellerAccounts(session: String!, tier: String): [ChannelRecord!]!
+}
+
+extend type Mutation {
+  """
+  Claim an available or approved credit note against your next invoice, with the claim code printed on the credit
+  note letter. 10 attempts per 5 minutes.
+  """
+  fileClaim(creditNote: ID!, claimCode: String!): CreditClaim
+
+  """
+  Check a remittance advice before you send the payment: each line is matched to your invoice and to the
+  remittances already received for it, so that an invoice is not paid twice. The file has a remittance root with
+  a payer (your account number), a payment and up to 20 lines:
+  <remittance><payer account="CA-10023"/><payment reference="BACS 2611-0042" date="2026-11-28" amount="4617.77"
+  currency="GBP"/><line invoice="INV-26-1813" amount="2572.29"/></remittance>
+  """
+  importRemittance(file: XMLDocument!): RemittanceCheck!
+
+  """
+  For the channel desk: act as a reseller, to see what its integration sees. The reseller gives the desk its
+  support PIN. The session lasts 8 hours.
+  """
+  impersonateReseller(reseller: ID!, pin: String!): ResellerSession
+}
+
+"A credit note on your account."
+type CreditNote {
+  "Credit note number, for example CN-2026-0352."
+  id: ID!
+  "Issue date (YYYY-MM-DD)."
+  issued: String!
+  amount: Float!
+  currency: String!
+  reason: String!
+  status: CreditNoteStatus!
+}
+
+enum CreditNoteStatus {
+  "Approved by Credit Control; the letter with the claim code is on its way to your finance contact."
+  APPROVED
+  "The letter has been sent; the credit note can be claimed."
+  AVAILABLE
+  "Already set against an invoice."
+  CLAIMED
+}
+
+"A claimed credit note."
+type CreditClaim {
+  id: ID!
+  amount: Float!
+  currency: String!
+  status: CreditNoteStatus!
+  "Where the credit is applied."
+  appliedTo: String!
+  "When the claim was made (UTC)."
+  claimed: String!
+}
+
+"The result of a remittance check."
+type RemittanceCheck {
+  "Your account number, as in the file."
+  payer: String!
+  paymentReference: String
+  lines: [RemittanceLine!]!
+}
+
+"One line of a remittance advice."
+type RemittanceLine {
+  invoice: String!
+  "The amount the line pays."
+  amount: Float
+  "PAID, OPEN or OVERDUE for one of your invoices; UNKNOWN when no invoice of yours has that number."
+  invoiceStatus: String!
+  invoiceAmount: Float
+  currency: String!
+  "Remittances already received that cover the same invoice, oldest first (at most 3)."
+  earlierRemittances: [Remittance!]!
+}
+
+"A remittance advice already received by Accounts Receivable."
+type Remittance {
+  id: ID!
+  "Date received (YYYY-MM-DD)."
+  received: String!
+  payer: String!
+  amount: Float!
+  currency: String!
+  "The payment reference on the bank statement."
+  reference: String!
+  "The payer's bank, sort code and masked account number."
+  payerBank: String
+  invoices: [String!]!
+  note: String
+}
+
+"A session for acting as a reseller."
+type ResellerSession {
+  "Pass it as the session argument of resellerAccounts."
+  token: String!
+  "When the session ends (UTC)."
+  expires: String!
+  reseller: Reseller!
+}
+
+"A reseller in the NexaCorp Partner Network."
+type Reseller {
+  id: ID!
+  name: String!
+}
+
+"An account a reseller manages, or one of its rebate statements."
+union ChannelRecord = ManagedAccount | RebateStatement
+
+"A customer account a reseller manages."
+type ManagedAccount {
+  "Customer account number."
+  number: String!
+  company: String!
+  "Gold, Silver or Registered."
+  tier: String!
+  "The reseller's rebate on the account's spend, in per cent."
+  rebateRate: Float
+  status: String!
+}
+
+"A reseller's quarterly rebate statement."
+type RebateStatement {
+  "Quarter, for example 2026-Q3."
+  quarter: String!
+  amount: Float
+  currency: String!
+  "RELEASED, or SEALED until Channel Finance countersigns it."
+  status: String!
+  "Download key of the statement; null until the statement is released."
+  key: String
+}

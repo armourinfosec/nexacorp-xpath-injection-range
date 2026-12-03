@@ -49,6 +49,7 @@ SEEDS = {
     "rest-ins-payroll-export-batch": {"approval_pin": "40718263", "download_key": "DLK-K7M2XQ9PTR4W"},
     "soap-vh-payrun-diagnostics": {"submission_key": "BSK-K7M2XQ9PTR"},
     "soap-ins-payroll-supervisor": {"supervisor_passcode": "407182", "bank_file_key": "BFK-Q7M2K9TRX4WP"},
+    "graphql-ins-directory-card-tag": {"distribution_phrase": "k7m2xq9p", "pack_key": "BPK-Q7M2K9TRX4WP"},
 }
 ALL_LABS = ("auth-employee-signin", "basic-employee-directory", "extract-profile-sections",
             "blind-username-availability", "xpath1-org-chart-traversal", "second-order-saved-searches",
@@ -57,7 +58,7 @@ ALL_LABS = ("auth-employee-signin", "basic-employee-directory", "extract-profile
             "soap-hr-profile-soap12", "graphql-department-staff", "graphql-username-aliases",
             "graphql-employee-filter-json", "rest-vh-badge-sync-oracle", "rest-vh-skills-matrix-no-quotes",
             "rest-ins-payroll-export-batch", "soap-vh-payrun-diagnostics", "soap-vh-starter-import-file",
-            "soap-ins-payroll-supervisor")
+            "soap-ins-payroll-supervisor", "graphql-vh-nested-employee-filter", "graphql-ins-directory-card-tag")
 
 JORDAN = {"id": "U1104", "kind": "employee", "employee": "E1104", "username": "jordan.reyes",
           "display": "Jordan Reyes", "roles": ["employee"]}

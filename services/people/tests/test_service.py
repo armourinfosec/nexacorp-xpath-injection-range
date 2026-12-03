@@ -17,7 +17,7 @@ PACKAGE = Path(server.__file__).resolve().parent
 LAB_MODULES = ("auth_signin", "directory_search", "profile_sections", "username_check", "org_chart",
                "saved_searches", "api_employees", "soap_find_employees", "soap_payroll_verify", "soap_team_profile",
                "rest_door_badges", "rest_skills_matrix", "rest_team_exports", "soap_payrun_total",
-               "soap_starter_import", "soap_payroll_supervisor")
+               "soap_starter_import", "soap_payroll_supervisor", "gql_employee_search", "gql_directory_cards")
 
 
 def test_healthz(svc):
@@ -176,6 +176,16 @@ LEGIT_CALLS = [
         "supervisor": "priya.natarajan", "passcode": SEEDS["soap-ins-payroll-supervisor"]["supervisor_passcode"]})),
     ("soap.payroll_export_payrun", JORDAN, payroll_call("ExportPayRun", {"period": "2026-11"},
                                                         header=session_header(supervisor_ticket()))),
+    ("gql.employee_search", JORDAN, {"args": {"where": {"department": "OPS", "or": [
+        {"title": {"contains": "analyst"}}, {"skill": {"equals": "itil 4"}}]}}, "parent": None}),
+    ("gql.directory_card", JORDAN, {"args": {}, "parent": None}),
+    ("gql.update_directory_card", JORDAN, {"args": {"input": {"statusMessage": "In the office on Tuesdays"}},
+                                           "parent": None}),
+    ("cards.mine", JORDAN, {}),
+    ("gql.board_packs", JORDAN, {"args": {}, "parent": None}),
+    ("gql.board_pack", JORDAN, {"args": {"id": "BP-REM-2026-12", "distributionPhrase":
+                                         SEEDS["graphql-ins-directory-card-tag"]["distribution_phrase"]},
+                                "parent": None}),
 ]
 
 
@@ -205,7 +215,7 @@ def test_meta_fields(svc, mode, name, actor, params):
                                      "rest.badge_check", "rest.skills_matrix", "rest.team_export",
                                      "rest.export_status", "soap.payroll_payrun_total",
                                      "soap.payroll_import_starters", "soap.payroll_open_session",
-                                     "soap.payroll_export_payrun"):
+                                     "soap.payroll_export_payrun", "gql.employee_search", "cards.mine"):
         assert "$" in meta["expression"]
 
 

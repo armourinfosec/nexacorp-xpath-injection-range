@@ -1,0 +1,153 @@
+# GQL-INS-02 · Document revisions for records officers to a redaction key
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-ins-revision-officer
+number: 64
+code: GQL-INS-02
+title: Document revisions for records officers to a redaction key
+category: GraphQL API
+category_section: '14.1'
+technique: XPath 1.0 techniques
+api: graphql
+api_entry:
+  endpoint: /graphql
+  docs: /developers/graphql
+  description: Workplace GraphQL (introspection on). The rest is found on the way.
+difficulty: Insane
+summary: Registry documents keep their revision history; withdrawn and redacted revisions are for records officers, and a
+  redacted original needs its officer's delegation code.
+scenario: Every document in the registry keeps its revision history in the Workplace GraphQL API, and colleagues see the published
+  revisions. Records officers also see the revisions they withdrew or redacted under procedure RM-04, and open them with the
+  delegation code on their delegation letter. A redacted revision comes with the key that opens its original in the Records
+  Centre reading room. The Gifts and Hospitality Policy (2024) has one; its key changes whenever the lab is reset.
+objective: Obtain the per-reset redaction key of the redacted revision of the Gifts and Hospitality Policy (2024).
+application:
+  product: NexaCorp Portal
+  feature: 'Workplace GraphQL: document revision histories'
+  route: /graphql
+  method: POST
+  operations:
+  - gql.document_revisions
+  - gql.revision_open
+  vulnerable_parameter: asOfficer (Document.revisions, an argument the web client never sends), pasted unquoted
+  other_parameters:
+  - Document.id
+  - revision(id, delegation)
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-ins-revision-officer/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/records-management/officers/officer[@number='1015']/@delegation
+  - /registry/records-management/history[@doc='DOC-2024-0040']/revision[@number='3']/@redaction-key
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Find a field argument that introspection shows and the web client never sends
+- Ask yes-or-no questions through the length of a list
+- 'Read a value without a single quote: the context node''s attributes, substring() and numeric comparisons'
+prerequisites:
+- BLIND-01
+- XP-01
+- GQL-05
+secrets:
+- name: delegation_code
+  alphabet: 0123456789
+  length: 8
+  prefix: DLG-
+- name: redaction_key
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: RDK-
+completion:
+  type: value-disclosure
+  ops:
+  - gql.revision_open
+  secret: redaction_key
+  condition: The per-reset redaction key of revision 3 of DOC-2024-0040 appears in a vulnerable-mode revision response.
+  evidence: The value appears in the response the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/graphql-ins-revision-officer/data/registry.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/RevisionHistory.php#secure
+  summary: asOfficer must be a staff number and is honoured only when it is the caller's own and belongs to an active records
+    officer, both checked in PHP; the document id reaches the expression only as a DOMXPath::quote() literal and the revisions
+    are filtered in PHP.
+implementation:
+  vulnerable: services/intranet/src/Labs/RevisionHistory.php#vulnerable
+  secure: services/intranet/src/Labs/RevisionHistory.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/records-management/history[@doc='{doc}']/revision[@access='all' or /registry/records-management/officers/officer[@number={asOfficer}][@active='true']]
+  secure_template: /registry/records-management/history[@doc=<quoted id>]/revision, filtered in PHP; asOfficer must match
+    ^E?(\d{4})$ and is honoured only for the caller's own staff number when they are an active records officer
+source_to_sink:
+- POST /graphql Query.document(id) { revisions(asOfficer) } (an argument the web client never sends) → `gql.document_revisions`
+  with the parent document's id
+- the intranet service refuses quotation marks and more than 60 characters, and strips a leading E
+- 'sink: the staff number is concatenated unquoted into the officer predicate of the revision filter; an evaluation error
+  falls back to the published revisions'
+- the officers-only revisions are listed when the predicate holds, so the list's length is a yes or no
+- POST /graphql Query.revision(id, delegation) → `gql.revision_open` compares the code in PHP (10 attempts per 5 minutes)
+  and returns the redaction key
+root_cause: 'Staff numbers are numbers, so the value was pasted in without quotes, and refusing quotation marks was taken
+  as enough. XPath 1.0 needs no quotes to read a value: attributes of the context node, substring() and numeric comparisons
+  do it. The argument was also trusted to say who the caller is.'
+remediation:
+- Validate the value against its exact shape (four digits) and pass it as a quoted literal, or compare it in code; DOMXPath
+  has no variable binding.
+- Decide the officer view from the caller's identity, not from an argument.
+- Keep secrets such as delegation codes out of documents that caller-influenced expressions read.
+hints:
+- Compare the Document type in introspection with what the document pages ask for. One argument is never sent.
+- The published revisions say who redacted revision 3. A department page says who that is.
+- 'A quote is refused, but a staff number is a number: what else could follow it?'
+- 'The condition sits inside the officer''s own predicate. Numbers compare without quotes: substring(@delegation,5)>=n.'
+- 1015 and substring(@delegation,5)>=50000000 lists five revisions when it holds and three when it does not. Halve the range
+  27 times.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-ins-revision-officer]
+walkthrough: walkthrough.md
+way_in: 'An argument only introspection shows: Document.revisions(asOfficer), a records officer''s staff number, which the
+  document pages never send; Query.revision(id, delegation) opens what it lists.'
+techniques:
+- XPath 1.0 techniques
+- Blind injection
+chain:
+- step: 1
+  via: GraphQL
+  technique: null
+  does: 'Introspection shows Document.revisions(asOfficer) and revision(id, delegation: DLG- followed by 8 digits); the published
+    history of DOC-2024-0040 says the Records Manager redacted revision 3.'
+- step: 2
+  via: page
+  technique: null
+  does: '/departments?code=LEGAL names the Records Manager, Caleb Rahman (E1015): staff number 1015.'
+- step: 3
+  via: GraphQL
+  technique: XPath 1.0 techniques
+  does: 'revisions(asOfficer: "1015 and <condition>") lists five revisions when the condition holds and three when it does
+    not; quotes are refused, so the delegation code''s digits are read with substring(@delegation,5)>=n, 27 questions.'
+- step: 4
+  via: GraphQL
+  technique: null
+  does: 'revision(id: DOC-2024-0040-R3, delegation) returns the per-reset redaction key.'

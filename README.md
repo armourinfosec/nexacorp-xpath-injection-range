@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src=".github/banner.png" alt="NexaCorp XPath Injection Range — 58 hands-on XPath injection labs in a realistic enterprise portal, on three real XPath 1.0 engines" width="100%">
+  <img src=".github/banner.png" alt="NexaCorp XPath Injection Range — 66 hands-on XPath injection labs in a realistic enterprise portal, on three real XPath 1.0 engines" width="100%">
 </p>
 
 # NexaCorp XPath Injection Range
@@ -127,11 +127,19 @@ Accounts (synthetic; password `NexaCorp!2026`, set as `LAB_ACCOUNT_PASSWORD` in 
 | SOAP-INS-02 | Credit control escalation to a write-off authorisation | SOAP API · Basic injection | Insane | Credit control and the collections system's SOAP service (`/soap/`) | JDK JAXP |
 | SOAP-INS-03 | Sealed records index to a box seal code | SOAP API · Data extraction | Insane | Records Centre RecordsArchive SOAP service: box manifests (`/soap/RecordsArchive`) | PHP DOMXPath |
 | SOAP-INS-04 | Record alerts: a stored keyword to a lifted hold | SOAP API · Second-order injection | Insane | Record alerts and the Records Centre RecordsArchive SOAP service (`/soap/RecordsArchive`) | PHP DOMXPath |
+| GQL-VH-01 | Credit check: one bit per alias, batched past the limit | GraphQL API · Blind injection | Very Hard | Partner GraphQL: trade credit check and credit notes (`/partners/graphql`) | JDK JAXP |
+| GQL-VH-02 | Retention rule validator: errors only from a nested input | GraphQL API · Error-based injection | Very Hard | Workplace GraphQL: retention rule check (`/graphql`) | PHP DOMXPath |
+| GQL-VH-03 | Remittance import: an XML file in a variable | GraphQL API · XML API injection | Very Hard | Partner GraphQL: remittance advice check (`/partners/graphql`) | JDK JAXP |
+| GQL-VH-04 | Employee search: three levels of nested filters | GraphQL API · Basic injection | Very Hard | Workplace GraphQL: colleague search for the mobile app (`/graphql`) | libxml2 (lxml) |
+| GQL-INS-01 | A deprecated mutation to a sealed legal matter | GraphQL API · Authentication bypass | Insane | Workplace GraphQL: Legal Hub matter reviews (`/graphql`) | PHP DOMXPath |
+| GQL-INS-02 | Document revisions for records officers to a redaction key | GraphQL API · XPath 1.0 techniques | Insane | Workplace GraphQL: document revision histories (`/graphql`) | PHP DOMXPath |
+| GQL-INS-03 | Partner suggestions to a reseller's rebate key | GraphQL API · Data extraction | Insane | Partner GraphQL: the channel desk's reseller support (`/partners/graphql`) | JDK JAXP |
+| GQL-INS-04 | A directory card field to a board pack key | GraphQL API · Second-order injection | Insane | Workplace GraphQL: directory cards and Board committee packs (`/graphql`) | libxml2 (lxml) |
 <!-- lab-table:end -->
 
-58 labs: 17 on the portal's pages and its XML API, 17 on the Workplace REST API and 16 on the SOAP services (8
-of each Very Hard or Insane), and 8 on the GraphQL API (categories `REST API`, `SOAP API` and `GraphQL API`; the
-technique each one teaches follows it). Levels: 12 Beginner · 15 Intermediate · 15 Advanced · 8 Very Hard · 8 Insane.
+66 labs: 17 on the portal's pages and its XML API, 17 on the Workplace REST API, 16 on the SOAP services and 16
+on the GraphQL API (8 of each API Very Hard or Insane; categories `REST API`, `SOAP API` and `GraphQL API`, the
+technique each one teaches follows it). Levels: 12 Beginner · 15 Intermediate · 15 Advanced · 12 Very Hard · 12 Insane.
 Full catalogue:
 [docs/lab-catalog.md](docs/lab-catalog.md).
 
@@ -151,8 +159,8 @@ gateway, like the mobile app and the integrations would call them:
 | SOAP `TreasuryServices` | `http://127.0.0.1:8780/soap/TreasuryServices` | WSDL at `/soap/TreasuryServices?wsdl` | SOAP-VH-04 |
 | SOAP `RecordsArchive` (1.1 RPC/encoded) | `http://127.0.0.1:8780/soap/RecordsArchive` | WSDL at `/soap/RecordsArchive?wsdl` | SOAP-VH-01, SOAP-INS-03, SOAP-INS-04 |
 | SOAP, a service not on the developer page | `http://127.0.0.1:8780/soap/` | Found on the way | SOAP-INS-02 |
-| GraphQL, Workplace (introspection on) | `http://127.0.0.1:8780/graphql` | Introspection; guide at `/developers/graphql` | GQL-01, GQL-02, GQL-04, GQL-06, GQL-07, GQL-08 |
-| GraphQL, partners (introspection off) | `http://127.0.0.1:8780/partners/graphql` | No published schema: field suggestions in error messages | GQL-03, GQL-05 |
+| GraphQL, Workplace (introspection on) | `http://127.0.0.1:8780/graphql` | Introspection; guide at `/developers/graphql` | GQL-01, GQL-02, GQL-04, GQL-06, GQL-07, GQL-08, GQL-VH-02, GQL-VH-04, GQL-INS-01, GQL-INS-02, GQL-INS-04 |
+| GraphQL, partners (introspection off) | `http://127.0.0.1:8780/partners/graphql` | No published schema: field suggestions in error messages | GQL-03, GQL-05, GQL-VH-01, GQL-VH-03, GQL-INS-03 |
 
 Get a bearer token with `POST /api/auth/token` (XML, as for the XML API) or on *Settings → API tokens*, then send
 `Authorization: Bearer <token>` (REST, SOAP and GraphQL alike). Partners start a REST session with
@@ -165,7 +173,7 @@ with an `action` parameter. The REST API edge forwards only GET and POST; client
 
 ### Very Hard and Insane
 
-Two levels above Advanced, all of them API labs (4 Very Hard and 4 Insane for each of REST and SOAP), for
+Two levels above Advanced, all of them API labs (4 Very Hard and 4 Insane for each of REST, SOAP and GraphQL), for
 learners who have finished the Advanced labs:
 
 - **Very Hard**: one injection, but at least two of: layered defences (filters, normalisation, length or character
@@ -228,14 +236,14 @@ More: [architecture](docs/architecture.md) · [security model](docs/security-mod
 ```
 
 This runs every suite against a separate, throwaway copy of the range and removes it afterwards:
-- the regression suites of the three data services: 300 Python (lxml), 138 Java (JAXP) and 81 PHP (DOMXPath, 13,201
+- the regression suites of the three data services: 322 Python (lxml), 148 Java (JAXP) and 93 PHP (DOMXPath, 15,503
   assertions) tests. They prove each exploit works on the vulnerable implementation and fails on the secure one,
   that every XXE probe is rejected in both builds, and that the engines are the versions the manifests name;
-- the NexaCorp Portal (299), validator (52) and dashboard (77) suites, the launcher's tests (10 for the start
+- the NexaCorp Portal (304), validator (52) and dashboard (77) suites, the launcher's tests (10 for the start
   address: refused addresses start nothing and leave `.env` untouched, no address means `127.0.0.1`; 19 for the test
   summary), and a check that the XML datasets are regenerated byte for byte;
 - a host-side isolation inspection (120 checks across 7 containers) and in-container egress probes;
-- 111 end-to-end tests. They exploit every lab through the real NexaCorp Portal routes, its REST API, its SOAP
+- 119 end-to-end tests. They exploit every lab through the real NexaCorp Portal routes, its REST API, its SOAP
   services and its GraphQL endpoints (blind labs run a real extractor; the Very Hard and Insane labs run their own
   `solution.py`), confirm the validator marks it solved, then replay the same exploit against the patched build
   (blocked, lab unsolved, feature still working). They also send the XXE probes through the XML API in both builds
@@ -244,7 +252,7 @@ This runs every suite against a separate, throwaway copy of the range and remove
   profile: the portal's solve pill shows on every page of the first tab only, a later tab still gets the toast and
   the banner, and picking On or Off in the pill sets the switch and removes the pill for good in that tab.
 
-The run ends with one line across every suite, for example `TOTAL: 1218 passed, 0 failed, 0 skipped`, and reports
+The run ends with one line across every suite, for example `TOTAL: 1275 passed, 0 failed, 0 skipped`, and reports
 success (exit code 0) only when nothing failed and nothing was skipped. A suite that crashes counts as a failure.
 Tests that compare code with the manifests or read the lab sources get them mounted read-only from this checkout.
 

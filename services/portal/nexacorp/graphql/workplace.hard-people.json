@@ -1,0 +1,8 @@
+{"service": "people",
+ "fields": {
+   "Query.employeeSearch":         {"op": "gql.employee_search", "auth": "employee", "screen": ["'"]},
+   "Query.myDirectoryCard":        {"op": "gql.directory_card", "auth": "employee"},
+   "Mutation.updateDirectoryCard": {"op": "gql.update_directory_card", "auth": "employee"},
+   "Query.boardPacks":             {"op": "gql.board_packs", "auth": "employee"},
+   "Query.boardPack":              {"op": "gql.board_pack", "auth": "employee"}
+ }}

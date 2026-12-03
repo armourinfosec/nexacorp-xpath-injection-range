@@ -94,5 +94,10 @@ test('operation map matches the lab manifests', function (): void {
         'alerts.save' => 'soap-ins-records-alerts',
         'soap.archive_my_alerts' => 'soap-ins-records-alerts',
         'soap.archive_lift_hold' => 'soap-ins-records-alerts',
+        'gql.validate_retention_rule' => 'graphql-vh-retention-rule-errors',
+        'gql.issue_reviewer_pass' => 'graphql-ins-legal-reviewer-pass',
+        'gql.review_queue' => 'graphql-ins-legal-reviewer-pass',
+        'gql.document_revisions' => 'graphql-ins-revision-officer',
+        'gql.revision_open' => 'graphql-ins-revision-officer',
     ], Server::operations(), 'op to lab');
 });

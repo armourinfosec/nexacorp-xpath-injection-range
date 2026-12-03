@@ -1,0 +1,52 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, icon %}
+{% block title %}My directory card{% endblock %}
+{% block crumbs %}{{ crumbs([("People", "/employees"), ("My directory card", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>My directory card</h1><p class="subtitle">The details colleagues see next to your name in the directory, in search results and in the Workplace mobile app.</p></div>
+</div>
+{% if unavailable %}
+  {{ empty("Your directory card can't be shown right now.", "Try again in a few minutes.") }}
+{% elif not card %}
+  {{ empty("You don't have a directory card yet.", "Cards are created by the HR system's nightly sync on your first day.") }}
+{% else %}
+<div class="split">
+  <section class="card">
+    <h2>{{ icon("id") }}{{ card.displayName }}</h2>
+    <dl class="facts">
+      <dt>Employee</dt><dd class="mono"><a href="/employees/{{ card.employeeId }}">{{ card.employeeId }}</a></dd>
+      <dt>Pronouns</dt><dd>{{ card.pronouns or "Not shown" }}</dd>
+      <dt>Desk</dt><dd class="mono">{{ card.desk or "Not set" }}</dd>
+      <dt>Status</dt><dd>{{ card.statusMessage or "No status" }}</dd>
+      <dt>Team</dt><dd>{{ card.teamTag or "Not set" }}</dd>
+      <dt>Team mates</dt><dd>{% if team_mates is none %}<span class="muted">Not available</span>{% elif team_mates == 1 %}1 colleague shares your team{% else %}{{ team_mates }} colleagues share your team{% endif %}</dd>
+      <dt>Updated</dt><dd>{{ card.updated|date }}</dd>
+    </dl>
+    <p class="muted">Your team comes from the HR system and is updated each night. If it is wrong, ask your manager to correct your record in the HR system.</p>
+  </section>
+  <section class="card">
+    <h2>{{ icon("user") }}Edit your card</h2>
+    <form class="form" data-card-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="pronouns">Pronouns</label>
+        <input id="pronouns" name="pronouns" value="{{ card.pronouns }}" maxlength="30" placeholder="For example: she/her">
+      </div>
+      <div class="field">
+        <label for="desk">Desk</label>
+        <input id="desk" name="desk" value="{{ card.desk }}" maxlength="20" placeholder="For example: MAN-2-14">
+      </div>
+      <div class="field">
+        <label for="statusMessage">Status</label>
+        <input id="statusMessage" name="statusMessage" value="{{ card.statusMessage }}" maxlength="120" placeholder="For example: In the office Tuesday to Thursday">
+        <p class="help">Up to 120 characters. Shown under your name until you clear it.</p>
+      </div>
+      <button class="btn btn-primary" type="submit">{{ icon("check") }}Save card</button>
+      <p class="help" data-card-status role="status"></p>
+    </form>
+  </section>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/hard-people-card.js') }}" defer></script>{% endblock %}

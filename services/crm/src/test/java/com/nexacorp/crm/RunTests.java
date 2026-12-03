@@ -141,6 +141,8 @@ public final class RunTests {
         hardRestTests();
         section("Hard labs: SOAP-VH-04, SOAP-INS-02 (PLAN §14)");
         hardSoapTests();
+        section("Hard labs: GQL-VH-01, GQL-VH-03, GQL-INS-03 (PLAN §14)");
+        hardGraphqlTests();
         section("State, seeds and snapshots");
         stateTests();
         section("Baseline data queries");
@@ -1359,6 +1361,358 @@ public final class RunTests {
         mode(ccLab, VULN);
     }
 
+    // ============================================================================================ hard labs (GraphQL)
+
+    static final Map<String, Object> FENNWICK = actor("PA-0023", "customer", "customer");
+    static final Map<String, Object> WILLOW = actor("PA-0031", "customer", "customer");
+    static final String WRAP = "9999999*not(%s)";
+
+    Map<String, Object> creditCheck(String amount, Map<String, Object> who) throws Exception {
+        return op("gql.credit_check", gqlArgs("amount", amount), who);
+    }
+
+    /** creditCheck's answer, or null when the op answered an error. */
+    Boolean fits(String amount, Map<String, Object> who) throws Exception {
+        Map<String, Object> r = creditCheck(amount, who);
+        return Boolean.TRUE.equals(r.get("ok")) ? (Boolean) ok(r).get("data") : null;
+    }
+
+    Map<String, Object> fileClaim(String note, String code) throws Exception {
+        return op("gql.file_claim", gqlArgs("creditNote", note, "claimCode", code), FENNWICK);
+    }
+
+    static String remittanceFile(String account, String... invoices) {
+        StringBuilder sb = new StringBuilder("<remittance><payer account=\"" + account + "\"/><payment reference=\"BACS "
+                + "2612-0101\" date=\"2026-12-01\" amount=\"10.00\" currency=\"GBP\"/>");
+        for (String invoice : invoices) {
+            sb.append("<line invoice=\"").append(invoice).append("\" amount=\"10.00\"/>");
+        }
+        return sb.append("</remittance>").toString();
+    }
+
+    Map<String, Object> importRemittance(String file) throws Exception {
+        return op("gql.import_remittance", gqlArgs("file", file), FENNWICK);
+    }
+
+    /** The ids of the earlier remittances of each line, one list per line. */
+    static List<List<Object>> earlier(Map<String, Object> r) {
+        List<List<Object>> out = new ArrayList<>();
+        for (Object line : list(gqlData(r).get("lines"))) {
+            List<Object> ids = new ArrayList<>();
+            for (Object rem : list(map(line).get("earlierRemittances"))) {
+                ids.add(map(rem).get("id"));
+            }
+            out.add(ids);
+        }
+        return out;
+    }
+
+    Map<String, Object> impersonate(String reseller, String pin) throws Exception {
+        return op("gql.impersonate_reseller", gqlArgs("reseller", reseller, "pin", pin), FENNWICK);
+    }
+
+    Map<String, Object> resellerAccounts(String session, String tier) throws Exception {
+        return op("gql.reseller_accounts", tier == null ? gqlArgs("session", session)
+                : gqlArgs("session", session, "tier", tier), FENNWICK);
+    }
+
+    static List<Object> records(Map<String, Object> r) {
+        return list(ok(r).get("data"));
+    }
+
+    static String sealedKey(List<Object> records, String quarter) {
+        for (Object o : records) {
+            Map<String, Object> m = map(o);
+            if ("RebateStatement".equals(m.get("__typename")) && quarter.equals(m.get("quarter"))
+                    && m.get("key") != null) {
+                return (String) m.get("key");
+            }
+        }
+        return null;
+    }
+
+    void hardGraphqlTests() throws Exception {
+        // ---------------------------------------------------------------------- GQL-VH-01 creditCheck batching
+        String creditLab = LabStore.GQL_VH_CREDIT;
+        String claimCode = random(Util.CODE_ALPHABET, 10);
+        reset(creditLab, Map.of("claim_code", claimCode));
+        test("GQL-VH-01 parity: credit checks against the available credit, credit notes and claims in both modes",
+                () -> {
+            for (String m : MODES) {
+                mode(creditLab, m);
+                // Willow Foods: credit limit 65,000 less 1,718.80 and 1,674.03 overdue = 61,607.17 available.
+                eq(true, fits("100.00", WILLOW), m + " small order");
+                eq(true, fits("61 000", WILLOW), m + " thousands separator");
+                eq(true, fits("61 000.00", WILLOW), m + " no-break space");
+                eq(true, fits("61607.17", WILLOW), m + " exactly the available credit");
+                eq(false, fits("61607.18", WILLOW), m + " a penny over");
+                eq(false, fits("99999999", WILLOW), m + " far over");
+                eq(true, fits("2500.00", FENNWICK), m + " Fennwick");
+                Map<String, Object> r = creditCheck("lots", WILLOW);
+                has((String) err(r, "validation").get("message"), "such as 2500.00", m + " not an amount");
+                err(creditCheck("1".repeat(97), WILLOW), "validation");
+                err(creditCheck("", WILLOW), "validation");
+                eq(List.of("C-20530"), selected(creditCheck("100.00", WILLOW)), m + " selected");
+                err(creditCheck("100", JORDAN), "forbidden");
+                err(creditCheck("100", null), "unauthenticated");
+
+                r = op("gql.credit_notes", gqlArgs(), FENNWICK);
+                List<String> notes = new ArrayList<>();
+                for (Object o : list(ok(r).get("data"))) {
+                    notes.add(map(o).get("id") + " " + map(o).get("status"));
+                    check(!map(o).containsKey("claimCode"), m + " no claim code in the list");
+                }
+                eq(List.of("CN-2026-0311 CLAIMED", "CN-2026-0352 AVAILABLE", "CN-2026-0390 CLAIMED",
+                        "CN-2026-0417 APPROVED"), notes, m + " Fennwick's credit notes");
+                lacks(Json.write(r), claimCode, m + " no code anywhere");
+
+                has((String) err(fileClaim("CN-2026-0417", "?"), "validation").get("message"),
+                        "without I, O, 0 or 1", m + " format");
+                err(fileClaim("CN-2026-0352", "AAAAAAAAAA"), "invalid_code");
+                err(fileClaim("CN-2026-0311", "AAAAAAAAAA"), "conflict");
+                err(fileClaim("CN-2026-0999", "AAAAAAAAAA"), "not_found");
+                r = fileClaim("CN-2026-0417", claimCode);
+                Map<String, Object> claimed = gqlData(r);
+                eq("CLAIMED", claimed.get("status"), m + " claimed");
+                eq(4860.0, ((Number) claimed.get("amount")).doubleValue(), m + " amount");
+                eq("Your next invoice", claimed.get("appliedTo"), m + " applied to");
+                eq(Map.of("type", "document.released", "object", "CN-2026-0417"), meta(r).get("event"), m + " event");
+                err(fileClaim("CN-2026-0417", claimCode), "conflict");
+                reset(creditLab, Map.of("claim_code", claimCode));
+            }
+        });
+        test("GQL-VH-01 claims are limited to ten attempts per five minutes; a reset clears the limit", () -> {
+            reset(creditLab, Map.of("claim_code", claimCode));
+            for (int i = 0; i < 10; i++) {
+                err(fileClaim("CN-2026-0417", "AAAAAAAAAA"), "invalid_code");
+            }
+            err(fileClaim("CN-2026-0417", claimCode), "rate_limited");
+            reset(creditLab, Map.of("claim_code", claimCode));
+            eq("CLAIMED", gqlData(fileClaim("CN-2026-0417", claimCode)).get("status"), "after reset");
+            reset(creditLab, Map.of("claim_code", claimCode));
+        });
+        mode(creditLab, VULN);
+        test("GQL-VH-01 vulnerable: the amount after its leading number is evaluated; errors are false; "
+                + "9999999*not(…) reads the claim code one bit per check, within 96 characters", () -> {
+            eq(false, fits("999999", FENNWICK), "too large");
+            eq(true, fits("999999*0", FENNWICK), "evaluated: 0");
+            eq(true, fits("999999-999999", FENNWICK), "evaluated: 0");
+            Map<String, Object> broken = creditCheck("2500'", FENNWICK);
+            eq(false, ok(broken).get("data"), "an error is false");
+            eq("query_error", meta(broken).get("error_kind"), "query error recorded");
+            eq(false, fits("2500 or 1=1", FENNWICK), "spaces removed: 2500or1=1 is not an expression");
+            eq(true, fits(String.format(WRAP, "1=1"), FENNWICK), "true condition");
+            eq(false, fits(String.format(WRAP, "1=2"), FENNWICK), "false condition");
+            eq(true, fits(String.format(WRAP, "name(*[5])='credit-notes'"), FENNWICK), "map");
+            eq(true, fits(String.format(WRAP, "credit-notes/note[4]/@id='CN-2026-0417'"), FENNWICK), "position");
+            eq(true, fits(String.format(WRAP, "string-length(credit-notes/note[4]/@claim-code)=10"), FENNWICK),
+                    "code length");
+            has((String) meta(creditCheck(String.format(WRAP, "1=1"), FENNWICK)).get("expression"),
+                    ">= 9999999*not(1=1)]", "pasted after >=");
+            String alphabet = Util.CODE_ALPHABET;
+            StringBuilder read = new StringBuilder();
+            for (int i = 1; i <= 10; i++) {
+                int index = 0;
+                for (int b = 0; b < 5; b++) {
+                    StringBuilder set = new StringBuilder();
+                    for (int k = 0; k < alphabet.length(); k++) {
+                        if ((k >> b & 1) == 1) {
+                            set.append(alphabet.charAt(k));
+                        }
+                    }
+                    String amount = String.format(WRAP, "contains('" + set + "',substring(credit-notes/note[4]/"
+                            + "@claim-code," + i + ",1))");
+                    check(amount.length() <= 96, "fits in 96 characters: " + amount);
+                    if (Boolean.TRUE.equals(fits(amount, FENNWICK))) {
+                        index |= 1 << b;
+                    }
+                }
+                read.append(alphabet.charAt(index));
+            }
+            eq(claimCode, read.toString(), "claim code read one bit at a time");
+            Map<String, Object> r = fileClaim("CN-2026-0417", read.toString());
+            eq(Map.of("type", "document.released", "object", "CN-2026-0417"), meta(r).get("event"), "event");
+        });
+        reset(creditLab, Map.of("claim_code", claimCode));
+        mode(creditLab, SECURE);
+        test("GQL-VH-01 secure: the amount must be a number and is bound; expressions are refused", () -> {
+            for (String amount : List.of("999999*0", "999999-999999", "2500'", "2500 or 1=1", String.format(WRAP, "1=1"),
+                    "1234567890")) {
+                has((String) err(creditCheck(amount, FENNWICK), "validation").get("message"), "such as 2500.00",
+                        amount);
+            }
+            has((String) meta(creditCheck("2500.00", FENNWICK)).get("expression"), "number($amount)", "bound");
+            eq(false, fits("999999", FENNWICK), "too large");
+        });
+        mode(creditLab, VULN);
+
+        // ---------------------------------------------------------------------- GQL-VH-03 remittance import
+        String remLab = LabStore.GQL_VH_REMITTANCE;
+        reset(remLab, Map.of());
+        String target = "RA-2026-0388";
+        String payload = "x&#39;&#32;or&#32;@id=&#39;" + target;
+        test("GQL-VH-03 parity: lines matched to the partner's invoices and earlier remittances; the payer, screen, "
+                + "size and well-formedness checks in both modes", () -> {
+            for (String m : MODES) {
+                mode(remLab, m);
+                Map<String, Object> r = importRemittance(remittanceFile("CA-10023", "INV-26-1813", "INV-26-8484",
+                        "INV-26-0000"));
+                Map<String, Object> data = gqlData(r);
+                eq("CA-10023", data.get("payer"), m + " payer");
+                eq("BACS 2612-0101", data.get("paymentReference"), m + " reference");
+                List<Object> lines = list(data.get("lines"));
+                eq("OPEN", map(lines.get(0)).get("invoiceStatus"), m + " open invoice");
+                eq("PAID", map(lines.get(1)).get("invoiceStatus"), m + " paid invoice");
+                eq(2045.48, map(lines.get(1)).get("invoiceAmount"), m + " invoice amount");
+                eq("UNKNOWN", map(lines.get(2)).get("invoiceStatus"), m + " not an invoice of Fennwick's");
+                eq(List.of(List.of(), List.of("RA-2026-0226"), List.of()), earlier(r), m + " earlier remittances");
+                Map<String, Object> rem = map(list(map(lines.get(1)).get("earlierRemittances")).get(0));
+                eq("Fennwick Bakeries Ltd", rem.get("payer"), m + " payer name");
+                eq("BACS 2604-6914", rem.get("reference"), m + " bank reference");
+                check(selected(r).contains("RA-2026-0226") && !selected(r).contains(target), m + " selected");
+                eq(List.of(List.of("RA-2026-0297")), earlier(importRemittance(remittanceFile("CA-10023",
+                        "INV-26-2454"))), m + " another paid invoice");
+                err(importRemittance(remittanceFile("CA-10031", "INV-26-1813")), "forbidden");
+                for (String bad : List.of(remittanceFile("CA-10023", "x'"), remittanceFile("CA-10023", "a|b"),
+                        remittanceFile("CA-10023", "a//b"), remittanceFile("CA-10023", "x' or '1"),
+                        "<!DOCTYPE r [<!ENTITY x \"y\">]><remittance/>")) {
+                    eq("The file contains text the import does not accept.",
+                            err(importRemittance(bad), "validation").get("message"), m + " screened: " + bad);
+                }
+                eq("The file is not a well-formed XML document.",
+                        err(importRemittance("<remittance>"), "validation").get("message"), m + " malformed");
+                err(importRemittance("<invoices/>"), "validation");
+                err(importRemittance(""), "validation");
+                err(importRemittance(remittanceFile("CA-10023", "INV-26-1813".repeat(4))), "validation");
+                String[] many = new String[21];
+                Arrays.fill(many, "INV-26-1813");
+                err(importRemittance(remittanceFile("CA-10023", many)), "validation");
+                err(op("gql.import_remittance", gqlArgs("file", remittanceFile("CA-10023", "INV-26-1813")), JORDAN),
+                        "forbidden");
+                err(op("gql.import_remittance", gqlArgs("file", "<a/>".repeat(4200)), FENNWICK), "validation");
+            }
+        });
+        mode(remLab, VULN);
+        test("GQL-VH-03 vulnerable: character references pass the screen and reach the duplicate check; a "
+                + "40-character alternative returns another partner's remittance", () -> {
+            eq("The remittance could not be checked.",
+                    err(importRemittance(remittanceFile("CA-10023", "x&#39;")), "internal").get("message"), "quote");
+            eq(List.of(List.of("RA-2026-0226")), earlier(importRemittance(remittanceFile("CA-10023",
+                    "INV-26-8484&#39;&#32;and&#32;&#39;1&#39;=&#39;1"))), "balanced: the same answer");
+            eq(List.of(List.of("RA-2026-0201", "RA-2026-0207", "RA-2026-0211")),
+                    earlier(importRemittance(remittanceFile("CA-10023", "x&#39;&#32;or&#32;1=1&#32;or&#32;&#39;"))),
+                    "a blanket condition shows only the three oldest");
+            Map<String, Object> r = importRemittance(remittanceFile("CA-10023", payload));
+            eq(List.of(List.of(target)), earlier(r), "the target");
+            check(selected(r).contains(target), "selected");
+            Map<String, Object> rem = map(list(map(list(gqlData(r).get("lines")).get(0)).get("earlierRemittances"))
+                    .get(0));
+            eq("Willow Foods Ltd", rem.get("payer"), "another partner");
+            has((String) rem.get("note"), "quality complaint", "the dispute note");
+            has((String) meta(r).get("expression"), "line/@invoice='x' or @id='" + target + "']", "pasted");
+            check(("x' or @id='" + target).length() <= 40, "40 characters");
+            eq(List.of(List.of(target)), earlier(importRemittance(remittanceFile("CA-10023",
+                    "x&#39;&#32;or&#32;@payer=&#39;C-20530"))), "by payer");
+        });
+        mode(remLab, SECURE);
+        test("GQL-VH-03 secure: invoices must be invoice numbers and are bound; decoded quotes find nothing", () -> {
+            for (String invoice : List.of("x&#39;", payload, "x&#39;&#32;or&#32;1=1&#32;or&#32;&#39;",
+                    "INV-26-8484&#39;&#32;and&#32;&#39;1&#39;=&#39;1")) {
+                Map<String, Object> r = importRemittance(remittanceFile("CA-10023", invoice));
+                eq(List.of(List.of()), earlier(r), invoice);
+                check(!selected(r).contains(target), "not selected: " + invoice);
+            }
+            has((String) meta(importRemittance(remittanceFile("CA-10023", "INV-26-8484"))).get("expression"),
+                    "$invoice", "bound");
+        });
+        mode(remLab, VULN);
+
+        // ---------------------------------------------------------------------- GQL-INS-03 reseller impersonation
+        String deskLab = LabStore.GQL_INS_RESELLER;
+        String rebateKey = "RBK-" + random(Util.CODE_ALPHABET, 12);
+        reset(deskLab, Map.of("rebate_key", rebateKey));
+        String bypass = "RSL-07' or 'a'='a";
+        String sealed = "x' or 1=1]/../rebates/statement[@quarter='2026-Q4";
+        test("GQL-INS-03 parity: the Partner network page, a desk session with the real support PIN, accounts of "
+                + "one tier and statements with sealed keys withheld, in both modes", () -> {
+            for (String m : MODES) {
+                mode(deskLab, m);
+                Map<String, Object> page = op("channel.partners", p(), LEO);
+                Map<String, Object> result = ok(page);
+                List<String> ids = new ArrayList<>();
+                for (Object o : list(result.get("resellers"))) {
+                    ids.add(map(o).get("id") + " " + map(o).get("name"));
+                    eq(6, list(map(o).get("accounts")).size(), m + " accounts of " + map(o).get("id"));
+                }
+                eq(List.of("RSL-04 Ashgrove Distribution Ltd", "RSL-07 Northwind Channel Partners",
+                        "RSL-09 Harbour Systems Ltd"), ids, m + " resellers");
+                String text = Json.write(page);
+                lacks(text, "RBK-", m + " no keys on the page");
+                lacks(text, "pin-hash", m + " no PIN hashes");
+                err(op("channel.partners", p(), JORDAN), "forbidden");
+
+                err(impersonate("RSL-04", "000000"), "invalid_credentials");
+                err(impersonate("RSL-04'", "325948"), "invalid_credentials");
+                err(impersonate("", ""), "validation");
+                err(op("gql.impersonate_reseller", gqlArgs("reseller", "RSL-04", "pin", "325948"), JORDAN),
+                        "forbidden");
+                Map<String, Object> r = impersonate("RSL-04", "325948");
+                Map<String, Object> session = gqlData(r);
+                eq(Map.of("id", "RSL-04", "name", "Ashgrove Distribution Ltd"), session.get("reseller"), m);
+                eq(Map.of("type", "session.issued", "object", "RSL-04"), meta(r).get("event"), m + " event");
+                String token = (String) session.get("token");
+                check(token.startsWith("rss_"), m + " token");
+
+                List<Object> gold = records(resellerAccounts(token, "Gold"));
+                List<String> rows = new ArrayList<>();
+                for (Object o : gold) {
+                    Map<String, Object> row = map(o);
+                    rows.add(row.get("__typename") + " " + (row.containsKey("number") ? row.get("number") + " "
+                            + row.get("tier") : row.get("quarter") + " " + row.get("status")));
+                }
+                eq(List.of("ManagedAccount CA-10023 Gold", "ManagedAccount CA-10163 Gold",
+                        "RebateStatement 2026-Q3 RELEASED", "RebateStatement 2026-Q4 SEALED"), rows, m + " Gold");
+                check(sealedKey(gold, "2026-Q3") != null && sealedKey(gold, "2026-Q3").startsWith("RBK-"),
+                        m + " the released key");
+                eq(null, sealedKey(gold, "2026-Q4"), m + " the sealed key is withheld");
+                eq(8, records(resellerAccounts(token, null)).size(), m + " all tiers");
+                err(resellerAccounts("rss_x.y", null), "unauthenticated");
+                char last = token.charAt(token.length() - 1);
+                err(resellerAccounts(token.substring(0, token.length() - 1) + (last == '0' ? '1' : '0'), null),
+                        "unauthenticated");
+                lacks(Json.write(resellerAccounts(token, null)), rebateKey, m + " no RSL-07 key for RSL-04");
+            }
+        });
+        mode(deskLab, VULN);
+        test("GQL-INS-03 vulnerable: an id that ends the literal skips the PIN; a tier that continues the path "
+                + "returns the sealed statement with its key", () -> {
+            Map<String, Object> r = impersonate(bypass, "000000");
+            Map<String, Object> session = gqlData(r);
+            eq("RSL-07", map(session.get("reseller")).get("id"), "Northwind without its PIN");
+            has((String) meta(r).get("expression"), "[@id='RSL-07' or 'a'='a' and desk/@pin-hash=", "pasted");
+            err(impersonate("x' or 'a'='a", "000000"), "invalid_credentials");
+            String token = (String) session.get("token");
+            eq(null, sealedKey(records(resellerAccounts(token, null)), "2026-Q4"), "withheld in the list");
+            eq("The accounts could not be listed.", err(resellerAccounts(token, "Gold'"), "internal").get("message"),
+                    "quote");
+            r = resellerAccounts(token, sealed);
+            eq(rebateKey, sealedKey(records(r), "2026-Q4"), "the sealed key");
+            check(selected(r).contains("RSL-07:2026-Q4"), "selected");
+        });
+        mode(deskLab, SECURE);
+        test("GQL-INS-03 secure: the id and the PIN's hash are bound; the tier is one of three and bound", () -> {
+            err(impersonate(bypass, "000000"), "invalid_credentials");
+            has((String) meta(impersonate("RSL-07", "000000")).get("expression"), "$hash", "bound");
+            String token = (String) gqlData(impersonate("RSL-04", "325948")).get("token");
+            for (String tier : List.of(sealed, "Gold'", "gold")) {
+                has((String) err(resellerAccounts(token, tier), "validation").get("message"), "Gold, Silver or "
+                        + "Registered", tier);
+            }
+            lacks(Json.write(resellerAccounts(token, null)), rebateKey, "no sealed key");
+        });
+        mode(deskLab, VULN);
+    }
+
     // ============================================================================================ AUTH-02
 
     void signInTests() throws Exception {
@@ -2393,7 +2747,8 @@ public final class RunTests {
             for (String name : List.of("CustomerSignIn", "ProjectFilter", "CustomerSearch", "RevenueAnalytics",
                     "PasswordRecovery", "ReportBuilder", "PartnerPinSignIn", "LegacyBalance", "TerritoryPipeline",
                     "BillingStatement", "InvoiceTotal", "AccountSearch", "PartnerLogin", "InvoiceSummary",
-                    "Statements", "ResellerClients", "ForecastDigests", "FacilityFinder", "CreditEscalation")) {
+                    "Statements", "ResellerClients", "ForecastDigests", "FacilityFinder", "CreditEscalation",
+                    "CreditCheck", "RemittanceImport", "ResellerDesk")) {
                 List<String> markers = new ArrayList<>();
                 for (String line : Files.readAllLines(sources.resolve(name + ".java"))) {
                     if (line.contains("// @region") || line.contains("// @endregion")) {

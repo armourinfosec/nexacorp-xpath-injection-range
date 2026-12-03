@@ -45,6 +45,9 @@ COPY labs/rest-ins-archive-hypermedia/data /opt/nexacorp/labs/rest-ins-archive-h
 COPY labs/soap-vh-retention-encoding/data /opt/nexacorp/labs/soap-vh-retention-encoding/data
 COPY labs/soap-ins-sealed-records-index/data /opt/nexacorp/labs/soap-ins-sealed-records-index/data
 COPY labs/soap-ins-records-alerts/data /opt/nexacorp/labs/soap-ins-records-alerts/data
+COPY labs/graphql-vh-retention-rule-errors/data /opt/nexacorp/labs/graphql-vh-retention-rule-errors/data
+COPY labs/graphql-ins-legal-reviewer-pass/data /opt/nexacorp/labs/graphql-ins-legal-reviewer-pass/data
+COPY labs/graphql-ins-revision-officer/data /opt/nexacorp/labs/graphql-ins-revision-officer/data
 
 RUN set -eux; \
     rm -rf /var/www/html; \

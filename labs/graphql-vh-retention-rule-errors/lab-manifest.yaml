@@ -1,0 +1,134 @@
+# GQL-VH-02 · Retention rule validator: errors only from a nested input
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-vh-retention-rule-errors
+number: 60
+code: GQL-VH-02
+title: 'Retention rule validator: errors only from a nested input'
+category: GraphQL API
+category_section: '14.1'
+technique: Error-based injection
+api: graphql
+api_entry:
+  endpoint: /graphql
+  docs: /developers/graphql
+  description: Workplace GraphQL (introspection on); an API token or a signed-in session
+difficulty: Very Hard
+summary: The records team checks retention rules against the retention calendar before sending them to the Records Centre.
+  Its errors are terse.
+scenario: 'Before a retention rule goes to the Records Centre, the records team checks it with a query of the Workplace GraphQL
+  API: the rule''s record series, what happens to the records at the end of the period, how long they are kept and when the
+  rule is reviewed. The check answers with the series'' retention schedule, the registry documents it would reach and the
+  date of the next review, taken from the retention calendar. Its error messages are deliberately terse. The calendar also
+  holds the disposal authorities that let the Records Centre destroy boxes of records; the code of the one approved for the
+  accounts payable boxes changes whenever the lab is reset.'
+objective: Read the code of the disposal authority approved for the accounts payable boxes BOX-4412 and BOX-4415.
+application:
+  product: NexaCorp Portal
+  feature: 'Workplace GraphQL: retention rule check'
+  route: /graphql
+  method: POST
+  operations:
+  - gql.validate_retention_rule
+  vulnerable_parameter: rule.schedule.review.after (validateRetentionRule's RetentionReviewInput, three levels down), read
+    back through extensions.detail
+  other_parameters:
+  - rule.series
+  - rule.action
+  - rule.schedule.years
+  - rule.schedule.from
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-vh-retention-rule-errors/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/retention-calendar/event/@date
+  - /registry/retention-calendar/disposal-authority[@ref='DA-2026-07']/code
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Follow a GraphQL input object through introspection to its only free-text field
+- Find the one error channel that carries data, and work out which text it quotes
+- Make a lookup return a node of your choice with a union, in 40 characters and no spaces
+prerequisites:
+- ERR-01
+- GQL-05
+secrets:
+- name: disposal_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: DSP-
+completion:
+  type: value-disclosure
+  ops:
+  - gql.validate_retention_rule
+  secret: disposal_code
+  condition: The per-reset code of disposal authority DA-2026-07 appears in a vulnerable-mode validateRetentionRule response.
+  evidence: The value appears in the response the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/graphql-vh-retention-rule-errors/data/registry.xml from its
+    image and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/RetentionRules.php#secure
+  summary: The review value must be a date or an event name (lower-case letters, digits and hyphens); the calendar is read
+    with a constant expression and the name compared in PHP, calendar dates are parsed strictly and no parser message is returned.
+implementation:
+  vulnerable: services/intranet/src/Labs/RetentionRules.php#vulnerable
+  secure: services/intranet/src/Labs/RetentionRules.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: string(/registry/retention-calendar/event[@name='{after}']/@date)
+  secure_template: /registry/retention-calendar/event (a constant expression; the name is compared in PHP after ^[a-z][a-z0-9-]{1,39}$)
+source_to_sink:
+- POST /graphql (Query.validateRetentionRule) with an API token, or a signed-in session and the X-CSRF-Token header
+- GraphQL validates the enums and integers; the portal calls `gql.validate_retention_rule` with the rule as JSON
+- 'the intranet service checks the top-level fields (generic errors), then the review value: at most 40 characters, no whitespace,
+  a strict date or an event name'
+- 'sink: the event name is concatenated into string(/registry/retention-calendar/event[@name=''…'']/@date) and evaluated with
+  DOMXPath'
+- the returned text goes to PHP's DateTimeImmutable; when it is not a date, the parser's message (which quotes the text) is
+  returned as the error's detail, relayed as extensions.detail
+root_cause: The event name was pasted into the calendar lookup, and the service trusted the lookup to return a date. When
+  it did not, the date parser's message, quoting whatever the lookup returned, went back to the caller as a helpful detail,
+  while every other error had been made generic.
+remediation:
+- 'Never build the lookup from the value: read the calendar with a constant expression and compare the name in code (DOMXPath
+  has no variable binding).'
+- Validate free text against the shape it must have (a date or an event name) before using it.
+- Do not return library error messages to callers; log them and answer with a generic error.
+hints:
+- 'Introspection: follow RetentionRuleInput down. Only one of its fields takes free text.'
+- 'Most errors say nothing. One of them carries extensions.detail: what does it quote?'
+- The detail quotes the text the calendar lookup returned, not the text you sent. Make the lookup return something that is
+  not a date.
+- '40 characters and no spaces: a union needs neither, and /*/*[last()] is the document''s last section.'
+- ''']|/*/*[last()]|/x[@y='' as the review event.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-vh-retention-rule-errors]
+walkthrough: walkthrough.md
+very_hard_rules:
+- 'Unusual way in: the only free text of validateRetentionRule is three levels down a nested input (rule.schedule.review.after);
+  every top-level field is an enum or a number.'
+- 'Quirk to identify first: the expression''s own errors are generic; the one channel is PHP''s date parser, whose message
+  in extensions.detail quotes the text the calendar lookup returned (not the text sent), so the lookup must be made to return
+  text that is not a date.'
+- 'Layered defences: generic errors at the top level, at most 40 characters and no whitespace, so the payload reaches the
+  data with unions and /*/*[last()] instead of named paths.'

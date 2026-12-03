@@ -52,7 +52,7 @@ TECHNIQUES = ["Authentication bypass", "Basic injection", "Data extraction", "Bl
               "Error-based injection", "XPath 1.0 techniques", "Second-order injection", "XML API injection"]
 API_CATEGORIES = ["REST API", "SOAP API", "GraphQL API"]
 CATEGORIES = TECHNIQUES + API_CATEGORIES
-LAB_COUNT = 58
+LAB_COUNT = 66
 HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 FUNC_COLOUR = re.compile(r"\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(", re.I)
 NAMED_COLOUR = re.compile(r"(?<![-\w])(?:white|black|red|green|blue|gray|grey|silver|orange|purple|yellow|"
@@ -262,7 +262,7 @@ def test_all_manifests_load_and_validate():
         assert lab.walkthrough == "walkthrough.md"
         for account in lab.application["accounts"]:
             assert account["password"] == "LAB_ACCOUNT_PASSWORD"
-    assert Counter(lab.difficulty for lab in catalog.labs) == {"Beginner": 12, "Intermediate": 15, "Advanced": 15, "Very Hard": 8, "Insane": 8}
+    assert Counter(lab.difficulty for lab in catalog.labs) == {"Beginner": 12, "Intermediate": 15, "Advanced": 15, "Very Hard": 12, "Insane": 12}
     assert [c for c in CATEGORIES if any(lab.category == c for lab in catalog.labs)] == CATEGORIES
     assert {lab.category for lab in catalog.labs} == set(CATEGORIES)
     assert {lab.lab_code for lab in catalog.labs if lab.show_query_log} == BEGINNER_CODES
@@ -290,12 +290,13 @@ def test_api_labs_name_their_api_and_technique():
     assert Counter(lab.engine["service"] for lab in gql) == {"people": 3, "crm": 2, "intranet": 3}
     # Very Hard and Insane (PLAN §14): after the existing labs, by API type, then level
     hard = [lab for lab in api_labs if lab.hides_parameter]
-    assert [lab.lab_code for lab in hard] == [f"{api}-{lvl}-0{n}" for api in ("REST", "SOAP")
+    assert [lab.lab_code for lab in hard] == [f"{api}-{lvl}-0{n}" for api in ("REST", "SOAP", "GQL")
                                               for lvl in ("VH", "INS") for n in range(1, 5)]
-    assert [lab.number for lab in hard] == list(range(43, 59))
-    assert [lab.difficulty for lab in hard] == (["Very Hard"] * 4 + ["Insane"] * 4) * 2
+    assert [lab.number for lab in hard] == list(range(43, 67))
+    assert [lab.difficulty for lab in hard] == (["Very Hard"] * 4 + ["Insane"] * 4) * 3
     for api, spread in (("REST API", {"people": 3, "crm": 3, "intranet": 2}),
-                        ("SOAP API", {"people": 3, "crm": 2, "intranet": 3})):
+                        ("SOAP API", {"people": 3, "crm": 2, "intranet": 3}),
+                        ("GraphQL API", {"people": 2, "crm": 3, "intranet": 3})):
         assert Counter(lab.engine["service"] for lab in hard if lab.category == api) == spread
         assert len({lab.technique for lab in hard if lab.category == api}) == 8      # every category once
     entry = {"REST API": ("rest", "REST", ("/api/",)), "SOAP API": ("soap", "SOAP", ("/soap/",)),
@@ -555,7 +556,7 @@ def test_catalog_structure(env):
     assert [c.all_text() for c in chips[1:]] == [
         "Authentication bypass (2)", "Basic injection (3)", "Data extraction (2)", "Blind injection (2)",
         "Error-based injection (2)", "XPath 1.0 techniques (2)", "Second-order injection (2)", "XML API injection (2)",
-        "REST API (17)", "SOAP API (16)", "GraphQL API (8)"]
+        "REST API (17)", "SOAP API (16)", "GraphQL API (16)"]
     engines = [o.all_text() for o in root.find("select", id="f-engine").find_all("option")]
     assert engines == ["All engines", "libxml2 (lxml)", "JDK JAXP", "PHP DOMXPath"]
     statuses = [o.all_text().strip() for o in root.find("select", id="f-status").find_all("option")]
@@ -587,17 +588,17 @@ def test_catalog_server_side_filters(env):
 
     assert count("category=blind-injection") == 2
     assert count("difficulty=Beginner") == 12
-    assert count("difficulty=Very Hard") == 8
-    assert count("difficulty=Insane") == 8
-    assert count("engine=domxpath") == 17
-    assert count("engine=jaxp") == 19
-    assert count("engine=lxml") == 22
+    assert count("difficulty=Very Hard") == 12
+    assert count("difficulty=Insane") == 12
+    assert count("engine=domxpath") == 20
+    assert count("engine=jaxp") == 22
+    assert count("engine=lxml") == 24
     assert count("category=rest-api") == 17
     assert count("category=soap-api") == 16
-    assert count("category=graphql-api") == 8
-    assert count("q=Error-based") == 7            # ERR-01, ERR-02, REST-04, SOAP-05, GQL-05, REST-VH-02, SOAP-VH-02
+    assert count("category=graphql-api") == 16
+    assert count("q=Error-based") == 8            # ERR-01, ERR-02, REST-04, SOAP-05, GQL-05, the three VH-02
     assert count("q=min_level") == 0               # a Very Hard lab's vulnerable parameter is not searchable
-    assert count("q=/partners/graphql") == 2      # GQL-03 and GQL-05
+    assert count("q=/partners/graphql") == 5      # GQL-03, GQL-05, GQL-VH-01, GQL-VH-03, GQL-INS-03
     assert count("q=/soap/HRDirectory") == 3      # the API entry point is searchable
     assert count("q=CWE-643") == LAB_COUNT
     assert count("q=org.unit") == 1

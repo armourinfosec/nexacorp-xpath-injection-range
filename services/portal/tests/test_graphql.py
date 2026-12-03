@@ -36,7 +36,8 @@ type Document { id: ID! title: String! }
 extend type Query { searchDocuments(criteria: XMLCriteria!): [Document!]! }
 '''
 PARTNERS = '''
-type Query { invoices: [String!]! invoiceSummary(customer: ID!, period: String!): String }
+type Query { invoices: [String!]! invoiceSummary(customer: ID!, period: String!): String
+             creditCheck(threshold: String!): Boolean! remittance(reference: String!): String }
 type Mutation { partnerLogin(email: String!, pin: String!): PartnerSession }
 type PartnerSession { token: String! expires: String! account: PartnerAccount! }
 type PartnerAccount { number: String! company: String! }
@@ -54,6 +55,9 @@ MAPS = {
     "partners.crm.json": {"service": "crm", "fields": {
         "Query.invoices": {"op": "gql.partner_invoices", "auth": "partner"},
         "Query.invoiceSummary": {"op": "gql.invoice_summary", "auth": "partner"},
+        "Query.creditCheck": {"op": "gql.credit_check", "auth": "public",
+                              "limit": {"requests_per_minute": 2, "per_operation": 3}},
+        "Query.remittance": {"op": "gql.remittance", "auth": "public", "screen": ["'", " OR ", "|", "//"]},
         "Mutation.partnerLogin": {"op": "gql.partner_login", "auth": "public", "issue": "partner_token"}}},
 }
 FENNWICK = {"id": "PA-0023", "number": "CA-10023", "company": "Fennwick Bakeries Ltd", "customer": "C-20402",
@@ -170,6 +174,43 @@ def test_request_and_alias_limits(client, fake, schemas):
     limited = post(client, '{ usernameAvailable(username: "x") }', token=token).get_json()
     assert limited["errors"][0]["extensions"]["code"] == "RATE_LIMITED"
     assert len(fake.calls_to("people", "ops", "gql.username_available")) == 4 + 4 + 1
+
+
+def test_per_operation_alias_limit_counts_a_batch_as_one_request(client, fake, schemas):
+    fake.override("crm", "ops", "gql.credit_check", ok({"data": False}, op="gql.credit_check"))
+
+    def operation(n):
+        return {"query": "{ " + " ".join(f'c{i}: creditCheck(threshold: "t{i}")' for i in range(n)) + " }"}
+
+    def send(body):
+        return client.post("/partners/graphql", data=json.dumps(body), content_type="application/json").get_json()
+
+    four = send(operation(4))                                           # request 1
+    assert four["data"] is None and four["errors"][0]["extensions"]["code"] == "TOO_MANY_ALIASES"
+    assert "operation" in four["errors"][0]["message"]
+    batch = send([operation(3)] * 3)                                    # request 2: nine checks, one request
+    assert batch == [{"data": {f"c{i}": False for i in range(3)}}] * 3
+    limited = send(operation(1))                                        # request 3 of 2 a minute
+    assert limited["errors"][0]["extensions"]["code"] == "RATE_LIMITED"
+    assert len(fake.calls_to("crm", "ops", "gql.credit_check")) == 3 + 9
+
+
+def test_query_screen_reads_the_query_text_but_not_variables_or_escapes(client, fake, schemas):
+    fake.override("crm", "ops", "gql.remittance", ok({"data": "RA-1"}, op="gql.remittance"))
+
+    def send(query, variables=None):
+        return post(client, query, variables, path="/partners/graphql").get_json()
+
+    for text in ("x' and '1'='1", "a or b", "A Or b", "a|b", "//x"):
+        blocked = send('query($r: String!) { remittance(reference: $r) } # ' + text, {"r": "RA-1"})
+        assert blocked["data"] == {"remittance": None}, text
+        assert blocked["errors"][0]["extensions"]["code"] == "REQUEST_BLOCKED", text
+    assert not fake.calls_to("crm", "ops", "gql.remittance")
+    assert send('{ remittance(reference: "RA-1") }') == {"data": {"remittance": "RA-1"}}
+    send('query($r: String!) { remittance(reference: $r) }', {"r": "x' or '1'='1"})
+    send('{ remittance(reference: "x\\u0027 x") }')
+    assert [c["body"]["params"]["args"]["reference"] for c in fake.calls_to("crm", "ops", "gql.remittance")] == \
+        ["RA-1", "x' or '1'='1", "x' x"]
 
 
 def test_scalars_json_and_xml_criteria(client, fake, schemas):

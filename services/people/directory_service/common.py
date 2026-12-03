@@ -76,11 +76,12 @@ def compiled(expression: str) -> etree.XPath:
     return etree.XPath(expression, regexp=False)
 
 
-def evaluate(context, expression: str):
-    """Evaluate an expression string against a document or an element (XPath 1.0, no EXSLT)."""
+def evaluate(context, expression: str, **variables):
+    """Evaluate an expression string against a document or an element (XPath 1.0, no EXSLT), with any
+    ``$variables`` bound to the values given."""
     if isinstance(context, etree._ElementTree):
-        return etree.XPathDocumentEvaluator(context, regexp=False)(expression)
-    return etree.XPathElementEvaluator(context, regexp=False)(expression)
+        return etree.XPathDocumentEvaluator(context, regexp=False)(expression, **variables)
+    return etree.XPathElementEvaluator(context, regexp=False)(expression, **variables)
 
 
 XPathFailure = etree.XPathError

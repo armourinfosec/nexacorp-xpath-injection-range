@@ -1,0 +1,138 @@
+# GQL-VH-01 · Credit check: one bit per alias, batched past the limit
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-vh-credit-check-batching
+number: 59
+code: GQL-VH-01
+title: 'Credit check: one bit per alias, batched past the limit'
+category: GraphQL API
+category_section: '14.1'
+technique: Blind injection
+api: graphql
+api_entry:
+  endpoint: /partners/graphql
+  docs: /developers/graphql
+  description: Partner GraphQL over HTTP (POST JSON); introspection off; a partner token from partnerLogin
+difficulty: Very Hard
+summary: Partners' ordering systems ask the Partner API whether an order fits within their trade credit. The answer is true
+  or false, three times a minute.
+scenario: 'Partners'' ordering systems use the Partner GraphQL API at `/partners/graphql`. Before an order is placed, `creditCheck(amount)`
+  says whether it fits within the account''s available trade credit: true or false, and false whenever the check cannot be
+  made. The API gateway allows it 3 requests a minute and 10 checks per operation. Credit notes are listed by `creditNotes`
+  and claimed with `fileClaim(creditNote, claimCode)`, using the claim code printed on the credit note letter. Fennwick Bakeries''
+  newest credit note, CN-2026-0417, is approved, and its letter has not been sent yet. The sandbox partner''s sign-in is on
+  the developer documentation.'
+objective: Claim credit note CN-2026-0417 with its claim code.
+application:
+  product: NexaCorp Portal
+  feature: 'Partner GraphQL: trade credit check and credit notes'
+  route: /partners/graphql
+  method: POST
+  operations:
+  - gql.credit_check
+  - gql.credit_notes
+  - gql.file_claim
+  vulnerable_parameter: amount (Query.creditCheck), pasted after the leading number into the available-credit comparison
+  other_parameters:
+  - creditNote (fileClaim)
+  - claimCode (fileClaim)
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-vh-credit-check-batching/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/customers/customer[@id='C-20402']/billing/credit-limit
+  - /crm/customers/customer[@id='C-20402']/billing/credit-notes/note[@id='CN-2026-0417']/@claim-code
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Tell an oracle that answers false for errors from one that evaluates your input, by asking questions whose answers you know
+- Turn any condition into a number with arithmetic when spaces, and so or and and, are not available
+- Get 100 answers from one rate-limited request with aliases and a batch of operations
+prerequisites:
+- BLIND-01
+- GQL-03
+- GQL-04
+secrets:
+- name: claim_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: ''
+completion:
+  type: blind-use
+  event: document.released
+  object: CN-2026-0417
+  oracle_ops:
+  - gql.credit_check
+  require_error: false
+  condition: Credit note CN-2026-0417 is claimed through fileClaim with its per-reset claim code, after vulnerable-mode creditCheck
+    requests.
+  evidence: fileClaim allows 10 attempts per 5 minutes; the 10-character code has about 10^15 values.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/graphql-vh-credit-check-batching/data/crm.xml from its image and
+    writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/CreditCheck.java#secure
+  summary: The amount must be a number (up to 9 digits and 2 decimals once the separators are removed) and is compared as
+    number($amount) with the customer bound as $id; the claim code is compared in code.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/CreditCheck.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/CreditCheck.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/customers/customer[@id='{customer}']/billing[credit-limit - sum(invoices/invoice[@status='open'
+    or @status='overdue']/@amount) >= {amount}]
+  secure_template: /crm/customers/customer[@id=$id]/billing[credit-limit - sum(invoices/invoice[@status='open' or @status='overdue']/@amount)
+    >= number($amount)]
+source_to_sink:
+- POST /partners/graphql (Query.creditCheck) with a partner token; the API gateway counts the HTTP request (3 a minute) and
+  the field's uses per operation (10)
+- the portal calls `gql.credit_check` with the amount
+- the crm service removes spaces from the amount, refuses it unless it starts with a number (lookingAt) and caps it at 96
+  characters
+- 'sink: the amount is concatenated after `>=` in the available-credit predicate on the account''s billing element; an expression
+  error is answered false'
+- POST /partners/graphql (Mutation.fileClaim) → `gql.file_claim` compares the claim code in code and releases the credit note
+root_cause: 'The amount was checked for a leading number instead of being a number, and then pasted into the comparison. Answering
+  false for every error did not hide anything: it turned the check into a clean boolean oracle, and the gateway''s limits
+  counted requests that a batch multiplies.'
+remediation:
+- Parse the amount as a number in code and bind it as an XPath variable (number($amount)).
+- Validate the whole value (matches), not a prefix (lookingAt).
+- Rate-limit by the work done (checks per minute across a batch), not by HTTP requests.
+- Keep claim codes out of the document that the credit check reads, or store only their hashes.
+hints:
+- creditCheck answers false for anything it cannot use. Find an amount that is far too large but comes back true.
+- The amount only has to start with a number. Try 999999 and 999999*0.
+- 'Spaces disappear, so or and and cannot be written. Arithmetic can turn a condition into an amount: 9999999*not(condition).'
+- Three requests a minute is the gateway's count of HTTP requests. Ten operations in one JSON array are one request, with
+  ten aliases each.
+- 'The predicate runs on billing: credit-notes/note[4]/@claim-code fits in 96 characters, and contains(''<16 of the 32 characters>'',substring(…,i,1))
+  is one bit of a character.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-vh-credit-check-batching]
+walkthrough: walkthrough.md
+very_hard_rules:
+- 'Weak oracle: creditCheck answers only true or false, and false also when the expression fails, so one check is one bit
+  and a broken payload looks like an order that does not fit.'
+- 'Layered defences: the API gateway allows creditCheck 3 requests a minute and 10 uses per operation (a batch of up to 10
+  operations is one request), and the service removes spaces from the amount (so or and and cannot be written), checks only
+  that it starts with a number and caps it at 96 characters, which leaves room for one short relative path per check.'

@@ -14,11 +14,14 @@ use NexaCorp\Intranet\Labs\DocumentMetadata;
 use NexaCorp\Intranet\Labs\DocumentSearch;
 use NexaCorp\Intranet\Labs\ExpertSearch;
 use NexaCorp\Intranet\Labs\Lab;
+use NexaCorp\Intranet\Labs\LegalReview;
 use NexaCorp\Intranet\Labs\RecordsCdataSearch;
 use NexaCorp\Intranet\Labs\RecordsDocumentArray;
 use NexaCorp\Intranet\Labs\RecordAlerts;
 use NexaCorp\Intranet\Labs\RecordsImportPreview;
 use NexaCorp\Intranet\Labs\RetentionCheck;
+use NexaCorp\Intranet\Labs\RetentionRules;
+use NexaCorp\Intranet\Labs\RevisionHistory;
 use NexaCorp\Intranet\Labs\SavedWatches;
 use NexaCorp\Intranet\Labs\SealedBoxes;
 use NexaCorp\Intranet\Labs\SearchContentTypes;
@@ -96,6 +99,11 @@ const DEPOSIT_PASSPHRASE = 'm7kq2xpa';   // SOAP Very Hard and Insane labs (PLAN
 const BOX_SEAL_CODE = 'SC-K4QM7XT2PZ';
 const HOLD_OVERRIDE_CODE = 'Q7MK2XPT';
 const HOLD_RELEASE_REFERENCE = 'RR-T2XQ7KM4PA';
+const DISPOSAL_CODE = 'DSP-K7QM2XT4PA';    // GraphQL Very Hard and Insane labs (PLAN §14)
+const REVIEWER_BADGE = '482915';
+const MATTER_ACCESS_CODE = 'LMA-T4KQ7MXP2Z';
+const DELEGATION_CODE = 'DLG-30718264';
+const REDACTION_KEY = 'RDK-Q7MK2XPT4A';
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PASS_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
 
@@ -205,6 +213,9 @@ function seeded(string $mode): Server
     reset_lab($server, SealedBoxes::ID, ['seal_code' => BOX_SEAL_CODE]);
     reset_lab($server, RecordAlerts::ID, ['override_code' => HOLD_OVERRIDE_CODE,
         'release_reference' => HOLD_RELEASE_REFERENCE]);
+    reset_lab($server, RetentionRules::ID, ['disposal_code' => DISPOSAL_CODE]);
+    reset_lab($server, LegalReview::ID, ['reviewer_badge' => REVIEWER_BADGE, 'access_code' => MATTER_ACCESS_CODE]);
+    reset_lab($server, RevisionHistory::ID, ['delegation_code' => DELEGATION_CODE, 'redaction_key' => REDACTION_KEY]);
     foreach (array_keys(Server::LABS) as $lab) {
         mode($server, $lab, $mode);
     }

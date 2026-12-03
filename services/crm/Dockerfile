@@ -39,6 +39,9 @@ COPY labs/rest-ins-reseller-client-credentials/data/ /opt/nexacorp/labs/rest-ins
 COPY labs/rest-ins-digest-forecast/data/ /opt/nexacorp/labs/rest-ins-digest-forecast/data/
 COPY labs/soap-vh-facility-finder-limits/data/ /opt/nexacorp/labs/soap-vh-facility-finder-limits/data/
 COPY labs/soap-ins-credit-escalation/data/ /opt/nexacorp/labs/soap-ins-credit-escalation/data/
+COPY labs/graphql-vh-credit-check-batching/data/ /opt/nexacorp/labs/graphql-vh-credit-check-batching/data/
+COPY labs/graphql-vh-remittance-import/data/ /opt/nexacorp/labs/graphql-vh-remittance-import/data/
+COPY labs/graphql-ins-reseller-impersonation/data/ /opt/nexacorp/labs/graphql-ins-reseller-impersonation/data/
 COPY labs/auth-customer-portal/lab-manifest.yaml /opt/nexacorp/labs/auth-customer-portal/
 COPY labs/basic-project-year-filter/lab-manifest.yaml /opt/nexacorp/labs/basic-project-year-filter/
 COPY labs/extract-customer-search-union/lab-manifest.yaml /opt/nexacorp/labs/extract-customer-search-union/
@@ -58,6 +61,9 @@ COPY labs/rest-ins-reseller-client-credentials/lab-manifest.yaml /opt/nexacorp/l
 COPY labs/rest-ins-digest-forecast/lab-manifest.yaml /opt/nexacorp/labs/rest-ins-digest-forecast/
 COPY labs/soap-vh-facility-finder-limits/lab-manifest.yaml /opt/nexacorp/labs/soap-vh-facility-finder-limits/
 COPY labs/soap-ins-credit-escalation/lab-manifest.yaml /opt/nexacorp/labs/soap-ins-credit-escalation/
+COPY labs/graphql-vh-credit-check-batching/lab-manifest.yaml /opt/nexacorp/labs/graphql-vh-credit-check-batching/
+COPY labs/graphql-vh-remittance-import/lab-manifest.yaml /opt/nexacorp/labs/graphql-vh-remittance-import/
+COPY labs/graphql-ins-reseller-impersonation/lab-manifest.yaml /opt/nexacorp/labs/graphql-ins-reseller-impersonation/
 RUN chmod 0755 /opt/crm/run-tests \
     && chmod -R a+rX /opt/crm /opt/nexacorp \
     && mkdir -p /var/lib/nexacorp/state \

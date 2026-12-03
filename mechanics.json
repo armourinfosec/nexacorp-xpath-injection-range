@@ -4,7 +4,7 @@
   {
    "name": "labs total",
    "group": "labs",
-   "value": 58,
+   "value": 66,
    "source": "labs/*/lab-manifest.yaml",
    "unit": "labs"
   },
@@ -95,14 +95,14 @@
   {
    "name": "GraphQL API labs",
    "group": "labs",
-   "value": 8,
+   "value": 16,
    "source": "labs/*/lab-manifest.yaml (category)",
    "unit": "labs"
   },
   {
    "name": "GraphQL API labs per technique",
    "group": "labs",
-   "value": "Authentication bypass 1, Basic injection 1, Data extraction 1, Blind injection 1, Error-based injection 1, XPath 1.0 techniques 1, Second-order injection 1, XML API injection 1",
+   "value": "Authentication bypass 2, Basic injection 2, Data extraction 2, Blind injection 2, Error-based injection 2, XPath 1.0 techniques 2, Second-order injection 2, XML API injection 2",
    "source": "labs/*/lab-manifest.yaml (technique)",
    "unit": "labs"
   },
@@ -130,35 +130,35 @@
   {
    "name": "Very Hard labs",
    "group": "labs",
-   "value": 8,
+   "value": 12,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "Insane labs",
    "group": "labs",
-   "value": 8,
+   "value": 12,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "labs on libxml2 via lxml (people)",
    "group": "engines",
-   "value": 22,
+   "value": 24,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
   {
    "name": "labs on JDK 21 JAXP (crm)",
    "group": "engines",
-   "value": 19,
+   "value": 22,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
   {
    "name": "labs on PHP 8.4 DOMXPath (intranet)",
    "group": "engines",
-   "value": 17,
+   "value": 20,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
@@ -221,7 +221,7 @@
   {
    "name": "labs with variable binding in the secure build",
    "group": "engines",
-   "value": 41,
+   "value": 46,
    "source": "labs/*/lab-manifest.yaml (engine.variable_binding)",
    "unit": "labs"
   },
@@ -507,6 +507,60 @@
    "group": "validation",
    "value": "RR-10 characters from 32 symbols",
    "source": "labs/soap-ins-records-alerts/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-VH-01 per-reset claim_code",
+   "group": "validation",
+   "value": "10 characters from 32 symbols",
+   "source": "labs/graphql-vh-credit-check-batching/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-VH-02 per-reset disposal_code",
+   "group": "validation",
+   "value": "DSP-10 characters from 32 symbols",
+   "source": "labs/graphql-vh-retention-rule-errors/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-INS-01 per-reset reviewer_badge",
+   "group": "validation",
+   "value": "6 digits from 10 symbols (0-9)",
+   "source": "labs/graphql-ins-legal-reviewer-pass/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-INS-01 per-reset access_code",
+   "group": "validation",
+   "value": "LMA-10 characters from 32 symbols",
+   "source": "labs/graphql-ins-legal-reviewer-pass/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-INS-02 per-reset delegation_code",
+   "group": "validation",
+   "value": "DLG-8 digits from 10 symbols (0-9)",
+   "source": "labs/graphql-ins-revision-officer/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-INS-02 per-reset redaction_key",
+   "group": "validation",
+   "value": "RDK-10 characters from 32 symbols",
+   "source": "labs/graphql-ins-revision-officer/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-INS-03 per-reset rebate_key",
+   "group": "validation",
+   "value": "RBK-12 characters from 32 symbols",
+   "source": "labs/graphql-ins-reseller-impersonation/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-INS-04 per-reset distribution_phrase",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/graphql-ins-directory-card-tag/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-INS-04 per-reset pack_key",
+   "group": "validation",
+   "value": "BPK-12 characters from 32 symbols",
+   "source": "labs/graphql-ins-directory-card-tag/lab-manifest.yaml (secrets)"
   },
   {
    "name": "completion rule types",

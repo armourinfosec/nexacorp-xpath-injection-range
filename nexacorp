@@ -292,13 +292,13 @@ case "$cmd" in
     run_suite "Launcher: test summary" unittest python3 -m unittest tests/launcher/test_summary.py
     # The images hold only what the services run; the tests that compare code with the manifests or read the lab
     # sources get them read-only from this checkout.
-    run_suite "people service: libxml2 via lxml (AUTH-01, INJ-01, EXT-01, BLIND-02, XP-01, SO-01, API-01, REST-01, REST-06, REST-09, SOAP-01, SOAP-04, SOAP-08, GQL-01, GQL-04, GQL-08, REST-VH-01, REST-VH-04, REST-INS-04, SOAP-VH-02, SOAP-VH-03, SOAP-INS-01)" pytest \
+    run_suite "people service: libxml2 via lxml (AUTH-01, INJ-01, EXT-01, BLIND-02, XP-01, SO-01, API-01, REST-01, REST-06, REST-09, SOAP-01, SOAP-04, SOAP-08, GQL-01, GQL-04, GQL-08, REST-VH-01, REST-VH-04, REST-INS-04, SOAP-VH-02, SOAP-VH-03, SOAP-INS-01, GQL-VH-04, GQL-INS-04)" pytest \
       run_isolated_image "$PROJECT/people:1.0" -v "$PWD/labs:/opt/nexacorp/manifests:ro" \
         -e MANIFESTS_DIR=/opt/nexacorp/manifests python -m pytest -q -p no:cacheprovider -rs /opt/people/tests
-    run_suite "crm service: JDK 21 JAXP (AUTH-02, INJ-03, EXT-02, ERR-01, ERR-02, SO-02, REST-02, REST-04, REST-07, SOAP-02, SOAP-05, SOAP-07, GQL-03, GQL-05, REST-VH-02, REST-INS-01, REST-INS-02, SOAP-VH-04, SOAP-INS-02)" result \
+    run_suite "crm service: JDK 21 JAXP (AUTH-02, INJ-03, EXT-02, ERR-01, ERR-02, SO-02, REST-02, REST-04, REST-07, SOAP-02, SOAP-05, SOAP-07, GQL-03, GQL-05, REST-VH-02, REST-INS-01, REST-INS-02, SOAP-VH-04, SOAP-INS-02, GQL-VH-01, GQL-VH-03, GQL-INS-03)" result \
       run_isolated_image "$PROJECT/crm:1.0" -v "$PWD/services/crm/src/main/java/com/nexacorp/crm/labs:/opt/crm/lab-sources:ro" \
         -e CRM_SOURCES_DIR=/opt/crm/lab-sources /opt/crm/run-tests
-    run_suite "intranet service: PHP 8.4 DOMXPath (INJ-02, BLIND-01, XP-02, API-02, REST-03, REST-05, REST-08, SOAP-03, SOAP-06, GQL-02, GQL-06, GQL-07, REST-VH-03, REST-INS-03, SOAP-VH-01, SOAP-INS-03, SOAP-INS-04)" result \
+    run_suite "intranet service: PHP 8.4 DOMXPath (INJ-02, BLIND-01, XP-02, API-02, REST-03, REST-05, REST-08, SOAP-03, SOAP-06, GQL-02, GQL-06, GQL-07, REST-VH-03, REST-INS-03, SOAP-VH-01, SOAP-INS-03, SOAP-INS-04, GQL-VH-02, GQL-INS-01, GQL-INS-02)" result \
       run_isolated_image "$PROJECT/intranet:1.0" -u 33:33 php /opt/intranet/tests/run.php
     run_suite "NexaCorp Portal" pytest \
       run_isolated_image "$PROJECT/portal:1.0" python -m pytest -q -p no:cacheprovider -rs /opt/portal/tests
@@ -312,7 +312,7 @@ case "$cmd" in
       run_suite "Host-side isolation inspection" checks python3 tools/verify_isolation.py --project "$ISO_PROJECT"
       run_suite "In-container egress probes" checks \
         python3 tools/verify_isolation.py --project "$ISO_PROJECT" --egress
-      run_suite "End-to-end: 58 labs, XXE rejection, realism" pytest \
+      run_suite "End-to-end: 66 labs, XXE rejection, realism" pytest \
         iso --profile test run --rm e2e -rs "$@"
       # A real browser on this machine (headless Chromium over the DevTools protocol, Node 22+): the app's solve
       # pill shows on the first launch only, and a later tab still gets the toast and the banner.

@@ -46,6 +46,9 @@ public final class LabStore {
     public static final String REST_INS_DIGESTS = "rest-ins-digest-forecast";
     public static final String SOAP_VH_FACILITY = "soap-vh-facility-finder-limits";
     public static final String SOAP_INS_CREDIT = "soap-ins-credit-escalation";
+    public static final String GQL_VH_CREDIT = "graphql-vh-credit-check-batching";
+    public static final String GQL_VH_REMITTANCE = "graphql-vh-remittance-import";
+    public static final String GQL_INS_RESELLER = "graphql-ins-reseller-impersonation";
 
     /** Lab id → dataset file in LABS_DIR/<lab>/data/. */
     public static final Map<String, String> DATASETS;
@@ -71,6 +74,9 @@ public final class LabStore {
         m.put(REST_INS_DIGESTS, "crm.xml");
         m.put(SOAP_VH_FACILITY, "crm.xml");
         m.put(SOAP_INS_CREDIT, "crm.xml");
+        m.put(GQL_VH_CREDIT, "crm.xml");
+        m.put(GQL_VH_REMITTANCE, "crm.xml");
+        m.put(GQL_INS_RESELLER, "crm.xml");
         DATASETS = Collections.unmodifiableMap(m);
     }
 
@@ -113,7 +119,12 @@ public final class LabStore {
             Map.entry(SOAP_VH_FACILITY, List.of(new SeedField("release_code",
                     "/crm/finance/facilities/facility[@id='TLB-2026-02']/drawdown", "release-code", false))),
             Map.entry(SOAP_INS_CREDIT, List.of(new SeedField("writeoff_authorisation",
-                    "/crm/credit-control/writeoffs/authorisation[@case='CC-2026-0419']", "code", false))));
+                    "/crm/credit-control/writeoffs/authorisation[@case='CC-2026-0419']", "code", false))),
+            Map.entry(GQL_VH_CREDIT, List.of(new SeedField("claim_code",
+                    "/crm/customers/customer[@id='C-20402']/billing/credit-notes/note[@id='CN-2026-0417']",
+                    "claim-code", false))),
+            Map.entry(GQL_INS_RESELLER, List.of(new SeedField("rebate_key",
+                    "/crm/channel/reseller[@id='RSL-07']/rebates/statement[@quarter='2026-Q4']", "key", false))));
 
     static final String PUBLISHED_HASHES = "/crm/portal-accounts/account[@published='true']/password-hash";
     /** The published partner integration of the PartnerBilling SOAP service (SOAP-02) signs in the same way. */

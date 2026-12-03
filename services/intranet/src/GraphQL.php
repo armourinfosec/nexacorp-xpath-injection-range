@@ -20,7 +20,8 @@ final class GraphQL
 
     /**
      * The params of a gql operation as the parameter checks expect them: args and parent as JSON text, the actor
-     * as its id and its clearance (what the portal's own pages would grant the same person).
+     * as its id, its employee id (empty for other callers) and its clearance (what the portal's own pages would
+     * grant the same person).
      */
     public static function params(mixed $raw, mixed $actor): mixed
     {
@@ -35,6 +36,8 @@ final class GraphQL
             $raw[$name] = (string) json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         }
         $raw['actor'] = is_array($actor) && is_string($actor['id'] ?? null) ? $actor['id'] : '';
+        $raw['employee'] = is_array($actor) && ($actor['kind'] ?? null) === 'employee'
+            && is_string($actor['employee'] ?? null) ? $actor['employee'] : '';
         $raw['clearance'] = self::clearance($actor);
         return $raw;
     }

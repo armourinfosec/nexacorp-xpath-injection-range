@@ -1,0 +1,44 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, badge %}
+{% block title %}Partner network{% endblock %}
+{% block crumbs %}{{ crumbs([("Customers", "/customers"), ("Partner network", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Partner network</h1><p class="subtitle">Resellers in the {{ programme }} and the customer accounts they manage for us.</p></div>
+</div>
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+{% if not resellers and not error %}
+  {{ empty("No resellers yet.") }}
+{% endif %}
+{% for r in resellers %}
+<section class="card">
+  <div class="card-head">
+    <h2>{{ r.name }} <span class="cell-sub mono">{{ r.id }}</span></h2>
+    {{ badge(r.status) }}
+  </div>
+  <dl class="facts">
+    <dt>Reseller id</dt><dd class="mono">{{ r.id }}</dd>
+    <dt>Channel manager</dt><dd>{% if r.manager_ref %}<a href="/employees/{{ r.manager_ref }}">{{ r.manager }}</a>{% else %}{{ r.manager or "–" }}{% endif %}</dd>
+    <dt>Partner since</dt><dd>{{ r.joined|date if r.joined else "–" }}</dd>
+    <dt>Accounts managed</dt><dd>{{ r.accounts|length }}</dd>
+  </dl>
+  {% if r.accounts %}
+  <div class="table-wrap table-flat">
+  <table class="table">
+    <thead><tr><th>Account</th><th>Company</th><th>Tier</th><th class="num">Rebate</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for a in r.accounts %}
+      <tr><td class="mono">{{ a.number }}</td><td>{{ a.company }}</td><td>{{ a.tier }}</td><td class="num">{{ a.rebateRate }}%</td><td>{{ badge(a.status) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+<section class="card card-narrow">
+  <h2>Channel desk</h2>
+  <p>{{ desk }} supports resellers by phone and e-mail. When a reseller reports that its integration shows the wrong accounts or rebates, the desk impersonates the reseller on the Partner API (<code>/partners/graphql</code>) to see what the integration sees. The reseller reads its support PIN to the desk; the session lasts eight hours.</p>
+  <p class="muted">Rebate statements are released to resellers when Channel Finance countersigns them.</p>
+</section>
+{% endblock %}
