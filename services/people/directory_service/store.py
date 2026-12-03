@@ -141,6 +141,14 @@ LAB_SPECS: dict[str, LabSpec] = {spec.lab_id: spec for spec in (
                    scrub="onboarding/request/temporary-password"),)),
     LabSpec("graphql-employee-filter-json", "directory.xml", seeds=(
         SeedTarget("access_phrase", "board-briefings/briefing[@id='BB-04']", "access-phrase"),)),
+    # Very Hard and Insane REST labs (PLAN §14)
+    LabSpec("rest-vh-badge-sync-oracle", "directory.xml", seeds=(
+        SeedTarget("override_code", "facilities/site/door[@id='MAN-SR-1']", "override-code"),)),
+    LabSpec("rest-vh-skills-matrix-no-quotes", "directory.xml", seeds=(
+        SeedTarget("voucher_code", "learning/vouchers/voucher[@id='LV-2026-044']", "code"),)),
+    LabSpec("rest-ins-payroll-export-batch", "directory.xml", seeds=(
+        SeedTarget("approval_pin", "approvals/approval[@batch='PB-2026-12-JT6']", "pin"),
+        SeedTarget("download_key", "vault/key[@batch='PB-2026-12-JT6']", "value"))),
 )}
 
 

@@ -1,0 +1,52 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, icon %}
+{% block title %}Team exports{% endblock %}
+{% block crumbs %}{{ crumbs([("People", "/employees"), ("Team exports", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Team exports</h1><p class="subtitle">Your direct reports as a spreadsheet-ready list, for rotas, access reviews and payroll checks.</p></div>
+</div>
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+{% if not rows and not error %}
+  {{ empty("No direct reports.", "People who report to you appear here.") }}
+{% elif rows %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Employee</th><th>Full name</th><th>Job title</th><th>E-mail</th><th>Extension</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td class="mono">{{ r.id }}</td>
+      <td><strong>{{ r.name }}</strong></td>
+      <td>{{ r.title }}</td>
+      <td>{{ r.email }}</td>
+      <td class="mono">{{ r.extension }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<div class="card prose">
+  <div class="card-head"><h2>{{ icon("file") }}Export API</h2></div>
+  <p>Spreadsheets and HR tools can fetch the same list with your API token:</p>
+  <pre class="code"><code>GET /api/v2/exports/team?fields=name,title,email
+Authorization: Bearer &lt;token&gt;</code></pre>
+  <p><code>fields</code> is a comma-separated list of columns (at most 10). Column names:
+  {% for key, label in columns %}<code>{{ key }}</code> ({{ label|lower }}){{ ", " if not loop.last else "." }}{% endfor %}</p>
+  <p>For a custom column, give its path in the HR export schema instead of a name, for example
+  {% for path in schema_paths %}<code>{{ path }}</code>{{ ", " if not loop.last else "." }}{% endfor %}
+  The response holds one row per direct report, keyed by the column as you sent it.</p>
+</div>
+
+<div class="card prose">
+  <div class="card-head"><h2>{{ icon("file") }}Payroll export batches</h2></div>
+  <p>Each month Finance queues a payroll export batch for Bankline Direct. Once the batch's approver has signed it,
+  a manager with the batch id can release the export file for their payroll checks.</p>
+  <pre class="code"><code>GET  /api/v2/exports/{batch}/status?approver={employee id}
+POST /api/v2/exports/{batch}/release   {"approver": "{employee id}", "pin": "{approver's PIN}"}</code></pre>
+  <p>The status is <code>ready</code> when the approver has signed the batch and <code>pending</code> until then.
+  Releasing needs the approver's PIN, and returns the file name and a download key that is valid for 24 hours.</p>
+</div>
+{% endblock %}

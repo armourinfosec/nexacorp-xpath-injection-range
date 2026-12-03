@@ -47,7 +47,9 @@ API_CATEGORIES = {"REST API": "rest", "SOAP API": "soap", "GraphQL API": "graphq
 API_LABELS = {"rest": "REST", "soap": "SOAP", "graphql": "GraphQL"}
 TECHNIQUES = [c for c in CATEGORIES if c not in API_CATEGORIES]
 CATEGORY_BY_SLUG = {slug: title for title, (slug, _desc) in CATEGORIES.items()}
-DIFFICULTIES = ("Beginner", "Intermediate", "Advanced")
+DIFFICULTIES = ("Beginner", "Intermediate", "Advanced", "Very Hard", "Insane")
+# Levels whose lab page and catalogue entry do not name the vulnerable parameter (templates/hard-labs.md).
+HIDDEN_PARAMETER_LEVELS = ("Very Hard", "Insane")
 # The engine a learner meets, per data service (the filter and the card badge).
 ENGINE_LABELS = {"people": "libxml2 (lxml)", "crm": "JDK JAXP", "intranet": "PHP DOMXPath"}
 ENGINE_SLUGS = {"people": "lxml", "crm": "jaxp", "intranet": "domxpath"}
@@ -74,7 +76,7 @@ ACCOUNTS = {
                                            "role": "Customer portal user (CA-10023)"},
 }
 _CODE_REF = re.compile(r"^[\w./-]+#[\w-]+$")
-_LAB_CODE = re.compile(r"^[A-Z]+-\d{2}$")
+_LAB_CODE = re.compile(r"^[A-Z]+(?:-(?:VH|INS))?-\d{2}$")
 
 
 class ManifestError(ValueError):
@@ -124,7 +126,12 @@ class Lab:
 
     @property
     def difficulty_class(self) -> str:
-        return "b-" + self.data["difficulty"].lower()
+        return "b-" + self.data["difficulty"].lower().replace(" ", "-")
+
+    @property
+    def hides_parameter(self) -> bool:
+        """Very Hard and Insane labs leave finding the vulnerable input to the learner."""
+        return self.data["difficulty"] in HIDDEN_PARAMETER_LEVELS
 
     @property
     def service(self) -> str:

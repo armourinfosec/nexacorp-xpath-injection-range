@@ -1,0 +1,2027 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<registry system="NexaCorp Document Registry" exported="2026-11-30T02:00:00Z">
+  <document id="DOC-2024-0001" classification="internal">
+    <title>Pension Scheme Notice</title>
+    <type>notice</type>
+    <version>1</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>published</status>
+    <keywords>pension scheme notice notice</keywords>
+    <summary>Pension Scheme Notice for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2024-08-12</updated>
+  </document>
+  <document id="DOC-2024-0004" classification="internal">
+    <title>Operations Leadership Minutes</title>
+    <type>minutes</type>
+    <version>4</version>
+    <owner ref="E1021">Aisling Murphy</owner>
+    <department>BI</department>
+    <status>published</status>
+    <keywords>operations leadership minutes minutes</keywords>
+    <summary>Operations Leadership Minutes for NexaCorp Group plc staff. Owned by Business Intelligence.</summary>
+    <updated>2024-06-23</updated>
+  </document>
+  <document id="DOC-2024-0006" classification="public">
+    <title>Change Advisory Board Minutes (2024)</title>
+    <type>minutes</type>
+    <version>2</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>published</status>
+    <keywords>change advisory board minutes 2024 minutes</keywords>
+    <summary>Change Advisory Board Minutes (2024) for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2024-02-11</updated>
+  </document>
+  <document id="DOC-2024-0009" classification="internal">
+    <title>Firewall Change Procedure</title>
+    <type>procedure</type>
+    <version>2</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>firewall change procedure procedure</keywords>
+    <summary>Firewall Change Procedure for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2024-11-15</updated>
+  </document>
+  <document id="DOC-2024-0013" classification="internal">
+    <title>Flexible Working Policy</title>
+    <type>policy</type>
+    <version>1</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>draft</status>
+    <keywords>flexible working policy policy</keywords>
+    <summary>Flexible Working Policy for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2024-07-10</updated>
+  </document>
+  <document id="DOC-2024-0016" classification="internal">
+    <title>Architecture Review Board Minutes</title>
+    <type>minutes</type>
+    <version>3</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>architecture review board minutes minutes</keywords>
+    <summary>Architecture Review Board Minutes for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2024-06-04</updated>
+  </document>
+  <document id="DOC-2024-0017" classification="internal">
+    <title>Reporting Toolkit Guide (2024)</title>
+    <type>guide</type>
+    <version>3</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>published</status>
+    <keywords>reporting toolkit guide 2024 guide</keywords>
+    <summary>Reporting Toolkit Guide (2024) for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2024-04-24</updated>
+  </document>
+  <document id="DOC-2024-0018" classification="internal">
+    <title>Customer Onboarding Procedure (2024)</title>
+    <type>procedure</type>
+    <version>3</version>
+    <owner ref="E1088">Tomas Brennan</owner>
+    <department>SALES</department>
+    <status>draft</status>
+    <keywords>customer onboarding procedure 2024 procedure</keywords>
+    <summary>Customer Onboarding Procedure (2024) for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2024-03-27</updated>
+  </document>
+  <document id="DOC-2024-0020" classification="confidential">
+    <title>Capacity Review (2024)</title>
+    <type>report</type>
+    <version>5</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>draft</status>
+    <keywords>capacity review 2024 report</keywords>
+    <summary>Capacity Review (2024) for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2024-03-16</updated>
+  </document>
+  <document id="DOC-2024-0022" classification="internal">
+    <title>Acceptable Use Policy</title>
+    <type>policy</type>
+    <version>2</version>
+    <owner ref="E1088">Tomas Brennan</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>acceptable policy policy</keywords>
+    <summary>Acceptable Use Policy for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2024-07-25</updated>
+  </document>
+  <document id="DOC-2024-0023" classification="internal">
+    <title>Security Metrics Report</title>
+    <type>report</type>
+    <version>4</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>published</status>
+    <keywords>security metrics report report</keywords>
+    <summary>Security Metrics Report for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2024-10-05</updated>
+  </document>
+  <document id="DOC-2024-0026" classification="internal">
+    <title>Whistleblowing Policy</title>
+    <type>policy</type>
+    <version>1</version>
+    <owner ref="E1002">Marcus Oyelaran</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>whistleblowing policy policy</keywords>
+    <summary>Whistleblowing Policy for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2024-07-21</updated>
+  </document>
+  <document id="DOC-2024-0028" classification="confidential">
+    <title>Firewall Change Procedure (2024)</title>
+    <type>procedure</type>
+    <version>3</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>firewall change procedure 2024 procedure</keywords>
+    <summary>Firewall Change Procedure (2024) for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2024-12-18</updated>
+  </document>
+  <document id="DOC-2024-0032" classification="public">
+    <title>Change Advisory Board Minutes (2024) rev 74</title>
+    <type>minutes</type>
+    <version>5</version>
+    <owner ref="E1021">Aisling Murphy</owner>
+    <department>BI</department>
+    <status>draft</status>
+    <keywords>change advisory board minutes 2024 minutes</keywords>
+    <summary>Change Advisory Board Minutes (2024) rev 74 for NexaCorp Group plc staff. Owned by Business Intelligence.</summary>
+    <updated>2024-07-08</updated>
+  </document>
+  <document id="DOC-2024-0036" classification="confidential">
+    <title>Annual Report Draft</title>
+    <type>report</type>
+    <version>1</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>published</status>
+    <keywords>annual report draft report</keywords>
+    <summary>Annual Report Draft for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2024-07-21</updated>
+  </document>
+  <document id="DOC-2024-0040" classification="internal">
+    <title>Gifts and Hospitality Policy (2024)</title>
+    <type>policy</type>
+    <version>2</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>published</status>
+    <keywords>gifts hospitality policy 2024 policy</keywords>
+    <summary>Gifts and Hospitality Policy (2024) for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2024-10-28</updated>
+  </document>
+  <document id="DOC-2024-0043" classification="internal">
+    <title>Operations Leadership Minutes (2024)</title>
+    <type>minutes</type>
+    <version>5</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>published</status>
+    <keywords>operations leadership minutes 2024 minutes</keywords>
+    <summary>Operations Leadership Minutes (2024) for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2024-07-28</updated>
+  </document>
+  <document id="DOC-2024-0047" classification="internal">
+    <title>Acceptable Use Policy (2024)</title>
+    <type>policy</type>
+    <version>4</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>published</status>
+    <keywords>acceptable policy 2024 policy</keywords>
+    <summary>Acceptable Use Policy (2024) for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2024-12-03</updated>
+  </document>
+  <document id="DOC-2024-0049" classification="internal">
+    <title>Brand Guidelines (2024)</title>
+    <type>guide</type>
+    <version>2</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>draft</status>
+    <keywords>brand guidelines 2024 guide</keywords>
+    <summary>Brand Guidelines (2024) for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2024-05-19</updated>
+  </document>
+  <document id="DOC-2024-0051" classification="public">
+    <title>Operations Leadership Minutes (2024) rev 110</title>
+    <type>minutes</type>
+    <version>2</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>published</status>
+    <keywords>operations leadership minutes 2024 minutes</keywords>
+    <summary>Operations Leadership Minutes (2024) rev 110 for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2024-08-10</updated>
+  </document>
+  <document id="DOC-2024-0053" classification="internal">
+    <title>Health and Safety Committee Minutes (2024)</title>
+    <type>minutes</type>
+    <version>4</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>draft</status>
+    <keywords>health safety committee minutes 2024 minutes</keywords>
+    <summary>Health and Safety Committee Minutes (2024) for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2024-09-18</updated>
+  </document>
+  <document id="DOC-2024-0057" classification="confidential">
+    <title>Service Desk Quick Guide (2024)</title>
+    <type>guide</type>
+    <version>4</version>
+    <owner ref="E1022">Kwame Asante</owner>
+    <department>NOC</department>
+    <status>draft</status>
+    <keywords>service desk quick guide 2024 guide</keywords>
+    <summary>Service Desk Quick Guide (2024) for NexaCorp Group plc staff. Owned by Network Operations Centre.</summary>
+    <updated>2024-09-28</updated>
+  </document>
+  <document id="DOC-2024-0060" classification="confidential">
+    <title>Security Metrics Report (2024)</title>
+    <type>report</type>
+    <version>4</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>published</status>
+    <keywords>security metrics report 2024 report</keywords>
+    <summary>Security Metrics Report (2024) for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2024-07-11</updated>
+  </document>
+  <document id="DOC-2024-0064" classification="internal">
+    <title>Change Advisory Board Minutes (2024) rev 119</title>
+    <type>minutes</type>
+    <version>5</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>published</status>
+    <keywords>change advisory board minutes 2024 minutes</keywords>
+    <summary>Change Advisory Board Minutes (2024) rev 119 for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2024-02-04</updated>
+  </document>
+  <document id="DOC-2024-0066" classification="internal">
+    <title>Brand Guidelines (2024) rev 122</title>
+    <type>guide</type>
+    <version>3</version>
+    <owner ref="E1003">Priya Natarajan</owner>
+    <department>FIN</department>
+    <status>published</status>
+    <keywords>brand guidelines 2024 guide</keywords>
+    <summary>Brand Guidelines (2024) rev 122 for NexaCorp Group plc staff. Owned by Finance.</summary>
+    <updated>2024-05-28</updated>
+  </document>
+  <document id="DOC-2024-0070" classification="internal">
+    <title>Service Desk Quick Guide (2024) rev 129</title>
+    <type>guide</type>
+    <version>2</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>published</status>
+    <keywords>service desk quick guide 2024 guide</keywords>
+    <summary>Service Desk Quick Guide (2024) rev 129 for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2024-11-04</updated>
+  </document>
+  <document id="DOC-2024-0073" classification="internal">
+    <title>Acceptable Use Policy (2024) rev 132</title>
+    <type>policy</type>
+    <version>6</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>published</status>
+    <keywords>acceptable policy 2024 policy</keywords>
+    <summary>Acceptable Use Policy (2024) rev 132 for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2024-05-19</updated>
+  </document>
+  <document id="DOC-2024-0077" classification="internal">
+    <title>Firewall Change Procedure (2024) rev 152</title>
+    <type>procedure</type>
+    <version>2</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>firewall change procedure 2024 procedure</keywords>
+    <summary>Firewall Change Procedure (2024) rev 152 for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2024-06-04</updated>
+  </document>
+  <document id="DOC-2024-0081" classification="internal">
+    <title>Brand Guidelines (2024) rev 162</title>
+    <type>guide</type>
+    <version>2</version>
+    <owner ref="E1004">Daniel Whitcombe</owner>
+    <department>TECH</department>
+    <status>published</status>
+    <keywords>brand guidelines 2024 guide</keywords>
+    <summary>Brand Guidelines (2024) rev 162 for NexaCorp Group plc staff. Owned by Technology.</summary>
+    <updated>2024-11-13</updated>
+  </document>
+  <document id="DOC-2024-0084" classification="confidential">
+    <title>Equal Opportunities Policy (2024)</title>
+    <type>policy</type>
+    <version>3</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>published</status>
+    <keywords>equal opportunities policy 2024 policy</keywords>
+    <summary>Equal Opportunities Policy (2024) for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2024-07-19</updated>
+  </document>
+  <document id="DOC-2024-0086" classification="internal">
+    <title>Service Desk Quick Guide (2024) rev 167</title>
+    <type>guide</type>
+    <version>4</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>published</status>
+    <keywords>service desk quick guide 2024 guide</keywords>
+    <summary>Service Desk Quick Guide (2024) rev 167 for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2024-09-05</updated>
+  </document>
+  <document id="DOC-2024-0087" classification="internal">
+    <title>Brand Guidelines (2024) rev 176</title>
+    <type>guide</type>
+    <version>4</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>published</status>
+    <keywords>brand guidelines 2024 guide</keywords>
+    <summary>Brand Guidelines (2024) rev 176 for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2024-01-24</updated>
+  </document>
+  <document id="DOC-2025-0001" classification="internal">
+    <title>Change Advisory Board Minutes</title>
+    <type>minutes</type>
+    <version>4</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>published</status>
+    <keywords>change advisory board minutes minutes</keywords>
+    <summary>Change Advisory Board Minutes for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2025-11-07</updated>
+  </document>
+  <document id="DOC-2025-0005" classification="internal">
+    <title>Travel and Expenses Policy</title>
+    <type>policy</type>
+    <version>5</version>
+    <owner ref="E1088">Tomas Brennan</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>travel expenses policy policy</keywords>
+    <summary>Travel and Expenses Policy for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2025-03-06</updated>
+  </document>
+  <document id="DOC-2025-0009" classification="internal">
+    <title>Master Services Agreement</title>
+    <type>contract</type>
+    <version>3</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>draft</status>
+    <keywords>master services agreement contract</keywords>
+    <summary>Master Services Agreement for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2025-03-07</updated>
+  </document>
+  <document id="DOC-2025-0012" classification="public">
+    <title>Master Services Agreement (2025)</title>
+    <type>contract</type>
+    <version>2</version>
+    <owner ref="E1088">Tomas Brennan</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>master services agreement 2025 contract</keywords>
+    <summary>Master Services Agreement (2025) for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2025-04-17</updated>
+  </document>
+  <document id="DOC-2025-0016" classification="restricted">
+    <title>Service Review Template</title>
+    <type>template</type>
+    <version>3</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>published</status>
+    <keywords>service review template template</keywords>
+    <summary>Service Review Template for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2025-03-03</updated>
+    <release code="" attempts="0" />
+  </document>
+  <document id="DOC-2025-0019" classification="internal">
+    <title>Major Incident Procedure</title>
+    <type>procedure</type>
+    <version>3</version>
+    <owner ref="E1004">Daniel Whitcombe</owner>
+    <department>TECH</department>
+    <status>published</status>
+    <keywords>major incident procedure procedure</keywords>
+    <summary>Major Incident Procedure for NexaCorp Group plc staff. Owned by Technology.</summary>
+    <updated>2025-01-24</updated>
+  </document>
+  <document id="DOC-2025-0022" classification="internal">
+    <title>Customer Onboarding Procedure</title>
+    <type>procedure</type>
+    <version>3</version>
+    <owner ref="E1004">Daniel Whitcombe</owner>
+    <department>TECH</department>
+    <status>published</status>
+    <keywords>customer onboarding procedure procedure</keywords>
+    <summary>Customer Onboarding Procedure for NexaCorp Group plc staff. Owned by Technology.</summary>
+    <updated>2025-01-15</updated>
+  </document>
+  <document id="DOC-2025-0024" classification="public">
+    <title>Backup Restore Procedure</title>
+    <type>procedure</type>
+    <version>2</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>published</status>
+    <keywords>backup restore procedure procedure</keywords>
+    <summary>Backup Restore Procedure for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2025-04-09</updated>
+  </document>
+  <document id="DOC-2025-0027" classification="internal">
+    <title>Backup Restore Procedure (2025)</title>
+    <type>procedure</type>
+    <version>3</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>published</status>
+    <keywords>backup restore procedure 2025 procedure</keywords>
+    <summary>Backup Restore Procedure (2025) for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2025-07-16</updated>
+  </document>
+  <document id="DOC-2025-0029" classification="internal">
+    <title>Access Review Procedure</title>
+    <type>procedure</type>
+    <version>6</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>published</status>
+    <keywords>access review procedure procedure</keywords>
+    <summary>Access Review Procedure for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2025-10-15</updated>
+  </document>
+  <document id="DOC-2025-0031" classification="internal">
+    <title>Operations Leadership Minutes (2025)</title>
+    <type>minutes</type>
+    <version>6</version>
+    <owner ref="E1004">Daniel Whitcombe</owner>
+    <department>TECH</department>
+    <status>published</status>
+    <keywords>operations leadership minutes 2025 minutes</keywords>
+    <summary>Operations Leadership Minutes (2025) for NexaCorp Group plc staff. Owned by Technology.</summary>
+    <updated>2025-11-26</updated>
+  </document>
+  <document id="DOC-2025-0033" classification="confidential">
+    <title>Purchase Order Procedure</title>
+    <type>procedure</type>
+    <version>3</version>
+    <owner ref="E1021">Aisling Murphy</owner>
+    <department>BI</department>
+    <status>published</status>
+    <keywords>purchase order procedure procedure</keywords>
+    <summary>Purchase Order Procedure for NexaCorp Group plc staff. Owned by Business Intelligence.</summary>
+    <updated>2025-04-06</updated>
+  </document>
+  <document id="DOC-2025-0036" classification="internal">
+    <title>Records Retention Policy (2025)</title>
+    <type>policy</type>
+    <version>4</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>draft</status>
+    <keywords>records retention policy 2025 policy</keywords>
+    <summary>Records Retention Policy (2025) for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2025-11-02</updated>
+  </document>
+  <document id="DOC-2025-0038" classification="internal">
+    <title>Health and Safety Committee Minutes (2025)</title>
+    <type>minutes</type>
+    <version>2</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>published</status>
+    <keywords>health safety committee minutes 2025 minutes</keywords>
+    <summary>Health and Safety Committee Minutes (2025) for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2025-02-20</updated>
+  </document>
+  <document id="DOC-2025-0040" classification="restricted">
+    <title>Master Services Agreement (2025) rev 56</title>
+    <type>contract</type>
+    <version>5</version>
+    <owner ref="E1021">Aisling Murphy</owner>
+    <department>BI</department>
+    <status>published</status>
+    <keywords>master services agreement 2025 contract</keywords>
+    <summary>Master Services Agreement (2025) rev 56 for NexaCorp Group plc staff. Owned by Business Intelligence.</summary>
+    <updated>2025-06-07</updated>
+    <release code="" attempts="0" />
+  </document>
+  <document id="DOC-2025-0043" classification="internal">
+    <title>Meeting Room Booking Guide (2025)</title>
+    <type>guide</type>
+    <version>1</version>
+    <owner ref="E1042">Amelia Hart</owner>
+    <department>HR</department>
+    <status>published</status>
+    <keywords>meeting room booking guide 2025 guide</keywords>
+    <summary>Meeting Room Booking Guide (2025) for NexaCorp Group plc staff. Owned by People.</summary>
+    <updated>2025-01-05</updated>
+  </document>
+  <document id="DOC-2025-0044" classification="public">
+    <title>Backup Restore Procedure (2025) rev 61</title>
+    <type>procedure</type>
+    <version>1</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>draft</status>
+    <keywords>backup restore procedure 2025 procedure</keywords>
+    <summary>Backup Restore Procedure (2025) rev 61 for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2025-12-04</updated>
+  </document>
+  <document id="DOC-2025-0047" classification="confidential">
+    <title>Project Charter Template (2025)</title>
+    <type>template</type>
+    <version>3</version>
+    <owner ref="E1042">Amelia Hart</owner>
+    <department>HR</department>
+    <status>published</status>
+    <keywords>project charter template 2025 template</keywords>
+    <summary>Project Charter Template (2025) for NexaCorp Group plc staff. Owned by People.</summary>
+    <updated>2025-10-27</updated>
+  </document>
+  <document id="DOC-2025-0050" classification="internal">
+    <title>Backup Restore Procedure (2025) rev 71</title>
+    <type>procedure</type>
+    <version>5</version>
+    <owner ref="E1088">Tomas Brennan</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>backup restore procedure 2025 procedure</keywords>
+    <summary>Backup Restore Procedure (2025) rev 71 for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2025-07-17</updated>
+  </document>
+  <document id="DOC-2025-0051" classification="internal">
+    <title>Portal User Guide (2025)</title>
+    <type>guide</type>
+    <version>2</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>portal user guide 2025 guide</keywords>
+    <summary>Portal User Guide (2025) for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2025-08-16</updated>
+  </document>
+  <document id="DOC-2025-0053" classification="internal">
+    <title>Project Charter Template (2025) rev 75</title>
+    <type>template</type>
+    <version>1</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>project charter template 2025 template</keywords>
+    <summary>Project Charter Template (2025) rev 75 for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2025-01-01</updated>
+  </document>
+  <document id="DOC-2025-0057" classification="internal">
+    <title>Customer Portal Guide (2025)</title>
+    <type>guide</type>
+    <version>1</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>published</status>
+    <keywords>customer portal guide 2025 guide</keywords>
+    <summary>Customer Portal Guide (2025) for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2025-08-22</updated>
+  </document>
+  <document id="DOC-2025-0061" classification="internal">
+    <title>Change Advisory Board Minutes (2025)</title>
+    <type>minutes</type>
+    <version>2</version>
+    <owner ref="E1088">Tomas Brennan</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>change advisory board minutes 2025 minutes</keywords>
+    <summary>Change Advisory Board Minutes (2025) for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2025-10-12</updated>
+  </document>
+  <document id="DOC-2025-0062" classification="restricted">
+    <title>Firewall Change Procedure (2025)</title>
+    <type>procedure</type>
+    <version>1</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>published</status>
+    <keywords>firewall change procedure 2025 procedure</keywords>
+    <summary>Firewall Change Procedure (2025) for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2025-12-28</updated>
+    <release code="" attempts="0" />
+  </document>
+  <document id="DOC-2025-0066" classification="internal">
+    <title>Annual Report Draft (2025)</title>
+    <type>report</type>
+    <version>6</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>published</status>
+    <keywords>annual report draft 2025 report</keywords>
+    <summary>Annual Report Draft (2025) for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2025-02-24</updated>
+  </document>
+  <document id="DOC-2025-0070" classification="internal">
+    <title>Gender Pay Gap Report (2025)</title>
+    <type>report</type>
+    <version>1</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>published</status>
+    <keywords>gender report 2025 report</keywords>
+    <summary>Gender Pay Gap Report (2025) for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2025-01-17</updated>
+  </document>
+  <document id="DOC-2025-0072" classification="confidential">
+    <title>Software Licence Agreement (2025)</title>
+    <type>contract</type>
+    <version>3</version>
+    <owner ref="E1021">Aisling Murphy</owner>
+    <department>BI</department>
+    <status>published</status>
+    <keywords>software licence agreement 2025 contract</keywords>
+    <summary>Software Licence Agreement (2025) for NexaCorp Group plc staff. Owned by Business Intelligence.</summary>
+    <updated>2025-05-21</updated>
+  </document>
+  <document id="DOC-2025-0074" classification="confidential">
+    <title>Major Incident Procedure (2025)</title>
+    <type>procedure</type>
+    <version>2</version>
+    <owner ref="E1042">Amelia Hart</owner>
+    <department>HR</department>
+    <status>draft</status>
+    <keywords>major incident procedure 2025 procedure</keywords>
+    <summary>Major Incident Procedure (2025) for NexaCorp Group plc staff. Owned by People.</summary>
+    <updated>2025-08-06</updated>
+  </document>
+  <document id="DOC-2025-0075" classification="internal">
+    <title>Architecture Review Board Minutes (2025)</title>
+    <type>minutes</type>
+    <version>1</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>draft</status>
+    <keywords>architecture review board minutes 2025 minutes</keywords>
+    <summary>Architecture Review Board Minutes (2025) for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2025-01-04</updated>
+  </document>
+  <document id="DOC-2025-0079" classification="internal">
+    <title>Remote Working Policy</title>
+    <type>policy</type>
+    <version>2</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>published</status>
+    <keywords>remote working policy policy</keywords>
+    <summary>Remote Working Policy for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2025-05-25</updated>
+  </document>
+  <document id="DOC-2025-0081" classification="confidential">
+    <title>Project Charter Template (2025) rev 125</title>
+    <type>template</type>
+    <version>6</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>published</status>
+    <keywords>project charter template 2025 template</keywords>
+    <summary>Project Charter Template (2025) rev 125 for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2025-04-21</updated>
+  </document>
+  <document id="DOC-2025-0083" classification="confidential">
+    <title>Master Services Agreement (2025) rev 133</title>
+    <type>contract</type>
+    <version>3</version>
+    <owner ref="E1022">Kwame Asante</owner>
+    <department>NOC</department>
+    <status>published</status>
+    <keywords>master services agreement 2025 contract</keywords>
+    <summary>Master Services Agreement (2025) rev 133 for NexaCorp Group plc staff. Owned by Network Operations Centre.</summary>
+    <updated>2025-03-01</updated>
+  </document>
+  <document id="DOC-2025-0086" classification="internal">
+    <title>Service Desk Quick Guide (2025)</title>
+    <type>guide</type>
+    <version>4</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>draft</status>
+    <keywords>service desk quick guide 2025 guide</keywords>
+    <summary>Service Desk Quick Guide (2025) for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2025-11-27</updated>
+  </document>
+  <document id="DOC-2025-0088" classification="internal">
+    <title>Service Desk Quick Guide (2025) rev 137</title>
+    <type>guide</type>
+    <version>4</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>published</status>
+    <keywords>service desk quick guide 2025 guide</keywords>
+    <summary>Service Desk Quick Guide (2025) rev 137 for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2025-09-09</updated>
+  </document>
+  <document id="DOC-2025-0092" classification="confidential">
+    <title>Systems Maintenance Notice (2025)</title>
+    <type>notice</type>
+    <version>3</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>systems maintenance notice 2025 notice</keywords>
+    <summary>Systems Maintenance Notice (2025) for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2025-04-11</updated>
+  </document>
+  <document id="DOC-2025-0094" classification="internal">
+    <title>Equal Opportunities Policy</title>
+    <type>policy</type>
+    <version>1</version>
+    <owner ref="E1004">Daniel Whitcombe</owner>
+    <department>TECH</department>
+    <status>draft</status>
+    <keywords>equal opportunities policy policy</keywords>
+    <summary>Equal Opportunities Policy for NexaCorp Group plc staff. Owned by Technology.</summary>
+    <updated>2025-04-13</updated>
+  </document>
+  <document id="DOC-2025-0096" classification="public">
+    <title>Service Desk Quick Guide (2025) rev 145</title>
+    <type>guide</type>
+    <version>5</version>
+    <owner ref="E1021">Aisling Murphy</owner>
+    <department>BI</department>
+    <status>draft</status>
+    <keywords>service desk quick guide 2025 guide</keywords>
+    <summary>Service Desk Quick Guide (2025) rev 145 for NexaCorp Group plc staff. Owned by Business Intelligence.</summary>
+    <updated>2025-11-16</updated>
+  </document>
+  <document id="DOC-2025-0099" classification="internal">
+    <title>Master Services Agreement (2025) rev 147</title>
+    <type>contract</type>
+    <version>4</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>published</status>
+    <keywords>master services agreement 2025 contract</keywords>
+    <summary>Master Services Agreement (2025) rev 147 for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2025-11-02</updated>
+  </document>
+  <document id="DOC-2025-0100" classification="internal">
+    <title>Starter and Leaver Procedure (2025)</title>
+    <type>procedure</type>
+    <version>2</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>draft</status>
+    <keywords>starter leaver procedure 2025 procedure</keywords>
+    <summary>Starter and Leaver Procedure (2025) for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2025-05-08</updated>
+  </document>
+  <document id="DOC-2025-0101" classification="internal">
+    <title>Health and Safety Committee Minutes (2025) rev 154</title>
+    <type>minutes</type>
+    <version>3</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>health safety committee minutes 2025 minutes</keywords>
+    <summary>Health and Safety Committee Minutes (2025) rev 154 for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2025-08-07</updated>
+  </document>
+  <document id="DOC-2025-0102" classification="internal">
+    <title>Meeting Room Booking Guide (2025) rev 155</title>
+    <type>guide</type>
+    <version>6</version>
+    <owner ref="E1042">Amelia Hart</owner>
+    <department>HR</department>
+    <status>draft</status>
+    <keywords>meeting room booking guide 2025 guide</keywords>
+    <summary>Meeting Room Booking Guide (2025) rev 155 for NexaCorp Group plc staff. Owned by People.</summary>
+    <updated>2025-12-17</updated>
+  </document>
+  <document id="DOC-2025-0103" classification="internal">
+    <title>New Starter Guide (2025)</title>
+    <type>guide</type>
+    <version>5</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>published</status>
+    <keywords>starter guide 2025 guide</keywords>
+    <summary>New Starter Guide (2025) for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2025-09-10</updated>
+  </document>
+  <document id="DOC-2025-0104" classification="internal">
+    <title>Incident Management Policy</title>
+    <type>policy</type>
+    <version>5</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>incident management policy policy</keywords>
+    <summary>Incident Management Policy for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2025-07-25</updated>
+  </document>
+  <document id="DOC-2025-0107" classification="restricted">
+    <title>Customer Onboarding Procedure (2025)</title>
+    <type>procedure</type>
+    <version>4</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>draft</status>
+    <keywords>customer onboarding procedure 2025 procedure</keywords>
+    <summary>Customer Onboarding Procedure (2025) for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2025-11-07</updated>
+    <release code="" attempts="0" />
+  </document>
+  <document id="DOC-2025-0111" classification="public">
+    <title>Brand Guidelines (2025)</title>
+    <type>guide</type>
+    <version>6</version>
+    <owner ref="E1004">Daniel Whitcombe</owner>
+    <department>TECH</department>
+    <status>published</status>
+    <keywords>brand guidelines 2025 guide</keywords>
+    <summary>Brand Guidelines (2025) for NexaCorp Group plc staff. Owned by Technology.</summary>
+    <updated>2025-03-09</updated>
+  </document>
+  <document id="DOC-2026-0001" classification="internal">
+    <title>Quarterly Service Report</title>
+    <type>report</type>
+    <version>5</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>published</status>
+    <keywords>quarterly service report report</keywords>
+    <summary>Quarterly Service Report for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2026-09-10</updated>
+  </document>
+  <document id="DOC-2026-0003" classification="internal">
+    <title>Starter and Leaver Procedure</title>
+    <type>procedure</type>
+    <version>1</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>published</status>
+    <keywords>starter leaver procedure procedure</keywords>
+    <summary>Starter and Leaver Procedure for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2026-03-14</updated>
+  </document>
+  <document id="DOC-2026-0004" classification="internal">
+    <title>Service Desk Quick Guide</title>
+    <type>guide</type>
+    <version>2</version>
+    <owner ref="E1088">Tomas Brennan</owner>
+    <department>SALES</department>
+    <status>draft</status>
+    <keywords>service desk quick guide guide</keywords>
+    <summary>Service Desk Quick Guide for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2026-11-01</updated>
+  </document>
+  <document id="DOC-2026-0006" classification="restricted">
+    <title>Records Retention Policy</title>
+    <type>policy</type>
+    <version>5</version>
+    <owner ref="E1022">Kwame Asante</owner>
+    <department>NOC</department>
+    <status>published</status>
+    <keywords>records retention policy policy</keywords>
+    <summary>Records Retention Policy for NexaCorp Group plc staff. Owned by Network Operations Centre.</summary>
+    <updated>2026-06-22</updated>
+    <release code="" attempts="0" />
+  </document>
+  <document id="DOC-2026-0009" classification="confidential">
+    <title>Reporting Toolkit Guide</title>
+    <type>guide</type>
+    <version>6</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>draft</status>
+    <keywords>reporting toolkit guide guide</keywords>
+    <summary>Reporting Toolkit Guide for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2026-01-18</updated>
+  </document>
+  <document id="DOC-2026-0011" classification="internal">
+    <title>Data Protection Policy</title>
+    <type>policy</type>
+    <version>1</version>
+    <owner ref="E1021">Aisling Murphy</owner>
+    <department>BI</department>
+    <status>published</status>
+    <keywords>data protection policy policy</keywords>
+    <summary>Data Protection Policy for NexaCorp Group plc staff. Owned by Business Intelligence.</summary>
+    <updated>2026-03-06</updated>
+  </document>
+  <document id="DOC-2026-0013" classification="public">
+    <title>Framework Agreement</title>
+    <type>contract</type>
+    <version>4</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>framework agreement contract</keywords>
+    <summary>Framework Agreement for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2026-11-25</updated>
+  </document>
+  <document id="DOC-2026-0016" classification="confidential">
+    <title>Change Management Policy</title>
+    <type>policy</type>
+    <version>4</version>
+    <owner ref="E1004">Daniel Whitcombe</owner>
+    <department>TECH</department>
+    <status>published</status>
+    <keywords>change management policy policy</keywords>
+    <summary>Change Management Policy for NexaCorp Group plc staff. Owned by Technology.</summary>
+    <updated>2026-05-11</updated>
+  </document>
+  <document id="DOC-2026-0018" classification="internal">
+    <title>Service Desk Quick Guide (2026)</title>
+    <type>guide</type>
+    <version>5</version>
+    <owner ref="E1021">Aisling Murphy</owner>
+    <department>BI</department>
+    <status>published</status>
+    <keywords>service desk quick guide 2026 guide</keywords>
+    <summary>Service Desk Quick Guide (2026) for NexaCorp Group plc staff. Owned by Business Intelligence.</summary>
+    <updated>2026-05-13</updated>
+  </document>
+  <document id="DOC-2026-0019" classification="confidential">
+    <title>Portal User Guide</title>
+    <type>guide</type>
+    <version>4</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>portal user guide guide</keywords>
+    <summary>Portal User Guide for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2026-03-03</updated>
+  </document>
+  <document id="DOC-2026-0021" classification="public">
+    <title>Quarterly Service Report (2026)</title>
+    <type>report</type>
+    <version>4</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>draft</status>
+    <keywords>quarterly service report 2026 report</keywords>
+    <summary>Quarterly Service Report (2026) for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2026-05-12</updated>
+  </document>
+  <document id="DOC-2026-0025" classification="internal">
+    <title>Systems Maintenance Notice</title>
+    <type>notice</type>
+    <version>6</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>published</status>
+    <keywords>systems maintenance notice notice</keywords>
+    <summary>Systems Maintenance Notice for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2026-07-04</updated>
+  </document>
+  <document id="DOC-2026-0027" classification="internal">
+    <title>Supplier Security Policy</title>
+    <type>policy</type>
+    <version>5</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>supplier security policy policy</keywords>
+    <summary>Supplier Security Policy for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2026-02-14</updated>
+  </document>
+  <document id="DOC-2026-0028" classification="internal">
+    <title>Reporting Toolkit Guide (2026)</title>
+    <type>guide</type>
+    <version>1</version>
+    <owner ref="E1003">Priya Natarajan</owner>
+    <department>FIN</department>
+    <status>draft</status>
+    <keywords>reporting toolkit guide 2026 guide</keywords>
+    <summary>Reporting Toolkit Guide (2026) for NexaCorp Group plc staff. Owned by Finance.</summary>
+    <updated>2026-04-19</updated>
+  </document>
+  <document id="DOC-2026-0030" classification="confidential">
+    <title>Service Desk Quick Guide (2026) rev 24</title>
+    <type>guide</type>
+    <version>6</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>published</status>
+    <keywords>service desk quick guide 2026 guide</keywords>
+    <summary>Service Desk Quick Guide (2026) rev 24 for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2026-05-01</updated>
+  </document>
+  <document id="DOC-2026-0033" classification="internal">
+    <title>Gender Pay Gap Report</title>
+    <type>report</type>
+    <version>6</version>
+    <owner ref="E1022">Kwame Asante</owner>
+    <department>NOC</department>
+    <status>draft</status>
+    <keywords>gender report report</keywords>
+    <summary>Gender Pay Gap Report for NexaCorp Group plc staff. Owned by Network Operations Centre.</summary>
+    <updated>2026-03-12</updated>
+  </document>
+  <document id="DOC-2026-0036" classification="internal">
+    <title>Statement of Work Template</title>
+    <type>template</type>
+    <version>4</version>
+    <owner ref="E1022">Kwame Asante</owner>
+    <department>NOC</department>
+    <status>published</status>
+    <keywords>statement work template template</keywords>
+    <summary>Statement of Work Template for NexaCorp Group plc staff. Owned by Network Operations Centre.</summary>
+    <updated>2026-11-15</updated>
+  </document>
+  <document id="DOC-2026-0039" classification="internal">
+    <title>Quarterly Service Report (2026) rev 28</title>
+    <type>report</type>
+    <version>2</version>
+    <owner ref="E1004">Daniel Whitcombe</owner>
+    <department>TECH</department>
+    <status>published</status>
+    <keywords>quarterly service report 2026 report</keywords>
+    <summary>Quarterly Service Report (2026) rev 28 for NexaCorp Group plc staff. Owned by Technology.</summary>
+    <updated>2026-06-19</updated>
+  </document>
+  <document id="DOC-2026-0043" classification="confidential">
+    <title>New Starter Guide</title>
+    <type>guide</type>
+    <version>1</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>starter guide guide</keywords>
+    <summary>New Starter Guide for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2026-11-05</updated>
+  </document>
+  <document id="DOC-2026-0046" classification="restricted">
+    <title>Project Charter Template</title>
+    <type>template</type>
+    <version>5</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>published</status>
+    <keywords>project charter template template</keywords>
+    <summary>Project Charter Template for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2026-02-28</updated>
+    <release code="" attempts="0" />
+  </document>
+  <document id="DOC-2026-0047" classification="internal">
+    <title>Change Advisory Board Minutes (2026)</title>
+    <type>minutes</type>
+    <version>5</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>published</status>
+    <keywords>change advisory board minutes 2026 minutes</keywords>
+    <summary>Change Advisory Board Minutes (2026) for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2026-02-06</updated>
+  </document>
+  <document id="DOC-2026-0048" classification="internal">
+    <title>Capacity Review</title>
+    <type>report</type>
+    <version>2</version>
+    <owner ref="E1004">Daniel Whitcombe</owner>
+    <department>TECH</department>
+    <status>published</status>
+    <keywords>capacity review report</keywords>
+    <summary>Capacity Review for NexaCorp Group plc staff. Owned by Technology.</summary>
+    <updated>2026-10-28</updated>
+  </document>
+  <document id="DOC-2026-0052" classification="internal">
+    <title>Meeting Room Booking Guide</title>
+    <type>guide</type>
+    <version>1</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>published</status>
+    <keywords>meeting room booking guide guide</keywords>
+    <summary>Meeting Room Booking Guide for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2026-02-01</updated>
+  </document>
+  <document id="DOC-2026-0056" classification="confidential">
+    <title>Project Charter Template (2026)</title>
+    <type>template</type>
+    <version>2</version>
+    <owner ref="E1021">Aisling Murphy</owner>
+    <department>BI</department>
+    <status>published</status>
+    <keywords>project charter template 2026 template</keywords>
+    <summary>Project Charter Template (2026) for NexaCorp Group plc staff. Owned by Business Intelligence.</summary>
+    <updated>2026-09-26</updated>
+  </document>
+  <document id="DOC-2026-0057" classification="internal">
+    <title>Reporting Toolkit Guide (2026) rev 39</title>
+    <type>guide</type>
+    <version>4</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>published</status>
+    <keywords>reporting toolkit guide 2026 guide</keywords>
+    <summary>Reporting Toolkit Guide (2026) rev 39 for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2026-06-02</updated>
+  </document>
+  <document id="DOC-2026-0060" classification="restricted">
+    <title>Health and Safety Committee Minutes</title>
+    <type>minutes</type>
+    <version>6</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>published</status>
+    <keywords>health safety committee minutes minutes</keywords>
+    <summary>Health and Safety Committee Minutes for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2026-11-14</updated>
+    <release code="" attempts="0" />
+  </document>
+  <document id="DOC-2026-0064" classification="restricted">
+    <title>Supplier Security Policy (2026)</title>
+    <type>policy</type>
+    <version>6</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>supplier security policy 2026 policy</keywords>
+    <summary>Supplier Security Policy (2026) for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2026-03-11</updated>
+    <release code="" attempts="0" />
+  </document>
+  <document id="DOC-2026-0068" classification="public">
+    <title>Statement of Work Template (2026)</title>
+    <type>template</type>
+    <version>6</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>published</status>
+    <keywords>statement work template 2026 template</keywords>
+    <summary>Statement of Work Template (2026) for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2026-07-13</updated>
+  </document>
+  <document id="DOC-2026-0071" classification="internal">
+    <title>Health and Safety Committee Minutes (2026)</title>
+    <type>minutes</type>
+    <version>4</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>draft</status>
+    <keywords>health safety committee minutes 2026 minutes</keywords>
+    <summary>Health and Safety Committee Minutes (2026) for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2026-09-08</updated>
+  </document>
+  <document id="DOC-2026-0074" classification="internal">
+    <title>Firewall Change Procedure (2026)</title>
+    <type>procedure</type>
+    <version>1</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>published</status>
+    <keywords>firewall change procedure 2026 procedure</keywords>
+    <summary>Firewall Change Procedure (2026) for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2026-01-26</updated>
+  </document>
+  <document id="DOC-2026-0075" classification="confidential">
+    <title>Meeting Room Booking Guide (2026)</title>
+    <type>guide</type>
+    <version>2</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>published</status>
+    <keywords>meeting room booking guide 2026 guide</keywords>
+    <summary>Meeting Room Booking Guide (2026) for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2026-04-06</updated>
+  </document>
+  <document id="DOC-2026-0078" classification="internal">
+    <title>Software Licence Agreement</title>
+    <type>contract</type>
+    <version>4</version>
+    <owner ref="E1088">Tomas Brennan</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>software licence agreement contract</keywords>
+    <summary>Software Licence Agreement for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2026-05-03</updated>
+  </document>
+  <document id="DOC-2026-0082" classification="internal">
+    <title>Health and Safety Committee Minutes (2026) rev 58</title>
+    <type>minutes</type>
+    <version>6</version>
+    <owner ref="E1021">Aisling Murphy</owner>
+    <department>BI</department>
+    <status>published</status>
+    <keywords>health safety committee minutes 2026 minutes</keywords>
+    <summary>Health and Safety Committee Minutes (2026) rev 58 for NexaCorp Group plc staff. Owned by Business Intelligence.</summary>
+    <updated>2026-05-19</updated>
+  </document>
+  <document id="DOC-2026-0085" classification="public">
+    <title>Anti-Bribery Policy</title>
+    <type>policy</type>
+    <version>6</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>anti-bribery policy policy</keywords>
+    <summary>Anti-Bribery Policy for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2026-06-18</updated>
+  </document>
+  <document id="DOC-2026-0087" classification="confidential">
+    <title>Pension Scheme Notice (2026)</title>
+    <type>notice</type>
+    <version>2</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>pension scheme notice 2026 notice</keywords>
+    <summary>Pension Scheme Notice (2026) for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2026-10-19</updated>
+  </document>
+  <document id="DOC-2026-0089" classification="public">
+    <title>Gifts and Hospitality Policy</title>
+    <type>policy</type>
+    <version>4</version>
+    <owner ref="E1003">Priya Natarajan</owner>
+    <department>FIN</department>
+    <status>published</status>
+    <keywords>gifts hospitality policy policy</keywords>
+    <summary>Gifts and Hospitality Policy for NexaCorp Group plc staff. Owned by Finance.</summary>
+    <updated>2026-02-06</updated>
+  </document>
+  <document id="DOC-2026-0090" classification="internal">
+    <title>Password and Authentication Policy</title>
+    <type>policy</type>
+    <version>4</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>password authentication policy policy</keywords>
+    <summary>Password and Authentication Policy for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2026-05-11</updated>
+  </document>
+  <document id="DOC-2026-0094" classification="internal">
+    <title>Health and Safety Policy</title>
+    <type>policy</type>
+    <version>5</version>
+    <owner ref="E1003">Priya Natarajan</owner>
+    <department>FIN</department>
+    <status>draft</status>
+    <keywords>health safety policy policy</keywords>
+    <summary>Health and Safety Policy for NexaCorp Group plc staff. Owned by Finance.</summary>
+    <updated>2026-07-24</updated>
+  </document>
+  <document id="DOC-2026-0097" classification="internal">
+    <title>Pension Scheme Notice (2026) rev 68</title>
+    <type>notice</type>
+    <version>5</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>draft</status>
+    <keywords>pension scheme notice 2026 notice</keywords>
+    <summary>Pension Scheme Notice (2026) rev 68 for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2026-01-21</updated>
+  </document>
+  <document id="DOC-2026-0099" classification="internal">
+    <title>Backup Restore Procedure (2026)</title>
+    <type>procedure</type>
+    <version>4</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>draft</status>
+    <keywords>backup restore procedure 2026 procedure</keywords>
+    <summary>Backup Restore Procedure (2026) for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2026-10-13</updated>
+  </document>
+  <document id="DOC-2026-0100" classification="internal">
+    <title>Service Desk Quick Guide (2026) rev 73</title>
+    <type>guide</type>
+    <version>3</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>published</status>
+    <keywords>service desk quick guide 2026 guide</keywords>
+    <summary>Service Desk Quick Guide (2026) rev 73 for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2026-01-13</updated>
+  </document>
+  <document id="DOC-2026-0103" classification="internal">
+    <title>Customer Portal Guide</title>
+    <type>guide</type>
+    <version>2</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>draft</status>
+    <keywords>customer portal guide guide</keywords>
+    <summary>Customer Portal Guide for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2026-09-27</updated>
+  </document>
+  <document id="DOC-2026-0107" classification="public">
+    <title>Acceptable Use Policy (2026)</title>
+    <type>policy</type>
+    <version>2</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>published</status>
+    <keywords>acceptable policy 2026 policy</keywords>
+    <summary>Acceptable Use Policy (2026) for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2026-08-01</updated>
+  </document>
+  <document id="DOC-2026-0110" classification="internal">
+    <title>Data Protection Policy (2026)</title>
+    <type>policy</type>
+    <version>1</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>published</status>
+    <keywords>data protection policy 2026 policy</keywords>
+    <summary>Data Protection Policy (2026) for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2026-02-20</updated>
+  </document>
+  <document id="DOC-2026-0112" classification="internal">
+    <title>Customer Onboarding Procedure (2026)</title>
+    <type>procedure</type>
+    <version>1</version>
+    <owner ref="E1004">Daniel Whitcombe</owner>
+    <department>TECH</department>
+    <status>published</status>
+    <keywords>customer onboarding procedure 2026 procedure</keywords>
+    <summary>Customer Onboarding Procedure (2026) for NexaCorp Group plc staff. Owned by Technology.</summary>
+    <updated>2026-05-20</updated>
+  </document>
+  <document id="DOC-2026-0115" classification="internal">
+    <title>Password and Authentication Policy (2026)</title>
+    <type>policy</type>
+    <version>2</version>
+    <owner ref="E1022">Kwame Asante</owner>
+    <department>NOC</department>
+    <status>draft</status>
+    <keywords>password authentication policy 2026 policy</keywords>
+    <summary>Password and Authentication Policy (2026) for NexaCorp Group plc staff. Owned by Network Operations Centre.</summary>
+    <updated>2026-08-14</updated>
+  </document>
+  <document id="DOC-2026-0119" classification="internal">
+    <title>Major Incident Procedure (2026)</title>
+    <type>procedure</type>
+    <version>3</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>published</status>
+    <keywords>major incident procedure 2026 procedure</keywords>
+    <summary>Major Incident Procedure (2026) for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2026-06-26</updated>
+  </document>
+  <document id="DOC-2026-0120" classification="internal">
+    <title>Brand Guidelines</title>
+    <type>guide</type>
+    <version>3</version>
+    <owner ref="E1042">Amelia Hart</owner>
+    <department>HR</department>
+    <status>published</status>
+    <keywords>brand guidelines guide</keywords>
+    <summary>Brand Guidelines for NexaCorp Group plc staff. Owned by People.</summary>
+    <updated>2026-09-06</updated>
+  </document>
+  <document id="DOC-2026-0122" classification="public">
+    <title>Annual Report Draft (2026)</title>
+    <type>report</type>
+    <version>4</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>published</status>
+    <keywords>annual report draft 2026 report</keywords>
+    <summary>Annual Report Draft (2026) for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2026-10-25</updated>
+  </document>
+  <document id="DOC-2026-0125" classification="internal">
+    <title>Supplier Security Policy (2026) rev 88</title>
+    <type>policy</type>
+    <version>5</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>published</status>
+    <keywords>supplier security policy 2026 policy</keywords>
+    <summary>Supplier Security Policy (2026) rev 88 for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2026-07-21</updated>
+  </document>
+  <document id="DOC-2026-0127" classification="internal">
+    <title>Customer Satisfaction Survey Results</title>
+    <type>report</type>
+    <version>2</version>
+    <owner ref="E1042">Amelia Hart</owner>
+    <department>HR</department>
+    <status>published</status>
+    <keywords>customer satisfaction survey results report</keywords>
+    <summary>Customer Satisfaction Survey Results for NexaCorp Group plc staff. Owned by People.</summary>
+    <updated>2026-06-15</updated>
+  </document>
+  <document id="DOC-2026-0131" classification="internal">
+    <title>Quarterly Service Report (2026) rev 91</title>
+    <type>report</type>
+    <version>4</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>quarterly service report 2026 report</keywords>
+    <summary>Quarterly Service Report (2026) rev 91 for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2026-08-18</updated>
+  </document>
+  <document id="DOC-2026-0134" classification="internal">
+    <title>Change Advisory Board Minutes (2026) rev 93</title>
+    <type>minutes</type>
+    <version>2</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>published</status>
+    <keywords>change advisory board minutes 2026 minutes</keywords>
+    <summary>Change Advisory Board Minutes (2026) rev 93 for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2026-02-01</updated>
+  </document>
+  <document id="DOC-2026-0137" classification="internal">
+    <title>Expense Claim Procedure</title>
+    <type>procedure</type>
+    <version>1</version>
+    <owner ref="E1042">Amelia Hart</owner>
+    <department>HR</department>
+    <status>published</status>
+    <keywords>expense claim procedure procedure</keywords>
+    <summary>Expense Claim Procedure for NexaCorp Group plc staff. Owned by People.</summary>
+    <updated>2026-10-07</updated>
+  </document>
+  <document id="DOC-2026-0140" classification="internal">
+    <title>Service Review Template (2026)</title>
+    <type>template</type>
+    <version>2</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>published</status>
+    <keywords>service review template 2026 template</keywords>
+    <summary>Service Review Template (2026) for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2026-11-09</updated>
+  </document>
+  <document id="DOC-2026-0141" classification="confidential">
+    <title>Operations Leadership Minutes (2026)</title>
+    <type>minutes</type>
+    <version>6</version>
+    <owner ref="E1003">Priya Natarajan</owner>
+    <department>FIN</department>
+    <status>published</status>
+    <keywords>operations leadership minutes 2026 minutes</keywords>
+    <summary>Operations Leadership Minutes (2026) for NexaCorp Group plc staff. Owned by Finance.</summary>
+    <updated>2026-08-14</updated>
+  </document>
+  <document id="DOC-2026-0144" classification="internal">
+    <title>Access Review Procedure (2026)</title>
+    <type>procedure</type>
+    <version>4</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>access review procedure 2026 procedure</keywords>
+    <summary>Access Review Procedure (2026) for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2026-08-01</updated>
+  </document>
+  <document id="DOC-2026-0145" classification="internal">
+    <title>Health and Safety Committee Minutes (2026) rev 99</title>
+    <type>minutes</type>
+    <version>3</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>health safety committee minutes 2026 minutes</keywords>
+    <summary>Health and Safety Committee Minutes (2026) rev 99 for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2026-11-11</updated>
+  </document>
+  <document id="DOC-2026-0147" classification="confidential">
+    <title>Firewall Change Procedure (2026) rev 100</title>
+    <type>procedure</type>
+    <version>5</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>draft</status>
+    <keywords>firewall change procedure 2026 procedure</keywords>
+    <summary>Firewall Change Procedure (2026) rev 100 for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2026-02-08</updated>
+  </document>
+  <document id="DOC-2026-0148" classification="public">
+    <title>Clear Desk Policy</title>
+    <type>policy</type>
+    <version>3</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>clear desk policy policy</keywords>
+    <summary>Clear Desk Policy for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2026-05-03</updated>
+  </document>
+  <document id="DOC-2026-0152" classification="internal">
+    <title>Service Desk Quick Guide (2026) rev 102</title>
+    <type>guide</type>
+    <version>3</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>published</status>
+    <keywords>service desk quick guide 2026 guide</keywords>
+    <summary>Service Desk Quick Guide (2026) rev 102 for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2026-09-12</updated>
+  </document>
+  <document id="DOC-2026-0153" classification="internal">
+    <title>Systems Maintenance Notice (2026)</title>
+    <type>notice</type>
+    <version>5</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>systems maintenance notice 2026 notice</keywords>
+    <summary>Systems Maintenance Notice (2026) for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2026-08-24</updated>
+  </document>
+  <document id="DOC-2026-0154" classification="internal">
+    <title>Risk Register Template</title>
+    <type>template</type>
+    <version>2</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>draft</status>
+    <keywords>risk register template template</keywords>
+    <summary>Risk Register Template for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2026-11-16</updated>
+  </document>
+  <document id="DOC-2026-0157" classification="confidential">
+    <title>Change Advisory Board Minutes (2026) rev 107</title>
+    <type>minutes</type>
+    <version>4</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>published</status>
+    <keywords>change advisory board minutes 2026 minutes</keywords>
+    <summary>Change Advisory Board Minutes (2026) rev 107 for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2026-07-28</updated>
+  </document>
+  <document id="DOC-2026-0158" classification="internal">
+    <title>Flexible Working Policy (2026)</title>
+    <type>policy</type>
+    <version>3</version>
+    <owner ref="E1004">Daniel Whitcombe</owner>
+    <department>TECH</department>
+    <status>published</status>
+    <keywords>flexible working policy 2026 policy</keywords>
+    <summary>Flexible Working Policy (2026) for NexaCorp Group plc staff. Owned by Technology.</summary>
+    <updated>2026-07-07</updated>
+  </document>
+  <document id="DOC-2026-0160" classification="internal">
+    <title>Annual Report Draft (2026) rev 113</title>
+    <type>report</type>
+    <version>1</version>
+    <owner ref="E1088">Tomas Brennan</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>annual report draft 2026 report</keywords>
+    <summary>Annual Report Draft (2026) rev 113 for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2026-02-03</updated>
+  </document>
+  <document id="DOC-2026-0161" classification="public">
+    <title>Information Security Policy</title>
+    <type>policy</type>
+    <version>4</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>published</status>
+    <keywords>information security policy policy</keywords>
+    <summary>Information Security Policy for NexaCorp Group plc staff. Owned by Legal and Compliance.</summary>
+    <updated>2026-11-24</updated>
+  </document>
+  <document id="DOC-2026-0162" classification="confidential">
+    <title>Annual Report Draft (2026) rev 120</title>
+    <type>report</type>
+    <version>2</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>published</status>
+    <keywords>annual report draft 2026 report</keywords>
+    <summary>Annual Report Draft (2026) rev 120 for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2026-10-15</updated>
+  </document>
+  <document id="DOC-2026-0163" classification="public">
+    <title>Pension Scheme Notice (2026) rev 121</title>
+    <type>notice</type>
+    <version>2</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>published</status>
+    <keywords>pension scheme notice 2026 notice</keywords>
+    <summary>Pension Scheme Notice (2026) rev 121 for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2026-04-18</updated>
+  </document>
+  <document id="DOC-2026-0166" classification="restricted">
+    <title>Brand Guidelines (2026)</title>
+    <type>guide</type>
+    <version>3</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>draft</status>
+    <keywords>brand guidelines 2026 guide</keywords>
+    <summary>Brand Guidelines (2026) for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2026-06-13</updated>
+    <release code="" attempts="0" />
+  </document>
+  <document id="DOC-2026-0167" classification="confidential">
+    <title>Annual Report Draft (2026) rev 126</title>
+    <type>report</type>
+    <version>4</version>
+    <owner ref="E1003">Priya Natarajan</owner>
+    <department>FIN</department>
+    <status>published</status>
+    <keywords>annual report draft 2026 report</keywords>
+    <summary>Annual Report Draft (2026) rev 126 for NexaCorp Group plc staff. Owned by Finance.</summary>
+    <updated>2026-07-15</updated>
+  </document>
+  <document id="DOC-2026-0168" classification="internal">
+    <title>Architecture Review Board Minutes (2026)</title>
+    <type>minutes</type>
+    <version>1</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>architecture review board minutes 2026 minutes</keywords>
+    <summary>Architecture Review Board Minutes (2026) for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2026-05-24</updated>
+  </document>
+  <document id="DOC-2026-0170" classification="internal">
+    <title>Data Protection Policy (2026) rev 128</title>
+    <type>policy</type>
+    <version>3</version>
+    <owner ref="E1021">Aisling Murphy</owner>
+    <department>BI</department>
+    <status>published</status>
+    <keywords>data protection policy 2026 policy</keywords>
+    <summary>Data Protection Policy (2026) rev 128 for NexaCorp Group plc staff. Owned by Business Intelligence.</summary>
+    <updated>2026-09-28</updated>
+  </document>
+  <document id="DOC-2026-0172" classification="internal">
+    <title>Change Advisory Board Minutes (2026) rev 130</title>
+    <type>minutes</type>
+    <version>6</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>draft</status>
+    <keywords>change advisory board minutes 2026 minutes</keywords>
+    <summary>Change Advisory Board Minutes (2026) rev 130 for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2026-01-14</updated>
+  </document>
+  <document id="DOC-2026-0175" classification="public">
+    <title>Firewall Change Procedure (2026) rev 131</title>
+    <type>procedure</type>
+    <version>3</version>
+    <owner ref="E1042">Amelia Hart</owner>
+    <department>HR</department>
+    <status>published</status>
+    <keywords>firewall change procedure 2026 procedure</keywords>
+    <summary>Firewall Change Procedure (2026) rev 131 for NexaCorp Group plc staff. Owned by People.</summary>
+    <updated>2026-03-15</updated>
+  </document>
+  <document id="DOC-2026-0176" classification="internal">
+    <title>Flexible Working Policy (2026) rev 134</title>
+    <type>policy</type>
+    <version>5</version>
+    <owner ref="E1021">Aisling Murphy</owner>
+    <department>BI</department>
+    <status>published</status>
+    <keywords>flexible working policy 2026 policy</keywords>
+    <summary>Flexible Working Policy (2026) rev 134 for NexaCorp Group plc staff. Owned by Business Intelligence.</summary>
+    <updated>2026-09-03</updated>
+  </document>
+  <document id="DOC-2026-0177" classification="internal">
+    <title>Gender Pay Gap Report (2026)</title>
+    <type>report</type>
+    <version>4</version>
+    <owner ref="E1007">Imogen Clarke</owner>
+    <department>MKT</department>
+    <status>published</status>
+    <keywords>gender report 2026 report</keywords>
+    <summary>Gender Pay Gap Report (2026) for NexaCorp Group plc staff. Owned by Marketing.</summary>
+    <updated>2026-06-14</updated>
+  </document>
+  <document id="DOC-2026-0181" classification="internal">
+    <title>Customer Satisfaction Survey Results (2026)</title>
+    <type>report</type>
+    <version>5</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>published</status>
+    <keywords>customer satisfaction survey results 2026 report</keywords>
+    <summary>Customer Satisfaction Survey Results (2026) for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2026-09-07</updated>
+  </document>
+  <document id="DOC-2026-0183" classification="internal">
+    <title>Expense Claim Procedure (2026)</title>
+    <type>procedure</type>
+    <version>6</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>expense claim procedure 2026 procedure</keywords>
+    <summary>Expense Claim Procedure (2026) for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2026-03-18</updated>
+  </document>
+  <document id="DOC-2026-0185" classification="public">
+    <title>Customer Portal Guide (2026)</title>
+    <type>guide</type>
+    <version>5</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>draft</status>
+    <keywords>customer portal guide 2026 guide</keywords>
+    <summary>Customer Portal Guide (2026) for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2026-04-13</updated>
+  </document>
+  <document id="DOC-2026-0187" classification="restricted">
+    <title>Board pack: Project Halcyon, December session</title>
+    <type>board-pack</type>
+    <version>2</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>board acquisition halcyon december</keywords>
+    <summary>Valuation, financing and integration plan for the proposed acquisition.</summary>
+    <updated>2026-11-27</updated>
+    <release code="" attempts="0" />
+  </document>
+  <document id="DOC-2026-0189" classification="internal">
+    <title>Architecture Review Board Minutes (2026) rev 143</title>
+    <type>minutes</type>
+    <version>1</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>architecture review board minutes 2026 minutes</keywords>
+    <summary>Architecture Review Board Minutes (2026) rev 143 for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2026-11-18</updated>
+  </document>
+  <document id="DOC-2026-0190" classification="internal">
+    <title>Password and Authentication Policy (2026) rev 144</title>
+    <type>policy</type>
+    <version>1</version>
+    <owner ref="E1002">Marcus Oyelaran</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>password authentication policy 2026 policy</keywords>
+    <summary>Password and Authentication Policy (2026) rev 144 for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2026-09-22</updated>
+  </document>
+  <document id="DOC-2026-0193" classification="internal">
+    <title>Service Desk Quick Guide (2026) rev 146</title>
+    <type>guide</type>
+    <version>5</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>draft</status>
+    <keywords>service desk quick guide 2026 guide</keywords>
+    <summary>Service Desk Quick Guide (2026) rev 146 for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2026-03-01</updated>
+  </document>
+  <document id="DOC-2026-0196" classification="confidential">
+    <title>Health and Safety Committee Minutes (2026) rev 148</title>
+    <type>minutes</type>
+    <version>4</version>
+    <owner ref="E1022">Kwame Asante</owner>
+    <department>NOC</department>
+    <status>published</status>
+    <keywords>health safety committee minutes 2026 minutes</keywords>
+    <summary>Health and Safety Committee Minutes (2026) rev 148 for NexaCorp Group plc staff. Owned by Network Operations Centre.</summary>
+    <updated>2026-05-24</updated>
+  </document>
+  <document id="DOC-2026-0200" classification="internal">
+    <title>Firewall Change Procedure (2026) rev 149</title>
+    <type>procedure</type>
+    <version>3</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>firewall change procedure 2026 procedure</keywords>
+    <summary>Firewall Change Procedure (2026) rev 149 for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2026-08-23</updated>
+  </document>
+  <document id="DOC-2026-0201" classification="public">
+    <title>Gender Pay Gap Report (2026) rev 150</title>
+    <type>report</type>
+    <version>4</version>
+    <owner ref="E1077">Nina Patel</owner>
+    <department>SDM</department>
+    <status>published</status>
+    <keywords>gender report 2026 report</keywords>
+    <summary>Gender Pay Gap Report (2026) rev 150 for NexaCorp Group plc staff. Owned by Service Delivery.</summary>
+    <updated>2026-08-08</updated>
+  </document>
+  <document id="DOC-2026-0203" classification="restricted">
+    <title>Legal hold notice: Orion Freight dispute</title>
+    <type>notice</type>
+    <version>1</version>
+    <owner ref="E1005">Helena Sorensen</owner>
+    <department>LEGAL</department>
+    <status>published</status>
+    <keywords>legal hold orion dispute preservation</keywords>
+    <summary>Preservation notice for records relating to the Orion Freight Brokers dispute.</summary>
+    <updated>2026-11-12</updated>
+    <release code="" attempts="0" />
+  </document>
+  <document id="DOC-2026-0206" classification="internal">
+    <title>Service Review Template (2026) rev 153</title>
+    <type>template</type>
+    <version>5</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>service review template 2026 template</keywords>
+    <summary>Service Review Template (2026) rev 153 for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2026-02-18</updated>
+  </document>
+  <document id="DOC-2026-0207" classification="confidential">
+    <title>Acceptable Use Policy (2026) rev 156</title>
+    <type>policy</type>
+    <version>4</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>acceptable policy 2026 policy</keywords>
+    <summary>Acceptable Use Policy (2026) rev 156 for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2026-06-22</updated>
+  </document>
+  <document id="DOC-2026-0211" classification="confidential">
+    <title>Health and Safety Committee Minutes (2026) rev 157</title>
+    <type>minutes</type>
+    <version>1</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>health safety committee minutes 2026 minutes</keywords>
+    <summary>Health and Safety Committee Minutes (2026) rev 157 for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2026-02-17</updated>
+  </document>
+  <document id="DOC-2026-0214" classification="internal">
+    <title>Firewall Change Procedure (2026) rev 158</title>
+    <type>procedure</type>
+    <version>5</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>published</status>
+    <keywords>firewall change procedure 2026 procedure</keywords>
+    <summary>Firewall Change Procedure (2026) rev 158 for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2026-08-10</updated>
+  </document>
+  <document id="DOC-2026-0218" classification="confidential">
+    <title>New Starter Guide (2026)</title>
+    <type>guide</type>
+    <version>2</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>published</status>
+    <keywords>starter guide 2026 guide</keywords>
+    <summary>New Starter Guide (2026) for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2026-02-20</updated>
+  </document>
+  <document id="DOC-2026-0219" classification="internal">
+    <title>Starter and Leaver Procedure (2026)</title>
+    <type>procedure</type>
+    <version>3</version>
+    <owner ref="E1006">Rafael Ortega</owner>
+    <department>SALES</department>
+    <status>published</status>
+    <keywords>starter leaver procedure 2026 procedure</keywords>
+    <summary>Starter and Leaver Procedure (2026) for NexaCorp Group plc staff. Owned by Sales and Accounts.</summary>
+    <updated>2026-08-03</updated>
+  </document>
+  <document id="DOC-2026-0223" classification="internal">
+    <title>Annual Report Draft (2026) rev 161</title>
+    <type>report</type>
+    <version>2</version>
+    <owner ref="E1025">Grace Okafor</owner>
+    <department>CS</department>
+    <status>published</status>
+    <keywords>annual report draft 2026 report</keywords>
+    <summary>Annual Report Draft (2026) rev 161 for NexaCorp Group plc staff. Owned by Customer Success.</summary>
+    <updated>2026-07-18</updated>
+  </document>
+  <document id="DOC-2026-0227" classification="restricted">
+    <title>Starter and Leaver Procedure (2026) rev 163</title>
+    <type>procedure</type>
+    <version>2</version>
+    <owner ref="E1022">Kwame Asante</owner>
+    <department>NOC</department>
+    <status>published</status>
+    <keywords>starter leaver procedure 2026 procedure</keywords>
+    <summary>Starter and Leaver Procedure (2026) rev 163 for NexaCorp Group plc staff. Owned by Network Operations Centre.</summary>
+    <updated>2026-03-07</updated>
+    <release code="" attempts="0" />
+  </document>
+  <document id="DOC-2026-0228" classification="internal">
+    <title>Operations Leadership Minutes (2026) rev 165</title>
+    <type>minutes</type>
+    <version>5</version>
+    <owner ref="E1002">Marcus Oyelaran</owner>
+    <department>EXEC</department>
+    <status>draft</status>
+    <keywords>operations leadership minutes 2026 minutes</keywords>
+    <summary>Operations Leadership Minutes (2026) rev 165 for NexaCorp Group plc staff. Owned by Executive Office.</summary>
+    <updated>2026-04-11</updated>
+  </document>
+  <document id="DOC-2026-0229" classification="internal">
+    <title>Change Advisory Board Minutes (2026) rev 168</title>
+    <type>minutes</type>
+    <version>6</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>change advisory board minutes 2026 minutes</keywords>
+    <summary>Change Advisory Board Minutes (2026) rev 168 for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2026-01-04</updated>
+  </document>
+  <document id="DOC-2026-0233" classification="internal">
+    <title>Health and Safety Policy (2026)</title>
+    <type>policy</type>
+    <version>1</version>
+    <owner ref="E1003">Priya Natarajan</owner>
+    <department>FIN</department>
+    <status>published</status>
+    <keywords>health safety policy 2026 policy</keywords>
+    <summary>Health and Safety Policy (2026) for NexaCorp Group plc staff. Owned by Finance.</summary>
+    <updated>2026-02-28</updated>
+  </document>
+  <document id="DOC-2026-0235" classification="internal">
+    <title>Gifts and Hospitality Policy (2026)</title>
+    <type>policy</type>
+    <version>2</version>
+    <owner ref="E1020">Gareth Lloyd</owner>
+    <department>OPS</department>
+    <status>published</status>
+    <keywords>gifts hospitality policy 2026 policy</keywords>
+    <summary>Gifts and Hospitality Policy (2026) for NexaCorp Group plc staff. Owned by Operations.</summary>
+    <updated>2026-04-28</updated>
+  </document>
+  <document id="DOC-2026-0236" classification="internal">
+    <title>Customer Onboarding Procedure (2026) rev 173</title>
+    <type>procedure</type>
+    <version>6</version>
+    <owner ref="E1004">Daniel Whitcombe</owner>
+    <department>TECH</department>
+    <status>published</status>
+    <keywords>customer onboarding procedure 2026 procedure</keywords>
+    <summary>Customer Onboarding Procedure (2026) rev 173 for NexaCorp Group plc staff. Owned by Technology.</summary>
+    <updated>2026-05-06</updated>
+  </document>
+  <document id="DOC-2026-0238" classification="internal">
+    <title>Operations Leadership Minutes (2026) rev 175</title>
+    <type>minutes</type>
+    <version>5</version>
+    <owner ref="E1024">Ravi Menon</owner>
+    <department>SEC</department>
+    <status>published</status>
+    <keywords>operations leadership minutes 2026 minutes</keywords>
+    <summary>Operations Leadership Minutes (2026) rev 175 for NexaCorp Group plc staff. Owned by Information Security.</summary>
+    <updated>2026-06-04</updated>
+  </document>
+  <document id="DOC-2026-0240" classification="public">
+    <title>Quarterly Service Report (2026) rev 177</title>
+    <type>report</type>
+    <version>2</version>
+    <owner ref="E1023">Sophie Lambert</owner>
+    <department>ENG</department>
+    <status>published</status>
+    <keywords>quarterly service report 2026 report</keywords>
+    <summary>Quarterly Service Report (2026) rev 177 for NexaCorp Group plc staff. Owned by Engineering.</summary>
+    <updated>2026-11-22</updated>
+  </document>
+  <document id="DOC-2026-0242" classification="restricted">
+    <title>Data room scan exceptions: Project Halcyon</title>
+    <type>report</type>
+    <version>1</version>
+    <owner ref="E1001">Victoria Ashdown</owner>
+    <department>EXEC</department>
+    <status>published</status>
+    <keywords>halcyon data room scanning exceptions report</keywords>
+    <summary>Pages the scanning vendor could not capture from the Project Halcyon data room, with the reasons and the replacement copies requested.</summary>
+    <updated>2026-11-28</updated>
+    <release code="" attempts="0" />
+  </document>
+  <archives>
+    <archive id="LH-2025-02" matter="Former supplier contract dispute" custodian="LEGAL" created="2025-05-19" passphrase="">
+      <item doc="DOC-2025-0075">Architecture Review Board Minutes (2025)</item>
+      <item doc="DOC-2026-0048">Capacity Review</item>
+      <item doc="DOC-2026-0134">Change Advisory Board Minutes (2026) rev 93</item>
+      <item doc="DOC-2025-0099">Master Services Agreement (2025) rev 147</item>
+    </archive>
+    <archive id="LH-2026-01" matter="Employment tribunal claim 2026/014" custodian="LEGAL" created="2026-02-03" passphrase="">
+      <item doc="DOC-2026-0122">Annual Report Draft (2026)</item>
+      <item doc="DOC-2026-0223">Annual Report Draft (2026) rev 161</item>
+      <item doc="DOC-2025-0012">Master Services Agreement (2025)</item>
+      <item doc="DOC-2024-0023">Security Metrics Report</item>
+    </archive>
+    <archive id="LH-2026-03" matter="Orion Freight dispute" custodian="LEGAL" created="2026-11-12" passphrase="">
+      <item doc="DOC-2025-0083">Master Services Agreement (2025) rev 133</item>
+      <item doc="DOC-2026-0082">Health and Safety Committee Minutes (2026) rev 58</item>
+      <item doc="DOC-2026-0127">Customer Satisfaction Survey Results</item>
+      <item doc="DOC-2025-0009">Master Services Agreement</item>
+    </archive>
+  </archives>
+</registry>

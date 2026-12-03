@@ -29,9 +29,24 @@ SECTIONS = [
 ]
 
 
+def _sections() -> list:
+    """SECTIONS plus the sidebar entries of the Very Hard and Insane labs' pages (views/hard_*.py)."""
+    from .views import hard_crm, hard_intranet, hard_people
+    sections = [(title, list(items)) for title, items in SECTIONS]
+    for module in (hard_people, hard_crm, hard_intranet):
+        for section, item in module.NAV_ITEMS:
+            for title, items in sections:
+                if title == section:
+                    items.append(item)
+                    break
+            else:
+                sections.append((section, [item]))
+    return sections
+
+
 def _active_path(path: str) -> str | None:
     best = None
-    for _, items in SECTIONS:
+    for _, items in _sections():
         for _, target, _, _ in items:
             if path == target or path.startswith(target.rstrip("/") + "/"):
                 if best is None or len(target) > len(best):
@@ -42,7 +57,7 @@ def _active_path(path: str) -> str | None:
 def navigation() -> list[dict]:
     active = _active_path(request.path)
     out = []
-    for title, items in SECTIONS:
+    for title, items in _sections():
         visible = [
             {"label": label, "path": path, "icon": icon, "active": path == active}
             for label, path, gate, icon in items

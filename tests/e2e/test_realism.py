@@ -10,7 +10,7 @@ import requests
 from conftest import ACADEMY, Portal
 
 BANNED = re.compile(r"\b(labs?|training|vulnerab\w*|inject\w*|xpath|hints?|armour|academy|exploit\w*|walkthrough|"
-                    r"AUTH-0\d|INJ-0\d|EXT-0\d|BLIND-0\d|ERR-0\d|XP-0\d|SO-0\d|API-0\d|REST-0\d|SOAP-0\d|GQL-0\d)\b", re.I)
+                    r"AUTH-0\d|INJ-0\d|EXT-0\d|BLIND-0\d|ERR-0\d|XP-0\d|SO-0\d|API-0\d|REST-0\d|SOAP-0\d|GQL-0\d|(?:REST|SOAP|GQL)-(?:VH|INS)-0\d)\b", re.I)
 
 EMPLOYEE_PAGES = ["/dashboard", "/employees", "/employees/E1104", "/employees/E1104?section=employment",
                   "/employees/E1104?section=skills", "/employees/saved", "/organization", "/organization?unit=OPS",
@@ -22,8 +22,9 @@ EMPLOYEE_PAGES = ["/dashboard", "/employees", "/employees/E1104", "/employees/E1
 API_DESCRIPTIONS = ["/api/v2", "/api/v2/openapi.json", "/api/v2/api-docs", "/soap/HRDirectory?wsdl",
                     "/soap/PartnerBilling?wsdl", "/soap/CustomerAccounts?wsdl", "/soap/RecordsRegistry?wsdl"]
 ANALYST_PAGES = ["/customers", "/customers/search?q=a", "/analytics", "/analytics/revenue?segment=Gold",
-                 "/admin/reports", "/admin/reports/new"]
-MANAGER_PAGES = ["/onboarding", "/onboarding/new"]
+                 "/admin/reports", "/admin/reports/new", "/admin/integrations", "/analytics/digests",
+                 "/analytics/digests/D-0101"]
+MANAGER_PAGES = ["/onboarding", "/onboarding/new", "/team/exports"]
 CUSTOMER_PAGES = ["/account", "/account/support"]
 PUBLIC_PAGES = ["/login", "/account/login", "/account/forgot", "/account/recover", "/onboarding/activate"]
 

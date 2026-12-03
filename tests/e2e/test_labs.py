@@ -17,6 +17,15 @@ import pytest
 from conftest import LAB_IDS, MANIFESTS, PASSWORD, Portal  # noqa: F401
 from flows_common import Flow, TokenFlow, extract, secret_spec  # noqa: F401
 import flows_gql_crm  # noqa: E402
+import flows_hard_gql_crm  # noqa: E402
+import flows_hard_gql_intranet  # noqa: E402
+import flows_hard_gql_people  # noqa: E402
+import flows_hard_rest_crm  # noqa: E402
+import flows_hard_rest_intranet  # noqa: E402
+import flows_hard_rest_people  # noqa: E402
+import flows_hard_soap_crm  # noqa: E402
+import flows_hard_soap_intranet  # noqa: E402
+import flows_hard_soap_people  # noqa: E402
 import flows_gql_intranet  # noqa: E402
 import flows_gql_people  # noqa: E402
 import flows_soap_crm  # noqa: E402
@@ -525,7 +534,10 @@ FLOWS = {
 
 # SOAP and GraphQL labs (PLAN §13): one module per API and data service.
 for _module in (flows_soap_people, flows_soap_crm, flows_soap_intranet, flows_gql_people, flows_gql_crm,
-                flows_gql_intranet):
+                flows_gql_intranet,
+                flows_hard_rest_people, flows_hard_rest_crm, flows_hard_rest_intranet,
+                flows_hard_soap_people, flows_hard_soap_crm, flows_hard_soap_intranet,
+                flows_hard_gql_people, flows_hard_gql_crm, flows_hard_gql_intranet):
     assert not set(_module.FLOWS) & set(FLOWS), _module.__name__
     FLOWS.update(_module.FLOWS)
 

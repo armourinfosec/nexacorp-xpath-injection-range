@@ -39,7 +39,7 @@ PASSWORD = "Test-Pass!42"
 
 # SHA-256 of the shared files in /e-data/Pentest-lab/templates (copied unchanged, checked in the image too).
 SHARED_SHA256 = {
-    "academy.css": "ce69c82f6a81e00ced85bec0251179411dd5182bca961064816f0e28c9daf827",
+    "academy.css": "681b5f38473207a95249ae240fc3c22694dc10376f6e610da6b096732e843e71",
     "theme.js": "443aeeadded273b1423354d313604a8397be626fe6b0ea96abd7758477872afb",
     "brand/armour-infosec-on-dark-320.png": "c858b67ae695a13f9ccddf118b14d200fba6288a5b31fa4851037fb72d65822a",
     "brand/armour-infosec-shield-32.png": "61afef09126604281f5f6c8ec6664509dc75204077d96e71b345a0bda9db1be2",
@@ -52,7 +52,7 @@ TECHNIQUES = ["Authentication bypass", "Basic injection", "Data extraction", "Bl
               "Error-based injection", "XPath 1.0 techniques", "Second-order injection", "XML API injection"]
 API_CATEGORIES = ["REST API", "SOAP API", "GraphQL API"]
 CATEGORIES = TECHNIQUES + API_CATEGORIES
-LAB_COUNT = 42
+LAB_COUNT = 50
 HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 FUNC_COLOUR = re.compile(r"\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(", re.I)
 NAMED_COLOUR = re.compile(r"(?<![-\w])(?:white|black|red|green|blue|gray|grey|silver|orange|purple|yellow|"
@@ -262,7 +262,7 @@ def test_all_manifests_load_and_validate():
         assert lab.walkthrough == "walkthrough.md"
         for account in lab.application["accounts"]:
             assert account["password"] == "LAB_ACCOUNT_PASSWORD"
-    assert Counter(lab.difficulty for lab in catalog.labs) == {"Beginner": 12, "Intermediate": 15, "Advanced": 15}
+    assert Counter(lab.difficulty for lab in catalog.labs) == {"Beginner": 12, "Intermediate": 15, "Advanced": 15, "Very Hard": 4, "Insane": 4}
     assert [c for c in CATEGORIES if any(lab.category == c for lab in catalog.labs)] == CATEGORIES
     assert {lab.category for lab in catalog.labs} == set(CATEGORIES)
     assert {lab.lab_code for lab in catalog.labs if lab.show_query_log} == BEGINNER_CODES
@@ -273,21 +273,27 @@ def test_all_manifests_load_and_validate():
 def test_api_labs_name_their_api_and_technique():
     catalog = Catalog(LABS_DIR)
     api_labs = [lab for lab in catalog.labs if lab.category in API_CATEGORIES]
-    rest = [lab for lab in api_labs if lab.category == "REST API"]
+    rest = [lab for lab in api_labs if lab.category == "REST API" and not lab.hides_parameter]
     assert [lab.lab_code for lab in rest] == [f"REST-0{n}" for n in range(1, 10)]
     assert [lab.difficulty for lab in rest] == ["Beginner"] * 3 + ["Intermediate"] * 3 + ["Advanced"] * 3
     assert [lab.number for lab in rest] == list(range(18, 27))          # after the 17 existing labs
     assert Counter(lab.engine["service"] for lab in rest) == {"people": 3, "crm": 3, "intranet": 3}
-    soap = [lab for lab in api_labs if lab.category == "SOAP API"]
+    soap = [lab for lab in api_labs if lab.category == "SOAP API" and not lab.hides_parameter]
     assert [lab.lab_code for lab in soap] == [f"SOAP-0{n}" for n in range(1, 9)]
     assert [lab.difficulty for lab in soap] == ["Beginner"] * 3 + ["Intermediate"] * 3 + ["Advanced"] * 2
     assert [lab.number for lab in soap] == list(range(27, 35))
     assert Counter(lab.engine["service"] for lab in soap) == {"people": 3, "crm": 3, "intranet": 2}
-    gql = [lab for lab in api_labs if lab.category == "GraphQL API"]
+    gql = [lab for lab in api_labs if lab.category == "GraphQL API" and not lab.hides_parameter]
     assert [lab.lab_code for lab in gql] == [f"GQL-0{n}" for n in range(1, 9)]
     assert [lab.difficulty for lab in gql] == ["Beginner"] * 2 + ["Intermediate"] * 3 + ["Advanced"] * 3
     assert [lab.number for lab in gql] == list(range(35, 43))
     assert Counter(lab.engine["service"] for lab in gql) == {"people": 3, "crm": 2, "intranet": 3}
+    # Very Hard and Insane (PLAN §14): after the existing labs, by API type, then level
+    hard = [lab for lab in api_labs if lab.hides_parameter]
+    assert [lab.lab_code for lab in hard] == [f"REST-{lvl}-0{n}" for lvl in ("VH", "INS") for n in range(1, 5)]
+    assert [lab.number for lab in hard] == list(range(43, 51))
+    assert [lab.difficulty for lab in hard] == ["Very Hard"] * 4 + ["Insane"] * 4
+    assert Counter(lab.engine["service"] for lab in hard) == {"people": 3, "crm": 3, "intranet": 2}
     entry = {"REST API": ("rest", "REST", ("/api/",)), "SOAP API": ("soap", "SOAP", ("/soap/",)),
              "GraphQL API": ("graphql", "GraphQL", ("/graphql", "/partners/graphql"))}
     for lab in api_labs:
@@ -300,6 +306,43 @@ def test_api_labs_name_their_api_and_technique():
     for lab in catalog.labs:
         if lab.category in TECHNIQUES:
             assert not lab.technique and "api" not in lab.data
+
+
+def test_very_hard_and_insane_levels(tmp_path):
+    """The two levels above Advanced (templates/hard-labs.md): codes like REST-VH-01, their badge classes, and the
+    vulnerable parameter kept off the page."""
+    data = yaml.safe_load((LABS_DIR / "rest-site-directory-path" / "lab-manifest.yaml").read_text(encoding="utf-8"))
+    for code, level, badge in (("REST-VH-01", "Very Hard", "b-very-hard"), ("SOAP-INS-04", "Insane", "b-insane")):
+        lab = yaml.safe_load(yaml.safe_dump(data))
+        lab.update(id=f"x-{code.lower()}", code=code, difficulty=level)
+        folder = tmp_path / code / "labs" / lab["id"]
+        folder.mkdir(parents=True)
+        (folder / "lab-manifest.yaml").write_text(yaml.safe_dump(lab), encoding="utf-8")
+        (folder / "walkthrough.md").write_text("# Walkthrough\n", encoding="utf-8")
+        loaded = Catalog(tmp_path / code / "labs").labs[0]
+        assert loaded.lab_code == code and loaded.difficulty_class == badge and loaded.hides_parameter
+    assert not Catalog(LABS_DIR).by_code["REST-09"].hides_parameter
+    css = (STATIC / "academy.css").read_text(encoding="utf-8")
+    assert ".b-very-hard { background: var(--violet-bg); color: var(--violet); }" in css
+    assert ".b-insane { background: var(--insane-bg); color: var(--insane); }" in css
+    assert "--insane: #fff1f2; --insane-bg: #881337;" in css
+
+
+def test_hard_labs_ship_their_solution_script_in_the_walkthrough():
+    """Very Hard and Insane labs: labs/<id>/solution.py is the reference solution (the end-to-end test runs it), and
+    the walkthrough ends with that exact script. Their manifests record the level's rules or the chain."""
+    for lab in Catalog(LABS_DIR).labs:
+        if not lab.hides_parameter:
+            continue
+        script = (LABS_DIR / lab.id / "solution.py").read_text(encoding="utf-8")
+        walkthrough = (LABS_DIR / lab.id / "walkthrough.md").read_text(encoding="utf-8")
+        assert "## Solution script" in walkthrough and script.rstrip("\n") in walkthrough, lab.id
+        assert walkthrough.rstrip().endswith("```"), lab.id
+        assert lab.api and lab.technique, lab.id
+        if lab.difficulty == "Very Hard":
+            assert len(lab.data["very_hard_rules"]) >= 2, lab.id
+        else:
+            assert len(lab.data["chain"]) >= 3 and len(set(lab.data["techniques"])) >= 2 and lab.data["way_in"], lab.id
 
 
 def test_api_lab_without_a_technique_is_rejected(tmp_path):
@@ -500,13 +543,15 @@ def test_catalog_structure(env):
     assert ring.find("circle", cls="ring-track") is not None and ring.find("circle", cls="ring-fill") is not None
     assert "fill" not in ring.find("text").attrs
     assert [b.find("span").all_text() for b in cards[1].find_all("div", cls="bar-line")] == \
-        ["Beginner", "Intermediate", "Advanced"]
+        ["Beginner", "Intermediate", "Advanced", "Very Hard", "Insane"]
+    levels = [o.all_text() for o in root.find("select", id="f-difficulty").find_all("option")]
+    assert levels == ["All difficulties", "Beginner", "Intermediate", "Advanced", "Very Hard", "Insane"]
     chips = root.find("div", cls="filters").find_all("button", cls="chip")
     assert chips[0].all_text() == "All categories" and "on" in chips[0].classes
     assert [c.all_text() for c in chips[1:]] == [
         "Authentication bypass (2)", "Basic injection (3)", "Data extraction (2)", "Blind injection (2)",
         "Error-based injection (2)", "XPath 1.0 techniques (2)", "Second-order injection (2)", "XML API injection (2)",
-        "REST API (9)", "SOAP API (8)", "GraphQL API (8)"]
+        "REST API (17)", "SOAP API (8)", "GraphQL API (8)"]
     engines = [o.all_text() for o in root.find("select", id="f-engine").find_all("option")]
     assert engines == ["All engines", "libxml2 (lxml)", "JDK JAXP", "PHP DOMXPath"]
     statuses = [o.all_text().strip() for o in root.find("select", id="f-status").find_all("option")]
@@ -538,13 +583,16 @@ def test_catalog_server_side_filters(env):
 
     assert count("category=blind-injection") == 2
     assert count("difficulty=Beginner") == 12
-    assert count("engine=domxpath") == 12
-    assert count("engine=jaxp") == 14
-    assert count("engine=lxml") == 16
-    assert count("category=rest-api") == 9
+    assert count("difficulty=Very Hard") == 4
+    assert count("difficulty=Insane") == 4
+    assert count("engine=domxpath") == 14
+    assert count("engine=jaxp") == 17
+    assert count("engine=lxml") == 19
+    assert count("category=rest-api") == 17
     assert count("category=soap-api") == 8
     assert count("category=graphql-api") == 8
-    assert count("q=Error-based") == 5            # ERR-01, ERR-02, REST-04, SOAP-05 and GQL-05 (technique)
+    assert count("q=Error-based") == 6            # ERR-01, ERR-02, REST-04, SOAP-05, GQL-05, REST-VH-02 (technique)
+    assert count("q=min_level") == 0               # a Very Hard lab's vulnerable parameter is not searchable
     assert count("q=/partners/graphql") == 2      # GQL-03 and GQL-05
     assert count("q=/soap/HRDirectory") == 3      # the API entry point is searchable
     assert count("q=CWE-643") == LAB_COUNT
@@ -654,6 +702,22 @@ def test_soap_lab_page_names_its_wsdl_service(env):
     values = [dd.all_text() for dd in root.find("dl", cls="facts").find_all("dd")]
     assert values[0].startswith("SOAP · /soap/HRDirectory") and "?wsdl" in values[0]
     assert 'href="http://127.0.0.1:8780/developers/soap"' in env.get(f"/labs/{lab.id}")
+
+
+def test_very_hard_and_insane_lab_pages_keep_the_way_in_hidden(env):
+    for code, level, badge in (("REST-VH-04", "Very Hard", "b-very-hard"), ("REST-INS-04", "Insane", "b-insane")):
+        lab = env.catalog.by_code[code]
+        html = env.get(f"/labs/{lab.id}")
+        root = dom(html)
+        badges = root.find("div", cls="lab-head").find_all("span", cls="badge")
+        assert [b.all_text() for b in badges][3] == level and badge in badges[3].classes
+        facts = root.find("dl", cls="facts")
+        names = [dt.all_text() for dt in facts.find_all("dt")]
+        values = [dd.all_text() for dd in facts.find_all("dd")]
+        assert values[names.index("Vulnerable input")] == "Found as part of the lab"
+        assert f"<code>{lab.application['vulnerable_parameter']}</code>" not in html
+    progress = dom(env.get("/progress"))
+    assert progress.find("span", cls="b-insane") is not None and progress.find("span", cls="b-very-hard") is not None
 
 
 def test_graphql_lab_page_names_its_endpoint(env):

@@ -137,6 +137,8 @@ public final class RunTests {
         soapApiTests();
         section("API labs: GQL-03, GQL-05 (gql.*, partner GraphQL)");
         graphqlTests();
+        section("Hard labs: REST-VH-02, REST-INS-01, REST-INS-02 (PLAN §14)");
+        hardRestTests();
         section("State, seeds and snapshots");
         stateTests();
         section("Baseline data queries");
@@ -895,6 +897,254 @@ public final class RunTests {
             has((String) meta(r).get("expression"), "invoice[starts-with(@issued,$period)]", "bound");
         });
         mode(sum, VULN);
+    }
+
+    // ============================================================================================ Hard labs (REST)
+
+    static final String V1_TYPE = "application/vnd.nexacorp.v1+json";
+    static final String CLIENT_ALPHABET = Util.CODE_ALPHABET + "abcdefghijkmnpqrstuvwxyz";
+
+    /** A fixed value derived from its label as tools/generate_data.py derives it (client secrets, FY2026 codes). */
+    static String issued(String label, String alphabet, int length) throws Exception {
+        byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(("nexacorp-api:" + label).getBytes(StandardCharsets.UTF_8));
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < Math.min(length, digest.length); i++) {
+            sb.append(alphabet.charAt((digest[i] & 0xff) % alphabet.length()));
+        }
+        return sb.toString();
+    }
+
+    static long httpStatus(Map<String, Object> result) {
+        return ((Number) result.get("status")).longValue();
+    }
+
+    Map<String, Object> statement(String from, String accept) throws Exception {
+        return ok(op("rest.customer_statements", p("id", "C-20402", "from", from, "accept", accept),
+                actor("U1104", "employee", "employee")));
+    }
+
+    Map<String, Object> clientToken(String id, String secret) throws Exception {
+        return op("rest.oauth_token", p("grant_type", "client_credentials", "client_id", id, "client_secret", secret),
+                null);
+    }
+
+    Map<String, Object> v1Digest(String id, String segment) throws Exception {
+        String body = Json.write(p("name", "Board pack check", "segment", segment, "schedule", "Mondays 07:00"));
+        return ok(op("rest.v1_digest_save", p("id", id, "body", body), LEO));
+    }
+
+    Object preview(String id) throws Exception {
+        return ok(op("digests.preview", p("id", id), LEO)).get("matches");
+    }
+
+    /** The REST-INS-02 oracle: store the condition through v1, then read the preview's count (12 = true). */
+    boolean digestAsk(String id, String condition) throws Exception {
+        eq(200L, httpStatus(v1Digest(id, "Gold' and (" + condition + ") and 'a'='a")), "saved");
+        return Long.valueOf(12).equals(preview(id));
+    }
+
+    void hardRestTests() throws Exception {
+        // REST-VH-02: customer statements, verbose errors only for the v1 media type
+        String stmLab = LabStore.REST_VH_STATEMENTS;
+        String factoring = "FAC-" + random(Util.CODE_ALPHABET, 10);
+        reset(stmLab, Map.of("factoring_reference", factoring));
+        String path = "2026')]/ancestor::crm/finance/factoring/agreement[@id='FA-2026-03']/@reference[not(.='";
+        test("REST-VH-02 parity: statements from a year or a month, in JSON and the v1 media type, in both modes",
+                () -> {
+                    for (String m : MODES) {
+                        mode(stmLab, m);
+                        Map<String, Object> json = statement("2026", "application/json");
+                        eq("application/json", json.get("content_type"), m);
+                        eq(5, list(jsonBody(json).get("lines")).size(), m + " lines");
+                        eq(11002.84, jsonBody(json).get("total"), m + " total");
+                        Map<String, Object> v1 = statement("2026", V1_TYPE);
+                        eq(V1_TYPE, v1.get("content_type"), m);
+                        eq(jsonBody(json), jsonBody(v1), m + " same body");
+                        eq("INV-26-8484", map(list(jsonBody(statement("2026-03", "")).get("lines")).get(0))
+                                .get("invoice"), m + " month");
+                        eq(404L, httpStatus(ok(op("rest.customer_statements", p("id", "C-99999", "from", "2026"),
+                                JORDAN))), m + " unknown customer");
+                    }
+                });
+        test("REST-VH-02 gateway rules and the 96-character limit apply in both modes", () -> {
+            for (String m : MODES) {
+                mode(stmLab, m);
+                for (String blocked : List.of("2026' or '1'='1", "2026' AND '1'='1", "x | y", "a//b",
+                        "concat ('a')")) {
+                    Map<String, Object> r = statement(blocked, V1_TYPE);
+                    eq(403L, httpStatus(r), m + " " + blocked);
+                    has((String) r.get("body"), "request_blocked", m);
+                }
+                eq(400L, httpStatus(statement("2".repeat(97), "")), m + " length");
+            }
+        });
+        mode(stmLab, VULN);
+        test("REST-VH-02 vulnerable: the v1 error quotes the agreement's reference; JSON clients get a generic error",
+                () -> {
+                    check(path.length() <= 96, "payload fits: " + path.length());
+                    Map<String, Object> v1 = statement(path, V1_TYPE);
+                    eq(500L, httpStatus(v1), "status");
+                    eq(V1_TYPE, v1.get("content_type"), "media type");
+                    has((String) v1.get("body"), "For input string: \\\"" + factoring + "\\\"", "message");
+                    has((String) v1.get("body"), "java.lang.NumberFormatException", "exception");
+                    Map<String, Object> json = statement(path, "application/json");
+                    eq(500L, httpStatus(json), "generic status");
+                    lacks((String) json.get("body"), factoring, "generic body");
+                    has((String) statement("2026')][(((((((((((1)))))))))))][not(.='", V1_TYPE).get("body"),
+                            "JAXP0801001", "group limit fingerprint");
+                });
+        mode(stmLab, SECURE);
+        test("REST-VH-02 secure: from must be a year or a month and is bound; no detail for any media type", () -> {
+            for (String from : List.of(path, "2026'")) {
+                Map<String, Object> r = statement(from, V1_TYPE);
+                eq(400L, httpStatus(r), from);
+                lacks((String) r.get("body"), factoring, "no reference");
+                lacks((String) r.get("body"), "exception", "no exception");
+            }
+            has((String) meta(op("rest.customer_statements", p("id", "C-20402", "from", "2026"), JORDAN))
+                    .get("expression"), "$from", "bound");
+        });
+
+        // REST-INS-01: reseller client credentials to an escrow key
+        String resLab = LabStore.REST_INS_RESELLER;
+        String releaseKey = "RK-" + random(Util.CODE_ALPHABET, 10);
+        reset(resLab, Map.of("escrow_release_key", releaseKey));
+        Map<String, Object> northwind = actor("rsl-northwind-sync", "integration", "partners:admin");
+        String bypass = "rsl-northwind-sync' or 'a'='b";
+        String union = "x'] | //*[@id='ESC-RSL-0712";
+        test("REST-INS-01 parity: the Integrations page, a client-credentials token and the reseller's accounts in "
+                + "both modes", () -> {
+            String secret = issued("client-secret:rsl-northwind-sync", CLIENT_ALPHABET, 40);
+            for (String m : MODES) {
+                mode(resLab, m);
+                Map<String, Object> page = ok(op("integrations.clients", p(), LEO));
+                eq(5, list(page.get("clients")).size(), m + " clients");
+                lacks(Json.write(page), "secret", m + " no secrets");
+                err(op("integrations.clients", p(), JORDAN), "forbidden");
+                Map<String, Object> r = clientToken("rsl-northwind-sync", secret);
+                eq("partners:admin", map(jsonBody(ok(r)).get("client")).get("scope"), m + " scope");
+                eq("session.issued", map(meta(r).get("event")).get("type"), m + " event");
+                Map<String, Object> wrong = ok(clientToken("rsl-northwind-sync", "not-the-secret"));
+                eq(401L, httpStatus(wrong), m + " wrong secret");
+                eq("invalid_client", jsonBody(wrong).get("error"), m);
+                eq("unsupported_grant_type", jsonBody(ok(op("rest.oauth_token", p("grant_type", "password",
+                        "client_id", "a", "client_secret", "b"), null))).get("error"), m);
+                Map<String, Object> all = jsonBody(ok(op("rest.partner_admin_accounts", p(), northwind)));
+                eq(6L, all.get("count"), m + " accounts");
+                eq("ESC-RSL-0712", map(all.get("reseller")).get("escrow"), m + " escrow id");
+                eq(2L, jsonBody(ok(op("rest.partner_admin_accounts", p("tier", "Gold"), northwind))).get("count"), m);
+                eq(403L, httpStatus(ok(op("rest.partner_admin_accounts", p(), JORDAN))), m + " employees");
+                lacks(Json.write(all), releaseKey, m + " no key");
+            }
+        });
+        mode(resLab, VULN);
+        test("REST-INS-01 vulnerable: client_id bypasses the secret, then a union in tier returns the release key",
+                () -> {
+                    Map<String, Object> r = clientToken(bypass, "not-the-secret");
+                    Map<String, Object> client = map(jsonBody(ok(r)).get("client"));
+                    eq("rsl-northwind-sync", client.get("id"), "client");
+                    eq("partners:admin", client.get("scope"), "scope");
+                    eq(401L, httpStatus(ok(clientToken("x' or 'a'='a", "x"))), "exactly one client");
+                    Map<String, Object> actorNow = actor((String) client.get("id"), "integration",
+                            ((String) client.get("scope")).split(" "));
+                    String body = (String) ok(op("rest.partner_admin_accounts", p("tier", union), actorNow))
+                            .get("body");
+                    has(body, "\"release_key\":\"" + releaseKey + "\"", "release key");
+                    has(body, "\"object\":\"agreement\"", "agreement record");
+                });
+        mode(resLab, SECURE);
+        test("REST-INS-01 secure: the lookup is bound and the tier must be a tier", () -> {
+            eq(401L, httpStatus(ok(clientToken(bypass, "not-the-secret"))), "bypass refused");
+            Map<String, Object> result = ok(op("rest.partner_admin_accounts", p("tier", union), northwind));
+            eq(400L, httpStatus(result), "tier refused");
+            lacks((String) result.get("body"), releaseKey, "no key");
+            has((String) meta(clientToken("rsl-northwind-sync", "x")).get("expression"), "$hash", "bound");
+        });
+
+        // REST-INS-02: analytics digests to the board forecast
+        String digLab = LabStore.REST_INS_DIGESTS;
+        String code = random(Util.CODE_ALPHABET, 8);
+        String reference = "FCR-" + random(Util.CODE_ALPHABET, 10);
+        Map<String, String> digSeed = Map.of("forecast_code", code, "forecast_reference", reference);
+        String codePath = "/crm/finance/forecasts/forecast[@id='FY2027']/@unlock-code";
+        test("REST-INS-02 parity: digests through v1 and v2, the preview count and a forecast unlock in both modes",
+                () -> {
+                    for (String m : MODES) {
+                        reset(digLab, digSeed);
+                        mode(digLab, m);
+                        eq("D-0101,D-0103", ids(list(ok(op("digests.list", p(), LEO)).get("digests"))), m);
+                        err(op("digests.list", p(), JORDAN), "forbidden");
+                        Map<String, Object> saved = v1Digest("", "Silver");
+                        eq(201L, httpStatus(saved), m + " v1 create");
+                        String id = (String) jsonBody(saved).get("digestId");
+                        eq(17L, preview(id), m + " Silver matches");
+                        eq(200L, httpStatus(v1Digest(id, "Gold")), m + " v1 update");
+                        eq(12L, preview(id), m + " Gold matches");
+                        String created = Json.write(p("name", "Strategic", "segment", "Strategic", "schedule",
+                                "Daily 06:30"));
+                        eq(201L, httpStatus(ok(op("rest.digest_create", p("body", created), LEO))), m + " v2 create");
+                        String refused = Json.write(p("name", "x", "segment", "Gold'", "schedule", "Daily 06:30"));
+                        eq(400L, httpStatus(ok(op("rest.digest_create", p("body", refused), LEO))), m + " v2 checks");
+                        err(op("digests.preview", p("id", "D-0102"), LEO), "not_found");
+                        Map<String, Object> opened = ok(op("rest.forecast_unlock", p("id", "FY2026", "body",
+                                Json.write(p("code", issued("forecast-code:FY2026", Util.CODE_ALPHABET, 8)))), LEO));
+                        eq(200L, httpStatus(opened), m + " FY2026");
+                        eq(403L, httpStatus(ok(op("rest.forecast_unlock", p("id", "FY2027", "body",
+                                Json.write(p("code", "AAAAAAAA"))), LEO))), m + " wrong code");
+                    }
+                });
+        reset(digLab, digSeed);
+        mode(digLab, VULN);
+        test("REST-INS-02 vulnerable: a segment stored through v1 is a blind oracle on the digest page; the code it "
+                + "reads unlocks the board pack", () -> {
+            String id = (String) jsonBody(v1Digest("", "Gold")).get("digestId");
+            check(digestAsk(id, "1=1") && !digestAsk(id, "1=2"), "the oracle flips");
+            eq(200L, httpStatus(v1Digest(id, "Gold'")), "stored as sent");
+            eq(null, preview(id), "errors give no preview");
+            StringBuilder read = new StringBuilder();
+            for (int i = 1; i <= 8; i++) {
+                int low = 0;
+                int high = Util.CODE_ALPHABET.length();
+                while (high - low > 1) {
+                    int mid = (low + high) / 2;
+                    String index = "string-length(substring-before('" + Util.CODE_ALPHABET + "',substring("
+                            + codePath + "," + i + ",1)))";
+                    if (digestAsk(id, index + ">=" + mid)) {
+                        low = mid;
+                    } else {
+                        high = mid;
+                    }
+                }
+                read.append(Util.CODE_ALPHABET.charAt(low));
+            }
+            eq(code, read.toString(), "code read through the page");
+            Map<String, Object> opened = ok(op("rest.forecast_unlock", p("id", "FY2027", "body",
+                    Json.write(p("code", read.toString()))), LEO));
+            eq(200L, httpStatus(opened), "unlocked");
+            eq(reference, map(jsonBody(opened).get("board_pack")).get("reference"), "board pack reference");
+        });
+        test("REST-INS-02 secure: v1 refuses the segment, and a segment stored before the fix is compared as text",
+                () -> {
+                    reset(digLab, digSeed);
+                    mode(digLab, VULN);
+                    String id = (String) jsonBody(v1Digest("", "Gold' and 1=1 and 'a'='a")).get("digestId");
+                    eq(12L, preview(id), "stored while vulnerable");
+                    mode(digLab, SECURE);
+                    eq(0L, preview(id), "bound as $segment");
+                    has((String) meta(op("digests.preview", p("id", id), LEO)).get("expression"), "$segment", "bound");
+                    eq(400L, httpStatus(v1Digest(id, "Gold' and 1=2 and 'a'='a")), "v1 checks the segment");
+                    eq(400L, httpStatus(v1Digest("", "Gold'")), "v1 create checks the segment");
+                });
+        test("REST-INS-02 the unlock allows ten attempts per five minutes", () -> {
+            reset(digLab, digSeed);
+            String wrong = Json.write(p("code", "AAAAAAAA"));
+            for (int i = 0; i < 10; i++) {
+                eq(403L, httpStatus(ok(op("rest.forecast_unlock", p("id", "FY2027", "body", wrong), LEO))), "try " + i);
+            }
+            eq(429L, httpStatus(ok(op("rest.forecast_unlock", p("id", "FY2027", "body", wrong), LEO))), "limited");
+            reset(digLab, digSeed);
+        });
     }
 
     // ============================================================================================ AUTH-02
@@ -1930,7 +2180,8 @@ public final class RunTests {
         test("each lab class has one vulnerable and one secure region, markers on their own lines", () -> {
             for (String name : List.of("CustomerSignIn", "ProjectFilter", "CustomerSearch", "RevenueAnalytics",
                     "PasswordRecovery", "ReportBuilder", "PartnerPinSignIn", "LegacyBalance", "TerritoryPipeline",
-                    "BillingStatement", "InvoiceTotal", "AccountSearch", "PartnerLogin", "InvoiceSummary")) {
+                    "BillingStatement", "InvoiceTotal", "AccountSearch", "PartnerLogin", "InvoiceSummary",
+                    "Statements", "ResellerClients", "ForecastDigests")) {
                 List<String> markers = new ArrayList<>();
                 for (String line : Files.readAllLines(sources.resolve(name + ".java"))) {
                     if (line.contains("// @region") || line.contains("// @endregion")) {

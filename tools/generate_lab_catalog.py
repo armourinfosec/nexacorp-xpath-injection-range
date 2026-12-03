@@ -21,6 +21,17 @@ ENGINE_LABEL = {"people": "libxml2 (lxml)", "crm": "JDK JAXP", "intranet": "PHP 
 API_LABEL = {"rest": "REST", "soap": "SOAP", "graphql": "GraphQL"}
 
 
+
+HIDDEN_PARAMETER_LEVELS = ("Very Hard", "Insane")
+
+
+def parameter(m: dict) -> str:
+    """Very Hard and Insane labs do not name their vulnerable parameter (templates/hard-labs.md)."""
+    if m["difficulty"] in HIDDEN_PARAMETER_LEVELS:
+        return "found as part of the lab"
+    return f"`{esc(m['application']['vulnerable_parameter'])}`"
+
+
 def category(m: dict) -> str:
     """An API lab's category is its API; the technique it teaches follows it."""
     return f"{m['category']} · {m['technique']}" if m.get("technique") else m["category"]
@@ -57,7 +68,7 @@ def catalog(labs: list[dict]) -> str:
         e = m["engine"]
         out.append(
             f"| {m['number']} | {m['code']} · `{m['id']}` | {esc(m['title'])} | {category(m)} ({m['category_section']}) | "
-            f"{m['difficulty']} | `{esc(m['application']['route'])}` | `{esc(m['application']['vulnerable_parameter'])}` | "
+            f"{m['difficulty']} | `{esc(m['application']['route'])}` | {parameter(m)} | "
             f"`{m['xml']['data_source']}` | {e['name']} {e['version']} via {esc(e['binding'])} · XPath {e['xpath_version']} | "
             f"{esc(m['completion']['condition'])} |")
     for m in labs:
@@ -71,7 +82,7 @@ def catalog(labs: list[dict]) -> str:
                    f"| Technique | {m['technique']} |"] if m.get("api") else []),
                 f"| Feature | {esc(m['application']['feature'])} |",
                 f"| Route | `{esc(m['application']['route'])}` ({m['application']['method']}) |",
-                f"| Vulnerable parameter | `{esc(m['application']['vulnerable_parameter'])}` |",
+                f"| Vulnerable parameter | {parameter(m)} |",
                 f"| XML data source | `{m['xml']['data_source']}` (root `{m['xml']['document_root']}`) |",
                 f"| XPath engine | {e['name']} {e['version']}, {esc(e['binding'])} {esc(e['binding_version'])}, XPath {e['xpath_version']} |",
                 f"| Variable binding | {'supported (used by the secure version)' if e['variable_binding'] else 'not supported by this engine'} |",

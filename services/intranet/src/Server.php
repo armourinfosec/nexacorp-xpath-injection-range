@@ -6,6 +6,7 @@ namespace NexaCorp\Intranet;
 
 use Closure;
 use JsonException;
+use NexaCorp\Intranet\Labs\ArchiveBoxes;
 use NexaCorp\Intranet\Labs\CriteriaSearch;
 use NexaCorp\Intranet\Labs\DepartmentFields;
 use NexaCorp\Intranet\Labs\DepartmentLookup;
@@ -16,6 +17,7 @@ use NexaCorp\Intranet\Labs\DocumentSearch;
 use NexaCorp\Intranet\Labs\ExpertSearch;
 use NexaCorp\Intranet\Labs\RecordsCdataSearch;
 use NexaCorp\Intranet\Labs\RecordsDocumentArray;
+use NexaCorp\Intranet\Labs\RecordsImportPreview;
 use NexaCorp\Intranet\Labs\SavedWatches;
 use NexaCorp\Intranet\Labs\SearchContentTypes;
 use NexaCorp\Intranet\Labs\Lab;
@@ -47,6 +49,9 @@ final class Server
         DocumentMetadata::ID => DocumentMetadata::class,
         SavedWatches::ID => SavedWatches::class,
         CriteriaSearch::ID => CriteriaSearch::class,
+        // Very Hard and Insane API labs (PLAN §14)
+        RecordsImportPreview::ID => RecordsImportPreview::class,
+        ArchiveBoxes::ID => ArchiveBoxes::class,
     ];
 
     /** Forms limited to 10 attempts per 5 minutes per lab, in both modes. */
@@ -55,6 +60,7 @@ final class Server
     /** Parameters allowed past 512 characters (the XML parser caps them at 64 KB). */
     private const LONG_PARAMS = ['api.documents_search' => ['body'], 'rest.documents_search' => ['body'],
         'rest.documents_feed' => ['cursor'], 'rest.documents_release' => ['body'],
+        'rest.records_import_preview' => ['body'],
         'soap.records_get_documents' => ['envelope'], 'soap.records_search' => ['envelope'],
         'gql.document' => GraphQL::JSON_PARAMS, 'gql.document_metadata' => GraphQL::JSON_PARAMS,
         'gql.save_watch' => GraphQL::JSON_PARAMS, 'gql.my_watches' => GraphQL::JSON_PARAMS,

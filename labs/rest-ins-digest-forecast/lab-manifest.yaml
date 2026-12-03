@@ -1,0 +1,157 @@
+# REST-INS-02 · Analytics digests to the board forecast
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: rest-ins-digest-forecast
+number: 48
+code: REST-INS-02
+title: Analytics digests to the board forecast
+category: REST API
+category_section: '14.1'
+technique: Second-order injection
+api: rest
+api_entry:
+  endpoint: /api/v2/digests
+  docs: /developers/workplace-api
+  description: Workplace REST API v2 (JSON over HTTP, bearer token or portal session)
+difficulty: Insane
+summary: Analysts schedule e-mail digests of a customer segment; the digest page previews how many customers match.
+scenario: 'The analytics team schedules e-mail digests on Analytics > Email digests: a name, a customer segment and a schedule.
+  Each digest''s page shows how many active customers its segment matches. The Workplace API documents `GET` and `POST /api/v2/digests`.
+  Group FP&A releases each board forecast''s pack with an unlock code through `POST /api/v2/forecasts/{id}/unlock`; the FY2027
+  budget is still board-only.'
+objective: Open the FY2027 board forecast with its unlock code and read the per-reset reference of its board pack.
+application:
+  product: NexaCorp Portal
+  feature: Email digests (Analytics) and the forecast unlock API
+  route: /analytics/digests
+  method: GET
+  operations:
+  - digests.list
+  - digests.preview
+  - rest.digests_list
+  - rest.digest_create
+  - rest.v1_digest_save
+  - rest.forecast_unlock
+  vulnerable_parameter: segment (JSON body of the undocumented POST /api/v1/digests/{id}), evaluated later by /analytics/digests/{id}
+  other_parameters:
+  - name
+  - schedule
+  - code
+  accounts:
+  - username: leo.martins
+    role: Reporting Analyst (CRM, analytics, report author)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/rest-ins-digest-forecast/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/reporting/digests/digest/segment
+  - /crm/finance/forecasts/forecast[@id='FY2027']/@unlock-code
+  - /crm/finance/forecasts/forecast[@id='FY2027']/board-pack/@reference
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Find an undocumented API version in a page's script
+- Store a payload through one route and trigger it from another page (second order)
+- Extract a value through a count-only page with a scripted binary search
+- Chain pages and REST calls, each needing the previous result
+prerequisites:
+- SO-02
+- BLIND-01
+- REST-07
+secrets:
+- name: forecast_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 8
+  prefix: ''
+- name: forecast_reference
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: FCR-
+completion:
+  type: value-disclosure
+  ops:
+  - rest.forecast_unlock
+  secret: forecast_reference
+  condition: The per-reset board pack reference appears in a vulnerable-mode unlock response.
+  evidence: The value appears in the JSON the portal returned and in none of the request inputs; only the per-reset unlock
+    code opens the pack.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/rest-ins-digest-forecast/data/crm.xml from its image and writes
+    the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/ForecastDigests.java#secure
+  summary: Every route accepts only the four segments, and the preview binds the stored segment as $segment, so a value stored
+    before the fix is compared as text.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/ForecastDigests.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/ForecastDigests.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: count(/crm/customers/customer[@segment='{stored segment}' and @status='active']) (the segment is stored
+    by POST /api/v1/digests[/{id}] without validation)
+  secure_template: count(/crm/customers/customer[@segment=$segment and @status='active']) (segment in Standard, Silver, Gold,
+    Strategic on every route)
+source_to_sink:
+- JSON field segment of POST /api/v1/digests and POST /api/v1/digests/{id} (session with the CSRF header, as the page script
+  sends it, or a bearer token)
+- 'portal → crm `rest.v1_digest_save {id, body}`: the segment is stored in the digest unchanged'
+- GET /analytics/digests/{id} → crm `digests.preview {id}`
+- the stored segment is concatenated into the preview's count()
+- 'sink: the page shows only the count (errors show no preview), a one-bit answer per request'
+root_cause: The v1 route that the page still calls skips the segment check that v2 has, and the preview trusts the stored
+  value and concatenates it into XPath. Data already in the store is treated as safe.
+remediation:
+- Bind stored values as XPath variables when they are read back, not only when they arrive.
+- Validate on every route, including old versions, or retire the old versions.
+- Rate-limit and monitor repeated preview reloads and digest updates.
+hints:
+- The Email digests page saves through a script. Which API route does the script call, and is it in the OpenAPI description?
+- The documented route checks the segment; the one in the script does not. Save `Gold'` through it and open the digest's page.
+- The page only shows a count. `Gold' and 1=1 and 'a'='a` and `Gold' and 1=2 and 'a'='a` give two different answers.
+- 'Board forecasts sit in the finance data: /crm/finance/forecasts/forecast[@id=''FY2027''] has an unlock-code attribute.
+  The unlock operation in the OpenAPI description documents the code''s characters.'
+- 'Compare string-length(substring-before(''<alphabet>'', substring(<code>, i, 1))) with a number to binary-search each character:
+  five questions per character.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-ins-digest-forecast]
+walkthrough: walkthrough.md
+way_in: The Email digests page's script saves digests through POST /api/v1/digests, a route the OpenAPI description leaves
+  out and that, unlike /api/v2/digests, stores any segment.
+techniques:
+- Second-order injection
+- Blind injection
+chain:
+- step: 1
+  via: page
+  technique: null
+  does: Analytics > Email digests (leo.martins) loads hard-crm-digests.js, which saves digests through POST /api/v1/digests[/{id}];
+    the documented POST /api/v2/digests refuses any other segment.
+- step: 2
+  via: REST
+  technique: Second-order injection
+  does: POST /api/v1/digests stores the segment as sent, for example Gold' and (<condition>) and 'a'='a.
+- step: 3
+  via: page
+  technique: Blind injection
+  does: '/analytics/digests/{id} counts the active customers of the stored segment and shows only the count: 12 when the condition
+    is true, 0 when it is false. Updating the digest and reloading reads the FY2027 unlock code one answer at a time.'
+- step: 4
+  via: REST
+  technique: null
+  does: POST /api/v2/forecasts/FY2027/unlock with the code returns the board pack's per-reset reference.

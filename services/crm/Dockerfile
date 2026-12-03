@@ -33,6 +33,10 @@ COPY labs/soap-accounts-fault-detail/data/ /opt/nexacorp/labs/soap-accounts-faul
 COPY labs/soap-accounts-namespace-guard/data/ /opt/nexacorp/labs/soap-accounts-namespace-guard/data/
 COPY labs/graphql-partner-login-mutation/data/ /opt/nexacorp/labs/graphql-partner-login-mutation/data/
 COPY labs/graphql-partner-suggestions/data/ /opt/nexacorp/labs/graphql-partner-suggestions/data/
+# Very Hard and Insane labs (PLAN §14)
+COPY labs/rest-vh-statements-media-type/data/ /opt/nexacorp/labs/rest-vh-statements-media-type/data/
+COPY labs/rest-ins-reseller-client-credentials/data/ /opt/nexacorp/labs/rest-ins-reseller-client-credentials/data/
+COPY labs/rest-ins-digest-forecast/data/ /opt/nexacorp/labs/rest-ins-digest-forecast/data/
 COPY labs/auth-customer-portal/lab-manifest.yaml /opt/nexacorp/labs/auth-customer-portal/
 COPY labs/basic-project-year-filter/lab-manifest.yaml /opt/nexacorp/labs/basic-project-year-filter/
 COPY labs/extract-customer-search-union/lab-manifest.yaml /opt/nexacorp/labs/extract-customer-search-union/
@@ -47,6 +51,9 @@ COPY labs/soap-accounts-fault-detail/lab-manifest.yaml /opt/nexacorp/labs/soap-a
 COPY labs/soap-accounts-namespace-guard/lab-manifest.yaml /opt/nexacorp/labs/soap-accounts-namespace-guard/
 COPY labs/graphql-partner-login-mutation/lab-manifest.yaml /opt/nexacorp/labs/graphql-partner-login-mutation/
 COPY labs/graphql-partner-suggestions/lab-manifest.yaml /opt/nexacorp/labs/graphql-partner-suggestions/
+COPY labs/rest-vh-statements-media-type/lab-manifest.yaml /opt/nexacorp/labs/rest-vh-statements-media-type/
+COPY labs/rest-ins-reseller-client-credentials/lab-manifest.yaml /opt/nexacorp/labs/rest-ins-reseller-client-credentials/
+COPY labs/rest-ins-digest-forecast/lab-manifest.yaml /opt/nexacorp/labs/rest-ins-digest-forecast/
 RUN chmod 0755 /opt/crm/run-tests \
     && chmod -R a+rX /opt/crm /opt/nexacorp \
     && mkdir -p /var/lib/nexacorp/state \

@@ -4,7 +4,7 @@
   {
    "name": "labs total",
    "group": "labs",
-   "value": 42,
+   "value": 50,
    "source": "labs/*/lab-manifest.yaml",
    "unit": "labs"
   },
@@ -67,14 +67,14 @@
   {
    "name": "REST API labs",
    "group": "labs",
-   "value": 9,
+   "value": 17,
    "source": "labs/*/lab-manifest.yaml (category)",
    "unit": "labs"
   },
   {
    "name": "REST API labs per technique",
    "group": "labs",
-   "value": "Authentication bypass 1, Basic injection 1, Data extraction 2, Blind injection 1, Error-based injection 1, XPath 1.0 techniques 1, Second-order injection 1, XML API injection 1",
+   "value": "Authentication bypass 2, Basic injection 2, Data extraction 3, Blind injection 2, Error-based injection 2, XPath 1.0 techniques 2, Second-order injection 2, XML API injection 2",
    "source": "labs/*/lab-manifest.yaml (technique)",
    "unit": "labs"
   },
@@ -128,23 +128,37 @@
    "unit": "labs"
   },
   {
+   "name": "Very Hard labs",
+   "group": "labs",
+   "value": 4,
+   "source": "labs/*/lab-manifest.yaml (difficulty)",
+   "unit": "labs"
+  },
+  {
+   "name": "Insane labs",
+   "group": "labs",
+   "value": 4,
+   "source": "labs/*/lab-manifest.yaml (difficulty)",
+   "unit": "labs"
+  },
+  {
    "name": "labs on libxml2 via lxml (people)",
    "group": "engines",
-   "value": 16,
+   "value": 19,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
   {
    "name": "labs on JDK 21 JAXP (crm)",
    "group": "engines",
-   "value": 14,
+   "value": 17,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
   {
    "name": "labs on PHP 8.4 DOMXPath (intranet)",
    "group": "engines",
-   "value": 12,
+   "value": 14,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
@@ -207,7 +221,7 @@
   {
    "name": "labs with variable binding in the secure build",
    "group": "engines",
-   "value": 30,
+   "value": 36,
    "source": "labs/*/lab-manifest.yaml (engine.variable_binding)",
    "unit": "labs"
   },
@@ -385,6 +399,60 @@
    "group": "validation",
    "value": "BRF-10 characters from 32 symbols",
    "source": "labs/graphql-employee-filter-json/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-VH-01 per-reset override_code",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/rest-vh-badge-sync-oracle/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-VH-02 per-reset factoring_reference",
+   "group": "validation",
+   "value": "FAC-10 characters from 32 symbols",
+   "source": "labs/rest-vh-statements-media-type/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-VH-04 per-reset voucher_code",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/rest-vh-skills-matrix-no-quotes/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-INS-01 per-reset escrow_release_key",
+   "group": "validation",
+   "value": "RK-10 characters from 32 symbols",
+   "source": "labs/rest-ins-reseller-client-credentials/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-INS-02 per-reset forecast_code",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/rest-ins-digest-forecast/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-INS-02 per-reset forecast_reference",
+   "group": "validation",
+   "value": "FCR-10 characters from 32 symbols",
+   "source": "labs/rest-ins-digest-forecast/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-INS-03 per-reset seal_code",
+   "group": "validation",
+   "value": "SC-10 characters from 32 symbols",
+   "source": "labs/rest-ins-archive-hypermedia/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-INS-04 per-reset approval_pin",
+   "group": "validation",
+   "value": "8 digits from 10 symbols (0-9)",
+   "source": "labs/rest-ins-payroll-export-batch/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-INS-04 per-reset download_key",
+   "group": "validation",
+   "value": "DLK-12 characters from 32 symbols",
+   "source": "labs/rest-ins-payroll-export-batch/lab-manifest.yaml (secrets)"
   },
   {
    "name": "completion rule types",

@@ -14,7 +14,8 @@ from directory_service.labs import OPERATIONS
 
 PACKAGE = Path(server.__file__).resolve().parent
 LAB_MODULES = ("auth_signin", "directory_search", "profile_sections", "username_check", "org_chart",
-               "saved_searches", "api_employees", "soap_find_employees", "soap_payroll_verify", "soap_team_profile")
+               "saved_searches", "api_employees", "soap_find_employees", "soap_payroll_verify", "soap_team_profile",
+               "rest_door_badges", "rest_skills_matrix", "rest_team_exports")
 
 
 def test_healthz(svc):
@@ -154,6 +155,18 @@ LEGIT_CALLS = [
     ("gql.employees", JORDAN, {"args": {"filter": {"title": "Operations Analyst"}}, "parent": None}),
     ("gql.open_briefing", JORDAN, {"args": {"id": "BB-04", "accessPhrase":
                                             SEEDS["graphql-employee-filter-json"]["access_phrase"]}, "parent": None}),
+    ("rest.facility_doors", JORDAN, {"site": "MAN"}),
+    ("rest.badge_check", JORDAN, {"site": "MAN", "badge": "B-71104", "zone": "GEN"}),
+    ("rest.door_override", JORDAN, {"door": "MAN-SR-1", "body": '{"code": "%s"}'
+                                    % SEEDS["rest-vh-badge-sync-oracle"]["override_code"]}),
+    ("rest.skills_matrix", JORDAN, {"skill": "ITIL 4", "min_level": "2"}),
+    ("rest.learning_vouchers", JORDAN, {}),
+    ("rest.voucher_redeem", JORDAN, {"id": "LV-2026-044", "body": '{"code": "%s"}'
+                                     % SEEDS["rest-vh-skills-matrix-no-quotes"]["voucher_code"]}),
+    ("rest.team_export", NINA, {"fields": "name,title,contact/phone"}),
+    ("rest.export_status", NINA, {"batch": "PB-2026-11-C4T", "approver": "E1003"}),
+    ("rest.export_release", NINA, {"batch": "PB-2026-12-JT6", "body": '{"approver": "E1003", "pin": "%s"}'
+                                   % SEEDS["rest-ins-payroll-export-batch"]["approval_pin"]}),
 ]
 
 
@@ -170,7 +183,8 @@ def test_meta_fields(svc, mode, name, actor, params):
     assert set(meta) == {"op", "mode", "selected", "count", "elapsed_ms", "error_kind", "expression", "event"}
     assert meta["op"] == name and meta["mode"] == mode and meta["error_kind"] is None
     assert isinstance(meta["elapsed_ms"], int) and meta["count"] == len(meta["selected"])
-    prefixes = ("/", "boolean(", "string(") + (("count(",) if name == "rest.internal_headcount" else ())
+    prefixes = ("/", "boolean(", "string(") + (("count(",) if name in ("rest.internal_headcount",
+                                                                       "rest.skills_matrix") else ())
     assert isinstance(meta["expression"], str) and meta["expression"].startswith(prefixes)
     if mode == "secure" and name in ("auth.signin", "directory.search", "profile.section", "org.unit",
                                      "onboarding.username_available", "searches.run_for_owner",
@@ -178,7 +192,9 @@ def test_meta_fields(svc, mode, name, actor, params):
                                      "rest.batch", "rest.internal_headcount", "soap.hr_find_employees",
                                      "soap.hr_verify_employee", "soap.hr_get_payslip", "soap.hr_update_profile",
                                      "soap.hr_get_my_team", "gql.department", "gql.department_staff",
-                                     "gql.username_available", "gql.activate_account", "gql.employees"):
+                                     "gql.username_available", "gql.activate_account", "gql.employees",
+                                     "rest.badge_check", "rest.skills_matrix", "rest.team_export",
+                                     "rest.export_status"):
         assert "$" in meta["expression"]
 
 

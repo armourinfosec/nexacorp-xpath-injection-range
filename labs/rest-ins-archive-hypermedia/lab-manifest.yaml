@@ -1,0 +1,145 @@
+# REST-INS-03 · Archive index from a hypermedia link to a sealed box
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: rest-ins-archive-hypermedia
+number: 49
+code: REST-INS-03
+title: Archive index from a hypermedia link to a sealed box
+category: REST API
+category_section: '14.1'
+technique: Basic injection
+api: rest
+api_entry:
+  endpoint: /api/v2/archives
+  docs: /developers/workplace-api
+  description: Workplace REST API v2, documented in /api/v2/openapi.json
+difficulty: Insane
+summary: The Records Centre API lists boxes of paper records by series; sealed boxes stay out of the index, and their seal
+  codes sit in each desk's register.
+scenario: 'NexaCorp keeps paper records off site at the NexaCorp Records Centre, in boxes held at retrieval desks. `GET /api/v2/archives`
+  lists the series of open boxes and links on to an index and to each box''s label and contents. Boxes under a litigation
+  hold are sealed: the index never lists them, their contents cannot be read, and their seal codes are kept in the seal register
+  of the desk that holds them.'
+objective: 'Read the seal code of the sealed Records Centre box "Orion Freight dispute: board correspondence".'
+application:
+  product: NexaCorp Portal
+  feature: Records Centre boxes (Workplace API v2)
+  route: /api/v2/archives
+  method: GET
+  operations:
+  - rest.archives_series
+  - rest.archives_index
+  - rest.archive_box_section
+  vulnerable_parameter: series (query of the linked index) and {section} (path segment of a box)
+  other_parameters:
+  - desk
+  - '{box}'
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/rest-ins-archive-hypermedia/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/records-centre/desk[@code='TOR-LEGAL']/box[@id='BOX-7731']
+  - /registry/records-centre/desk[@code='TOR-LEGAL']/seal-register/seal[@box='BOX-7731']
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Follow HAL links and URI templates to routes the API description leaves out
+- Reshape an index predicate to list records it hides (basic injection)
+- Combine API results with an application page (custodian → desk)
+- Use an axis as a single location step when / and .. are refused
+prerequisites:
+- REST-01
+- XP-02
+secrets:
+- name: seal_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: SC-
+completion:
+  type: value-disclosure
+  ops:
+  - rest.archive_box_section
+  secret: seal_code
+  condition: The per-reset seal code of sealed box BOX-7731 appears in a vulnerable-mode box section response.
+  evidence: The value appears in the JSON the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/rest-ins-archive-hypermedia/data/registry.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/ArchiveBoxes.php#secure
+  summary: The series must be a series code and reaches the query as a DOMXPath::quote() literal; the section picks one of
+    two fixed steps (label, contents); sealed boxes are dropped from the index in code.
+implementation:
+  vulnerable: services/intranet/src/Labs/ArchiveBoxes.php#vulnerable
+  secure: services/intranet/src/Labs/ArchiveBoxes.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/records-centre/desk/box[@status='open' and @series='{series}'] and /registry/records-centre/desk[@code='{desk}']/box[@id='{box}']/{section}
+  secure_template: box[@status='open' and @series=<quoted series>] (series ^[A-Z]{2,6}$); desk[@code=<quoted desk>]/box[@id=<quoted
+    box>]/label or …/contents
+source_to_sink:
+- query parameter series of GET /api/v2/archives/index (linked from GET /api/v2/archives)
+- 'portal → intranet `rest.archives_index {series}`: concatenated into @series=''…'''
+- path segment {section} of GET /api/v2/archives/boxes/{box}/{section}?desk= → `rest.archive_box_section {box, section, desk}`
+- 'sink: the section is appended as the last location step after box[@id=''…'']/'
+root_cause: 'Two values reach the queries unchecked: the series inside a string literal, and the section as a whole location
+  step behind a blocklist of path characters that axes do not need.'
+remediation:
+- Map path segments such as the section to fixed expressions; never paste them into a query.
+- Validate codes against their pattern and quote them with DOMXPath::quote().
+- Keep values such as seal codes out of the documents an API queries, or behind their own check.
+hints:
+- '`GET /api/v2/archives` is HAL: follow `_links`. The links of open boxes show what a desk code looks like.'
+- 'The index''s series sits in a string literal. Sealed boxes are boxes too: `'' or @status=''sealed`.'
+- A sealed box's label link needs its desk. Its custodian's profile page says where they work, and in which department.
+- 'The last segment of a box URL is a location step: `*` returns every section, while `/` and `..` are refused. Which axes
+  move from the box to its neighbours?'
+- '`GET /api/v2/archives/boxes/BOX-7731/following-sibling::seal-register?desk=TOR-LEGAL`.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-ins-archive-hypermedia]
+walkthrough: walkthrough.md
+way_in: GET /api/v2/archives is the only documented Records Centre route; its HAL _links (a URI template) lead to the undocumented
+  index and box routes.
+techniques:
+- Basic injection
+- XPath 1.0 techniques
+chain:
+- step: 1
+  via: REST
+  technique: null
+  does: GET /api/v2/archives gives the series and _links.index (/api/v2/archives/index{?series}); the open boxes' links show
+    desk codes as <site>-<department>.
+- step: 2
+  via: REST
+  technique: Basic injection
+  does: 'GET /api/v2/archives/index?series='' or @status=''sealed lists the sealed boxes: BOX-7731 (Orion Freight dispute),
+    custodian E1015, desk withheld.'
+- step: 3
+  via: page
+  technique: null
+  does: /employees/E1015 (Caleb Rahman, Records Manager) gives Legal and Compliance in Toronto; with /api/v2/sites that is
+    desk TOR-LEGAL, which the box routes require.
+- step: 4
+  via: REST
+  technique: XPath 1.0 techniques
+  does: 'GET /api/v2/archives/boxes/BOX-7731/following-sibling::seal-register?desk=TOR-LEGAL: an axis in the section step
+    reaches the desk''s seal register and returns the per-reset seal code.'

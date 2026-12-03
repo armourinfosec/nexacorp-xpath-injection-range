@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src=".github/banner.png" alt="NexaCorp XPath Injection Range — 42 hands-on XPath injection labs in a realistic enterprise portal, on three real XPath 1.0 engines" width="100%">
+  <img src=".github/banner.png" alt="NexaCorp XPath Injection Range — 50 hands-on XPath injection labs in a realistic enterprise portal, on three real XPath 1.0 engines" width="100%">
 </p>
 
 # NexaCorp XPath Injection Range
@@ -111,11 +111,19 @@ Accounts (synthetic; password `NexaCorp!2026`, set as `LAB_ACCOUNT_PASSWORD` in 
 | GQL-06 | Document watches: second-order through an input object | GraphQL API · Second-order injection | Advanced | Workplace GraphQL: saveWatch(input) and myWatches { matches } (`/graphql (Mutation.saveWatch, then Query.myWatches and Watch.matches)`) | PHP DOMXPath |
 | GQL-07 | Document search: an XML custom scalar | GraphQL API · XML API injection | Advanced | Workplace GraphQL: searchDocuments(criteria: XMLCriteria!) (`/graphql (Query.searchDocuments)`) | PHP DOMXPath |
 | GQL-08 | Employee filter: JSON variable keys that become predicates | GraphQL API · XPath 1.0 techniques | Advanced | Workplace GraphQL: employees(filter: JSON) and openBriefing (`/graphql (Query.employees with a JSON filter variable; then Mutation.openBriefing)`) | libxml2 (lxml) |
+| REST-VH-01 | Badge sync: one bit behind a header | REST API · Blind injection | Very Hard | Facilities API: the door controllers' badge check and the facilities desk's emergency override (`GET /api/v2/facilities/sites/{site}/badges/{badge}`) | libxml2 (lxml) |
+| REST-VH-02 | Retired statements: errors only for the old media type | REST API · Error-based injection | Very Hard | Customer statements (Workplace REST API v2) (`/api/v2/customers/{id}/statements`) | JDK JAXP |
+| REST-VH-03 | Records import preview: a vendor XML type past three filters | REST API · XML API injection | Very Hard | Records import preview (Workplace API v2) (`/api/v2/documents/import-preview`) | PHP DOMXPath |
+| REST-VH-04 | Skills matrix: injection with no quotes allowed | REST API · XPath 1.0 techniques | Very Hard | Skills matrix and certification vouchers (Learning & Development) (`GET /api/v2/skills/matrix`) | libxml2 (lxml) |
+| REST-INS-01 | Reseller client credentials to an escrow key | REST API · Authentication bypass | Insane | Reseller access to the Workplace REST API (`/api/v2`) | JDK JAXP |
+| REST-INS-02 | Analytics digests to the board forecast | REST API · Second-order injection | Insane | Email digests (Analytics) and the forecast unlock API (`/analytics/digests`) | JDK JAXP |
+| REST-INS-03 | Archive index from a hypermedia link to a sealed box | REST API · Basic injection | Insane | Records Centre boxes (Workplace API v2) (`/api/v2/archives`) | PHP DOMXPath |
+| REST-INS-04 | Team exports to a payroll batch download key | REST API · Data extraction | Insane | Payroll export batches (Workplace REST API v2) (`/api/v2`) | libxml2 (lxml) |
 <!-- lab-table:end -->
 
-42 labs: 17 on the portal's pages and its XML API, 9 on the Workplace REST API, 8 on the SOAP services and 8 on
-the GraphQL API (categories `REST API`, `SOAP API` and `GraphQL API`; the technique each one teaches follows it).
-Levels: 12 Beginner · 15 Intermediate · 15 Advanced. Full catalogue:
+50 labs: 17 on the portal's pages and its XML API, 17 on the Workplace REST API (8 of them Very Hard or Insane),
+8 on the SOAP services and 8 on the GraphQL API (categories `REST API`, `SOAP API` and `GraphQL API`; the technique
+each one teaches follows it). Levels: 12 Beginner · 15 Intermediate · 15 Advanced · 4 Very Hard · 4 Insane. Full catalogue:
 [docs/lab-catalog.md](docs/lab-catalog.md).
 
 ### API labs
@@ -125,7 +133,7 @@ gateway, like the mobile app and the integrations would call them:
 
 | API | Base URL | Documentation | Labs |
 |---|---|---|---|
-| Workplace REST API (JSON) | `http://127.0.0.1:8780/api/v2` (retired `/api/v1` routes still answer) | OpenAPI at `/api/v2/openapi.json`; guide at `/developers/workplace-api` (sign in first) | REST-01 … REST-09 |
+| Workplace REST API (JSON) | `http://127.0.0.1:8780/api/v2` (retired `/api/v1` routes still answer) | OpenAPI at `/api/v2/openapi.json`; guide at `/developers/workplace-api` (sign in first) | REST-01 … REST-09, REST-VH-01 … REST-VH-04, REST-INS-01 … REST-INS-04 |
 | SOAP `HRDirectory` (1.1 and 1.2) | `http://127.0.0.1:8780/soap/HRDirectory` | WSDL at `/soap/HRDirectory?wsdl`; guide at `/developers/soap` | SOAP-01, SOAP-04, SOAP-08 |
 | SOAP `PartnerBilling` (WS-Security) | `http://127.0.0.1:8780/soap/PartnerBilling` | WSDL at `/soap/PartnerBilling?wsdl` | SOAP-02 |
 | SOAP `CustomerAccounts` | `http://127.0.0.1:8780/soap/CustomerAccounts` | WSDL at `/soap/CustomerAccounts?wsdl` | SOAP-05, SOAP-07 |
@@ -141,6 +149,23 @@ SOAP 1.1 requests are `text/xml` with a `SOAPAction` header; SOAP 1.2 (HRDirecto
 with an `action` parameter. The REST API edge forwards only GET and POST; clients send PUT as POST with
 `X-HTTP-Method-Override: PUT`. GraphQL requests are `POST` `application/json` with `query`, `variables` and
 `operationName` (or a JSON array of up to 10 of them); `GET ?query=` runs queries only.
+
+### Very Hard and Insane
+
+Two levels above Advanced, all of them API labs (4 Very Hard and 4 Insane for each of REST, SOAP and GraphQL), for
+learners who have finished the Advanced labs:
+
+- **Very Hard**: one injection, but at least two of: layered defences (filters, normalisation, length or character
+  limits, a rule set in front of the API), a weak oracle (one bit, or errors suppressed, so extraction needs a
+  script), an engine or parser quirk to fingerprint first, and an unusual way in (a header, an import file, a nested
+  argument, a value stored by one request and used by another).
+- **Insane**: a chain of at least three steps using at least two techniques, where finding the way in is part of it
+  (an undocumented route, a field only introspection shows, a WSDL operation, a feature only one role sees), the
+  lab's API carries the key step and a page or another API another one, and only the last step reveals the secret.
+
+Both are hard, never unfair: solvable the same way every time, no guessing, no brute force beyond about 10,000
+requests. Their lab pages do not name the vulnerable input; hints stay behind the hint button, and every walkthrough
+ends with a complete solution script (`labs/<id>/solution.py`, which the test suite runs end to end).
 
 Each lab has:
 - a manifest (`labs/<id>/lab-manifest.yaml`) with its objective, prerequisites, completion condition, reset
@@ -190,22 +215,23 @@ More: [architecture](docs/architecture.md) · [security model](docs/security-mod
 ```
 
 This runs every suite against a separate, throwaway copy of the range and removes it afterwards:
-- the regression suites of the three data services: 243 Python (lxml), 119 Java (JAXP) and 56 PHP (DOMXPath, 8,168
+- the regression suites of the three data services: 276 Python (lxml), 130 Java (JAXP) and 65 PHP (DOMXPath, 9,510
   assertions) tests. They prove each exploit works on the vulnerable implementation and fails on the secure one,
   that every XXE probe is rejected in both builds, and that the engines are the versions the manifests name;
-- the NexaCorp Portal (297), validator (52) and dashboard (74) suites, the launcher's tests (10 for the start
+- the NexaCorp Portal (297), validator (52) and dashboard (77) suites, the launcher's tests (10 for the start
   address: refused addresses start nothing and leave `.env` untouched, no address means `127.0.0.1`; 19 for the test
   summary), and a check that the XML datasets are regenerated byte for byte;
 - a host-side isolation inspection (120 checks across 7 containers) and in-container egress probes;
-- 95 end-to-end tests. They exploit every lab through the real NexaCorp Portal routes, its REST API, its SOAP
-  services and its GraphQL endpoints (blind labs run a real extractor), confirm the validator marks it solved, then replay the same exploit against the patched build
+- 103 end-to-end tests. They exploit every lab through the real NexaCorp Portal routes, its REST API, its SOAP
+  services and its GraphQL endpoints (blind labs run a real extractor; the Very Hard and Insane labs run their own
+  `solution.py`), confirm the validator marks it solved, then replay the same exploit against the patched build
   (blocked, lab unsolved, feature still working). They also send the XXE probes through the XML API in both builds
   and check that no portal page, API description or GraphQL schema text shows training wording;
 - 6 tests in a real headless Chromium on this machine (Node 22+ over the DevTools protocol), each in a fresh
   profile: the portal's solve pill shows on every page of the first tab only, a later tab still gets the toast and
   the banner, and picking On or Off in the pill sets the switch and removes the pill for good in that tab.
 
-The run ends with one line across every suite, for example `TOTAL: 1096 passed, 0 failed, 0 skipped`, and reports
+The run ends with one line across every suite, for example `TOTAL: 1160 passed, 0 failed, 0 skipped`, and reports
 success (exit code 0) only when nothing failed and nothing was skipped. A suite that crashes counts as a failure.
 Tests that compare code with the manifests or read the lab sources get them mounted read-only from this checkout.
 

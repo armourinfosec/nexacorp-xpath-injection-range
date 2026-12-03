@@ -39,6 +39,9 @@ COPY labs/soap-records-cdata-filter/data /opt/nexacorp/labs/soap-records-cdata-f
 COPY labs/graphql-document-metadata/data /opt/nexacorp/labs/graphql-document-metadata/data
 COPY labs/graphql-saved-watch-input/data /opt/nexacorp/labs/graphql-saved-watch-input/data
 COPY labs/graphql-xml-criteria-scalar/data /opt/nexacorp/labs/graphql-xml-criteria-scalar/data
+# Very Hard and Insane API labs (PLAN §14)
+COPY labs/rest-vh-records-import-xml/data /opt/nexacorp/labs/rest-vh-records-import-xml/data
+COPY labs/rest-ins-archive-hypermedia/data /opt/nexacorp/labs/rest-ins-archive-hypermedia/data
 
 RUN set -eux; \
     rm -rf /var/www/html; \

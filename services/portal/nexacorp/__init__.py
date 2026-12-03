@@ -104,9 +104,10 @@ def create_app(overrides: dict | None = None) -> Flask:
     db.init(app.config["DATABASE_PATH"])
 
     from .views import (account, admin, analytics, api, api_v2, auth as auth_views, customers, developers,
-                        documents, graphql, home, org, people, projects, soap, support)
+                        documents, graphql, hard_crm, hard_intranet, hard_people, home, org, people, projects, soap,
+                        support)
     for module in (auth_views, home, people, org, customers, projects, documents, analytics, support, admin,
-                   account, developers, api, api_v2, soap, graphql):
+                   account, developers, api, api_v2, soap, graphql, hard_people, hard_crm, hard_intranet):
         app.register_blueprint(module.bp)
 
     from .navigation import navigation

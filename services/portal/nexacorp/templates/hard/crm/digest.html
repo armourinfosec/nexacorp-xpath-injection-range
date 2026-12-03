@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs %}
+{% block title %}{{ digest.name or digest.id }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Analytics", "/analytics"), ("Email digests", "/analytics/digests"), (digest.name or digest.id, None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ digest.name or digest.id }}</h1><p class="subtitle"><span class="mono">{{ digest.id }}</span> · sent {{ digest.schedule }}</p></div>
+</div>
+<section class="kpis" aria-label="Preview">
+  <div class="kpi"><span class="kpi-label">Segment</span><span class="kpi-text">{{ digest.segment }}</span></div>
+  {% if matches is not none %}
+  <div class="kpi"><span class="kpi-label">Matching customers</span><span class="kpi-value" data-matches="{{ matches }}">{{ matches }}</span><span class="kpi-sub muted">{{ matches }} active customer{{ "" if matches == 1 else "s" }} match this digest</span></div>
+  {% endif %}
+</section>
+{% if matches is none %}<div class="alert alert-info">The preview is not available for this digest.</div>{% endif %}
+<section class="card card-narrow">
+  <h2>Edit digest</h2>
+  <form class="form" data-digest-form data-digest-id="{{ digest.id }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" name="name" maxlength="80" required value="{{ digest.name }}">
+    </div>
+    <div class="field">
+      <label for="segment">Segment</label>
+      <select id="segment" name="segment">
+        {% for s in segments %}<option value="{{ s }}"{% if digest.segment == s %} selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="schedule">Schedule</label>
+      <input id="schedule" name="schedule" maxlength="40" required value="{{ digest.schedule }}">
+    </div>
+    <p class="help" role="status" data-digest-status></p>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Save changes</button>
+      <a class="btn" href="/analytics/digests">Back to digests</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/hard-crm-digests.js') }}" defer></script>{% endblock %}

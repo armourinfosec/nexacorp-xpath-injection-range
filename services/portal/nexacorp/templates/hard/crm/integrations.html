@@ -1,0 +1,36 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, badge %}
+{% block title %}Integrations{% endblock %}
+{% block crumbs %}{{ crumbs([("Admin", "/admin/reports"), ("Integrations", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Integrations</h1><p class="subtitle">API clients registered for system-to-system access. Each client gets access tokens from the token endpoint with its client id and secret. Secrets are issued by the Platform team and are not shown here.</p></div>
+</div>
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<section class="card">
+  <h2>API clients</h2>
+  {% if not clients %}
+    {{ empty("No API clients are registered.") }}
+  {% else %}
+  <div class="table-wrap table-flat">
+  <table class="table">
+    <thead><tr><th>Client</th><th>Owner</th><th>Grant</th><th>Scope</th><th>Reseller</th><th>Status</th><th>Registered</th></tr></thead>
+    <tbody>
+    {% for c in clients %}
+      <tr>
+        <td>{{ c.name or c.id }}<span class="cell-sub mono">{{ c.id }}</span></td>
+        <td>{{ c.owner }}</td>
+        <td class="mono">{{ c.grant }}</td>
+        <td class="mono">{{ c.scope }}</td>
+        <td>{% if c.reseller %}{{ c.reseller_name or c.reseller }}<span class="cell-sub mono">{{ c.reseller }}</span>{% else %}<span class="muted">None</span>{% endif %}</td>
+        <td>{{ badge(c.status) }}</td>
+        <td>{{ c.created|date }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+  {% if token_endpoint %}<p class="muted">Token endpoint: <code>{{ token_endpoint }}</code> (OAuth 2.0 client credentials). The API reference is on the <a href="/developers/workplace-api">Developers</a> page.</p>{% endif %}
+</section>
+{% endblock %}

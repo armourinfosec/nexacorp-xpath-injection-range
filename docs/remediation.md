@@ -1009,3 +1009,170 @@ boolean(/directory/accounts/account[username=$u] | /directory/onboarding/request
 **Root cause:** Only the values were treated as data. The keys of a client-supplied object were trusted as field names and became part of the expression.
 
 **Remediation:** map keys through an allowlist of fields; never use a client-supplied name as a path; bind values as XPath variables; prefer a typed input object to a JSON scalar, so GraphQL validates the fields.
+
+## Very Hard and Insane API labs
+
+The Very Hard and Insane labs (PLAN §14) put the same bug behind realistic layers: filters and normalisation, weak
+oracles, engine limits, unusual inputs and multi-step chains. None of those layers is the fix. In every one of them the
+fix is the same as for the simpler labs: keep the input out of the expression (bind it as a variable, or quote it with
+`DOMXPath::quote()` on DOMXPath), validate the value after every decoding step, and enforce access in code.
+
+### REST-VH-01 · Facilities API: the door controllers' badge check and the facilities desk's emergency override (lxml)
+
+**Why it is Very Hard:** Weak oracle: the badge check answers 204 or 404 with an empty or fixed body, and a filter that fails to evaluate is also 404, so each request gives one bit and errors look exactly like false; Unusual way in: the injectable value is the optional X-Badge-Zone header that only door controllers send; the site and badge in the path are validated.
+
+**Vulnerable:**
+
+```text
+/directory/employee[@status='active' and location/@site='{site}' and access/@badge='{badge}' and access/zone/@ref='{zone}']
+```
+
+**Secure:** The zone header must be a zone code (2 to 4 capital letters) and reaches a compiled expression only as $zone, next to $site and $badge.
+
+```text
+/directory/employee[@status='active' and location/@site=$site and access/@badge=$badge and ($zone='' or access/zone/@ref=$zone)]
+```
+
+**Root cause:** The path values were validated because they come from people. The zone comes from the door controllers, so it was trusted and pasted into the query.
+
+**Remediation:** bind every value as an XPath variable, headers included; validate header values against their format (a zone code), as the path values are; keep the oracle narrow, and rate-limit badge checks per caller as well as overrides.
+
+### REST-VH-02 · Customer statements (Workplace REST API v2) (JAXP)
+
+**Why it is Very Hard:** Layered defences: an API gateway rule set refuses |, //, or, and and concat( in the request, and from is limited to 96 characters, so the payload is a single short location path; Quirk to identify first: the error text (JAXP's misquoted-literal message and its JAXP0801001 group limit) shows the engine and its 10-group / 100-operator limits, and the selected node must fail Double.parseDouble to be echoed; Unusual way in: only requests with Accept: application/vnd.nexacorp.v1+json reach the old handler that returns the exception message; JSON clients get a generic error.
+
+**Vulnerable:**
+
+```text
+/crm/customers/customer[@id='{id}']/billing/invoices/invoice/@amount[starts-with(../@issued,'{from}')] (each node parsed with Double.parseDouble; the v1 handler returns the exception message)
+```
+
+**Secure:** from must be a year or a month (^\d{4}(-\d{2})?$) and is bound as $from with the id as $id; an amount that cannot be read gives the generic error whatever the media type.
+
+```text
+/crm/customers/customer[@id=$id]/billing/invoices/invoice/@amount[starts-with(../@issued,$from)] (from ^\d{4}(-\d{2})?$)
+```
+
+**Root cause:** The statement query is built by concatenating from into a string literal, and the old handler that still serves the v1 media type returns exception messages to the client. The gateway's deny list only narrows the payload; it does not stop it.
+
+**Remediation:** validate from as a year or a month and bind it as an XPath variable; return the same generic error for every media type; log the details server-side; retire old media types at the gateway on a published date instead of keeping their handlers; treat WAF rules as defence in depth, never as the fix.
+
+### REST-VH-03 · Records import preview (Workplace API v2) (DOMXPath)
+
+**Why it is Very Hard:** Layered defences: a pattern on JSON labels, a raw-text screen on vendor files (quotes, &apos;, &quot;, markup declarations, |, the words or, and, not), a 30-character limit on each decoded label and a department list all stand between the label and the query; Unusual way in: the injectable body is the scanning vendor's media type application/vnd.nexacorp.records+xml, listed only among the OpenAPI request body types.
+
+**Vulnerable:**
+
+```text
+/registry/document[@classification!='restricted' and department='{department}' and starts-with(title,'{label}')]
+```
+
+**Secure:** One label pattern for every media type, applied after parsing; DOMXPath::quote() literals; restricted and above-clearance documents removed in code.
+
+```text
+the same predicate with DOMXPath::quote() literals, after the label pattern and the department list, then a clearance filter
+```
+
+**Root cause:** The screen inspects the raw XML before the parser decodes character references, and parsed vendor labels skip the pattern that JSON labels get.
+
+**Remediation:** validate values after parsing, in one place, for every accepted media type; do not filter raw markup for dangerous characters; quote values with DOMXPath::quote(); filter restricted and above-clearance documents in code, not only in the query.
+
+### REST-VH-04 · Skills matrix and certification vouchers (Learning & Development) (lxml)
+
+**Why it is Very Hard:** Layered defences: every value passes an input rule (letters, digits, spaces and a short list of punctuation, no quote characters, at most 100 characters), so no string literal can be written and payloads stay short; Weak oracle: the matrix answers with a count only, and a filter that fails to evaluate counts nobody, so an error and a false condition look the same.
+
+**Vulnerable:**
+
+```text
+count(/directory/employee[@listed='true' and skills/skill[.='{skill}' and @rank >= {min_level}]])
+```
+
+**Secure:** min_level must be 1, 2 or 3, and the skill and the level reach a compiled expression only as $skill and $min.
+
+```text
+count(/directory/employee[@listed='true' and skills/skill[.=$skill and @rank >= $min]])
+```
+
+**Root cause:** Refusing quote characters protects a value only while it sits inside quotes. The level is a number, so it was placed in the expression bare, where it can be followed by any expression.
+
+**Remediation:** bind values as XPath variables; filtering characters is not a defence; parse numeric parameters as numbers (or an enumeration of the allowed levels) before using them; do not rely on an answer being 'only a count': a count is enough to read data one bit at a time.
+
+### REST-INS-01 · Reseller access to the Workplace REST API (JAXP)
+
+**Chain:** page: Admin > Integrations (leo.martins) lists the API clients without secrets: rsl-northwind-sync, Northwind Channel Partners' account sync, has partners:admin; the page names the token endpoint → REST: POST /api/v2/oauth/token with client_id=rsl-northwind-sync' or 'a'='b and any secret matches that one client; the portal issues a partners:admin access token → REST: GET /api/v2/partners/admin/accounts with the token: reseller RSL-07, its six accounts and its escrow agreement, ESC-RSL-0712 → REST: tier=x'] | //*[@id='ESC-RSL-0712 adds the escrow agreement to the result; the record serializer returns its per-reset release key.
+
+**Vulnerable:**
+
+```text
+/crm/integrations/clients/client[@id='{client_id}' and secret-hash='{sha256(client_secret)}' and @status='active'] (exactly one match); then /crm/channel/reseller[@client='{client}']/account[@tier='{tier}']
+```
+
+**Secure:** The client id and the secret's hash are bound as $id and $hash, exactly one active client must match and the hash is compared again in constant time; tier must be Gold, Silver or Registered and is bound as $tier with the client as $client.
+
+```text
+/crm/integrations/clients/client[@id=$id and secret-hash=$hash and @status='active'] (exactly one, hash compared in constant time); /crm/channel/reseller[@client=$client]/account[$tier='' or @tier=$tier] (tier in Gold, Silver, Registered)
+```
+
+**Root cause:** Both lookups are built by concatenating request values into XPath. In the token endpoint that lets the client id remove the secret check; in the admin API it lets the tier add any node of the document to the answer, and the generic serializer returns whatever was selected.
+
+**Remediation:** bind the client id, the hash and the tier as XPath variables; authenticate clients by looking up the client by id, then comparing the secret's hash in constant time; validate enumerations (tier) and serialize only the fields of the type you meant to return; limit token requests per client and alert on failed client authentication.
+
+### REST-INS-02 · Email digests (Analytics) and the forecast unlock API (JAXP)
+
+**Chain:** page: Analytics > Email digests (leo.martins) loads hard-crm-digests.js, which saves digests through POST /api/v1/digests[/{id}]; the documented POST /api/v2/digests refuses any other segment → REST: POST /api/v1/digests stores the segment as sent, for example Gold' and (<condition>) and 'a'='a → page: /analytics/digests/{id} counts the active customers of the stored segment and shows only the count: 12 when the condition is true, 0 when it is false. Updating the digest and reloading reads the FY2027 unlock code one answer at a time → REST: POST /api/v2/forecasts/FY2027/unlock with the code returns the board pack's per-reset reference.
+
+**Vulnerable:**
+
+```text
+count(/crm/customers/customer[@segment='{stored segment}' and @status='active']) (the segment is stored by POST /api/v1/digests[/{id}] without validation)
+```
+
+**Secure:** Every route accepts only the four segments, and the preview binds the stored segment as $segment, so a value stored before the fix is compared as text.
+
+```text
+count(/crm/customers/customer[@segment=$segment and @status='active']) (segment in Standard, Silver, Gold, Strategic on every route)
+```
+
+**Root cause:** The v1 route that the page still calls skips the segment check that v2 has, and the preview trusts the stored value and concatenates it into XPath. Data already in the store is treated as safe.
+
+**Remediation:** bind stored values as XPath variables when they are read back, not only when they arrive; validate on every route, including old versions, or retire the old versions; rate-limit and monitor repeated preview reloads and digest updates.
+
+### REST-INS-03 · Records Centre boxes (Workplace API v2) (DOMXPath)
+
+**Chain:** REST: GET /api/v2/archives gives the series and _links.index (/api/v2/archives/index{?series}); the open boxes' links show desk codes as <site>-<department> → REST: GET /api/v2/archives/index?series=' or @status='sealed lists the sealed boxes: BOX-7731 (Orion Freight dispute), custodian E1015, desk withheld → page: /employees/E1015 (Caleb Rahman, Records Manager) gives Legal and Compliance in Toronto; with /api/v2/sites that is desk TOR-LEGAL, which the box routes require → REST: GET /api/v2/archives/boxes/BOX-7731/following-sibling::seal-register?desk=TOR-LEGAL: an axis in the section step reaches the desk's seal register and returns the per-reset seal code.
+
+**Vulnerable:**
+
+```text
+/registry/records-centre/desk/box[@status='open' and @series='{series}'] and /registry/records-centre/desk[@code='{desk}']/box[@id='{box}']/{section}
+```
+
+**Secure:** The series must be a series code and reaches the query as a DOMXPath::quote() literal; the section picks one of two fixed steps (label, contents); sealed boxes are dropped from the index in code.
+
+```text
+box[@status='open' and @series=<quoted series>] (series ^[A-Z]{2,6}$); desk[@code=<quoted desk>]/box[@id=<quoted box>]/label or …/contents
+```
+
+**Root cause:** Two values reach the queries unchecked: the series inside a string literal, and the section as a whole location step behind a blocklist of path characters that axes do not need.
+
+**Remediation:** map path segments such as the section to fixed expressions; never paste them into a query; validate codes against their pattern and quote them with DOMXPath::quote(); keep values such as seal codes out of the documents an API queries, or behind their own check.
+
+### REST-INS-04 · Payroll export batches (Workplace REST API v2) (lxml)
+
+**Chain:** page: Signed in as the manager nina.patel, the Team exports page documents GET /api/v2/exports/team?fields= (custom columns are HR export schema paths) and the batch status and release routes, but no batch id → REST: Custom columns are evaluated from each team member's record, and absolute paths read the whole directory: the payroll section gives the queued batch's id and its approver → REST: The status check's approver is placed in the filter on the batch's approval; ready or pending is one bit per request and reads the approver's per-reset PIN → REST: The release, with the approver and the PIN, returns the batch's per-reset download key.
+
+**Vulnerable:**
+
+```text
+string({field}) for each team member; then /directory/approvals/approval[@batch='{batch}' and @approver='{approver}' and @signed='true']
+```
+
+**Secure:** Export columns are the documented names or the listed schema paths, each read by its own compiled expression; the approver must be an employee id and is bound as $approver.
+
+```text
+string(<listed column path>) for each team member; then /directory/approvals/approval[@batch=$batch and @approver=$approver and @signed='true']
+```
+
+**Root cause:** A custom column was meant to be a schema path, so whatever was sent was used as one; and the approver of a status check was taken to be a plain employee id. Both went into expressions as text.
+
+**Remediation:** map columns to server-owned expressions; never evaluate a column name sent by the client; bind values as XPath variables (the approver as $approver) and validate ids against their format; keep secrets out of the documents that client-influenced expressions can reach.

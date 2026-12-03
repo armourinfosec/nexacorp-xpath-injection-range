@@ -1,0 +1,157 @@
+# REST-INS-01 · Reseller client credentials to an escrow key
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: rest-ins-reseller-client-credentials
+number: 47
+code: REST-INS-01
+title: Reseller client credentials to an escrow key
+category: REST API
+category_section: '14.1'
+technique: Authentication bypass
+api: rest
+api_entry:
+  endpoint: /api/v2
+  docs: /developers/workplace-api
+  description: Workplace REST API v2 (JSON). The routes this lab needs are found on the way.
+difficulty: Insane
+summary: Partner systems get API tokens with the OAuth client-credentials grant; one reseller's integration holds the partners:admin
+  scope.
+scenario: Resellers in the NexaCorp Partner Network sync the customer accounts they manage through the Workplace API. Their
+  systems are registered as API clients and get tokens from `POST /api/v2/oauth/token` with the client-credentials grant.
+  Report authors see the registered clients on Admin > Integrations. Each reseller's rebates are secured by an escrow agreement,
+  released with a key held by Channel Finance.
+objective: Read the per-reset release key of the escrow agreement that secures Northwind Channel Partners' rebates.
+application:
+  product: NexaCorp Portal
+  feature: Reseller access to the Workplace REST API
+  route: /api/v2
+  method: GET
+  operations:
+  - integrations.clients
+  - rest.oauth_token
+  - rest.partner_admin_accounts
+  vulnerable_parameter: client_id (POST /api/v2/oauth/token), then tier (GET /api/v2/partners/admin/accounts)
+  other_parameters:
+  - grant_type
+  - client_secret
+  - Authorization (HTTP Basic)
+  accounts:
+  - username: leo.martins
+    role: Reporting Analyst (CRM, analytics, report author)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/rest-ins-reseller-client-credentials/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/integrations/clients/client[@id='rsl-northwind-sync']
+  - /crm/channel/reseller[@id='RSL-07']/account
+  - /crm/finance/escrow/agreement[@id='ESC-RSL-0712']/@release-key
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Find an integration's client id on a page only one role sees
+- Bypass an OAuth client-credentials check that is built as an XPath predicate
+- Use the token's scope to reach a partner API, then extract an unrelated record with a union
+- Chain a page and two REST calls, each needing the previous result
+prerequisites:
+- AUTH-02
+- EXT-02
+- REST-02
+secrets:
+- name: escrow_release_key
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: RK-
+completion:
+  type: value-disclosure
+  ops:
+  - rest.partner_admin_accounts
+  secret: escrow_release_key
+  condition: The per-reset escrow release key appears in a vulnerable-mode reseller accounts response.
+  evidence: The value appears in the JSON the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/rest-ins-reseller-client-credentials/data/crm.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/ResellerClients.java#secure
+  summary: The client id and the secret's hash are bound as $id and $hash, exactly one active client must match and the hash
+    is compared again in constant time; tier must be Gold, Silver or Registered and is bound as $tier with the client as $client.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/ResellerClients.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/ResellerClients.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/integrations/clients/client[@id='{client_id}' and secret-hash='{sha256(client_secret)}' and @status='active']
+    (exactly one match); then /crm/channel/reseller[@client='{client}']/account[@tier='{tier}']
+  secure_template: /crm/integrations/clients/client[@id=$id and secret-hash=$hash and @status='active'] (exactly one, hash
+    compared in constant time); /crm/channel/reseller[@client=$client]/account[$tier='' or @tier=$tier] (tier in Gold, Silver,
+    Registered)
+source_to_sink:
+- form field client_id (or the HTTP Basic user name) of POST /api/v2/oauth/token
+- portal → crm `rest.oauth_token {grant_type, client_id, client_secret}`
+- client_id is concatenated into the client lookup; the secret only as its SHA-256 hash
+- 'sink 1: the matched client is returned and the portal issues a token with its scope'
+- query parameter tier of GET /api/v2/partners/admin/accounts (integration token, partners:admin)
+- portal → crm `rest.partner_admin_accounts {tier}`, the client as actor
+- 'sink 2: tier is concatenated into the accounts'' predicate; every selected element is returned with its attributes and
+  text'
+root_cause: Both lookups are built by concatenating request values into XPath. In the token endpoint that lets the client
+  id remove the secret check; in the admin API it lets the tier add any node of the document to the answer, and the generic
+  serializer returns whatever was selected.
+remediation:
+- Bind the client id, the hash and the tier as XPath variables.
+- Authenticate clients by looking up the client by id, then comparing the secret's hash in constant time.
+- Validate enumerations (tier) and serialize only the fields of the type you meant to return.
+- Limit token requests per client and alert on failed client authentication.
+hints:
+- Report authors have an Admin page that ordinary employees don't. Which API client has the most power?
+- The token endpoint follows OAuth 2.0 client credentials. A wrong secret gives invalid_client. What does a quote in client_id
+  do?
+- 'The secret only reaches the lookup as a hash. Make the client id end the literal and add a condition that is always false:
+  exactly one client still matches.'
+- With a partners:admin token, the reseller accounts API names the reseller's escrow agreement. Its tier filter is a quoted
+  literal too.
+- tier=x'] | //*[@id='ESC-RSL-0712
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-ins-reseller-client-credentials]
+walkthrough: walkthrough.md
+way_in: Admin > Integrations, which only report authors see, lists the API clients and shows that rsl-northwind-sync holds
+  the partners:admin scope.
+techniques:
+- Authentication bypass
+- Data extraction
+chain:
+- step: 1
+  via: page
+  technique: null
+  does: 'Admin > Integrations (leo.martins) lists the API clients without secrets: rsl-northwind-sync, Northwind Channel Partners''
+    account sync, has partners:admin; the page names the token endpoint.'
+- step: 2
+  via: REST
+  technique: Authentication bypass
+  does: POST /api/v2/oauth/token with client_id=rsl-northwind-sync' or 'a'='b and any secret matches that one client; the
+    portal issues a partners:admin access token.
+- step: 3
+  via: REST
+  technique: null
+  does: 'GET /api/v2/partners/admin/accounts with the token: reseller RSL-07, its six accounts and its escrow agreement, ESC-RSL-0712.'
+- step: 4
+  via: REST
+  technique: Data extraction
+  does: tier=x'] | //*[@id='ESC-RSL-0712 adds the escrow agreement to the result; the record serializer returns its per-reset
+    release key.

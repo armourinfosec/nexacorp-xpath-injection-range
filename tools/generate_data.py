@@ -1046,6 +1046,25 @@ def build() -> dict:
     out[lab("graphql-document-metadata", "registry.xml")] = with_metadata(intra.registry())
     out[lab("graphql-saved-watch-input", "registry.xml")] = intra.registry()
     out[lab("graphql-xml-criteria-scalar", "registry.xml")] = intra.registry()
+    # Hard labs (REST): people
+    out[lab("rest-vh-badge-sync-oracle", "directory.xml")] = with_door_access(people.directory(), seeded="MAN-SR-1")
+    out[lab("rest-vh-skills-matrix-no-quotes", "directory.xml")] = with_learning_vouchers(
+        people.directory(), seeded="LV-2026-044")
+    out[lab("rest-ins-payroll-export-batch", "directory.xml")] = with_payroll_batches(people.directory())
+    # Hard labs (REST): crm (REST-VH-02, REST-INS-01, REST-INS-02)
+    out[lab("rest-vh-statements-media-type", "crm.xml")] = with_factoring(crm.document(), seeded="FA-2026-03")
+    out[lab("rest-ins-reseller-client-credentials", "crm.xml")] = with_reseller_channel(
+        crm.document(portal=True, portfolio=False, reporting=False), seeded="ESC-RSL-0712")
+    out[lab("rest-ins-digest-forecast", "crm.xml")] = with_digests_and_forecasts(crm.document(), seeded="FY2027")
+    # Hard labs (REST): intranet
+    out[lab("rest-vh-records-import-xml", "registry.xml")] = with_import_exception(intra.registry())
+    out[lab("rest-ins-archive-hypermedia", "registry.xml")] = with_records_centre(intra.registry(), seeded="BOX-7731")
+    # Hard labs (SOAP): people
+    # Hard labs (SOAP): crm
+    # Hard labs (SOAP): intranet
+    # Hard labs (GraphQL): people
+    # Hard labs (GraphQL): crm
+    # Hard labs (GraphQL): intranet
     return {path: serialize(el) for path, el in out.items()}
 
 
@@ -1349,6 +1368,290 @@ def with_metadata(root: ET.Element) -> ET.Element:
         sub(meta, "review-cycle", METADATA_REVIEW[typ])
         doc.insert(list(doc).index(doc.find("updated")) + 1, meta)
     return root
+
+
+# Hard lab helpers (REST): people
+DOORS = (  # site, door id, zone, name
+    ("LDN-CW", "LDN-CW-ENT-1", "GEN", "Main entrance, Canary Wharf"),
+    ("LDN-CW", "LDN-CW-SR-1", "SR", "Comms room, level 14"),
+    ("LDN-CW", "LDN-CW-EXE-1", "EXE", "Executive floor, level 22"),
+    ("MAN", "MAN-ENT-1", "GEN", "Main entrance, Spinningfields"),
+    ("MAN", "MAN-SR-1", "SR", "Server room, level 2"),
+    ("MAN", "MAN-SEC-1", "SEC", "Security operations office"),
+    ("TOR", "TOR-ENT-1", "GEN", "Main entrance, Bay Street"),
+    ("TOR", "TOR-SR-1", "SR", "Comms room, level 9"),
+)
+
+
+def with_door_access(root: ET.Element, seeded: str) -> ET.Element:
+    """Physical access control as the door controllers see it: the zones each active badge opens, and each site's
+    doors with the emergency override code the facilities desk holds (the seeded door's is set at each reset)."""
+    for emp in root.iterfind("employee"):
+        access = emp.find("access")
+        if emp.get("status") != "active" or access is None:
+            continue
+        dept = emp.find("department").get("ref")
+        zones = ["GEN"]
+        if dept in ("NOC", "TECH"):
+            zones.append("SR")
+        if dept == "SEC":
+            zones += ["SR", "SEC"]
+        if dept == "EXEC":
+            zones.append("EXE")
+        for zone in zones:
+            sub(access, "zone", ref=zone)
+    facilities = sub(root, "facilities", system="Paxton Net2", exported="2026-11-30T02:00:00Z")
+    sites = {}
+    for site, door_id, zone, name in DOORS:
+        if site not in sites:
+            sites[site] = sub(facilities, "site", code=site)
+        sub(sites[site], "door", id=door_id, zone=zone, name=name,
+            override_code="" if door_id == seeded else stable_code("door:" + door_id, CODE_ALPHABET, 8))
+    return root
+
+
+VOUCHERS = (  # id, course, provider, redeemed by, redeemed on ("" = still available)
+    ("LV-2026-031", "ITIL 4 Managing Professional", "Axelos", "E1104", "2026-03-09"),
+    ("LV-2026-036", "AWS Certified Solutions Architect", "Amazon Web Services", "E1028", "2026-05-18"),
+    ("LV-2026-039", "PRINCE2 Practitioner", "PeopleCert", "E1058", "2026-07-02"),
+    ("LV-2026-041", "Certified Information Privacy Professional", "IAPP", "E1086", "2026-09-21"),
+    ("LV-2026-044", "CISSP", "ISC2", "", ""),
+)
+SKILL_RANKS = {"working": "1", "advanced": "2", "expert": "3"}
+
+
+def with_learning_vouchers(root: ET.Element, seeded: str) -> ET.Element:
+    """The skills matrix (a numeric rank on every skill) and Learning & Development's certification vouchers. Voucher
+    codes come from the provider's code policy; the one voucher still available is issued at each reset."""
+    for skill in root.iter("skill"):
+        skill.set("rank", SKILL_RANKS[skill.get("level")])
+    learning = sub(root, "learning", owner="HR", budget_year="2026")
+    policy = sub(learning, "voucher-policy", provider="Certora Learning", length="8")
+    sub(policy, "charset", CODE_ALPHABET)
+    vouchers = sub(learning, "vouchers")
+    for voucher_id, course, provider, employee, redeemed in VOUCHERS:
+        attrs = {"id": voucher_id, "course": course, "provider": provider,
+                 "code": "" if voucher_id == seeded else stable_code("voucher:" + voucher_id, CODE_ALPHABET, 8)}
+        if redeemed:
+            attrs.update(redeemed=redeemed, employee=employee)
+        vouchers.append(ET.Element("voucher", attrs))
+    return root
+
+
+PAYROLL_BATCHES = (  # period, status, employees, total (GBP)
+    ("2026-10", "released", "133", "612408.17"),
+    ("2026-11", "released", "133", "618932.40"),
+    ("2026-12", "queued", "133", "671205.88"),
+)
+
+
+def payroll_batch_id(period: str) -> str:
+    return f"PB-{period}-" + stable_code("payroll-batch:" + period, CODE_ALPHABET, 3)
+
+
+def with_payroll_batches(root: ET.Element) -> ET.Element:
+    """Payroll bank files: the batches (in the HR reporting view), the finance director's signed approvals with
+    their one-time signing PINs (payroll approvals view), and the bank-file download keys (vault, never queried).
+    The queued December batch gets its PIN and its key at each reset."""
+    payroll = sub(root, "payroll", provider="Bankline Direct", exported="2026-11-30T02:00:00Z")
+    approvals = sub(root, "approvals")
+    vault = sub(root, "vault")
+    for period, status, employees, total in PAYROLL_BATCHES:
+        batch_id = payroll_batch_id(period)
+        queued = status == "queued"
+        sub(payroll, "batch", id=batch_id, period=period, status=status, approver="E1003", employees=employees,
+            total=total, currency="GBP")
+        sub(approvals, "approval", batch=batch_id, approver="E1003", signed="true",
+            pin="" if queued else "".join(str(stable_number(f"payroll-pin:{period}:{i}", 0, 9)) for i in range(8)))
+        sub(vault, "key", batch=batch_id,
+            value="" if queued else "DLK-" + stable_code("payroll-key:" + period, CODE_ALPHABET, 12))
+    return root
+
+
+# Hard lab helpers (REST): crm
+FACTORING = (("FA-2025-07", "Kestrel Invoice Finance", "closed", "2025-07-01", "4000000"),
+             ("FA-2026-01", "Kestrel Invoice Finance", "active", "2026-01-15", "6000000"),
+             ("FA-2026-03", "Northgate Commercial Bank", "active", "2026-03-02", "9500000"),
+             ("FA-2026-08", "Calder Trade Finance", "pending", "2026-08-19", "3000000"))
+
+
+def with_factoring(root: ET.Element, seeded: str) -> ET.Element:
+    """Treasury's receivables financing: the factoring agreements that sell invoices to lenders. Each agreement has
+    the lender's reference, quoted on every assignment notice (the seeded agreement gets its reference per reset)."""
+    factoring = sub(root.find("finance"), "factoring", desk="Group Treasury", notices="assignments@nexacorp.example")
+    for aid, lender, status, signed, limit in FACTORING:
+        ref = "" if aid == seeded else "FAC-" + stable_code("factoring:" + aid, CODE_ALPHABET, 10)
+        agreement = sub(factoring, "agreement", id=aid, lender=lender, status=status, signed=signed, limit=limit,
+                        currency="GBP", reference=ref)
+        sub(agreement, "scope", "UK trade receivables, invoices under 120 days")
+    return root
+
+
+API_CLIENTS = (("erp-ledgerline-sync", "Ledgerline ERP sync", "client_credentials", "finance:read invoices:write",
+                "Finance Systems", "active", "2025-02-11"),
+               ("bi-warehouse-export", "Data warehouse export", "client_credentials", "reports:read",
+                "Commercial Analytics", "active", "2025-06-30"),
+               ("crm-mobile-app", "NexaCorp Workplace mobile app", "authorization_code", "workplace",
+                "Digital Workplace", "active", "2024-11-04"),
+               ("rsl-northwind-sync", "Northwind Channel Partners: account sync", "client_credentials",
+                "partners:admin", "Channel Partnerships", "active", "2026-04-22"),
+               ("rsl-harbour-legacy", "Harbour Systems: account sync (v1)", "client_credentials", "partners:admin",
+                "Channel Partnerships", "revoked", "2023-09-05"))
+RESELLERS = (("RSL-04", "Ashgrove Distribution Ltd", "erp-ledgerline-sync", "ESC-RSL-0704"),
+             ("RSL-07", "Northwind Channel Partners", "rsl-northwind-sync", "ESC-RSL-0712"),
+             ("RSL-09", "Harbour Systems Ltd", "rsl-harbour-legacy", "ESC-RSL-0909"))
+CHANNEL_TIERS = ("Gold", "Silver", "Registered")
+
+
+def with_reseller_channel(root: ET.Element, seeded: str) -> ET.Element:
+    """The partner channel: API clients registered for integrations (a SHA-256 hash of each client secret), the
+    resellers with the customer accounts they manage, and the escrow agreements that secure the resellers' rebates
+    (the seeded agreement gets its release key per reset)."""
+    clients = sub(root.find("integrations"), "clients", issuer="https://portal.nexacorp.example/api/v2/oauth/token")
+    for cid, name, grant, scope, owner, status, created in API_CLIENTS:
+        client = sub(clients, "client", id=cid, status=status)
+        sub(client, "name", name)
+        sub(client, "grant", grant)
+        sub(client, "scope", scope)
+        sub(client, "owner", owner)
+        sub(client, "created", created)
+        secret = stable_code("client-secret:" + cid, CODE_ALPHABET + "abcdefghijkmnpqrstuvwxyz", 40)
+        sub(client, "secret-hash", hashlib.sha256(secret.encode()).hexdigest(), alg="sha256")
+    accounts = root.find("portal-accounts").findall("account")
+    channel = sub(root, "channel", programme="NexaCorp Partner Network")
+    for i, (rid, name, client, escrow) in enumerate(RESELLERS):
+        reseller = sub(channel, "reseller", id=rid, client=client, escrow=escrow)
+        sub(reseller, "name", name)
+        for j, account in enumerate(accounts[i * 6:i * 6 + 6]):
+            managed = sub(reseller, "account", number=account.findtext("number"),
+                          tier=CHANNEL_TIERS[(i + j) % len(CHANNEL_TIERS)], status=account.get("status"))
+            sub(managed, "company", account.findtext("company"))
+            sub(managed, "rebate-rate", f"{2 + (i + 2 * j) % 5}.5")
+    escrow = sub(root.find("finance"), "escrow", agent="Harbourside Trust Services", account="ESC-GBP-0057")
+    for rid, name, _client, eid in RESELLERS:
+        key = "" if eid == seeded else "RK-" + stable_code("reseller-escrow:" + eid, CODE_ALPHABET, 10)
+        agreement = sub(escrow, "agreement", id=eid, reseller=rid, status="active", release_key=key)
+        sub(agreement, "beneficiary", name)
+        sub(agreement, "amount", str(150000 + 25000 * len(name)), currency="GBP")
+        sub(agreement, "condition", "Quarterly rebate statement countersigned by Channel Finance")
+    return root
+
+
+DIGESTS = (("D-0101", "U1120", "Gold accounts weekly", "Gold", "Mondays 07:00"),
+           ("D-0102", "U1021", "Strategic accounts watch", "Strategic", "Daily 06:30"),
+           ("D-0103", "U1120", "Silver renewals", "Silver", "Fridays 16:00"))
+
+
+def with_digests_and_forecasts(root: ET.Element, seeded: str) -> ET.Element:
+    """Analytics e-mail digests (a saved customer segment and a schedule per digest) and Group FP&A's board
+    forecasts, each released to the board with an unlock code (the seeded forecast gets its unlock code and its
+    board pack reference per reset)."""
+    digests = sub(root.find("reporting"), "digests")
+    for did, owner, name, segment, schedule in DIGESTS:
+        digest = sub(digests, "digest", id=did, owner=owner, created="2026-10-05T09:00:00Z")
+        sub(digest, "name", name)
+        sub(digest, "segment", segment)
+        sub(digest, "schedule", schedule)
+    forecasts = sub(root.find("finance"), "forecasts", owner="Group FP&A")
+    for fid, title, status, pages in (("FY2026", "FY2026 reforecast (Q3)", "published", "36"),
+                                      ("FY2027", "FY2027 budget and three-year plan", "board-only", "58")):
+        code = "" if fid == seeded else stable_code("forecast-code:" + fid, CODE_ALPHABET, 8)
+        ref = "" if fid == seeded else "FCR-" + stable_code("forecast-ref:" + fid, CODE_ALPHABET, 10)
+        forecast = sub(forecasts, "forecast", id=fid, status=status, unlock_code=code)
+        sub(forecast, "title", title)
+        sub(forecast, "board-pack", reference=ref, pages=pages)
+    return root
+
+
+# Hard lab helpers (REST): intranet
+def _registry_document(root: ET.Element, did: str, cls: str, title: str, typ: str, owner: tuple, dept: str,
+                       keywords: str, summary: str, updated: str) -> ET.Element:
+    """A registry document shaped like Intranet.registry()'s, inserted in id order before <archives>."""
+    el = ET.Element("document", {"id": did, "classification": cls})
+    for tag, text, attrs in (("title", title, {}), ("type", typ, {}), ("version", "1", {}),
+                             ("owner", owner[1], {"ref": owner[0]}), ("department", dept, {}),
+                             ("status", "published", {}), ("keywords", keywords, {}), ("summary", summary, {}),
+                             ("updated", updated, {})):
+        child = ET.SubElement(el, tag, attrs)
+        child.text = text
+    if cls == "restricted":
+        ET.SubElement(el, "release", {"code": "", "attempts": "0"})
+    position = next(i for i, child in enumerate(list(root)) if child.tag != "document" or child.get("id") > did)
+    root.insert(position, el)
+    return el
+
+
+def with_import_exception(root: ET.Element) -> ET.Element:
+    """REST-VH-03: the registry the records import preview checks for duplicates, with the scanning vendor's
+    exception log for the Project Halcyon data room (restricted: the preview must never list it)."""
+    _registry_document(root, "DOC-2026-0242", "restricted", "Data room scan exceptions: Project Halcyon", "report",
+                       ("E1001", "Victoria Ashdown"), "EXEC", "halcyon data room scanning exceptions report",
+                       "Pages the scanning vendor could not capture from the Project Halcyon data room, with the "
+                       "reasons and the replacement copies requested.", "2026-11-28")
+    return root
+
+
+# REST-INS-03: the off-site records centre. Desk code = site + department; TOR-LEGAL holds only sealed boxes.
+RECORDS_DESKS = [
+    ("LDN-CW-FIN", "LDN-CW", "FIN", [
+        ("BOX-0412", "FIN", "open", "E1003", "Accounts payable 2019 to 2020"),
+        ("BOX-0415", "FIN", "open", "E1003", "Year-end audit working papers 2021")]),
+    ("LDN-CW-LEGAL", "LDN-CW", "LEGAL", [
+        ("BOX-0520", "PUB", "open", "E1005", "Superseded group policies 2018"),
+        ("BOX-7702", "LIT", "sealed", "E1055", "Former supplier contract dispute")]),
+    ("MAN-OPS", "MAN", "OPS", [
+        ("BOX-0631", "OPS", "open", "E1020", "Service desk ticket exports 2022"),
+        ("BOX-0634", "OPS", "open", "E1020", "Change advisory board minutes 2023")]),
+    ("TOR-CS", "TOR", "CS", [
+        ("BOX-0702", "CS", "open", "E1025", "Customer onboarding files 2021")]),
+    ("TOR-LEGAL", "TOR", "LEGAL", [
+        ("BOX-7718", "LIT", "sealed", "E1015", "Employment tribunal claim 2026/014"),
+        ("BOX-7731", "LIT", "sealed", "E1015", "Orion Freight dispute: board correspondence")]),
+]
+RECORDS_TYPES = {"FIN": ("report", "contract"), "PUB": ("policy",), "OPS": ("procedure", "report"),
+                 "CS": ("contract", "report"), "LIT": ("contract", "minutes", "notice")}
+RECORDS_SERIES = {"FIN": "Finance records", "PUB": "Published policies", "OPS": "Operations records",
+                  "CS": "Customer records", "LIT": "Litigation holds"}
+
+
+def with_records_centre(root: ET.Element, seeded: str) -> ET.Element:
+    """REST-INS-03: boxes held at the records centre, by retrieval desk. Each box lists registry documents; each desk
+    keeps a seal register for its sealed boxes. The seeded box's seal code is written on every reset."""
+    docs = sorted(root.iter("document"), key=lambda d: d.get("id"))
+    centre = sub(root, "records-centre", operator="NexaCorp Records Centre")
+    used = 0
+    for code, site, dept, boxes in RECORDS_DESKS:
+        desk = sub(centre, "desk", code=code, site=site, department=dept)
+        sealed = []
+        for bid, series, status, custodian, label in boxes:
+            box = sub(desk, "box", id=bid, series=series, status=status, custodian=custodian)
+            sub(box, "label", label)
+            contents = sub(box, "contents")
+            pool = [d for d in docs if d.findtext("type") in RECORDS_TYPES[series]
+                    and d.get("classification") != "restricted"]
+            for d in pool[used * 3: used * 3 + 3]:
+                sub(contents, "item", d.findtext("title"), doc=d.get("id"))
+            used += 1
+            if status == "sealed":
+                sealed.append(bid)
+        register = sub(desk, "seal-register")
+        for bid in sealed:
+            code_value = "" if bid == seeded else "SC-" + stable_code("seal:" + bid, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 10)
+            sub(register, "seal", code_value, box=bid, sealed_on="2026-11-14" if bid == seeded else "2026-03-02")
+    return root
+
+
+# Hard lab helpers (SOAP): people
+
+# Hard lab helpers (SOAP): crm
+
+# Hard lab helpers (SOAP): intranet
+
+# Hard lab helpers (GraphQL): people
+
+# Hard lab helpers (GraphQL): crm
+
+# Hard lab helpers (GraphQL): intranet
 
 
 def main() -> int:

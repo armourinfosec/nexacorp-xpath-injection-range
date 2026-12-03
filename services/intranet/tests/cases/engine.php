@@ -82,5 +82,9 @@ test('operation map matches the lab manifests', function (): void {
         'gql.my_watches' => 'graphql-saved-watch-input',
         'gql.watch_matches' => 'graphql-saved-watch-input',
         'gql.search_documents' => 'graphql-xml-criteria-scalar',
+        'rest.records_import_preview' => 'rest-vh-records-import-xml',
+        'rest.archives_series' => 'rest-ins-archive-hypermedia',
+        'rest.archives_index' => 'rest-ins-archive-hypermedia',
+        'rest.archive_box_section' => 'rest-ins-archive-hypermedia',
     ], Server::operations(), 'op to lab');
 });

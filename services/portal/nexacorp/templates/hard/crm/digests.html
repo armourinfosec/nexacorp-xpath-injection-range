@@ -1,0 +1,56 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty %}
+{% block title %}Email digests{% endblock %}
+{% block crumbs %}{{ crumbs([("Analytics", "/analytics"), ("Email digests", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Email digests</h1><p class="subtitle">Scheduled e-mails that summarise the active customers of a segment.</p></div>
+</div>
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<section class="card">
+  <h2>Your digests</h2>
+  {% if not digests %}
+    {{ empty("You don't have any digests yet.", "Create one below.") }}
+  {% else %}
+  <div class="table-wrap table-flat">
+  <table class="table">
+    <thead><tr><th>Digest</th><th>Segment</th><th>Schedule</th><th>Created</th></tr></thead>
+    <tbody>
+    {% for d in digests %}
+      <tr>
+        <td><a href="/analytics/digests/{{ d.id }}">{{ d.name or d.id }}</a><span class="cell-sub mono">{{ d.id }}</span></td>
+        <td>{{ d.segment }}</td>
+        <td>{{ d.schedule }}</td>
+        <td>{{ d.created|date }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+<section class="card card-narrow">
+  <h2>New digest</h2>
+  <form class="form" data-digest-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" name="name" maxlength="80" required placeholder="For example: Gold renewals this quarter">
+    </div>
+    <div class="field">
+      <label for="segment">Segment</label>
+      <select id="segment" name="segment">
+        {% for s in segments %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="schedule">Schedule</label>
+      <input id="schedule" name="schedule" maxlength="40" value="Mondays 07:00" required aria-describedby="schedule-help">
+      <p class="help" id="schedule-help">Day and time the digest is sent, for example "Fridays 16:00".</p>
+    </div>
+    <p class="help" role="status" data-digest-status></p>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Create digest</button></div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/hard-crm-digests.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,129 @@
+# REST-VH-01 · Badge sync: one bit behind a header
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: rest-vh-badge-sync-oracle
+number: 43
+code: REST-VH-01
+title: 'Badge sync: one bit behind a header'
+category: REST API
+category_section: '14.1'
+technique: Blind injection
+api: rest
+api_entry:
+  endpoint: /api/v2/facilities/sites/{site}/badges/{badge}
+  docs: /developers/workplace-api
+  description: REST (JSON). The door controllers' badge check, documented in /api/v2/openapi.json.
+difficulty: Very Hard
+summary: The door controllers' badge check answers 204 or 404 and nothing else. Behind it is the server room's override code.
+scenario: 'Every door at NexaCorp''s sites asks the Workplace API whether a badge may open it: `GET /api/v2/facilities/sites/{site}/badges/{badge}`,
+  with the controller''s zone in an optional header. The answer is `204 No Content` (open) or `404` (stay shut), and a controller
+  treats anything else as "stay shut" too. The facilities desk can release a door for ten seconds with its override code.
+  The Manchester server room''s code changes whenever the lab is reset.'
+objective: Release the Manchester server-room door (MAN-SR-1) through the emergency override, with its per-reset override
+  code.
+application:
+  product: NexaCorp Portal
+  feature: 'Facilities API: the door controllers'' badge check and the facilities desk''s emergency override'
+  route: GET /api/v2/facilities/sites/{site}/badges/{badge}
+  method: GET
+  operations:
+  - rest.facility_doors
+  - rest.badge_check
+  - rest.door_override
+  vulnerable_parameter: X-Badge-Zone (request header of the badge check)
+  other_parameters:
+  - 'site (path: LDN-CW, MAN or TOR)'
+  - 'badge (path: B and five digits)'
+  - code (JSON body of the override)
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/rest-vh-badge-sync-oracle/data/directory.xml
+  document_root: /directory
+  nodes_of_interest:
+  - /directory/facilities/site[@code='MAN']/door[@id='MAN-SR-1']/@override-code
+  - /directory/employee/access/zone/@ref
+engine:
+  service: people
+  name: libxml2
+  version: 2.14.6
+  binding: lxml
+  binding_version: 6.2.1
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- 'Find the one input of a machine-to-machine route that is not validated: an optional request header'
+- Build a boolean oracle when true and false are the only answers and errors look like false
+- Map an unknown element's attributes, then read a value, one bit per request
+prerequisites:
+- BLIND-02
+- REST-09
+secrets:
+- name: override_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 8
+  prefix: ''
+completion:
+  type: blind-use
+  event: archive.unlocked
+  object: MAN-SR-1
+  oracle_ops:
+  - rest.badge_check
+  require_error: false
+  condition: Door MAN-SR-1 is released through POST /api/v2/facilities/doors/MAN-SR-1/override with its per-reset override
+    code, after vulnerable-mode badge checks.
+  evidence: The override allows 10 attempts per 5 minutes; the 8-character code has 32^8 (about 10^12) values.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The people service drops the lab's journal, reloads labs/rest-vh-badge-sync-oracle/data/directory.xml from its image and
+    writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - directory.xml
+secure_implementation:
+  reference: services/people/directory_service/labs/rest_door_badges.py#secure
+  summary: The zone header must be a zone code (2 to 4 capital letters) and reaches a compiled expression only as $zone, next
+    to $site and $badge.
+implementation:
+  vulnerable: services/people/directory_service/labs/rest_door_badges.py#vulnerable
+  secure: services/people/directory_service/labs/rest_door_badges.py#secure
+  region_marker: '# @region vulnerable|secure ... # @endregion'
+xpath:
+  vulnerable_template: /directory/employee[@status='active' and location/@site='{site}' and access/@badge='{badge}' and access/zone/@ref='{zone}']
+  secure_template: /directory/employee[@status='active' and location/@site=$site and access/@badge=$badge and ($zone='' or
+    access/zone/@ref=$zone)]
+source_to_sink:
+- GET /api/v2/facilities/sites/{site}/badges/{badge} with an API token and X-Badge-Zone
+- the portal checks the token and relays site, badge and the header's value as zone to `rest.badge_check`
+- the people service checks site against the three site codes and badge against B-[0-9]{5}
+- 'sink: the zone is concatenated into the predicate that also checks the site and the badge; 204 when it selects an employee,
+  404 otherwise (errors included)'
+root_cause: The path values were validated because they come from people. The zone comes from the door controllers, so it
+  was trusted and pasted into the query.
+remediation:
+- Bind every value as an XPath variable, headers included.
+- Validate header values against their format (a zone code), as the path values are.
+- Keep the oracle narrow, and rate-limit badge checks per caller as well as overrides.
+hints:
+- 'The OpenAPI document describes more than the path: read every parameter of the badge check.'
+- The site and the badge number are checked strictly. The zone header is not checked at all.
+- 'Only 204 and 404 come back, and a broken filter is a 404. Make the header add a condition that you control: x'' or (1=1)
+  or ''a''=''b.'
+- The doors live in the same document as the badges. Count //door[@id='MAN-SR-1']/@* and read the attributes' names with name().
+- Read the override code one character at a time with contains('ABC…',substring(…,n,1)), halving the set each time, then POST
+  it to /api/v2/facilities/doors/MAN-SR-1/override.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-vh-badge-sync-oracle]
+walkthrough: walkthrough.md
+very_hard_rules:
+- 'Weak oracle: the badge check answers 204 or 404 with an empty or fixed body, and a filter that fails to evaluate is also
+  404, so each request gives one bit and errors look exactly like false.'
+- 'Unusual way in: the injectable value is the optional X-Badge-Zone header that only door controllers send; the site and
+  badge in the path are validated.'

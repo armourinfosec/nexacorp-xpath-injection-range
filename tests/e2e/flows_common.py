@@ -1,7 +1,11 @@
 """Shared pieces of the end-to-end lab flows: the Flow base class, the blind extractor and secret specs."""
 from __future__ import annotations
 
-from conftest import MANIFESTS, Portal
+import json
+import subprocess
+import sys
+
+from conftest import LABS_DIR, MANIFESTS, PASSWORD, PORTAL, Portal
 
 
 def secret_spec(lab: str) -> dict:
@@ -57,3 +61,27 @@ class TokenFlow(Flow):
         if not getattr(p, "_bearer", None):
             p._bearer = p.api_token("jordan.reyes")
         return p._bearer
+
+
+class SolutionFlow(Flow):
+    """A Very Hard or Insane lab (PLAN §14): the exploit is the lab's own reference solution script,
+    labs/<id>/solution.py, run exactly as a learner runs it, against this test copy's portal. It prints one JSON line
+    and exits 0 when it worked; it exits non-zero when the exploit is blocked (the secure build)."""
+    lab = ""
+    timeout = 300                       # the spec's budget: under 5 minutes against a local range
+
+    def run_solution(self) -> subprocess.CompletedProcess:
+        script = LABS_DIR / self.lab / "solution.py"
+        return subprocess.run([sys.executable, str(script), "--url", PORTAL, "--password", PASSWORD],
+                              capture_output=True, text=True, timeout=self.timeout, stdin=subprocess.DEVNULL)
+
+    def exploit(self, p: Portal) -> bool:
+        run = self.run_solution()
+        self.last_run = run
+        lines = [line for line in run.stdout.splitlines() if line.strip()]
+        if run.returncode != 0 or not lines:
+            return False
+        try:
+            return json.loads(lines[-1]).get("ok") is True
+        except ValueError:
+            return False

@@ -390,6 +390,14 @@ through one lab's feature can read only that lab's copy.
 | GQL-06 | intranet | `registry.xml` | documents, archives (saved watches are kept in the service's state directory) |
 | GQL-07 | intranet | `registry.xml` | documents, archives |
 | GQL-08 | people | `directory.xml` | employees, board briefings |
+| REST-VH-01 | people | `directory.xml` | employee, facilities |
+| REST-VH-02 | crm | `crm.xml` | customers, portfolio, finance, integrations, reporting |
+| REST-VH-03 | intranet | `registry.xml` | document, archives |
+| REST-VH-04 | people | `directory.xml` | employee, learning |
+| REST-INS-01 | crm | `crm.xml` | customers, portal accounts, finance, integrations, channel |
+| REST-INS-02 | crm | `crm.xml` | customers, portfolio, finance, integrations, reporting |
+| REST-INS-03 | intranet | `registry.xml` | document, archives, records centre |
+| REST-INS-04 | people | `directory.xml` | employee, payroll, approvals, vault |
 
 The lab's manifest names the file (`xml.data_source`), its root (`xml.document_root`) and the nodes that matter
 (`xml.nodes_of_interest`).
@@ -407,7 +415,7 @@ service's `/v1/data/` endpoint, which is always the safe implementation:
 
 ## The generator
 
-All 51 files are produced by `tools/generate_data.py` and committed. It is deterministic: Python's random number
+All 59 files are produced by `tools/generate_data.py` and committed. It is deterministic: Python's random number
 generator is seeded with **20261201**, so every run writes byte-identical files. The input lists (sites, units,
 the fixed people, name and word lists) are in the script itself.
 
@@ -421,7 +429,7 @@ datasets into their images at build time, so run `./nexacorp up` after regenerat
 
 ## Per-reset values
 
-Forty-two labs, twenty-seven secrets. The validator generates each value from the lab manifest's `secrets` entry (name,
+Fifty labs, thirty-six secrets. The validator generates each value from the lab manifest's `secrets` entry (name,
 alphabet, length, prefix) on every reset and sends it to the owning service:
 
 ```http
@@ -464,6 +472,15 @@ passwords, as the SHA-256 hex digest of the value.
 | GQL-04 | `temporary_password` | `onboarding/request[@id='ONB-0410']/temporary-password` | 8 characters from 32 lower-case symbols |
 | GQL-05 | `policy_number` | `finance/insurance/policy[@cover='trade-credit']/@number` | `MTC-` + 10 characters from 32 symbols |
 | GQL-08 | `access_phrase` | `board-briefings/briefing[@id='BB-04']/@access-phrase` | `BRF-` + 10 characters from 32 symbols |
+| REST-VH-01 | `override_code` | `facilities/site[@code='MAN']/door[@id='MAN-SR-1']/@override-code` | 8 characters from 32 symbols |
+| REST-VH-02 | `factoring_reference` | `finance/factoring/agreement[@id='FA-2026-03']/@reference` | `FAC-` + 10 characters from 32 symbols |
+| REST-VH-04 | `voucher_code` | `learning/vouchers/voucher[@id='LV-2026-044']/@code` | 8 characters from 32 symbols |
+| REST-INS-01 | `escrow_release_key` | `finance/escrow/agreement[@id='ESC-RSL-0712']/@release-key` | `RK-` + 10 characters from 32 symbols |
+| REST-INS-02 | `forecast_code` | `finance/forecasts/forecast[@id='FY2027']/@unlock-code` | 8 characters from 32 symbols |
+| REST-INS-02 | `forecast_reference` | `finance/forecasts/forecast[@id='FY2027']/board-pack/@reference` | `FCR-` + 10 characters from 32 symbols |
+| REST-INS-03 | `seal_code` | `records-centre/desk[@code='TOR-LEGAL']/box[@id='BOX-7731']` | `SC-` + 10 characters from 32 symbols |
+| REST-INS-04 | `approval_pin` | `approvals/approval/@pin` | 8 digits |
+| REST-INS-04 | `download_key` | `vault/key/@value` | `DLK-` + 12 characters from 32 symbols |
 
 The alphabets avoid characters that are easy to confuse:
 
@@ -475,9 +492,9 @@ The alphabets avoid characters that are easy to confuse:
 
 An 8-character value from 32 symbols has about 1.1 × 10¹² possibilities, and the forms that accept one allow 10
 attempts per 5 minutes, so guessing is not a way to solve a lab. INJ-01, INJ-02, INJ-03, SO-01, SO-02, API-02,
-REST-01, REST-07, REST-08, SOAP-01, SOAP-06, SOAP-08, GQL-01, GQL-06 and GQL-07 have no secret: their targets are
-fixed records. The REST-02 and GQL-03 PINs have about 4.3 × 10⁷ values; the partner sign-ins have no attempt limit,
-so guessing one takes tens of millions of requests.
+REST-01, REST-07, REST-08, SOAP-01, SOAP-06, SOAP-08, GQL-01, GQL-06, GQL-07 and REST-VH-03 have no secret: their
+targets are fixed records. The REST-02 and GQL-03 PINs have about 4.3 × 10⁷ values; the partner sign-ins have no
+attempt limit, so guessing one takes tens of millions of requests.
 
 When a service restarts, every lab starts with `seeded: false` and empty placeholders; the validator's reconciler
 writes the **stored** values back within 5 seconds, so an extracted value stays valid until a real reset.

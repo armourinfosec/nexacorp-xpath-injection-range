@@ -40,6 +40,10 @@ public final class LabStore {
     public static final String SOAP_NAMESPACE_GUARD = "soap-accounts-namespace-guard";
     public static final String GQL_PARTNER_LOGIN = "graphql-partner-login-mutation";
     public static final String GQL_PARTNER_SUGGESTIONS = "graphql-partner-suggestions";
+    // Very Hard and Insane labs (PLAN §14)
+    public static final String REST_VH_STATEMENTS = "rest-vh-statements-media-type";
+    public static final String REST_INS_RESELLER = "rest-ins-reseller-client-credentials";
+    public static final String REST_INS_DIGESTS = "rest-ins-digest-forecast";
 
     /** Lab id → dataset file in LABS_DIR/<lab>/data/. */
     public static final Map<String, String> DATASETS;
@@ -60,6 +64,9 @@ public final class LabStore {
         m.put(SOAP_NAMESPACE_GUARD, "crm.xml");
         m.put(GQL_PARTNER_LOGIN, "crm-portal.xml");
         m.put(GQL_PARTNER_SUGGESTIONS, "crm.xml");
+        m.put(REST_VH_STATEMENTS, "crm.xml");
+        m.put(REST_INS_RESELLER, "crm.xml");
+        m.put(REST_INS_DIGESTS, "crm.xml");
         DATASETS = Collections.unmodifiableMap(m);
     }
 
@@ -89,7 +96,16 @@ public final class LabStore {
             Map.entry(GQL_PARTNER_LOGIN, List.of(new SeedField("pin",
                     "/crm/portal-accounts/account[@id='PA-0491']/api-access", "pin", false))),
             Map.entry(GQL_PARTNER_SUGGESTIONS, List.of(new SeedField("policy_number",
-                    "/crm/finance/insurance/policy[@cover='trade-credit']", "number", false))));
+                    "/crm/finance/insurance/policy[@cover='trade-credit']", "number", false))),
+            Map.entry(REST_VH_STATEMENTS, List.of(new SeedField("factoring_reference",
+                    "/crm/finance/factoring/agreement[@id='FA-2026-03']", "reference", false))),
+            Map.entry(REST_INS_RESELLER, List.of(new SeedField("escrow_release_key",
+                    "/crm/finance/escrow/agreement[@id='ESC-RSL-0712']", "release-key", false))),
+            Map.entry(REST_INS_DIGESTS, List.of(
+                    new SeedField("forecast_code", "/crm/finance/forecasts/forecast[@id='FY2027']", "unlock-code",
+                            false),
+                    new SeedField("forecast_reference", "/crm/finance/forecasts/forecast[@id='FY2027']/board-pack",
+                            "reference", false))));
 
     static final String PUBLISHED_HASHES = "/crm/portal-accounts/account[@published='true']/password-hash";
     /** The published partner integration of the PartnerBilling SOAP service (SOAP-02) signs in the same way. */

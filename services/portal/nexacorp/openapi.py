@@ -197,6 +197,9 @@ def document(host_url: str, internal: bool = False) -> dict:
     doc = copy.deepcopy(BASE)
     doc["servers"] = [{"url": host_url.rstrip("/") + "/api/v2"}]
     doc["paths"] = copy.deepcopy(PATHS)
+    from .views import hard_crm, hard_intranet, hard_people     # documented routes of the Very Hard and Insane labs
+    for module in (hard_people, hard_crm, hard_intranet):
+        doc["paths"].update(copy.deepcopy(module.OPENAPI_PATHS))
     if internal:
         doc["paths"].update(copy.deepcopy(INTERNAL_PATHS))
         doc["tags"].append({"name": "Internal reporting"})

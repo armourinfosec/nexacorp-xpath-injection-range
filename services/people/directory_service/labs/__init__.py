@@ -6,8 +6,8 @@ Each module keeps its mode-dependent code between ``# @region vulnerable`` / ``#
 from __future__ import annotations
 
 from . import (api_employees, auth_signin, directory_search, gql_department_staff, gql_employee_filter,
-               gql_username_aliases, org_chart, profile_sections, rest_batch_cards, rest_internal_headcount,
-               rest_site_employees, saved_searches, soap_find_employees, soap_payroll_verify, soap_team_profile,
+               gql_username_aliases, org_chart, profile_sections, rest_batch_cards, rest_door_badges, rest_internal_headcount,
+               rest_site_employees, rest_skills_matrix, rest_team_exports, saved_searches, soap_find_employees, soap_payroll_verify, soap_team_profile,
                username_check)
 
 # op name -> (lab id whose dataset and mode it uses, handler)
@@ -46,4 +46,14 @@ OPERATIONS = {
     "gql.activate_account": ("graphql-username-aliases", gql_username_aliases.activate_account),
     "gql.employees": ("graphql-employee-filter-json", gql_employee_filter.employees),
     "gql.open_briefing": ("graphql-employee-filter-json", gql_employee_filter.open_briefing),
+    # Very Hard and Insane REST labs (PLAN §14)
+    "rest.facility_doors": ("rest-vh-badge-sync-oracle", rest_door_badges.facility_doors),
+    "rest.badge_check": ("rest-vh-badge-sync-oracle", rest_door_badges.badge_check),
+    "rest.door_override": ("rest-vh-badge-sync-oracle", rest_door_badges.door_override),
+    "rest.skills_matrix": ("rest-vh-skills-matrix-no-quotes", rest_skills_matrix.skills_matrix),
+    "rest.learning_vouchers": ("rest-vh-skills-matrix-no-quotes", rest_skills_matrix.learning_vouchers),
+    "rest.voucher_redeem": ("rest-vh-skills-matrix-no-quotes", rest_skills_matrix.voucher_redeem),
+    "rest.team_export": ("rest-ins-payroll-export-batch", rest_team_exports.team_export),
+    "rest.export_status": ("rest-ins-payroll-export-batch", rest_team_exports.export_status),
+    "rest.export_release": ("rest-ins-payroll-export-batch", rest_team_exports.export_release),
 }

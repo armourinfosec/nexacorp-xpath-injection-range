@@ -30,7 +30,7 @@ DOC_TITLES = {
     "troubleshooting": "Troubleshooting",
 }
 _DOC_SLUG = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
-_LAB_REF = re.compile(r"^[A-Z]+-\d{2}$")
+_LAB_REF = re.compile(r"^[A-Z]+(?:-(?:VH|INS))?-\d{2}$")
 LABS_TTL = 3.0
 ENV_TTL = 10.0
 
@@ -196,8 +196,9 @@ def _search_blob(lab) -> str:
     engine = lab.engine
     parts = [lab.title, lab.summary, lab.application["route"], lab.application["feature"], lab.category,
              lab.cwe["primary"], *(lab.cwe["related"] or []), lab.engine_label, engine["name"], engine["binding"],
-             lab.lab_code, lab.id, lab.application["vulnerable_parameter"], *lab.application["operations"],
-             lab.difficulty, lab.technique, lab.api_label, lab.api_entry.get("endpoint", "")]
+             lab.lab_code, lab.id, lab.difficulty, lab.technique, lab.api_label, lab.api_entry.get("endpoint", "")]
+    if not lab.hides_parameter:     # Very Hard and Insane labs: the search must not point at the way in either
+        parts += [lab.application["vulnerable_parameter"], *lab.application["operations"]]
     return " ".join(str(p) for p in parts).lower()
 
 

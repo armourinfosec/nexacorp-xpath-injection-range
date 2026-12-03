@@ -1,0 +1,119 @@
+# REST-VH-03 · Records import preview: a vendor XML type past three filters
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: rest-vh-records-import-xml
+number: 45
+code: REST-VH-03
+title: 'Records import preview: a vendor XML type past three filters'
+category: REST API
+category_section: '14.1'
+technique: XML API injection
+api: rest
+api_entry:
+  endpoint: /api/v2/documents/import-preview
+  docs: /developers/workplace-api
+  description: Workplace REST API v2, documented in /api/v2/openapi.json
+difficulty: Very Hard
+summary: Scanned records are previewed against the registry before import; the scanning vendor's XML export is accepted too,
+  behind a screen, a length limit and a department list.
+scenario: 'Before a department imports a batch of scanned records, the records team previews it: `POST /api/v2/documents/import-preview`
+  lists, for each record, the registry documents of the same department whose title starts with the record''s label. JSON
+  labels follow a strict pattern. The scanning vendor''s export is accepted as is, after an import screen. Restricted documents
+  are left out by the query.'
+objective: 'Get the restricted document DOC-2026-0242 (Data room scan exceptions: Project Halcyon) into an import preview
+  response.'
+application:
+  product: NexaCorp Portal
+  feature: Records import preview (Workplace API v2)
+  route: /api/v2/documents/import-preview
+  method: POST
+  operations:
+  - rest.records_import_preview
+  vulnerable_parameter: label (vendor XML body)
+  other_parameters:
+  - department
+  - Content-Type
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/rest-vh-records-import-xml/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/document[@id='DOC-2026-0242']
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Find an alternative request media type among an OpenAPI requestBody's content types
+- Pass a raw-text filter with XML character references that the parser decodes after it
+- Fit a payload into a length limit by letting the query's own closing characters close it
+prerequisites:
+- REST-08
+- SOAP-06
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - rest.records_import_preview
+  object: DOC-2026-0242
+  condition: Restricted DOC-2026-0242 is returned by a vulnerable-mode import preview.
+  evidence: The intranet service reports the document ids it returned; the portal relays them to the validator.
+reset:
+  procedure:
+  - The validator clears the lab's observations (this lab has no per-reset values).
+  - The intranet service drops the lab's journal, reloads labs/rest-vh-records-import-xml/data/registry.xml from its image
+    and keeps no per-reset values (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/RecordsImportPreview.php#secure
+  summary: One label pattern for every media type, applied after parsing; DOMXPath::quote() literals; restricted and above-clearance
+    documents removed in code.
+implementation:
+  vulnerable: services/intranet/src/Labs/RecordsImportPreview.php#vulnerable
+  secure: services/intranet/src/Labs/RecordsImportPreview.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/document[@classification!='restricted' and department='{department}' and starts-with(title,'{label}')]
+  secure_template: the same predicate with DOMXPath::quote() literals, after the label pattern and the department list, then
+    a clearance filter
+source_to_sink:
+- body of POST /api/v2/documents/import-preview with Content-Type application/vnd.nexacorp.records+xml
+- portal → intranet `rest.records_import_preview {content_type, body, clearance}` (the raw text is relayed)
+- the import screen reads the raw text; the hardened parser then decodes character references; the vendor label is only normalised
+  and length-checked
+- 'sink: the label is concatenated into starts-with(title,''…'')'
+root_cause: The screen inspects the raw XML before the parser decodes character references, and parsed vendor labels skip
+  the pattern that JSON labels get.
+remediation:
+- Validate values after parsing, in one place, for every accepted media type.
+- Do not filter raw markup for dangerous characters; quote values with DOMXPath::quote().
+- Filter restricted and above-clearance documents in code, not only in the query.
+hints:
+- 'A quote in a JSON label is refused by a pattern. Read the operation''s request body in /api/v2/openapi.json closely: is
+  JSON the only type it takes?'
+- The vendor file is screened as raw text, but it is XML. What does the parser turn `&#39;` into before the label is used?
+- 'A decoded quote answers `invalid_record`, not `invalid_label`: it reached `starts-with(title,''…'')`. The word `or` is
+  screened too; write one of its letters as a reference (`&#111;r`).'
+- '30 characters after decoding. The query appends `'')`: open a parenthesis for it, `x&#39;)&#111;r@id=(&#39;DOC-2026-0242`.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-vh-records-import-xml]
+walkthrough: walkthrough.md
+very_hard_rules:
+- 'Layered defences: a pattern on JSON labels, a raw-text screen on vendor files (quotes, &apos;, &quot;, markup declarations,
+  |, the words or, and, not), a 30-character limit on each decoded label and a department list all stand between the label
+  and the query.'
+- 'Unusual way in: the injectable body is the scanning vendor''s media type application/vnd.nexacorp.records+xml, listed only
+  among the OpenAPI request body types.'

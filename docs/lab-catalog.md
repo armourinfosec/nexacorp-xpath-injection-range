@@ -2,7 +2,7 @@
 
 Generated from `labs/*/lab-manifest.yaml` by `tools/generate_lab_catalog.py`. Do not edit by hand.
 
-42 labs. Every lab uses **CWE-643** (Improper Neutralization of Data within XPath Expressions) and runs on an XPath **1.0** engine. Completion is observed from NexaCorp Portal's behaviour, never from the text you typed.
+50 labs. Every lab uses **CWE-643** (Improper Neutralization of Data within XPath Expressions) and runs on an XPath **1.0** engine. Completion is observed from NexaCorp Portal's behaviour, never from the text you typed.
 
 | # | Code · lab id | Title | Category | Difficulty | Route | Vulnerable parameter | XML data source | XPath engine | Completion |
 |---|---|---|---|---|---|---|---|---|---|
@@ -48,6 +48,14 @@ Generated from `labs/*/lab-manifest.yaml` by `tools/generate_lab_catalog.py`. Do
 | 40 | GQL-06 · `graphql-saved-watch-input` | Document watches: second-order through an input object | GraphQL API · Second-order injection (13.2) | Advanced | `/graphql (Mutation.saveWatch, then Query.myWatches and Watch.matches)` | `input.criteria.keywords and input.criteria.department (stored by saveWatch, used by Watch.matches)` | `labs/graphql-saved-watch-input/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | Restricted DOC-2025-0062 is reported in the matches of a watch in vulnerable mode. |
 | 41 | GQL-07 · `graphql-xml-criteria-scalar` | Document search: an XML custom scalar | GraphQL API · XML API injection (13.2) | Advanced | `/graphql (Query.searchDocuments)` | `criteria (XMLCriteria scalar text): criteria/keywords` | `labs/graphql-xml-criteria-scalar/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | Restricted DOC-2026-0166 is returned by a vulnerable-mode searchDocuments request. |
 | 42 | GQL-08 · `graphql-employee-filter-json` | Employee filter: JSON variable keys that become predicates | GraphQL API · XPath 1.0 techniques (13.2) | Advanced | `/graphql (Query.employees with a JSON filter variable; then Mutation.openBriefing)` | `the keys of the filter object (JSON scalar)` | `labs/graphql-employee-filter-json/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Board pack BB-04 is opened through openBriefing with its per-reset access phrase, after vulnerable-mode employees(filter) requests. |
+| 43 | REST-VH-01 · `rest-vh-badge-sync-oracle` | Badge sync: one bit behind a header | REST API · Blind injection (14.1) | Very Hard | `GET /api/v2/facilities/sites/{site}/badges/{badge}` | found as part of the lab | `labs/rest-vh-badge-sync-oracle/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Door MAN-SR-1 is released through POST /api/v2/facilities/doors/MAN-SR-1/override with its per-reset override code, after vulnerable-mode badge checks. |
+| 44 | REST-VH-02 · `rest-vh-statements-media-type` | Retired statements: errors only for the old media type | REST API · Error-based injection (14.1) | Very Hard | `/api/v2/customers/{id}/statements` | found as part of the lab | `labs/rest-vh-statements-media-type/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | The per-reset factoring reference appears in a vulnerable-mode statements response (the v1 error body). |
+| 45 | REST-VH-03 · `rest-vh-records-import-xml` | Records import preview: a vendor XML type past three filters | REST API · XML API injection (14.1) | Very Hard | `/api/v2/documents/import-preview` | found as part of the lab | `labs/rest-vh-records-import-xml/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | Restricted DOC-2026-0242 is returned by a vulnerable-mode import preview. |
+| 46 | REST-VH-04 · `rest-vh-skills-matrix-no-quotes` | Skills matrix: injection with no quotes allowed | REST API · XPath 1.0 techniques (14.1) | Very Hard | `GET /api/v2/skills/matrix` | found as part of the lab | `labs/rest-vh-skills-matrix-no-quotes/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Voucher LV-2026-044 is redeemed through POST /api/v2/learning/vouchers/LV-2026-044/redeem with its per-reset code, after vulnerable-mode skills matrix requests. |
+| 47 | REST-INS-01 · `rest-ins-reseller-client-credentials` | Reseller client credentials to an escrow key | REST API · Authentication bypass (14.1) | Insane | `/api/v2` | found as part of the lab | `labs/rest-ins-reseller-client-credentials/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | The per-reset escrow release key appears in a vulnerable-mode reseller accounts response. |
+| 48 | REST-INS-02 · `rest-ins-digest-forecast` | Analytics digests to the board forecast | REST API · Second-order injection (14.1) | Insane | `/analytics/digests` | found as part of the lab | `labs/rest-ins-digest-forecast/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | The per-reset board pack reference appears in a vulnerable-mode unlock response. |
+| 49 | REST-INS-03 · `rest-ins-archive-hypermedia` | Archive index from a hypermedia link to a sealed box | REST API · Basic injection (14.1) | Insane | `/api/v2/archives` | found as part of the lab | `labs/rest-ins-archive-hypermedia/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | The per-reset seal code of sealed box BOX-7731 appears in a vulnerable-mode box section response. |
+| 50 | REST-INS-04 · `rest-ins-payroll-export-batch` | Team exports to a payroll batch download key | REST API · Data extraction (14.1) | Insane | `/api/v2` | found as part of the lab | `labs/rest-ins-payroll-export-batch/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | The per-reset download key of the queued payroll batch appears in a vulnerable-mode release response. |
 
 ## AUTH-01 · Employee sign-in: bypassing an XPath credential check
 
@@ -2703,3 +2711,539 @@ secure:     /directory/employee[@listed='true' and ($title='' or title=$title) a
 4. The lab's observations and solved state are cleared (academy progress is kept).
 
 Walkthrough: [`labs/graphql-employee-filter-json/walkthrough.md`](../labs/graphql-employee-filter-json/walkthrough.md)
+
+## REST-VH-01 · Badge sync: one bit behind a header
+
+*REST API · Blind injection · Very Hard · CWE-643 · lab id `rest-vh-badge-sync-oracle`*
+
+Every door at NexaCorp's sites asks the Workplace API whether a badge may open it: `GET /api/v2/facilities/sites/{site}/badges/{badge}`, with the controller's zone in an optional header. The answer is `204 No Content` (open) or `404` (stay shut), and a controller treats anything else as "stay shut" too. The facilities desk can release a door for ten seconds with its override code. The Manchester server room's code changes whenever the lab is reset.
+
+**Objective.** Release the Manchester server-room door (MAN-SR-1) through the emergency override, with its per-reset override code.
+
+| Fact | Value |
+|---|---|
+| API | REST · `/api/v2/facilities/sites/{site}/badges/{badge}` (REST (JSON). The door controllers' badge check, documented in /api/v2/openapi.json.); documentation `/developers/workplace-api` |
+| Technique | Blind injection |
+| Feature | Facilities API: the door controllers' badge check and the facilities desk's emergency override |
+| Route | `GET /api/v2/facilities/sites/{site}/badges/{badge}` (GET) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/rest-vh-badge-sync-oracle/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Door MAN-SR-1 is released through POST /api/v2/facilities/doors/MAN-SR-1/override with its per-reset override code, after vulnerable-mode badge checks. |
+| Evidence | The override allows 10 attempts per 5 minutes; the 8-character code has 32^8 (about 10^12) values. |
+| Secure implementation | `services/people/directory_service/labs/rest_door_badges.py#secure`: The zone header must be a zone code (2 to 4 capital letters) and reaches a compiled expression only as $zone, next to $site and $badge. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-vh-badge-sync-oracle]` |
+
+**Learning objectives**
+
+- Find the one input of a machine-to-machine route that is not validated: an optional request header
+- Build a boolean oracle when true and false are the only answers and errors look like false
+- Map an unknown element's attributes, then read a value, one bit per request
+
+**Prerequisites**
+
+- BLIND-02
+- REST-09
+
+**XPath built**
+
+```text
+vulnerable: /directory/employee[@status='active' and location/@site='{site}' and access/@badge='{badge}' and access/zone/@ref='{zone}']
+secure:     /directory/employee[@status='active' and location/@site=$site and access/@badge=$badge and ($zone='' or access/zone/@ref=$zone)]
+```
+
+**Source to sink**
+
+1. GET /api/v2/facilities/sites/{site}/badges/{badge} with an API token and X-Badge-Zone
+2. the portal checks the token and relays site, badge and the header's value as zone to `rest.badge_check`
+3. the people service checks site against the three site codes and badge against B-[0-9]{5}
+4. sink: the zone is concatenated into the predicate that also checks the site and the badge; 204 when it selects an employee, 404 otherwise (errors included)
+
+**Root cause.** The path values were validated because they come from people. The zone comes from the door controllers, so it was trusted and pasted into the query.
+
+**Remediation**
+
+- Bind every value as an XPath variable, headers included.
+- Validate header values against their format (a zone code), as the path values are.
+- Keep the oracle narrow, and rate-limit badge checks per caller as well as overrides.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/rest-vh-badge-sync-oracle/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/rest-vh-badge-sync-oracle/walkthrough.md`](../labs/rest-vh-badge-sync-oracle/walkthrough.md)
+
+## REST-VH-02 · Retired statements: errors only for the old media type
+
+*REST API · Error-based injection · Very Hard · CWE-643 · lab id `rest-vh-statements-media-type`*
+
+The Workplace API's `GET /api/v2/customers/{id}/statements` lists a customer's invoices issued from a year or a month on, with their total. Releases of the mobile app before 5.0 are still in use, and the API still answers them. An API gateway with a rule set sits in front of the API. Group Treasury sells invoices to lenders under factoring agreements, each with the lender's reference, which is quoted on every assignment notice.
+
+**Objective.** Read the per-reset lender reference of Treasury's factoring agreement FA-2026-03 (/crm/finance/factoring/agreement[@id='FA-2026-03']/@reference).
+
+| Fact | Value |
+|---|---|
+| API | REST · `/api/v2/customers/{id}/statements` (Workplace REST API v2 (JSON over HTTP, bearer token or portal session)); documentation `/developers/workplace-api` |
+| Technique | Error-based injection |
+| Feature | Customer statements (Workplace REST API v2) |
+| Route | `/api/v2/customers/{id}/statements` (GET) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/rest-vh-statements-media-type/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset factoring reference appears in a vulnerable-mode statements response (the v1 error body). |
+| Evidence | The value appears in the JSON the portal returned and in none of the request inputs. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/Statements.java#secure`: from must be a year or a month (^\d{4}(-\d{2})?$) and is bound as $from with the id as $id; an amount that cannot be read gives the generic error whatever the media type. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-vh-statements-media-type]` |
+
+**Learning objectives**
+
+- Find a second media type in an OpenAPI description and use it to reach an older handler
+- Map an API gateway's rule set and a length limit before writing the payload
+- Fingerprint JAXP from its error text and its expression limits
+- Continue a location path with the ancestor axis when union is refused
+
+**Prerequisites**
+
+- ERR-01
+- REST-04
+
+**XPath built**
+
+```text
+vulnerable: /crm/customers/customer[@id='{id}']/billing/invoices/invoice/@amount[starts-with(../@issued,'{from}')] (each node parsed with Double.parseDouble; the v1 handler returns the exception message)
+secure:     /crm/customers/customer[@id=$id]/billing/invoices/invoice/@amount[starts-with(../@issued,$from)] (from ^\d{4}(-\d{2})?$)
+```
+
+**Source to sink**
+
+1. query parameter from of GET /api/v2/customers/{id}/statements, and the Accept header
+2. API gateway rules (|, //, or, and, concat() and a 96-character limit, in both builds
+3. portal → crm `rest.customer_statements {id, from, accept}`
+4. from is concatenated into the starts-with() literal of the amounts' predicate
+5. sink: Double.parseDouble on each selected node; with the v1 media type the 500 body carries the NumberFormatException message, which quotes the node's value
+
+**Root cause.** The statement query is built by concatenating from into a string literal, and the old handler that still serves the v1 media type returns exception messages to the client. The gateway's deny list only narrows the payload; it does not stop it.
+
+**Remediation**
+
+- Validate from as a year or a month and bind it as an XPath variable.
+- Return the same generic error for every media type; log the details server-side.
+- Retire old media types at the gateway on a published date instead of keeping their handlers.
+- Treat WAF rules as defence in depth, never as the fix.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/rest-vh-statements-media-type/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/rest-vh-statements-media-type/walkthrough.md`](../labs/rest-vh-statements-media-type/walkthrough.md)
+
+## REST-VH-03 · Records import preview: a vendor XML type past three filters
+
+*REST API · XML API injection · Very Hard · CWE-643 · lab id `rest-vh-records-import-xml`*
+
+Before a department imports a batch of scanned records, the records team previews it: `POST /api/v2/documents/import-preview` lists, for each record, the registry documents of the same department whose title starts with the record's label. JSON labels follow a strict pattern. The scanning vendor's export is accepted as is, after an import screen. Restricted documents are left out by the query.
+
+**Objective.** Get the restricted document DOC-2026-0242 (Data room scan exceptions: Project Halcyon) into an import preview response.
+
+| Fact | Value |
+|---|---|
+| API | REST · `/api/v2/documents/import-preview` (Workplace REST API v2, documented in /api/v2/openapi.json); documentation `/developers/workplace-api` |
+| Technique | XML API injection |
+| Feature | Records import preview (Workplace API v2) |
+| Route | `/api/v2/documents/import-preview` (POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/rest-vh-records-import-xml/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | Restricted DOC-2026-0242 is returned by a vulnerable-mode import preview. |
+| Evidence | The intranet service reports the document ids it returned; the portal relays them to the validator. |
+| Secure implementation | `services/intranet/src/Labs/RecordsImportPreview.php#secure`: One label pattern for every media type, applied after parsing; DOMXPath::quote() literals; restricted and above-clearance documents removed in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-vh-records-import-xml]` |
+
+**Learning objectives**
+
+- Find an alternative request media type among an OpenAPI requestBody's content types
+- Pass a raw-text filter with XML character references that the parser decodes after it
+- Fit a payload into a length limit by letting the query's own closing characters close it
+
+**Prerequisites**
+
+- REST-08
+- SOAP-06
+
+**XPath built**
+
+```text
+vulnerable: /registry/document[@classification!='restricted' and department='{department}' and starts-with(title,'{label}')]
+secure:     the same predicate with DOMXPath::quote() literals, after the label pattern and the department list, then a clearance filter
+```
+
+**Source to sink**
+
+1. body of POST /api/v2/documents/import-preview with Content-Type application/vnd.nexacorp.records+xml
+2. portal → intranet `rest.records_import_preview {content_type, body, clearance}` (the raw text is relayed)
+3. the import screen reads the raw text; the hardened parser then decodes character references; the vendor label is only normalised and length-checked
+4. sink: the label is concatenated into starts-with(title,'…')
+
+**Root cause.** The screen inspects the raw XML before the parser decodes character references, and parsed vendor labels skip the pattern that JSON labels get.
+
+**Remediation**
+
+- Validate values after parsing, in one place, for every accepted media type.
+- Do not filter raw markup for dangerous characters; quote values with DOMXPath::quote().
+- Filter restricted and above-clearance documents in code, not only in the query.
+
+**Reset**
+
+1. The validator clears the lab's observations (this lab has no per-reset values).
+2. The intranet service drops the lab's journal, reloads labs/rest-vh-records-import-xml/data/registry.xml from its image and keeps no per-reset values (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/rest-vh-records-import-xml/walkthrough.md`](../labs/rest-vh-records-import-xml/walkthrough.md)
+
+## REST-VH-04 · Skills matrix: injection with no quotes allowed
+
+*REST API · XPath 1.0 techniques · Very Hard · CWE-643 · lab id `rest-vh-skills-matrix-no-quotes`*
+
+Learning & Development publishes a skills matrix: `GET /api/v2/skills/matrix?skill=&min_level=` counts listed colleagues with a skill at a level or above (1 working, 2 advanced, 3 expert). Every value must pass the API's input rule (no quote characters, at most 100 characters), and the answer is only a number. The team also hands out certification vouchers; one, for a CISSP course, is still unused, and its code changes whenever the lab is reset.
+
+**Objective.** Redeem the unused CISSP voucher LV-2026-044 with its per-reset code.
+
+| Fact | Value |
+|---|---|
+| API | REST · `/api/v2/skills/matrix` (REST (JSON). The skills matrix, documented in /api/v2/openapi.json.); documentation `/developers/workplace-api` |
+| Technique | XPath 1.0 techniques |
+| Feature | Skills matrix and certification vouchers (Learning & Development) |
+| Route | `GET /api/v2/skills/matrix` (GET) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/rest-vh-skills-matrix-no-quotes/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Voucher LV-2026-044 is redeemed through POST /api/v2/learning/vouchers/LV-2026-044/redeem with its per-reset code, after vulnerable-mode skills matrix requests. |
+| Evidence | Redemption allows 10 attempts per 5 minutes; the 8-character code has 32^8 (about 10^12) values. |
+| Secure implementation | `services/people/directory_service/labs/rest_skills_matrix.py#secure`: min_level must be 1, 2 or 3, and the skill and the level reach a compiled expression only as $skill and $min. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-vh-skills-matrix-no-quotes]` |
+
+**Learning objectives**
+
+- Find the value that is not quoted in the query when quote characters are refused
+- Compare characters without string literals: turn each one into a number with substring-before() over a string the document already holds
+- Work inside a length limit and a count-only answer
+
+**Prerequisites**
+
+- XP-01
+- REST-09
+
+**XPath built**
+
+```text
+vulnerable: count(/directory/employee[@listed='true' and skills/skill[.='{skill}' and @rank >= {min_level}]])
+secure:     count(/directory/employee[@listed='true' and skills/skill[.=$skill and @rank >= $min]])
+```
+
+**Source to sink**
+
+1. GET /api/v2/skills/matrix?skill=…&min_level=… with an API token
+2. the portal checks the token and relays both values to `rest.skills_matrix`
+3. the people service applies the input rule (no quotes, 100 characters) to both values
+4. sink: skill is placed inside quotes, min_level after @rank >= without quotes; the count is returned, errors as 0
+
+**Root cause.** Refusing quote characters protects a value only while it sits inside quotes. The level is a number, so it was placed in the expression bare, where it can be followed by any expression.
+
+**Remediation**
+
+- Bind values as XPath variables; filtering characters is not a defence.
+- Parse numeric parameters as numbers (or an enumeration of the allowed levels) before using them.
+- Do not rely on an answer being 'only a count': a count is enough to read data one bit at a time.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/rest-vh-skills-matrix-no-quotes/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/rest-vh-skills-matrix-no-quotes/walkthrough.md`](../labs/rest-vh-skills-matrix-no-quotes/walkthrough.md)
+
+## REST-INS-01 · Reseller client credentials to an escrow key
+
+*REST API · Authentication bypass · Insane · CWE-643 · lab id `rest-ins-reseller-client-credentials`*
+
+Resellers in the NexaCorp Partner Network sync the customer accounts they manage through the Workplace API. Their systems are registered as API clients and get tokens from `POST /api/v2/oauth/token` with the client-credentials grant. Report authors see the registered clients on Admin > Integrations. Each reseller's rebates are secured by an escrow agreement, released with a key held by Channel Finance.
+
+**Objective.** Read the per-reset release key of the escrow agreement that secures Northwind Channel Partners' rebates.
+
+| Fact | Value |
+|---|---|
+| API | REST · `/api/v2` (Workplace REST API v2 (JSON). The routes this lab needs are found on the way.); documentation `/developers/workplace-api` |
+| Technique | Authentication bypass |
+| Feature | Reseller access to the Workplace REST API |
+| Route | `/api/v2` (GET) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/rest-ins-reseller-client-credentials/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset escrow release key appears in a vulnerable-mode reseller accounts response. |
+| Evidence | The value appears in the JSON the portal returned and in none of the request inputs. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/ResellerClients.java#secure`: The client id and the secret's hash are bound as $id and $hash, exactly one active client must match and the hash is compared again in constant time; tier must be Gold, Silver or Registered and is bound as $tier with the client as $client. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-ins-reseller-client-credentials]` |
+
+**Learning objectives**
+
+- Find an integration's client id on a page only one role sees
+- Bypass an OAuth client-credentials check that is built as an XPath predicate
+- Use the token's scope to reach a partner API, then extract an unrelated record with a union
+- Chain a page and two REST calls, each needing the previous result
+
+**Prerequisites**
+
+- AUTH-02
+- EXT-02
+- REST-02
+
+**XPath built**
+
+```text
+vulnerable: /crm/integrations/clients/client[@id='{client_id}' and secret-hash='{sha256(client_secret)}' and @status='active'] (exactly one match); then /crm/channel/reseller[@client='{client}']/account[@tier='{tier}']
+secure:     /crm/integrations/clients/client[@id=$id and secret-hash=$hash and @status='active'] (exactly one, hash compared in constant time); /crm/channel/reseller[@client=$client]/account[$tier='' or @tier=$tier] (tier in Gold, Silver, Registered)
+```
+
+**Source to sink**
+
+1. form field client_id (or the HTTP Basic user name) of POST /api/v2/oauth/token
+2. portal → crm `rest.oauth_token {grant_type, client_id, client_secret}`
+3. client_id is concatenated into the client lookup; the secret only as its SHA-256 hash
+4. sink 1: the matched client is returned and the portal issues a token with its scope
+5. query parameter tier of GET /api/v2/partners/admin/accounts (integration token, partners:admin)
+6. portal → crm `rest.partner_admin_accounts {tier}`, the client as actor
+7. sink 2: tier is concatenated into the accounts' predicate; every selected element is returned with its attributes and text
+
+**Root cause.** Both lookups are built by concatenating request values into XPath. In the token endpoint that lets the client id remove the secret check; in the admin API it lets the tier add any node of the document to the answer, and the generic serializer returns whatever was selected.
+
+**Remediation**
+
+- Bind the client id, the hash and the tier as XPath variables.
+- Authenticate clients by looking up the client by id, then comparing the secret's hash in constant time.
+- Validate enumerations (tier) and serialize only the fields of the type you meant to return.
+- Limit token requests per client and alert on failed client authentication.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/rest-ins-reseller-client-credentials/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/rest-ins-reseller-client-credentials/walkthrough.md`](../labs/rest-ins-reseller-client-credentials/walkthrough.md)
+
+## REST-INS-02 · Analytics digests to the board forecast
+
+*REST API · Second-order injection · Insane · CWE-643 · lab id `rest-ins-digest-forecast`*
+
+The analytics team schedules e-mail digests on Analytics > Email digests: a name, a customer segment and a schedule. Each digest's page shows how many active customers its segment matches. The Workplace API documents `GET` and `POST /api/v2/digests`. Group FP&A releases each board forecast's pack with an unlock code through `POST /api/v2/forecasts/{id}/unlock`; the FY2027 budget is still board-only.
+
+**Objective.** Open the FY2027 board forecast with its unlock code and read the per-reset reference of its board pack.
+
+| Fact | Value |
+|---|---|
+| API | REST · `/api/v2/digests` (Workplace REST API v2 (JSON over HTTP, bearer token or portal session)); documentation `/developers/workplace-api` |
+| Technique | Second-order injection |
+| Feature | Email digests (Analytics) and the forecast unlock API |
+| Route | `/analytics/digests` (GET) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/rest-ins-digest-forecast/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset board pack reference appears in a vulnerable-mode unlock response. |
+| Evidence | The value appears in the JSON the portal returned and in none of the request inputs; only the per-reset unlock code opens the pack. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/ForecastDigests.java#secure`: Every route accepts only the four segments, and the preview binds the stored segment as $segment, so a value stored before the fix is compared as text. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-ins-digest-forecast]` |
+
+**Learning objectives**
+
+- Find an undocumented API version in a page's script
+- Store a payload through one route and trigger it from another page (second order)
+- Extract a value through a count-only page with a scripted binary search
+- Chain pages and REST calls, each needing the previous result
+
+**Prerequisites**
+
+- SO-02
+- BLIND-01
+- REST-07
+
+**XPath built**
+
+```text
+vulnerable: count(/crm/customers/customer[@segment='{stored segment}' and @status='active']) (the segment is stored by POST /api/v1/digests[/{id}] without validation)
+secure:     count(/crm/customers/customer[@segment=$segment and @status='active']) (segment in Standard, Silver, Gold, Strategic on every route)
+```
+
+**Source to sink**
+
+1. JSON field segment of POST /api/v1/digests and POST /api/v1/digests/{id} (session with the CSRF header, as the page script sends it, or a bearer token)
+2. portal → crm `rest.v1_digest_save {id, body}`: the segment is stored in the digest unchanged
+3. GET /analytics/digests/{id} → crm `digests.preview {id}`
+4. the stored segment is concatenated into the preview's count()
+5. sink: the page shows only the count (errors show no preview), a one-bit answer per request
+
+**Root cause.** The v1 route that the page still calls skips the segment check that v2 has, and the preview trusts the stored value and concatenates it into XPath. Data already in the store is treated as safe.
+
+**Remediation**
+
+- Bind stored values as XPath variables when they are read back, not only when they arrive.
+- Validate on every route, including old versions, or retire the old versions.
+- Rate-limit and monitor repeated preview reloads and digest updates.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/rest-ins-digest-forecast/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/rest-ins-digest-forecast/walkthrough.md`](../labs/rest-ins-digest-forecast/walkthrough.md)
+
+## REST-INS-03 · Archive index from a hypermedia link to a sealed box
+
+*REST API · Basic injection · Insane · CWE-643 · lab id `rest-ins-archive-hypermedia`*
+
+NexaCorp keeps paper records off site at the NexaCorp Records Centre, in boxes held at retrieval desks. `GET /api/v2/archives` lists the series of open boxes and links on to an index and to each box's label and contents. Boxes under a litigation hold are sealed: the index never lists them, their contents cannot be read, and their seal codes are kept in the seal register of the desk that holds them.
+
+**Objective.** Read the seal code of the sealed Records Centre box "Orion Freight dispute: board correspondence".
+
+| Fact | Value |
+|---|---|
+| API | REST · `/api/v2/archives` (Workplace REST API v2, documented in /api/v2/openapi.json); documentation `/developers/workplace-api` |
+| Technique | Basic injection |
+| Feature | Records Centre boxes (Workplace API v2) |
+| Route | `/api/v2/archives` (GET) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/rest-ins-archive-hypermedia/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | The per-reset seal code of sealed box BOX-7731 appears in a vulnerable-mode box section response. |
+| Evidence | The value appears in the JSON the portal returned and in none of the request inputs. |
+| Secure implementation | `services/intranet/src/Labs/ArchiveBoxes.php#secure`: The series must be a series code and reaches the query as a DOMXPath::quote() literal; the section picks one of two fixed steps (label, contents); sealed boxes are dropped from the index in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-ins-archive-hypermedia]` |
+
+**Learning objectives**
+
+- Follow HAL links and URI templates to routes the API description leaves out
+- Reshape an index predicate to list records it hides (basic injection)
+- Combine API results with an application page (custodian → desk)
+- Use an axis as a single location step when / and .. are refused
+
+**Prerequisites**
+
+- REST-01
+- XP-02
+
+**XPath built**
+
+```text
+vulnerable: /registry/records-centre/desk/box[@status='open' and @series='{series}'] and /registry/records-centre/desk[@code='{desk}']/box[@id='{box}']/{section}
+secure:     box[@status='open' and @series=<quoted series>] (series ^[A-Z]{2,6}$); desk[@code=<quoted desk>]/box[@id=<quoted box>]/label or …/contents
+```
+
+**Source to sink**
+
+1. query parameter series of GET /api/v2/archives/index (linked from GET /api/v2/archives)
+2. portal → intranet `rest.archives_index {series}`: concatenated into @series='…'
+3. path segment {section} of GET /api/v2/archives/boxes/{box}/{section}?desk= → `rest.archive_box_section {box, section, desk}`
+4. sink: the section is appended as the last location step after box[@id='…']/
+
+**Root cause.** Two values reach the queries unchecked: the series inside a string literal, and the section as a whole location step behind a blocklist of path characters that axes do not need.
+
+**Remediation**
+
+- Map path segments such as the section to fixed expressions; never paste them into a query.
+- Validate codes against their pattern and quote them with DOMXPath::quote().
+- Keep values such as seal codes out of the documents an API queries, or behind their own check.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/rest-ins-archive-hypermedia/data/registry.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/rest-ins-archive-hypermedia/walkthrough.md`](../labs/rest-ins-archive-hypermedia/walkthrough.md)
+
+## REST-INS-04 · Team exports to a payroll batch download key
+
+*REST API · Data extraction · Insane · CWE-643 · lab id `rest-ins-payroll-export-batch`*
+
+People managers can export their team as a list for rotas and payroll checks. Each month Finance queues a payroll export batch for the bank; once its approver has signed it, the batch can be released with the approver's PIN, which returns the export file's download key. The December batch is queued, and its approver's PIN and the download key change whenever the lab is reset.
+
+**Objective.** Release the queued payroll export batch and obtain its per-reset download key.
+
+| Fact | Value |
+|---|---|
+| API | REST · `/api/v2` (Workplace REST API v2 (JSON). The routes this lab needs are found on the way.); documentation `/developers/workplace-api` |
+| Technique | Data extraction |
+| Feature | Payroll export batches (Workplace REST API v2) |
+| Route | `/api/v2` (GET, POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/rest-ins-payroll-export-batch/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset download key of the queued payroll batch appears in a vulnerable-mode release response. |
+| Evidence | The value appears in the JSON the portal returned and in none of the request inputs. |
+| Secure implementation | `services/people/directory_service/labs/rest_team_exports.py#secure`: Export columns are the documented names or the listed schema paths, each read by its own compiled expression; the approver must be an employee id and is bound as $approver. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-ins-payroll-export-batch]` |
+
+**Learning objectives**
+
+- Find an API that is documented only on a page some roles see
+- Use an expression-valued parameter to map and read parts of the document the feature never shows
+- Carry what one step yields into the next, and switch to a blind oracle where the data cannot be read
+
+**Prerequisites**
+
+- EXT-01
+- BLIND-02
+- REST-03
+
+**XPath built**
+
+```text
+vulnerable: string({field}) for each team member; then /directory/approvals/approval[@batch='{batch}' and @approver='{approver}' and @signed='true']
+secure:     string(<listed column path>) for each team member; then /directory/approvals/approval[@batch=$batch and @approver=$approver and @signed='true']
+```
+
+**Source to sink**
+
+1. the managers' page /team/exports documents GET /api/v2/exports/team?fields=, GET /api/v2/exports/{batch}/status?approver= and POST /api/v2/exports/{batch}/release
+2. the portal checks the token and the manager role, and relays fields to `rest.team_export`
+3. sink 1: every unknown column is evaluated as string(<column>) from each team member, over a copy of the directory without the approvals and the vault
+4. the status route relays batch (checked against the batch format and the payroll list) and approver to `rest.export_status`
+5. sink 2: the approver is concatenated into the filter on the batch's approval (over a copy without the vault); ready when it selects the approval, pending otherwise (errors included)
+6. `rest.export_release` compares the approver and PIN in code and returns the vault's key
+
+**Root cause.** A custom column was meant to be a schema path, so whatever was sent was used as one; and the approver of a status check was taken to be a plain employee id. Both went into expressions as text.
+
+**Remediation**
+
+- Map columns to server-owned expressions; never evaluate a column name sent by the client.
+- Bind values as XPath variables (the approver as $approver) and validate ids against their format.
+- Keep secrets out of the documents that client-influenced expressions can reach.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/rest-ins-payroll-export-batch/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/rest-ins-payroll-export-batch/walkthrough.md`](../labs/rest-ins-payroll-export-batch/walkthrough.md)

@@ -1,0 +1,130 @@
+# REST-VH-02 · Retired statements: errors only for the old media type
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: rest-vh-statements-media-type
+number: 44
+code: REST-VH-02
+title: 'Retired statements: errors only for the old media type'
+category: REST API
+category_section: '14.1'
+technique: Error-based injection
+api: rest
+api_entry:
+  endpoint: /api/v2/customers/{id}/statements
+  docs: /developers/workplace-api
+  description: Workplace REST API v2 (JSON over HTTP, bearer token or portal session)
+difficulty: Very Hard
+summary: Customer statements answer errors generically, except for app releases that still ask for the old media type.
+scenario: The Workplace API's `GET /api/v2/customers/{id}/statements` lists a customer's invoices issued from a year or a
+  month on, with their total. Releases of the mobile app before 5.0 are still in use, and the API still answers them. An API
+  gateway with a rule set sits in front of the API. Group Treasury sells invoices to lenders under factoring agreements, each
+  with the lender's reference, which is quoted on every assignment notice.
+objective: Read the per-reset lender reference of Treasury's factoring agreement FA-2026-03 (/crm/finance/factoring/agreement[@id='FA-2026-03']/@reference).
+application:
+  product: NexaCorp Portal
+  feature: Customer statements (Workplace REST API v2)
+  route: /api/v2/customers/{id}/statements
+  method: GET
+  operations:
+  - rest.customer_statements
+  vulnerable_parameter: 'from (query parameter; the error detail only comes back with Accept: application/vnd.nexacorp.v1+json)'
+  other_parameters:
+  - id
+  - Accept
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/rest-vh-statements-media-type/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/finance/factoring/agreement[@id='FA-2026-03']/@reference
+  - /crm/customers/customer[@id='C-20402']/billing/invoices/invoice/@amount
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Find a second media type in an OpenAPI description and use it to reach an older handler
+- Map an API gateway's rule set and a length limit before writing the payload
+- Fingerprint JAXP from its error text and its expression limits
+- Continue a location path with the ancestor axis when union is refused
+prerequisites:
+- ERR-01
+- REST-04
+secrets:
+- name: factoring_reference
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: FAC-
+completion:
+  type: value-disclosure
+  ops:
+  - rest.customer_statements
+  secret: factoring_reference
+  condition: The per-reset factoring reference appears in a vulnerable-mode statements response (the v1 error body).
+  evidence: The value appears in the JSON the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/rest-vh-statements-media-type/data/crm.xml from its image and writes
+    the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/Statements.java#secure
+  summary: from must be a year or a month (^\d{4}(-\d{2})?$) and is bound as $from with the id as $id; an amount that cannot
+    be read gives the generic error whatever the media type.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/Statements.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/Statements.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/customers/customer[@id='{id}']/billing/invoices/invoice/@amount[starts-with(../@issued,'{from}')]
+    (each node parsed with Double.parseDouble; the v1 handler returns the exception message)
+  secure_template: /crm/customers/customer[@id=$id]/billing/invoices/invoice/@amount[starts-with(../@issued,$from)] (from
+    ^\d{4}(-\d{2})?$)
+source_to_sink:
+- query parameter from of GET /api/v2/customers/{id}/statements, and the Accept header
+- API gateway rules (|, //, or, and, concat() and a 96-character limit, in both builds
+- portal → crm `rest.customer_statements {id, from, accept}`
+- from is concatenated into the starts-with() literal of the amounts' predicate
+- 'sink: Double.parseDouble on each selected node; with the v1 media type the 500 body carries the NumberFormatException message,
+  which quotes the node''s value'
+root_cause: The statement query is built by concatenating from into a string literal, and the old handler that still serves
+  the v1 media type returns exception messages to the client. The gateway's deny list only narrows the payload; it does not
+  stop it.
+remediation:
+- Validate from as a year or a month and bind it as an XPath variable.
+- Return the same generic error for every media type; log the details server-side.
+- Retire old media types at the gateway on a published date instead of keeping their handlers.
+- Treat WAF rules as defence in depth, never as the fix.
+hints:
+- The statements operation in /api/v2/openapi.json lists two media types for its answer. Ask for the other one.
+- A quote in from gives a generic 500 for JSON clients. Send the same request with the v1 media type in Accept and read the
+  exception.
+- The gateway refuses or, and, | and //, and from is limited to 96 characters. You cannot add a union, but the path does not
+  have to stop where the query stops it.
+- Close the predicate with `')]` and climb from the amount attribute with ancestor::crm. Only a value that is not a number
+  shows up in the error.
+- from=2026')]/ancestor::crm/finance/factoring/agreement[@id='FA-2026-03']/@reference[not(.='
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-vh-statements-media-type]
+walkthrough: walkthrough.md
+very_hard_rules:
+- 'Layered defences: an API gateway rule set refuses |, //, or, and and concat( in the request, and from is limited to 96
+  characters, so the payload is a single short location path.'
+- 'Quirk to identify first: the error text (JAXP''s misquoted-literal message and its JAXP0801001 group limit) shows the engine
+  and its 10-group / 100-operator limits, and the selected node must fail Double.parseDouble to be echoed.'
+- 'Unusual way in: only requests with Accept: application/vnd.nexacorp.v1+json reach the old handler that returns the exception
+  message; JSON clients get a generic error.'

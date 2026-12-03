@@ -40,6 +40,9 @@ COPY labs/soap-hr-profile-soap12/data /opt/nexacorp/labs/soap-hr-profile-soap12/
 COPY labs/graphql-department-staff/data /opt/nexacorp/labs/graphql-department-staff/data
 COPY labs/graphql-username-aliases/data /opt/nexacorp/labs/graphql-username-aliases/data
 COPY labs/graphql-employee-filter-json/data /opt/nexacorp/labs/graphql-employee-filter-json/data
+COPY labs/rest-vh-badge-sync-oracle/data /opt/nexacorp/labs/rest-vh-badge-sync-oracle/data
+COPY labs/rest-vh-skills-matrix-no-quotes/data /opt/nexacorp/labs/rest-vh-skills-matrix-no-quotes/data
+COPY labs/rest-ins-payroll-export-batch/data /opt/nexacorp/labs/rest-ins-payroll-export-batch/data
 
 # Snapshots of mutable lab data (saved searches, onboarding) and the audit log live on this volume only.
 RUN mkdir -p /var/lib/nexacorp/state && chown 10001:10001 /var/lib/nexacorp/state

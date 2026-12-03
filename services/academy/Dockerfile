@@ -19,7 +19,8 @@ COPY services/academy/academy /opt/academy/academy
 COPY services/academy/tests /opt/academy/tests
 # Copied through a bind mount of the context so the build also works while docs/ or a service's lab sources
 # are still being written (a plain COPY fails on a missing folder):
-#   labs/<id>/lab-manifest.yaml and walkthrough.md   -> /opt/nexacorp/labs/<id>/   (no data/)
+#   labs/<id>/lab-manifest.yaml, walkthrough.md and solution.py (Very Hard and Insane labs)
+#                                                    -> /opt/nexacorp/labs/<id>/   (no data/)
 #   docs/*.md                                        -> /opt/nexacorp/docs/
 #   the three lab source folders                     -> /opt/nexacorp/sources/<same path>
 RUN --mount=type=bind,source=.,target=/mnt/ctx \
@@ -29,6 +30,7 @@ RUN --mount=type=bind,source=.,target=/mnt/ctx \
       dir="$(dirname "$manifest")"; lab="$(basename "$dir")"; \
       mkdir -p "/opt/nexacorp/labs/$lab" && cp "$manifest" "/opt/nexacorp/labs/$lab/"; \
       if [ -f "$dir/walkthrough.md" ]; then cp "$dir/walkthrough.md" "/opt/nexacorp/labs/$lab/"; fi; \
+      if [ -f "$dir/solution.py" ]; then cp "$dir/solution.py" "/opt/nexacorp/labs/$lab/"; fi; \
     done && \
     if [ -d /mnt/ctx/docs ]; then find /mnt/ctx/docs -maxdepth 1 -type f -name '*.md' -exec cp {} /opt/nexacorp/docs/ \; ; fi && \
     for src in services/people/directory_service/labs \
