@@ -17,8 +17,9 @@
 
 This range teaches you to find, exploit, understand and fix **XPath injection** in the normal workflows of a
 realistic enterprise product: sign-in bypass, basic injection, data extraction, blind, error-based,
-XPath 1.0-specific, second-order and XML-API injection, then the same techniques through REST, SOAP and GraphQL APIs. The labs run on three real **XPath 1.0**
-engines:
+XPath 1.0-specific, second-order and XML-API injection, then the same techniques through REST, SOAP and GraphQL
+APIs, up to Very Hard and Insane labs that need a script or a chain of steps. The labs run on three real
+**XPath 1.0** engines:
 **libxml2** (through Python's lxml), the **JDK 21 JAXP** implementation and **PHP 8.4 DOMXPath**.
 
 | Interface | URL | Purpose |
@@ -139,9 +140,14 @@ Accounts (synthetic; password `NexaCorp!2026`, set as `LAB_ACCOUNT_PASSWORD` in 
 
 66 labs: 17 on the portal's pages and its XML API, 17 on the Workplace REST API, 16 on the SOAP services and 16
 on the GraphQL API (8 of each API Very Hard or Insane; categories `REST API`, `SOAP API` and `GraphQL API`, the
-technique each one teaches follows it). Levels: 12 Beginner · 15 Intermediate · 15 Advanced · 12 Very Hard · 12 Insane.
-Full catalogue:
-[docs/lab-catalog.md](docs/lab-catalog.md).
+technique each one teaches follows it).
+
+- Levels: 12 Beginner · 15 Intermediate · 15 Advanced · 12 Very Hard · 12 Insane.
+- Techniques: Authentication bypass 8 · Basic injection 9 · Data extraction 9 · Blind injection 8 · Error-based
+  injection 8 · XPath 1.0 techniques 8 · Second-order injection 8 · XML API injection 8.
+- Engines: libxml2 via lxml 24 · JDK 21 JAXP 22 · PHP 8.4 DOMXPath 20.
+
+Full catalogue: [docs/lab-catalog.md](docs/lab-catalog.md).
 
 ### API labs
 
@@ -169,7 +175,8 @@ PartnerBilling takes a WS-Security `UsernameToken` instead of a token.
 SOAP 1.1 requests are `text/xml` with a `SOAPAction` header; SOAP 1.2 (HRDirectory, PayrollGateway) is `application/soap+xml`
 with an `action` parameter. The REST API edge forwards only GET and POST; clients send PUT as POST with
 `X-HTTP-Method-Override: PUT`. GraphQL requests are `POST` `application/json` with `query`, `variables` and
-`operationName` (or a JSON array of up to 10 of them); `GET ?query=` runs queries only.
+`operationName` (or a JSON array of up to 10 of them); `GET ?query=` runs queries only. A few fields have their own
+limits per caller, such as requests a minute or uses per request or operation, and say so in their errors.
 
 ### Very Hard and Insane
 
@@ -200,7 +207,7 @@ Each lab has:
 **Completion is validated from observed behaviour, never by matching payload strings.** NexaCorp Portal reports
 what it showed you to a validator, which checks for a session issued for an account whose password nobody knows,
 a restricted record that was rendered, a per-reset value that appears in the output but in none of your inputs, or
-a per-reset code you extracted blind and then used in the portal's own forms.
+a per-reset code you extracted blind and then used in the portal's own forms or API calls.
 
 ## How it is built
 

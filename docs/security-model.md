@@ -6,13 +6,20 @@
 
 ## What is deliberately vulnerable
 
-Seventeen NexaCorp Portal features build XPath expressions unsafely in their vulnerable build (see
-[lab-catalog.md](lab-catalog.md)). Each runs inside one of the three XML data services and can be switched to its
-secure implementation from the dashboard (**Run against the patched build**) or with `./nexacorp mode`.
+Sixty-six NexaCorp Portal features, on its pages and on its XML, REST, SOAP and GraphQL APIs, build XPath
+expressions unsafely in their vulnerable build (see [lab-catalog.md](lab-catalog.md)). Each runs inside one of the
+three XML data services and can be switched to its secure implementation from the dashboard (**Run against the
+patched build**) or with `./nexacorp mode`.
 
 Also deliberate:
 
 * the *Technical details* panel of the revenue analytics page (ERR-01), which shows exceptions and the expression;
+* the error details that some API features return: exception messages in a JSON body (REST-04, REST-VH-02), SOAP
+  fault details (SOAP-05, SOAP-VH-02, SOAP-INS-02) and GraphQL `extensions.detail` (GQL-05, GQL-VH-02);
+* the API weaknesses that the API labs use besides the injection: retired routes and SOAP actions that still
+  answer, operations a WSDL declares but the developer pages leave out, GraphQL field suggestions while
+  introspection is off, and fields that only introspection shows;
+* the sandbox partner's sign-in (Fennwick Bakeries' account and API PIN) in the developer documentation;
 * the vulnerable source code, which the dashboard shows beside the secure version on every lab page;
 * the published account password (`LAB_ACCOUNT_PASSWORD`, default `NexaCorp!2026`).
 
@@ -93,20 +100,23 @@ No container has bind mounts, the Docker socket, `privileged`, host namespaces o
 | `people` | 256 MB | 0.5 | 64 | 1024 open files, no core dumps |
 | `crm` | 384 MB | 0.5 | 128 | JVM heap `-Xmx160m`; 1024 open files, no core dumps |
 | `intranet` | 192 MB | 0.5 | 64 | 1024 open files, no core dumps |
-| `validator` | 128 MB | 0.5 | 64 | |
+| `validator` | 192 MB | 0.5 | 64 | |
 | `academy` | 192 MB | 0.5 | 64 | |
 
-The memory limits add up to 1,472 MB.
+The memory limits add up to 1,536 MB.
 
 ### Request limits
 
 | Limit | Value |
 |---|---|
 | Request bodies | 64 KB at the gateway, the portal and each data service |
-| Input parameters | 512 characters, in both modes |
+| Input parameters | 512 characters, in both modes; a request body relayed as text (JSON, XML or a SOAP envelope) up to 64 KB |
 | Documents | 4 MB per dataset or snapshot |
 | JAXP expressions | 10 parenthesised groups and 100 operators (the JDK 21 defaults) |
-| Code-entry forms (release, recovery, activation, briefing, archive unlock) | 10 attempts per 5 minutes per lab, in both modes |
+| Code, PIN and reference checks (24 labs, listed in [architecture.md](architecture.md#data-service-contract)) | 10 attempts per 5 minutes per lab, in both modes; a lab reset clears the counter |
+| GraphQL `usernameAvailable` (GQL-04) | 10 requests a minute per caller, and at most 60 uses in one request |
+| GraphQL `creditCheck` (GQL-VH-01) | 3 requests a minute per caller, and at most 10 uses in one operation |
+| GraphQL requests | 64 KB of query text; a batch holds at most 10 operations and counts as one request. The portal keeps these counts for one minute; a lab reset does not clear them |
 | Timeouts | gateway: 5 s to connect, 60 s to read; portal → data service: 10 s; portal → validator: 2 s |
 | Worker limits | `people`: one gunicorn process, a 15 s worker timeout; `intranet`: PHP `max_execution_time = 5` and `memory_limit = 96M`; `crm`: the JAXP limits above and a 160 MB heap |
 
@@ -156,13 +166,15 @@ Lab completion comes from **observed behaviour**, never from matching the text o
   the lab was in vulnerable mode. Secure-mode observations are shown as *blocked* activity and never solve a lab.
 * It then applies the lab's rule: a session issued for an account whose password is random per reset and
   published nowhere; a hidden record that was rendered; a per-reset value that appears in the output; or a
-  per-reset code used successfully in the portal's own form after vulnerable-mode oracle requests.
+  per-reset code used successfully in the feature's own form or API call after vulnerable-mode oracle requests.
 * **Echoes never count.** A value counts only if it appears in the output and in **none** of the inputs, each
   field on its own and all fields joined. Typing the expected value into a form does nothing.
-* Observations must come from the lab's own operation, since the lab's last reset; the second-order labs accept
-  only the later operation (the dashboard widget for SO-01, a scheduler run for SO-02).
-* Guessing is not practical: an 8-character code from 32 symbols has about 1.1 × 10¹² values, and the forms allow
-  10 attempts per 5 minutes.
+* Observations must come from the lab's own operation, since the lab's last reset. The second-order labs accept
+  only the later operation that runs the stored value: the dashboard widget for SO-01, a scheduler run for SO-02,
+  the pipeline for REST-07, `GetMyTeam` for SOAP-08 and a watch's matches for GQL-06. REST-INS-02, SOAP-INS-04 and
+  GQL-INS-04, like every Insane lab, count only the last step of their chain.
+* Guessing is not practical: an 8-character code from 32 symbols has about 1.1 × 10¹² values, and the code checks
+  allow 10 attempts per 5 minutes.
 
 ## Known limits
 

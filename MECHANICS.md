@@ -20,7 +20,7 @@ estimated.
 | XPath version | 1.0 for every lab | manifest `engine.xpath_version` |
 | Labs whose secure build uses variable binding | 46 (lxml and JAXP); the 20 DOMXPath labs use constant expressions or `DOMXPath::quote()` literals | manifest `engine.variable_binding` |
 | Labs that show the built XPath in the dashboard | 12 (the Beginner labs) | manifest `academy.show_query_log` |
-| Hints per lab | 3–4, revealed one at a time | manifest `hints` |
+| Hints per lab | 3–5, revealed one at a time | manifest `hints` |
 | CWE | CWE-643 for every lab (no XXE, so no CWE-611) | manifest `cwe` |
 
 ## Validation
@@ -38,7 +38,7 @@ estimated.
 | Very Hard and Insane values (REST-VH-01, REST-VH-02, REST-VH-04, REST-INS-01, REST-INS-02, REST-INS-03, REST-INS-04, SOAP-VH-01, SOAP-VH-02, SOAP-VH-04, SOAP-INS-01, SOAP-INS-02, SOAP-INS-03, SOAP-INS-04, GQL-VH-01, GQL-VH-02, GQL-INS-01, GQL-INS-02, GQL-INS-03, GQL-INS-04) | 10 characters from 32 symbols; 6 digits; 8 characters from 32 lower-case symbols; 8 characters from 32 symbols; 8 digits; `BFK-` + 12 characters from 32 symbols; `BPK-` + 12 characters from 32 symbols; `BSK-` + 10 characters from 32 symbols; `DLG-` + 8 digits; `DLK-` + 12 characters from 32 symbols; `DSP-` + 10 characters from 32 symbols; `FAC-` + 10 characters from 32 symbols; `FCR-` + 10 characters from 32 symbols; `LMA-` + 10 characters from 32 symbols; `RBK-` + 12 characters from 32 symbols; `RDK-` + 10 characters from 32 symbols; `RK-` + 10 characters from 32 symbols; `RR-` + 10 characters from 32 symbols; `SC-` + 10 characters from 32 symbols; `WOA-` + 10 characters from 32 symbols | manifest `secrets` |
 | Completion rules | session-as, record-exposure, value-disclosure, blind-use | manifest `completion.type`, validator |
 | Values typed into an input | never count (checked per field and joined) | validator (value-disclosure rule) |
-| Attempts on the release, recovery, activation, briefing and archive forms | 10 per 5 minutes, both builds | data services (rate limiter) |
+| Attempts on the actions that take an extracted code, PIN or reference (forms and API operations: release, recovery, activation, briefing, archive, claim, override and the like) | 10 per 5 minutes per lab, both builds | data services (rate limiter) |
 
 ## Timing and limits
 
@@ -50,10 +50,11 @@ estimated.
 | Portal session lifetime | 8 h | portal |
 | XML request body limit | 64 KB (gateway, portal and data services) | `services/gateway/nginx.conf`, services |
 | GraphQL username check (`usernameAvailable`) | 10 requests a minute per caller, at most 60 uses in one request | `services/portal/nexacorp/graphql/workplace.people.json` |
+| GraphQL credit check (`creditCheck`, Partner API) | 3 requests a minute per caller, at most 10 uses in one operation | `services/portal/nexacorp/graphql/partners.hard-crm.json` |
 | GraphQL batch | at most 10 operations per request | `services/portal/nexacorp/views/graphql.py` |
 | XML dataset limit | 4 MB per document | data services' parsers |
 | JAXP expression limits | 10 groups, 100 operators per expression (JDK 21 defaults) | crm regression tests |
-| Container memory limits | 1,472 MB in total | `docker-compose.yml` |
+| Container memory limits | 1,536 MB in total | `docker-compose.yml` |
 
 ## Network
 

@@ -10,18 +10,33 @@ XML is parsed. CWE-611 (XML External Entity reference) is not used by any lab.
 |---|---|---|
 | Lab datasets (`labs/<lab-id>/data/*.xml`) and baseline datasets | each data service | at start and on every reset |
 | State snapshots (journals) | each data service | at start |
-| XML API request bodies: `POST /api/employees/search` (API-01) | `people` | per request |
+| XML API request bodies: `POST /api/employees/search` (API-01), `POST /api/auth/token`, `POST /api/reports/headcount` | `people` | per request |
 | XML API request bodies: `POST /api/documents/search` (API-02) | `intranet` | per request |
+| REST request bodies in XML: the document search's XML body (REST-08) and the records import preview's vendor file (REST-VH-03) | `intranet` | per request |
+| SOAP envelopes: `HRDirectory` and `PayrollGateway` | `people` | per request |
+| SOAP envelopes: `PartnerBilling`, `CustomerAccounts`, `TreasuryServices`, and the service SOAP-INS-02 finds on the way | `crm` | per request |
+| SOAP envelopes: `RecordsRegistry` and `RecordsArchive` | `intranet` | per request |
+| The starter file of a payroll import, carried base64-encoded inside the SOAP body (SOAP-VH-03) | `people` | per request, after the envelope |
+| GraphQL arguments that hold an XML document: the `XMLCriteria` search document on `/graphql` (GQL-07) | `intranet` | per request |
+| GraphQL arguments that hold an XML document: the remittance advice on `/partners/graphql` (GQL-VH-03) | `crm` | per request |
 
-NexaCorp Portal **never parses XML**. For the two XML API routes it checks the caller's token and forwards the raw
-body, at most 64 KB, to the data service as a string. A static test in the portal suite fails if the portal
-imports an XML or XPath library.
+Each service reads all of these with its one hardened parser, described below; nothing else in the range reads
+XML. `RecordsArchive` messages use SOAP encoding: after the envelope is parsed, a part typed
+`xsi:type="xsd:base64Binary"` is base64-decoded, `xsd:token` is collapsed and `xsd:int` is checked. That decoding
+is plain text handling; it never parses anything.
+
+NexaCorp Portal **never parses XML**. For every route that carries XML (the XML API, the REST routes that accept an
+XML body, the SOAP services and the GraphQL fields that take an XML document) it checks the caller and forwards the
+raw text, at most 64 KB, to the data service as a string: as the request body, as the SOAP envelope, or as the
+GraphQL argument (the `XMLCriteria` scalar is limited to 16 KB). A static test in the portal suite fails if the
+portal imports an XML or XPath library.
 
 ## Hardening per engine
 
 ### `people`: lxml on libxml2
 
-One parser configuration is used for everything the service reads: datasets, snapshots and API bodies.
+One parser configuration is used for everything the service reads: datasets, snapshots, XML API bodies, SOAP
+envelopes and the payroll starter files.
 
 ```python
 etree.XMLParser(
@@ -38,12 +53,14 @@ etree.XMLParser(
 
 Around the parser:
 
-* a request body over 64 KB, or a document over 4 MB, is refused before parsing;
+* a request body or envelope over 64 KB, a starter file over 32 KB (after base64 decoding), or a document over
+  4 MB, is refused before parsing;
 * any `<!DOCTYPE` or `<!ENTITY` declaration in the raw bytes is refused before parsing;
 * after parsing, a document with a doctype, an internal or external DTD subset, or a system URL is refused as
   well, which also covers encodings the byte check cannot read;
-* elements in the XInclude namespaces are refused (and `xinclude()` is never called);
-* API requests in any XML namespace are refused;
+* elements in the XInclude namespaces are refused everywhere (and `xinclude()` is never called);
+* XML API requests in any XML namespace are refused; SOAP envelopes and starter files are namespaced by design and
+  are read by namespace URI;
 * a fresh parser is created per call, because lxml parsers must not be shared between threads.
 
 XPath is evaluated with `regexp=False` (no EXSLT regular expressions), with no extension functions and no
@@ -83,7 +100,9 @@ The `XPathFactory` has `FEATURE_SECURE_PROCESSING` on, which disables extension 
 namespace context is set; only the secure code sets a variable resolver. The JDK's default XPath expression
 limits (`jdk.xml.xpathExprGrpLimit=10`, `jdk.xml.xpathExprOpLimit=100`) stay in force.
 
-The crm service has no XML API: its operations take JSON. It parses only its own datasets and snapshots.
+The crm service has no XML API route: its operations take JSON. Besides its own datasets and snapshots, the same
+parser reads the SOAP envelopes the portal relays as text (at most 64 KB) and the remittance advice of GQL-VH-03,
+a GraphQL argument (at most 16 KB).
 
 ### `intranet`: PHP `DOMDocument`
 
@@ -96,6 +115,8 @@ $document->loadXML($xml, LIBXML_NONET);
 * `loadXML()` is called with `LIBXML_NONET` only. The service never passes `LIBXML_NOENT`, `LIBXML_DTDLOAD`,
   `LIBXML_DTDATTR`, `LIBXML_DTDVALID`, `LIBXML_XINCLUDE` or `LIBXML_PARSEHUGE`, so libxml2's default depth and
   text limits stay on.
+* One parser reads the datasets, the snapshots, the documents XML API, the REST XML bodies, the SOAP envelopes and
+  the GraphQL search documents.
 * Bodies over 64 KB and documents over 4 MB are refused.
 * Any `<!DOCTYPE` or `<!ENTITY` in the raw text is refused before parsing, and a parsed document with
   `$document->doctype !== null` is refused after it.
@@ -126,9 +147,12 @@ Refused documents get a reason (`too_large`, `doctype`, `encoding`, `malformed`,
 | Limit | Where |
 |---|---|
 | 64 KB request body | the gateway (`client_max_body_size 64k`), the portal and each data service (413 above it) |
+| 64 KB SOAP envelope | the data services |
+| 32 KB payroll starter file (after base64 decoding) | `people` |
+| 16 KB XML document in a GraphQL argument | the portal (`XMLCriteria`), `crm` (the remittance advice) |
 | 4 MB per dataset or snapshot | each data service's parser |
 | libxml2's default depth and text limits | `huge_tree=False` in lxml; no `LIBXML_PARSEHUGE` in PHP |
-| 512 characters per input parameter | the data services, in both modes |
+| 512 characters per input parameter | the data services, in both modes; request bodies and SOAP envelopes are capped at 64 KB instead |
 
 Each data service reports the settings in force at `GET /v1/control/info` (`resolve_entities`, `load_dtd`,
 `network`, `doctype: "rejected"`, the size limits and `extension_functions: "none"`). The dashboard's
@@ -136,20 +160,30 @@ Each data service reports the settings in force at `GET /v1/control/info` (`reso
 
 ## The XXE probe set
 
-For every XML entry point, in **both modes**, the service suites send the following and require a rejection, no
-file content in the response, no outbound connection, and a healthy service afterwards:
+The service suites send the following probe set and require a rejection, no file content in the reply, and a
+healthy service afterwards:
 
 * an external general entity (`file:///etc/hostname`);
 * an external parameter entity;
 * an external DTD;
 * a *billion laughs* internal entity;
 * an XInclude element;
-* an `http://` DTD pointing at the isolated network's gateway address;
+* an `http://` DTD;
 * an oversized body.
 
-The end-to-end suite (`tests/e2e/test_parsers.py`) sends the same set through NexaCorp Portal to
-`/api/employees/search` and `/api/documents/search` in both modes. For example, this body is refused with a
-generic error before anything is resolved:
+They send it where a service takes a free-standing XML request: `people` through the employee search of API-01 (in
+both modes), the token request and the headcount request; `intranet` through the documents XML API of API-02 (in
+both modes). `crm`, which has no XML API route, sends the set straight to its parser, with a local listener that
+must receive no connection.
+
+Every other entry point has its own test that a DOCTYPE is refused: the SOAP envelopes of `HRDirectory`,
+`PartnerBilling`, `RecordsRegistry` and `RecordsArchive` (in both modes), the XML body of REST-08, the search
+document of GQL-07, and the import files of REST-VH-03, SOAP-VH-03 and GQL-VH-03. Within a service they all go
+through the same parser, and the parser does not depend on the mode.
+
+The end-to-end suite (`tests/e2e/test_parsers.py`) sends the probe set through NexaCorp Portal to
+`/api/employees/search` and `/api/documents/search` in both modes, and an oversized body to the second. For
+example, this body is refused with a generic error before anything is resolved:
 
 ```xml
 <?xml version="1.0"?>
@@ -184,5 +218,21 @@ The parser in API-02 still refuses any DOCTYPE in both modes. The flaw is that t
 **raw** request bytes with a denylist, while the XPath receives the **decoded** text. Validating one form and using
 another is the root cause; the fix is to validate after decoding and insert the value only as a quoted literal.
 See [remediation.md](remediation.md#api-02--document-search-api-domxpath).
+
+Other labs repeat that root cause. None of them is XXE either: their parsers refuse every DOCTYPE in both builds,
+and what gets past the check is plain XML (CDATA sections, predefined entities, character references) or a
+SOAP encoding.
+
+| Lab | What the vulnerable build checks | What the expression receives |
+|---|---|---|
+| SOAP-06 | The text between tags, for quotes and character references | The parsed value, in which a CDATA section's content is plain text |
+| GQL-07 | The raw search document, for a quote and the words `or` and `and` between spaces | The parsed keywords, with references decoded |
+| REST-VH-03 | The raw vendor file, for quotes, `&apos;`, `&quot;`, markup declarations, `\|` and the words `or`, `and`, `not` | The parsed labels, with numeric character references decoded |
+| SOAP-VH-01 | The raw message, for quotes, character references, CDATA sections and the words `or`, `and`, `contains` | The part's value after SOAP decoding, which can be base64 |
+| SOAP-VH-03 | The envelope's text, then the starter file's raw text for `'` and `&apos;` | The parsed starter file, with numeric character references decoded |
+| GQL-VH-03 | The query text at the gateway, then the file's raw text for `'`, `\|`, `//`, `<!` and the words `or` and `and` between spaces | The parsed remittance advice, with numeric character references decoded |
+
+Each secure build checks the decoded value and keeps it out of the expression's syntax (a bound variable, a
+`DOMXPath::quote()` literal, or a comparison in code).
 
 This range has no XXE module. Every parser setting above is the same in the vulnerable and the secure build.

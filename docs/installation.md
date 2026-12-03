@@ -9,7 +9,7 @@
 | Requirement | Why |
 |---|---|
 | **Docker Engine 28 or newer** with the Compose plugin (`docker compose`) | The `xmlnet` and `control` networks use `com.docker.network.bridge.gateway_mode_ipv4: isolated`, added in Engine 28. It removes the host from those networks. The launcher refuses older engines. |
-| About 2 GB of free RAM | The containers' memory limits add up to 1,472 MB; the JVM of the `crm` service is the largest single part. |
+| About 2 GB of free RAM | The containers' memory limits add up to 1,536 MB; the JVM of the `crm` service is the largest single part. |
 | About 2 GB of free disk | Images built on `python:3.12-slim`, `eclipse-temurin:21-jre`, `php:8.4.27-apache` and `nginx:1.27-alpine` |
 | Free ports **8780** and **8790** on `127.0.0.1` | NexaCorp Portal and the dashboard (both can be changed in `.env`) |
 | Free subnets `172.30.80.0/24`–`172.30.83.0/24` | The range's networks (they can be changed in `.env`); the test project uses `172.30.86.0/24`–`172.30.89.0/24` |
@@ -71,7 +71,7 @@ lab network**, give `up` one of this machine's IPv4 addresses (see `ip -4 -o add
   (every interface), host names such as `example.com`, malformed addresses such as `999.1.1.1`, and addresses that
   are not on this machine.
 
-> ⚠️ While the range is bound to a network address, **every machine that can reach that address can exploit all 34
+> ⚠️ While the range is bound to a network address, **every machine that can reach that address can exploit all 66
 > labs**, use the dashboard and sign in with the published accounts. The launcher prints this warning on `up` and
 > `status`. Return it to `127.0.0.1` with `./nexacorp up` as soon as you are done.
 
@@ -82,13 +82,13 @@ account and value is synthetic.
 
 | Account | Who | Used in |
 |---|---|---|
-| `jordan.reyes` | Operations Analyst (employee) | INJ-01, INJ-02, INJ-03, EXT-01, BLIND-01, XP-01, XP-02, SO-01, API-01, API-02 |
-| `nina.patel` | Service Delivery Manager (line manager, can onboard) | BLIND-02 |
-| `leo.martins` | Reporting Analyst (CRM, analytics, report author) | EXT-02, ERR-01, SO-02 |
-| `accounts@fennwick-bakeries.example` | Customer portal user (Fennwick Bakeries Ltd, CA-10023) | AUTH-02 and ERR-02, to see the normal flow |
+| `jordan.reyes` | Operations Analyst (employee) | INJ-01 … INJ-03, EXT-01, BLIND-01, XP-01, XP-02, SO-01, API-01, API-02, REST-01, REST-03 … REST-09, SOAP-01, SOAP-03 … SOAP-08, GQL-01 … GQL-08, REST-VH-01 … REST-VH-04, REST-INS-03, SOAP-VH-01 … SOAP-VH-04, SOAP-INS-01, SOAP-INS-03, SOAP-INS-04, GQL-VH-01 … GQL-VH-04, GQL-INS-01, GQL-INS-02, GQL-INS-04 |
+| `nina.patel` | Service Delivery Manager (line manager, can onboard) | BLIND-02, REST-INS-04 |
+| `leo.martins` | Reporting Analyst (CRM, analytics, report author) | EXT-02, ERR-01, SO-02, REST-INS-01, REST-INS-02, SOAP-INS-02, GQL-INS-03 |
+| `accounts@fennwick-bakeries.example` | Customer portal user (Fennwick Bakeries Ltd, CA-10023) | AUTH-02, ERR-02 and SOAP-02, to see the normal flow |
 
-AUTH-01 needs no account. Every other account in NexaCorp Portal has a password that is published nowhere; the
-targets of the sign-in labs get a new random password on every reset.
+AUTH-01 and REST-02 need no account. Every other account in NexaCorp Portal has a password that is published
+nowhere; the targets of the sign-in labs get a new random password on every reset.
 
 ## Commands
 
@@ -175,9 +175,12 @@ they load their datasets, so the new password applies as soon as the recreated c
    `TEST_PROJECT` environment variable), with subnets `172.30.86.0/24`–`172.30.89.0/24`, random localhost ports
    and its own volumes;
 5. runs the host-side isolation inspection and the in-container egress probes (`tools/verify_isolation.py`);
-6. runs the end-to-end suite through the test copy's gateway: every lab exploited through NexaCorp Portal (its pages,
-   the XML API, the REST API, the SOAP services and the GraphQL API) and confirmed solved by the validator, then replayed against the patched build (blocked, lab unsolved, feature
-   still working), the XXE probes against both XML APIs in both modes, and the realism checks;
+6. runs the end-to-end suite through the test copy's gateway: every lab exploited through NexaCorp Portal (its
+   pages, the XML API, the REST API, the SOAP services and the GraphQL API; each Very Hard and Insane lab by
+   running its own `solution.py`) and confirmed solved by the validator, then replayed against the patched build
+   (blocked, lab unsolved, feature still working); the XXE probes against both XML API routes
+   (`/api/employees/search` and `/api/documents/search`) in both modes, plus an oversized body; and the realism
+   checks;
 7. runs the browser suite (`tests/browser/`): a real headless Chromium on the host, in fresh profiles, opens the
    test copy's NexaCorp Portal and checks that the "Solve messages On | Off" pill shows on every page of the first
    tab only, that a tab opened later shows no pill but still gets the toast and the banner of a solve, and that

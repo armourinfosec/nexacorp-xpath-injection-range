@@ -97,7 +97,9 @@ NexaCorp Portal shows a product error page when the data service behind a featur
 values within 5 seconds.
 
 Some errors are part of a lab: the revenue analytics page (ERR-01) shows technical details by design, and the
-password recovery form (ERR-02) can answer with a server error. They are not faults.
+password recovery form (ERR-02) can answer with a server error. Through the APIs, REST-04 and REST-VH-02 return
+exception messages, SOAP-05, SOAP-VH-02 and SOAP-INS-02 return SOAP fault details, and GQL-05 and GQL-VH-02 return
+an error's `extensions.detail`. They are not faults.
 
 ## A lab does not turn *Solved*
 
@@ -106,24 +108,52 @@ password recovery form (ERR-02) can answer with a server error. They are not fau
   `./nexacorp mode <lab-id> vulnerable`. If `NEXACORP_DEFAULT_MODE=secure` is set in `.env`, every lab starts
   patched.
 * **Did you use the lab's own feature?** Only that lab's operation counts. Each feature belongs to exactly one lab;
-  the lab page names the route.
+  the lab page names the route. A Very Hard or Insane lab page names only the documented starting point: finding
+  the rest is part of the lab, and an Insane lab counts only the last step of its chain.
 * **Did the value come from the server?** For labs that disclose a value, a value that also appears in any of your
   inputs is ignored. Typing the expected value into a form never counts.
 * **Did you reset after extracting a value?** A reset generates new values. A value extracted before the reset
   no longer works; extract it again.
-* **Blind and error-based labs need the oracle first.** BLIND-01, BLIND-02, ERR-02, XP-01 and XP-02 are solved by
-  using the extracted value in the portal's own form, **after** at least one vulnerable-mode oracle request since
-  the last reset. For ERR-02, at least one of those requests must have raised an evaluation error.
-* **Rate limits.** The release, recovery, activation, board-briefing and archive forms allow 10 attempts per 5
-  minutes per lab, in both builds. Wait for the window to pass. Resetting the lab clears the counter but also
-  changes the value.
-* **Second-order labs.** SO-01 counts only when the dashboard widget runs the stored search: open `/dashboard`
-  after saving. SO-02 counts only for a run executed by the scheduler and then opened at
-  `/admin/reports/runs/<runId>`: wait until the run's status is complete (a few seconds), then open it.
-* **JAXP expression limits.** On the `crm` labs (AUTH-02, INJ-03, EXT-02, ERR-01, ERR-02, SO-02), an expression
-  with more than 10 parenthesised groups or 100 operators is rejected (`JAXP0801001` or `JAXP0801002`). Shorten
-  the payload.
+* **Labs that use an extracted code need the oracle first.** BLIND-01, BLIND-02, ERR-02, XP-01, XP-02, REST-05, REST-09,
+  SOAP-04, SOAP-07, GQL-04, GQL-08, REST-VH-01, REST-VH-04, SOAP-VH-01, SOAP-VH-04 and GQL-VH-01 are solved by
+  using the extracted value in the feature's own form or API call, **after** at least one vulnerable-mode oracle
+  request since the last reset. For ERR-02, at least one of those requests must have raised an evaluation error.
+* **Rate limits.** The code, PIN and reference checks of 24 labs (listed in
+  [architecture.md](architecture.md#data-service-contract)) allow 10 attempts per 5 minutes per lab, in both
+  builds. Wait for the window to pass. Resetting the lab clears the counter but also changes the value.
+* **GraphQL errors.** `RATE_LIMITED`: a field's requests-per-minute limit (`usernameAvailable` 10, `creditCheck` 3,
+  per caller; a batch of up to 10 operations is one request); wait a minute, as a reset does not clear it.
+  `TOO_MANY_ALIASES`: the field was used more times than one request or operation allows. `REQUEST_BLOCKED`: the
+  API gateway's content rules refused the query text.
+* **Second-order labs.** The value is stored first and counts only when a later operation runs it:
+  * SO-01: the dashboard widget runs the stored search, so open `/dashboard` after saving;
+  * SO-02: only a run executed by the scheduler and then opened at `/admin/reports/runs/<runId>` counts; wait until
+    the run's status is complete (a few seconds), then open it;
+  * REST-07: set the territory, then read `/api/v2/me/pipeline`;
+  * SOAP-08: update the directory profile, then call `GetMyTeam`;
+  * GQL-06: save the watch, then read `myWatches { matches }`;
+  * REST-INS-02, SOAP-INS-04 and GQL-INS-04: the stored value runs in a later step of the chain, and only the
+    chain's last step solves the lab.
+* **JAXP expression limits.** On the `crm` labs (AUTH-02, INJ-03, EXT-02, ERR-01, ERR-02, SO-02, REST-02, REST-04,
+  REST-07, SOAP-02, SOAP-05, SOAP-07, GQL-03, GQL-05, REST-VH-02, REST-INS-01, REST-INS-02, SOAP-VH-04, SOAP-INS-02,
+  GQL-VH-01, GQL-VH-03, GQL-INS-03), an expression with more than 10 parenthesised groups or 100 operators is
+  rejected; the labs that show errors report `JAXP0801001` or `JAXP0801002`. Shorten the payload.
 * **Give it a moment.** The dashboard polls the validator every 3 seconds.
+
+## A Very Hard or Insane solution script fails
+
+Every Very Hard and Insane lab ships its reference solution, `labs/<lab-id>/solution.py`, also printed at the end
+of its walkthrough. It needs only Python 3:
+
+```bash
+python3 labs/<lab-id>/solution.py --url http://127.0.0.1:8780 --password 'NexaCorp!2026'
+```
+
+`--url` defaults to `http://127.0.0.1:8780` and `--password` to `LAB_ACCOUNT_PASSWORD` from the environment; with
+neither it exits 2. It prints its progress on stderr and one JSON line on stdout: `{"ok": true, …}` (exit code 0)
+when the exploit worked, or `{"ok": false, …}` with a reason (exit code 1) when it did not. On the patched build
+it stops this way within about 30 seconds: launch the lab (vulnerable build) and run it again. If earlier attempts
+used up a code check's 10 attempts, wait for the window or reset the lab first.
 
 ## Resetting
 

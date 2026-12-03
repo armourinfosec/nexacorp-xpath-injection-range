@@ -235,7 +235,7 @@
   {
    "name": "hints per lab",
    "group": "academy",
-   "value": "3-4, revealed one at a time",
+   "value": "3-5, revealed one at a time",
    "source": "labs/*/lab-manifest.yaml (hints)"
   },
   {
@@ -575,7 +575,7 @@
    "source": "services/validator (value-disclosure rule)"
   },
   {
-   "name": "attempts per 5 minutes on release, recovery, activation, briefing and archive forms",
+   "name": "attempts per 5 minutes per lab on the actions that take an extracted code, PIN or reference",
    "group": "validation",
    "value": 10,
    "source": "data services (rate limiter), services/README.md",
@@ -645,6 +645,20 @@
    "unit": "uses"
   },
   {
+   "name": "GraphQL creditCheck requests per minute",
+   "group": "limits",
+   "value": 3,
+   "source": "services/portal/nexacorp/graphql/partners.hard-crm.json (limit)",
+   "unit": "requests"
+  },
+  {
+   "name": "GraphQL creditCheck uses per operation",
+   "group": "limits",
+   "value": 10,
+   "source": "services/portal/nexacorp/graphql/partners.hard-crm.json (limit)",
+   "unit": "uses"
+  },
+  {
    "name": "GraphQL operations per batch",
    "group": "limits",
    "value": 10,
@@ -684,7 +698,7 @@
   {
    "name": "memory limits total",
    "group": "limits",
-   "value": "1472",
+   "value": "1536",
    "source": "docker-compose.yml (mem_limit)",
    "unit": "MB"
   }

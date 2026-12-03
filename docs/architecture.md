@@ -2,8 +2,9 @@
 
 NexaCorp XPath Injection Range is an **intentionally vulnerable** training environment. It runs **NexaCorp
 Portal**, the intranet and customer portal of the fictional NexaCorp Group plc, whose features look data up in
-XML documents with XPath. Seventeen of those features build their XPath expressions unsafely. A training
-dashboard (the academy, branded *XPath Range*) and a validator track the labs.
+XML documents with XPath. Sixty-six of those features, on its pages and on its XML, REST, SOAP and GraphQL APIs,
+build their XPath expressions unsafely. A training dashboard (the academy, branded *XPath Range*) and a validator
+track the labs.
 
 The portal never evaluates XPath itself. Every lookup is an HTTP call to one of three **XML data services**, each
 running a different real XPath 1.0 engine. This document describes the services, how a request travels through
@@ -35,16 +36,24 @@ What each one does:
 * **`portal`** is NexaCorp Portal, the business application: server-rendered pages, server-side sessions, CSRF
   protection, the customer portal under `/account`, the public XML API under `/api/`, the Workplace REST API under
   `/api/v2/`, the SOAP services under `/soap/` and GraphQL at `/graphql` and `/partners/graphql`. **It never parses
-  XML and never evaluates XPath**: a SOAP envelope is relayed to the data service as text, and a GraphQL field is
-  resolved by calling the operation its mapping file names. Each data operation is a call to the data service that owns the dataset. After
-  each lab operation it reports what it showed the learner to the validator (an *observation*). Its internal
-  endpoint, `/internal/sessions/revoke` on port 9000, is never proxied by the gateway.
+  XML and never evaluates XPath**: an XML request body (the XML API, or a REST request sent as XML) and a SOAP
+  envelope are relayed to the data service as text, and a GraphQL field is resolved by calling the operation its
+  mapping file names, with any XML argument passed on as a string. Each data operation is a call to the data
+  service that owns the dataset. After each lab operation it reports what it showed the learner to
+  the validator (an *observation*). Its internal endpoint, `/internal/sessions/revoke` on port 9000, is never
+  proxied by the gateway.
 * **`people`** (*NexaCorp Directory Service*) holds employees, sign-in accounts, roles, the organisation chart,
   onboarding requests and saved searches. 24 labs (7 on pages and the XML API, 17 on the REST, SOAP and GraphQL APIs).
+  The API labs' datasets add the site and facilities directory, skills and learning vouchers, team exports and
+  payroll batches, the payroll bureau's pay runs and starter files, directory cards and Board committee packs.
 * **`crm`** (*NexaCorp CRM Service*) holds customers, customer portal accounts, projects, analytics and report
-  definitions, and runs a scheduler thread for queued report runs. 22 labs (6 on pages, 16 on the APIs).
+  definitions, and runs a scheduler thread for queued report runs. 22 labs (6 on pages, 16 on the APIs). The API
+  labs' datasets add partner accounts, invoices and statements, territories, resellers, e-mail digests and
+  forecasts, loan facilities, credit control cases, credit notes and remittances.
 * **`intranet`** (*NexaCorp Intranet and Document Registry*) holds department pages, announcements, documents,
-  legal-hold archives and the documents XML API. 20 labs (4 on pages and the XML API, 16 on the APIs).
+  legal-hold archives and the documents XML API. 20 labs (4 on pages and the XML API, 16 on the APIs). The API labs'
+  datasets add the Records Centre's boxes and archive deposits, the retention calendar, record alerts, Legal Hub
+  matters and document revision histories.
 * **`validator`** is the one authority on lab state. It generates the per-reset values, seeds the data services,
   switches lab modes, receives observations from the portal, evaluates each lab's completion rule and runs
   resets.
@@ -186,24 +195,32 @@ results, is in `services/README.md`. In short:
 | `crm` | `portal.signin` (AUTH-02), `projects.list` (INJ-03), `customers.search` (EXT-02), `analytics.segment_revenue` (ERR-01), `portal.request_recovery` (ERR-02), the scheduler's report runs (SO-02) |
 | `intranet` | `departments.lookup` (INJ-02), `documents.search` (BLIND-01), `documents.expert_search` (XP-02), `api.documents_search` (API-02) |
 
-The API labs follow the same rule, with the API in the operation's name: `rest.*` for the REST API, `soap.*` for
-the SOAP actions (the params carry the envelope as text, the SOAP version and the action; the service parses the
-envelope with its hardened parser and answers with an envelope or a fault) and `gql.*` for GraphQL fields (the
-params are `{args, parent}`: the field's arguments and the object its parent field returned; the result is
-`{data}`). The portal's mapping files in `services/portal/nexacorp/graphql/` name the operation behind each
-GraphQL field. Each lab's operations are listed in its manifest (`application.operations`).
+The API labs follow the same rule, with the API in the operation's name: `rest.*` for the REST API (the result
+is the HTTP status and the JSON body, which the portal relays unchanged), `soap.*` for the SOAP actions (the params
+carry the envelope as text, the SOAP version and the action; the service parses the envelope with its hardened
+parser and answers with an envelope or a fault) and `gql.*` for GraphQL fields (the params are `{args, parent}`:
+the field's arguments and the object its parent field returned; the result is `{data}`). The portal's mapping
+files in `services/portal/nexacorp/graphql/` name the operation behind each GraphQL field. Each lab's operations
+are listed in its manifest (`application.operations`). A Very Hard or Insane lab can own several operations, page
+operations among them for the page steps of a chain; each still belongs to that lab only, and only the operations
+in its `completion` rule can solve it (for an Insane lab, the chain's last step).
 
-**Results.** `meta.selected` holds the ids of the business objects returned (employee, account, unit,
-department, customer, project or document ids). `meta.event` names a business event that succeeded:
-`session.issued`, `account.activated`, `recovery.completed`, `document.released`, `archive.unlocked` or
-`briefing.opened`, each with the object id. `error.kind` is one of `invalid_credentials`, `not_found`,
-`validation`, `forbidden`, `rate_limited`, `query_error`, `report_error` (ERR-01), `internal` (ERR-02) or
-`bad_request` (the XML API). `error.detail` is set only where the vulnerable implementation deliberately leaks it
-(ERR-01).
+**Results.** `meta.selected` holds the ids of the business objects returned (employees, accounts, units,
+departments, customers, projects, documents, remittances and so on). `meta.event` names a business event that
+succeeded: `session.issued`, `account.activated`, `recovery.completed`, `document.released`, `archive.unlocked` or
+`briefing.opened`, each with the object id. `error.kind` is a short code such as `invalid_credentials`,
+`not_found`, `validation`, `forbidden`, `rate_limited`, `query_error`, `report_error` (ERR-01), `internal` (ERR-02)
+or `bad_request` (the XML API); a GraphQL error carries it upper-cased as `extensions.code`. `error.detail` is set
+only where a vulnerable implementation deliberately leaks it: ERR-01, GQL-05 and GQL-VH-02 (the portal returns it
+as the GraphQL error's `extensions.detail`). The REST and SOAP labs that leak errors on purpose put them in the
+response they build instead: the JSON body (REST-04, REST-VH-02) or the SOAP fault's detail (SOAP-05, SOAP-VH-02,
+SOAP-INS-02).
 
-**Rate limits.** The forms that accept a code (document release, account recovery, onboarding activation,
-board-briefing and archive unlock) allow 10 attempts per 5 minutes per lab in both modes. A reset clears the
-counter.
+**Rate limits.** Every step that checks a code, a PIN or a reference allows 10 attempts per 5 minutes per lab, in
+both modes: in BLIND-01, BLIND-02, ERR-02, XP-01, XP-02, REST-05, REST-09, SOAP-04, SOAP-07, GQL-04, GQL-08,
+REST-VH-01, REST-VH-04, REST-INS-02, REST-INS-04, SOAP-VH-01, SOAP-VH-04, SOAP-INS-01, SOAP-INS-02, SOAP-INS-04,
+GQL-VH-01, GQL-INS-01, GQL-INS-02 and GQL-INS-04. A reset clears the counter. NexaCorp Portal also limits two
+GraphQL fields per caller ([security-model.md](security-model.md#request-limits)).
 
 **Start-up.** A data service starts every lab in `NEXACORP_DEFAULT_MODE` with `seeded: false` and the per-reset
 placeholders empty. The validator's reconciler seeds it and sets the recorded mode within 5 seconds.
@@ -265,14 +282,18 @@ values and its recorded mode, so a value a learner has already extracted stays v
 
 * It loads its catalogue from the manifests and keeps progress (solved dates, revealed hints) in SQLite on the
   `academy-data` volume. Progress survives lab resets; *Reset all progress* on the Progress page clears it.
-* Pages: **Labs** (catalogue with filters for category, difficulty, status and engine), the **lab page** (scenario,
-  details, objectives, accounts, hints, walkthrough, source-to-sink flow, root cause and remediation, the
+* Pages: **Labs** (catalogue with progress bars by category and by difficulty, filters for category, difficulty
+  (Beginner, Intermediate, Advanced, Very Hard and Insane), status and engine, and a search), the **lab page**
+  (scenario, details, objectives, accounts, hints, walkthrough, source-to-sink flow, root cause and remediation, the
   vulnerable and secure source, reset procedure and manifest, activity), **Progress**, **Accounts**,
   **Environment** (service health, engine versions and the parser self-reports from `/v1/control/info`, lab
   modes) and **Docs** (these files).
 * The lab page's *XPath expression built* panel shows the expressions the vulnerable code built for your recent
-  requests. It appears only for the four Beginner labs (manifest `academy.show_query_log: true`), never for the
+  requests. It appears only for the twelve Beginner labs (manifest `academy.show_query_log: true`), never for the
   blind or error-based labs, where it would give the oracle away.
+* The Very Hard and Insane lab pages do not name the vulnerable input (*Found as part of the lab*), and the
+  catalogue and its search leave it out too. Their hints stay behind the hint button, and each walkthrough ends
+  with the lab's complete solution script (`labs/<lab-id>/solution.py`, copied into the academy image).
 * It calls the validator with `X-Academy-Token` on the `control` network: lab list and state, launch, mode,
   reset, reset all, mode for all, and the environment report.
 * Its session cookie is `nexacorp_academy_sid`. Every cookie in this range starts with `nexacorp_`, because
@@ -342,6 +363,9 @@ source code.
 * `secure_implementation`, `implementation` (the source regions), `xpath` (vulnerable and secure templates),
   `source_to_sink`, `root_cause`, `remediation`.
 * `hints`, `academy.show_query_log`, `regression_test`, `walkthrough`.
+* API labs: `api`, `technique` (the category the lab teaches) and `api_entry` (the documented starting point:
+  endpoint, documentation and a description). Very Hard labs add `very_hard_rules` (the rules they meet); Insane
+  labs add `way_in`, `techniques` and `chain` (each step's interface, technique and result).
 
 Who reads them:
 
@@ -349,32 +373,39 @@ Who reads them:
 * the **validator** reads `application.operations`, `secrets` and `completion`;
 * the **data services** hard-code their own operation-to-lab map, and a test checks it against the manifests;
 * `tools/generate_lab_catalog.py` generates [lab-catalog.md](lab-catalog.md);
-* the end-to-end suite is parametrised over the 34 manifests.
+* the end-to-end suite has a flow for each of the 66 manifests and fails if one is missing; the flow of a Very
+  Hard or Insane lab runs the lab's `solution.py`.
 
 ## Repository layout
 
 ```text
 app/
 ├── README.md  LICENSE  .env.example  .gitignore  .dockerignore  docker-compose.yml
-├── nexacorp                 launcher (bash): up | stop | down | status | logs [svc] | reset [<lab-id>|all]
+├── nexacorp                 launcher (bash): up [address] | stop | down | status | logs [svc] | reset [<lab-id>|all]
 │                            | mode <lab-id|all> <vulnerable|secure> | test
 ├── main.py                  python3 main.py | --screenshot out.png | --self-test out.json
 ├── MECHANICS.md  mechanics.json   the range's numbers, each with its source
 ├── .github/                 banner.html, banner.png, brand/
 ├── docs/                    these documents (lab-catalog.md is generated)
-├── labs/<lab-id>/           lab-manifest.yaml, walkthrough.md, data/<document>.xml (the lab's own dataset)
+├── labs/<lab-id>/           lab-manifest.yaml, walkthrough.md, data/<document>.xml (the lab's own dataset),
+│                            solution.py (Very Hard and Insane labs)
 ├── services/
 │   ├── README.md            the service contracts
 │   ├── gateway/             Dockerfile, nginx.conf
-│   ├── portal/              nexacorp/ (app, views, templates, static), tests/
+│   ├── portal/              nexacorp/ (app, views, templates, static, graphql/ for the GraphQL schemas and field
+│   │                        mappings, wsdl/ for the SOAP descriptions), tests/
 │   ├── people/              directory_service/ (store, xmlparser, labs/*.py, schemas/), data/baseline/*.xml, tests/
 │   ├── crm/                 src/main/java/com/nexacorp/crm/ (server, store, parser, scheduler, labs/*.java),
 │   │                        data/baseline/*.xml, tests
 │   ├── intranet/            src/ (server, store, Parser.php, XPathQuote.php, Labs/*.php), data/baseline/*.xml, tests/
 │   ├── validator/           validator/ (rules, store, seeds, reconciler, api), tests/
 │   └── academy/             academy/ (static, templates), tests/
-├── tests/e2e/               Dockerfile and the end-to-end suites (labs, parsers, isolation, business, realism)
-└── tools/                   generate_data.py, generate_lab_catalog.py, verify_isolation.py, capture.mjs
+├── tests/
+│   ├── e2e/                 Dockerfile, the end-to-end suites (labs, parsers, realism, solve notification) and
+│   │                        the lab flows per API and service (flows_*.py)
+│   ├── browser/             the headless Chromium suite (solve notification pill)
+│   └── launcher/            the launcher's tests (start address, test summary)
+└── tools/                   generate_data.py, generate_lab_catalog.py, verify_isolation.py, test_summary.py
 ```
 
 Each lab's dataset lives beside its manifest in `labs/<lab-id>/data/`. A data service copies in only the lab

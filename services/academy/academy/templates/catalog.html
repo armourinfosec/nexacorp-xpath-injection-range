@@ -9,8 +9,9 @@
     <h1>XPath injection labs</h1>
     <p class="muted">Find, exploit, understand and fix XPath injection inside NexaCorp Portal, a realistic enterprise
       intranet and customer portal whose data lives in XML documents queried by three engines: libxml2 through lxml,
-      the JDK's JAXP and PHP's DOMXPath. Every lab is a real portal feature; switch it to the patched build to watch the
-      same request fail while the feature keeps working.</p>
+      the JDK's JAXP and PHP's DOMXPath. Every lab is a real feature of the portal's pages, its XML API, its REST API,
+      its SOAP services or its GraphQL API, on five levels from Beginner to Insane; switch it to the patched build to
+      watch the same request fail while the feature keeps working.</p>
     <div class="bars wide">
       {% for slug, title, tally in category_stats %}{{ bar_line(title, tally) }}{% endfor %}
     </div>

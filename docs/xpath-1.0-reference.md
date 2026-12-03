@@ -252,7 +252,10 @@ This is what `DOMXPath::quote()` (PHP 8.4) produces for such a value, and it is 
 quotes is never safe: there is nothing to escape the quote *with*.
 
 Every layer around the expression adds its own encoding: a URL encodes spaces as `%20` or `+` and `'` as `%27`;
-an XML request encodes `'` as `&apos;` or `&#39;`. Those encodings are removed before the value reaches XPath.
+an XML request or SOAP envelope encodes `'` as `&apos;` or `&#39;`, or carries it inside a CDATA section; JSON (REST
+bodies, GraphQL variables) and GraphQL string literals encode it as `'`; a SOAP-encoded part typed
+`xsd:base64Binary`, or a file carried inside a message, is base64. Those encodings are removed before the value
+reaches XPath, so a check that reads the encoded form never sees what the expression receives.
 
 ## No comments
 
@@ -284,9 +287,10 @@ Five requests identify one of 32 symbols, so an 8-character value takes about 40
 * `substring-before()` returns `''` both when the character is the **first** in the alphabet and when it is **not
   in the alphabet at all** (or when `X` is shorter than `n`). Check the length of `X` first, and confirm each
   character with `substring(X, n, 1) = 'c'`.
-* The alphabet must contain every symbol the value can use. The per-reset values in this range use 32-symbol
-  alphabets, listed in [xml-data-model.md](xml-data-model.md#per-reset-values). `translate()` can fold case first
-  if needed.
+* The alphabet must contain every symbol the value can use. Most per-reset values in this range use 32-symbol
+  alphabets; PINs and some codes are digits only, and a few passwords use larger alphabets. Each value's alphabet
+  is listed in [xml-data-model.md](xml-data-model.md#per-reset-values). `translate()` can fold case first if
+  needed.
 
 ## Per-engine notes
 
@@ -346,7 +350,8 @@ NodeList nodes = (NodeList) xp.evaluate(
   location steps and predicates as well as `and`, `or`, comparisons, arithmetic and `|`, so long payloads reach
   the limit sooner than a count of the visible operators suggests. Every payload in the walkthroughs and tests is
   written to fit.
-* Messages are descriptive, and ERR-01 shows them on purpose:
+* Messages are descriptive. ERR-01, REST-04, SOAP-05, GQL-05, REST-VH-02 (for old clients only) and SOAP-INS-02
+  return them to the caller on purpose, as an error detail, an error body or a SOAP fault detail:
 
 | Situation | Message |
 |---|---|
@@ -372,8 +377,10 @@ $nodes = $xpath->query($expression);
 * `registerPhpFunctions()` is never called. With it, `php:function('…')` would let an expression call PHP
   functions, which would turn an XPath injection into code execution.
 * `registerNamespace()` never receives input.
-* The engine is libxml2, so its messages are the same family as lxml's. The intranet never shows them: its
-  vulnerable features fail closed (no results, or a generic error).
+* The engine is libxml2, so its messages are the same family as lxml's. The intranet never shows them: when an
+  expression fails, its vulnerable features fail closed (no results, or a generic error). The one error message
+  that does reach the caller on purpose is not the engine's: in GQL-VH-02, PHP's date parser reports the text the
+  lookup returned when that text is not a date.
 
 ## Not in XPath 1.0
 
@@ -394,8 +401,12 @@ them fails (`Unregistered function: …` in libxml2, `Could not find function: �
 
 ## Namespaces (background)
 
-None of this range's documents use XML namespaces, and the `people` service refuses namespaced XML API requests.
-In real systems they change both queries and injections:
+None of the documents the labs query use XML namespaces, so no expression in this range needs a prefix, and the
+`people` service refuses namespaced XML API requests. Namespaces do appear in requests: SOAP envelopes and the
+SOAP services' operation elements are namespaced, and the services read them with their DOM and ElementTree APIs
+(by namespace URI and local name), never with XPath. SOAP-07 turns on that difference: its guard checks one
+namespace while the handler reads an element of the same local name in any namespace. In real systems namespaces
+change both queries and injections:
 
 * With a **default namespace** (`<directory xmlns="urn:example:hr">`), `/directory/employee` matches nothing,
   because an unprefixed name in XPath 1.0 always means "no namespace". The application must register a prefix

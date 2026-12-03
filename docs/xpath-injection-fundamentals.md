@@ -44,12 +44,17 @@ in this range; `{…}` marks the inserted value.
 | Function argument | INJ-01: `/directory/employee[@listed='true' and contains(name/display,'{q}')]` | The quote, then the closing parenthesis |
 | Nested call inside a predicate | EXT-02: `/crm/customers/customer[contains(translate(name,'ABC…Z','abc…z'),'{q}')]` | The quote, the parenthesis and the bracket |
 | Numeric value | INJ-03: `/crm/portfolio/project[… and @fiscal-year={year}]` | Nothing: the value is not quoted, so no quote is needed and escaping quotes would not help |
+| A JSON string where a number belongs | REST-02: `/crm/portal-accounts/account[number='CA-{account}' and api-access/@pin={pin} and …]` | Nothing, as for a numeric value: the API accepts a string and pastes it unquoted |
 | Location-path step | EXT-01: `/directory/employee[@id='{employee_id}']/{section}/*` | No quote at all: steps, wildcards (`*`, `@*`), axes and the union operator `\|` are all syntax |
 | Whole predicate | XP-02: `/registry/document[@classification!='restricted'][{filter}]` | The input *is* a predicate, guarded only by a denylist |
-| Whole expression | API-01: `string({path})`, evaluated for every employee | The input *is* an expression |
-| Value inside an XML request | API-02: `<keywords>` → `/registry/document[@classification='{classification}' and contains(keywords,'{keywords}')]` | As a function argument, but the XML parser decodes `&apos;` and character references such as `&#39;` before the value is concatenated |
+| Whole predicate inside `count()` | REST-09: `count(/directory/employee[{where}])` | The input *is* a predicate, but only a number comes back |
+| Element name taken from a key | GQL-08: `/directory/employee[@listed='true' and {key}='{value}' and …]`, values quoted, keys pasted | The key is a path, so anything that is valid before `='…'` |
+| List items joined into one predicate | SOAP-03: `/registry/document[(@id='{id1}' or @id='{id2}' …) and @classification!='restricted']` | A quote in any one item; the items share the parentheses |
+| Whole expression | API-01: `string({path})`, evaluated for every employee; REST-03: `string({field})` for each selected field | The input *is* an expression |
+| Value inside an XML request | API-02: `<keywords>` → `/registry/document[@classification='{classification}' and contains(keywords,'{keywords}')]` (also REST-08, SOAP-06, GQL-07) | As a function argument, but the XML parser decodes `&apos;`, character references such as `&#39;` and CDATA sections before the value is concatenated |
+| Value decoded from a token | REST-05: `/registry/document[type='{t}' and @classification!='restricted']`, `t` from a base64url JSON cursor | As a string literal, once the cursor is decoded |
 | Value inserted twice | BLIND-02: `boolean(/directory/accounts/account[username='{username}'] \| /directory/onboarding/request[username='{username}'])` | As a string literal, but the payload must keep **both** copies valid |
-| Stored value (second order) | SO-01: a saved search's keyword; SO-02: a report definition's region | Whatever context the *later* query uses |
+| Stored value (second order) | SO-01: a saved search's keyword; SO-02: a report definition's region; REST-07, SOAP-08 and GQL-06: a stored preference, team filter or watch | Whatever context the *later* query uses |
 
 ### Keeping the expression balanced
 
@@ -89,8 +94,8 @@ payload has to be built with the real grouping in mind. Several labs teach this 
 | Numeric | `2026 and 1=1` | `2026 and 1=2` |
 
 If the true probe behaves like the normal value and the false probe like "nothing found", the input reaches an
-expression. Errors may be visible (a stack trace, a *Technical details* panel, an HTTP 500), but often they are
-swallowed and look exactly like "no results".
+expression. Errors may be visible (a stack trace, a *Technical details* panel, an HTTP 500, a SOAP fault's detail,
+a GraphQL error's `extensions`), but often they are swallowed and look exactly like "no results".
 
 **Is it XPath?** Conditions that only XPath understands confirm the language: `count(/*)=1` is true in every XML
 document, `string-length('ab')=2` is true, and `name(/*)` names the root element. Functions that exist only in
@@ -114,16 +119,19 @@ clean XPath input, and for `registerPhpFunctions()` or extension functions, whic
 
 | Category | What it means | Labs |
 |---|---|---|
-| Authentication bypass | A credential check is an XPath predicate; the injection selects an account without its password. | AUTH-01 (lxml), AUTH-02 (JAXP) |
-| Basic injection | The input rewrites a lookup or filter so that it returns records the feature hides. | INJ-01 (lxml), INJ-02 (DOMXPath), INJ-03 (JAXP) |
-| Data extraction | The injection selects other nodes or attributes and the page renders them. | EXT-01 (lxml), EXT-02 (JAXP) |
-| Blind injection | Nothing is rendered, but a two-state difference (results or none, `true` or `false`) answers yes/no questions about any node. | BLIND-01 (DOMXPath), BLIND-02 (lxml) |
-| Error-based injection | Error messages print data, or the presence of an error answers yes/no questions. | ERR-01 (JAXP), ERR-02 (JAXP) |
-| XPath 1.0 techniques | The language itself is the tool: mapping an unknown document, axes past a denylist. | XP-01 (lxml), XP-02 (DOMXPath) |
-| Second-order injection | The input is stored safely and later concatenated by another component. | SO-01 (lxml), SO-02 (JAXP) |
-| XML API injection | The injection travels inside an XML request: client-supplied paths, or entity and character references past a filter. | API-01 (lxml), API-02 (DOMXPath) |
+| Authentication bypass | A credential check is an XPath predicate; the injection selects an account without its password. | AUTH-01 (lxml), AUTH-02 (JAXP), REST-02 (JAXP), SOAP-02 (JAXP), GQL-03 (JAXP), REST-INS-01 (JAXP), SOAP-INS-01 (lxml), GQL-INS-01 (DOMXPath) |
+| Basic injection | The input rewrites a lookup or filter so that it returns records the feature hides. | INJ-01 (lxml), INJ-02 (DOMXPath), INJ-03 (JAXP), REST-01 (lxml), SOAP-01 (lxml), GQL-01 (lxml), GQL-VH-04 (lxml), REST-INS-03 (DOMXPath), SOAP-INS-02 (JAXP) |
+| Data extraction | The injection selects other nodes or attributes and the page renders them. | EXT-01 (lxml), EXT-02 (JAXP), REST-03 (DOMXPath), REST-06 (lxml), SOAP-03 (DOMXPath), GQL-02 (DOMXPath), REST-INS-04 (lxml), SOAP-INS-03 (DOMXPath), GQL-INS-03 (JAXP) |
+| Blind injection | Nothing is rendered, but a two-state difference (results or none, `true` or `false`) answers yes/no questions about any node. | BLIND-01 (DOMXPath), BLIND-02 (lxml), REST-05 (DOMXPath), SOAP-04 (lxml), GQL-04 (lxml), REST-VH-01 (lxml), SOAP-VH-01 (DOMXPath), GQL-VH-01 (JAXP) |
+| Error-based injection | Error messages print data, or the presence of an error answers yes/no questions. | ERR-01 (JAXP), ERR-02 (JAXP), REST-04 (JAXP), SOAP-05 (JAXP), GQL-05 (JAXP), REST-VH-02 (JAXP), SOAP-VH-02 (lxml), GQL-VH-02 (DOMXPath) |
+| XPath 1.0 techniques | The language itself is the tool: mapping an unknown document, axes past a denylist. | XP-01 (lxml), XP-02 (DOMXPath), REST-09 (lxml), SOAP-07 (JAXP), GQL-08 (lxml), REST-VH-04 (lxml), SOAP-VH-04 (JAXP), GQL-INS-02 (DOMXPath) |
+| Second-order injection | The input is stored safely and later concatenated by another component. | SO-01 (lxml), SO-02 (JAXP), REST-07 (JAXP), SOAP-08 (lxml), GQL-06 (DOMXPath), REST-INS-02 (JAXP), SOAP-INS-04 (DOMXPath), GQL-INS-04 (lxml) |
+| XML API injection | The injection travels inside an XML request: client-supplied paths, or entity and character references past a filter. | API-01 (lxml), API-02 (DOMXPath), REST-08 (DOMXPath), SOAP-06 (DOMXPath), GQL-07 (DOMXPath), REST-VH-03 (DOMXPath), SOAP-VH-03 (lxml), GQL-VH-03 (JAXP) |
 
-The [lab catalogue](lab-catalog.md) lists each lab's route, parameter, engine and completion condition.
+The REST, SOAP and GraphQL labs (categories `REST API`, `SOAP API` and `GraphQL API`) are listed under the
+technique each one teaches. An Insane lab is listed under its primary technique; its chain uses at least one more.
+The [lab catalogue](lab-catalog.md) lists each lab's route, parameter, engine and completion condition (for the
+Very Hard and Insane labs, the documented starting point only).
 
 ## Impact
 
@@ -153,7 +161,8 @@ XSLT's `document()` opens other documents. None of these are available in this r
 ### Boolean oracles
 
 Any two-state difference is an oracle: results versus *No documents match*, `{"available": true}` versus
-`false`, a unit page versus *Not found*. Start from a value that is known to be true and add a condition:
+`false`, a unit page versus *Not found*, one HTTP status versus another, a match count versus 0. Start from a value
+that is known to be true and add a condition:
 
 ```text
 <known value>' and <condition> and 'a'='a
@@ -214,9 +223,15 @@ conditional error there.
 ### Request budgets
 
 On JAXP, every expression must fit inside the JDK's default limits of 10 parenthesised groups and 100 operators.
-Long payloads fail with `JAXP0801001` or `JAXP0801002`; keep oracle payloads compact. Forms that accept an
-extracted code in this range allow 10 attempts per 5 minutes, so extract the value through the oracle first and
-use it once.
+Long payloads fail with `JAXP0801001` or `JAXP0801002`; keep oracle payloads compact. The operations that accept
+an extracted value (releases, activations, briefings, unlocks, claims and the like) allow 10 attempts per 5
+minutes per lab, in both builds, and a lab reset clears the count, so extract the value through the oracle first
+and use it once.
+
+GraphQL adds limits per caller in the portal, which a lab reset does not clear: `usernameAvailable` (GQL-04)
+answers 10 requests a minute and at most 60 uses in one request, and the credit check of GQL-VH-01 answers 3
+requests a minute and at most 10 uses in one operation. A batch of up to 10 operations in one HTTP request counts
+as one request.
 
 ## Second-order injection
 
@@ -228,17 +243,22 @@ scheduled report, a nightly job.
 * **Finding it.** Follow every stored field to every place it is read. A quote that is accepted without complaint
   on save and breaks something elsewhere is the classic sign.
 * **Timing.** The effect appears when the later operation runs, not when you submit. In this range the dashboard
-  widget runs when you open `/dashboard`, and queued report runs are executed by a scheduler thread within a few
-  seconds.
-* **Validation.** The validator accepts SO-01 and SO-02 only from the later operation, so a payload that merely
-  echoes on the save page never counts.
+  widget runs when you open `/dashboard`, queued report runs are executed by a scheduler thread within a few
+  seconds, and the API labs evaluate the stored value when you call the operation that reads it: the pipeline
+  (REST-07), `GetMyTeam` (SOAP-08) or a watch's `matches` (GQL-06). In REST-INS-02, SOAP-INS-04 and GQL-INS-04 the
+  value is stored through one interface and evaluated by another (a page or an API); finding that second place is
+  part of the chain.
+* **Validation.** The validator counts these labs only from the later operation: the dashboard widget's run
+  (SO-01), a scheduler run you open (SO-02), the operation that reads the stored value (REST-07, SOAP-08, GQL-06).
+  A payload that merely echoes on the save page never counts. The three Insane chains count only their last step,
+  which returns the secret.
 
 ## How to approach a lab
 
 1. **Read the scenario and the objective** on the lab page, and sign in with the listed account.
 2. **Use the feature normally** first. Note the parameters, what the page shows, and what "no result" looks like.
 3. **Form a hypothesis** about the expression behind the feature: which document, which predicate, which context
-   your input lands in. The four Beginner labs show the built expression under *XPath expression built*; the
+   your input lands in. The twelve Beginner labs show the built expression under *XPath expression built*; the
    others do not.
 4. **Probe** with quotes and with true/false pairs, as above. An intercepting proxy (Burp Suite, ZAP) makes
    comparing responses easy.
@@ -249,3 +269,19 @@ scheduled report, a nightly job.
    implementation; send the same request and see it fail while the feature keeps working. Then read the
    vulnerable and secure source side by side and [remediation.md](remediation.md).
 8. **Use the hints one at a time** if you are stuck, and **reset** the lab to start again with new values.
+
+### Very Hard and Insane labs
+
+The lab page of these two levels names the feature and its documented starting point, but not the vulnerable
+input, and never shows the built expression.
+
+* **Very Hard** labs have one injection, behind at least two of: layered defences (filters, normalisation, length
+  or character limits, a rule set in front of the API), a weak oracle (one bit, or errors suppressed), an engine or
+  parser quirk to identify first, and an unusual way in. Map each layer separately: which characters, words and
+  lengths are refused, and where. Expect to script the extraction.
+* **Insane** labs are chains of at least three steps and at least two techniques. Finding the way in (an
+  undocumented route, a field only introspection shows, a WSDL operation, a page only one role sees) is part of
+  the lab. Each step yields what the next one needs, and only the last step returns the secret.
+* Every walkthrough of these levels ends with a complete solution script, `labs/<lab-id>/solution.py` (Python
+  standard library only; run it with `--url` and `--password`). The test suite runs the same script end to end
+  against both builds: it solves the lab on the vulnerable build and exits with code 1 on the patched one.

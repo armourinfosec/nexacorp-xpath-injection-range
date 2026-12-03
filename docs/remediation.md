@@ -539,10 +539,10 @@ authorize results in code. This is XPath injection, not XXE: see
 
 ## REST API labs
 
-The REST labs (PLAN §13) teach the same techniques through the Workplace REST API. The general rules above apply
-unchanged; the API adds its own lessons: validate every entry point (path segments, cursors, batch sub-requests,
-every accepted content type), enforce the types the API documents, switch retired versions off, and never publish
-an endpoint by hiding it from the OpenAPI document.
+The REST labs teach the same techniques through the Workplace REST API. The general rules above apply unchanged; the
+API adds its own lessons: validate every entry point (path segments, cursors, batch sub-requests, every accepted
+content type), enforce the types the API documents, switch retired versions off, and never publish an endpoint by
+hiding it from the OpenAPI document.
 
 ### REST-01 · Site directory (Workplace API v2) (lxml)
 
@@ -1012,9 +1012,9 @@ boolean(/directory/accounts/account[username=$u] | /directory/onboarding/request
 
 ## Very Hard and Insane API labs
 
-The Very Hard and Insane labs (PLAN §14) put the same bug behind realistic layers: filters and normalisation, weak
-oracles, engine limits, unusual inputs and multi-step chains. None of those layers is the fix. In every one of them the
-fix is the same as for the simpler labs: keep the input out of the expression (bind it as a variable, or quote it with
+The Very Hard and Insane labs put the same bug behind realistic layers: filters and normalisation, weak oracles,
+engine limits, unusual inputs and multi-step chains. None of those layers is the fix. In every one of them the fix
+is the same as for the simpler labs: keep the input out of the expression (bind it as a variable, or quote it with
 `DOMXPath::quote()` on DOMXPath), validate the value after every decoding step, and enforce access in code.
 
 ### REST-VH-01 · Facilities API: the door controllers' badge check and the facilities desk's emergency override (lxml)
