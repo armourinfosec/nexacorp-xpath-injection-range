@@ -5,9 +5,10 @@ Each module keeps its mode-dependent code between ``# @region vulnerable`` / ``#
 """
 from __future__ import annotations
 
-from . import (api_employees, auth_signin, directory_search, org_chart, profile_sections, rest_batch_cards,
-               rest_internal_headcount, rest_site_employees, saved_searches, soap_find_employees,
-               soap_payroll_verify, soap_team_profile, username_check)
+from . import (api_employees, auth_signin, directory_search, gql_department_staff, gql_employee_filter,
+               gql_username_aliases, org_chart, profile_sections, rest_batch_cards, rest_internal_headcount,
+               rest_site_employees, saved_searches, soap_find_employees, soap_payroll_verify, soap_team_profile,
+               username_check)
 
 # op name -> (lab id whose dataset and mode it uses, handler)
 OPERATIONS = {
@@ -38,4 +39,11 @@ OPERATIONS = {
     "soap.hr_get_payslip": ("soap-hr-legacy-soapaction", soap_payroll_verify.get_payslip),
     "soap.hr_update_profile": ("soap-hr-profile-soap12", soap_team_profile.update_profile),
     "soap.hr_get_my_team": ("soap-hr-profile-soap12", soap_team_profile.get_my_team),
+    # Workplace GraphQL fields (PLAN §13; mapping in services/portal/nexacorp/graphql/workplace.people.json)
+    "gql.department": ("graphql-department-staff", gql_department_staff.department),
+    "gql.department_staff": ("graphql-department-staff", gql_department_staff.department_staff),
+    "gql.username_available": ("graphql-username-aliases", gql_username_aliases.username_available),
+    "gql.activate_account": ("graphql-username-aliases", gql_username_aliases.activate_account),
+    "gql.employees": ("graphql-employee-filter-json", gql_employee_filter.employees),
+    "gql.open_briefing": ("graphql-employee-filter-json", gql_employee_filter.open_briefing),
 }

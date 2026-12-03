@@ -1,0 +1,26 @@
+"""
+NexaCorp Workplace GraphQL API, used by the Workplace web client. Send an API token as
+Authorization: Bearer <token>, or call it from a signed-in browser session with the X-CSRF-Token header.
+"""
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type Query {
+  "The signed-in employee."
+  viewer: Viewer
+}
+
+type Mutation {
+  "Revoke one of your own API tokens. Integrations that use it stop working."
+  revokeApiToken(id: ID!): Boolean!
+}
+
+"The signed-in employee's account."
+type Viewer {
+  id: ID!
+  username: String!
+  displayName: String!
+  employeeId: ID
+}

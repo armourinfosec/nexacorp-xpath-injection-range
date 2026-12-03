@@ -382,6 +382,14 @@ through one lab's feature can read only that lab's copy.
 | SOAP-06 | intranet | `registry.xml` | documents, archives |
 | SOAP-07 | crm | `crm.xml` | customers, portfolio, finance with escrow instructions, integrations, reporting |
 | SOAP-08 | people | `directory.xml` | employees, directory profiles (stored team filters) |
+| GQL-01 | people | `directory.xml` | employees |
+| GQL-02 | intranet | `registry.xml` | documents with metadata blocks, archives |
+| GQL-03 | crm | `crm-portal.xml` | customers, portal accounts with partner API access (`api-access/@pin`) |
+| GQL-04 | people | `directory.xml` | employees, sign-in accounts, onboarding requests |
+| GQL-05 | crm | `crm.xml` | customers with invoices, portal accounts, portfolio, finance with insurance policies, integrations, reporting |
+| GQL-06 | intranet | `registry.xml` | documents, archives (saved watches are kept in the service's state directory) |
+| GQL-07 | intranet | `registry.xml` | documents, archives |
+| GQL-08 | people | `directory.xml` | employees, board briefings |
 
 The lab's manifest names the file (`xml.data_source`), its root (`xml.document_root`) and the nodes that matter
 (`xml.nodes_of_interest`).
@@ -399,7 +407,7 @@ service's `/v1/data/` endpoint, which is always the safe implementation:
 
 ## The generator
 
-All 26 files are produced by `tools/generate_data.py` and committed. It is deterministic: Python's random number
+All 51 files are produced by `tools/generate_data.py` and committed. It is deterministic: Python's random number
 generator is seeded with **20261201**, so every run writes byte-identical files. The input lists (sites, units,
 the fixed people, name and word lists) are in the script itself.
 
@@ -413,7 +421,7 @@ datasets into their images at build time, so run `./nexacorp up` after regenerat
 
 ## Per-reset values
 
-Thirty-four labs, twenty-two secrets. The validator generates each value from the lab manifest's `secrets` entry (name,
+Forty-two labs, twenty-seven secrets. The validator generates each value from the lab manifest's `secrets` entry (name,
 alphabet, length, prefix) on every reset and sends it to the owning service:
 
 ```http
@@ -451,6 +459,11 @@ passwords, as the SHA-256 hex digest of the value.
 | SOAP-04 | `payroll_pin` | `employee[@id='E1004']/payroll/@pin` | 8 digits |
 | SOAP-05 | `facility_reference` | `finance/treasury/facility/@reference` | `TRF-` + 10 characters from 32 symbols |
 | SOAP-07 | `release_key` | `finance/escrow/instruction[@id='ESC-2026-014']/@release-key` | 8 characters from 32 symbols |
+| GQL-02 | `release_code` | `document[@id='DOC-2026-0006']/release/@code` | 8 characters from 32 symbols |
+| GQL-03 | `pin` | `account[@id='PA-0491']/api-access/@pin` | 8 digits from `1–9` |
+| GQL-04 | `temporary_password` | `onboarding/request[@id='ONB-0410']/temporary-password` | 8 characters from 32 lower-case symbols |
+| GQL-05 | `policy_number` | `finance/insurance/policy[@cover='trade-credit']/@number` | `MTC-` + 10 characters from 32 symbols |
+| GQL-08 | `access_phrase` | `board-briefings/briefing[@id='BB-04']/@access-phrase` | `BRF-` + 10 characters from 32 symbols |
 
 The alphabets avoid characters that are easy to confuse:
 
@@ -462,8 +475,9 @@ The alphabets avoid characters that are easy to confuse:
 
 An 8-character value from 32 symbols has about 1.1 × 10¹² possibilities, and the forms that accept one allow 10
 attempts per 5 minutes, so guessing is not a way to solve a lab. INJ-01, INJ-02, INJ-03, SO-01, SO-02, API-02,
-REST-01, REST-07, REST-08, SOAP-01, SOAP-06 and SOAP-08 have no secret: their targets are fixed records. The REST-02 PIN has about
-4.3 × 10⁷ values; the partner sign-in has no attempt limit, so guessing it takes tens of millions of requests.
+REST-01, REST-07, REST-08, SOAP-01, SOAP-06, SOAP-08, GQL-01, GQL-06 and GQL-07 have no secret: their targets are
+fixed records. The REST-02 and GQL-03 PINs have about 4.3 × 10⁷ values; the partner sign-ins have no attempt limit,
+so guessing one takes tens of millions of requests.
 
 When a service restarts, every lab starts with `seeded: false` and empty placeholders; the validator's reconciler
 writes the **stored** values back within 5 seconds, so an extracted value stays valid until a real reset.

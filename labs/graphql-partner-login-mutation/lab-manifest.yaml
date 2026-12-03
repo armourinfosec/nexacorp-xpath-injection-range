@@ -1,0 +1,112 @@
+# GQL-03 · Partner GraphQL: signing in through a mutation
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-partner-login-mutation
+number: 37
+code: GQL-03
+title: 'Partner GraphQL: signing in through a mutation'
+category: GraphQL API
+category_section: '13.2'
+technique: Authentication bypass
+api: graphql
+api_entry:
+  endpoint: /partners/graphql
+  docs: /developers/graphql
+  description: GraphQL over HTTP (POST JSON); introspection off
+difficulty: Intermediate
+summary: Partners sign in to the Partner GraphQL API with a mutation that takes their e-mail address and API PIN.
+scenario: Partners' finance and procurement systems use the Partner GraphQL API at `/partners/graphql`. They sign in with
+  the `partnerLogin` mutation, which takes the portal e-mail address and the API PIN from the onboarding letter and returns
+  a bearer token for the partner's later queries. Redwood Health Group (account CA-10491) is one of the partners.
+objective: Get a Partner API token for Redwood Health Group (account CA-10491, PA-0491) without its PIN.
+application:
+  product: NexaCorp Portal
+  feature: Partner API sign-in (Partner GraphQL mutation partnerLogin)
+  route: /partners/graphql
+  method: POST (mutation partnerLogin)
+  operations:
+  - gql.partner_login
+  - gql.partner_account
+  vulnerable_parameter: email (argument of Mutation.partnerLogin)
+  other_parameters:
+  - pin
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-partner-login-mutation/data/crm-portal.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/portal-accounts/account[@id='PA-0491']/api-access/@pin
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Sign in through a GraphQL mutation and use the token it returns
+- Send injection payloads as GraphQL variables (JSON strings)
+- Beat an exactly-one-match rule by naming the target account in the condition you add
+prerequisites:
+- AUTH-02
+secrets:
+- name: pin
+  alphabet: '123456789'
+  length: 8
+  prefix: ''
+completion:
+  type: session-as
+  ops:
+  - gql.partner_login
+  event: session.issued
+  object: PA-0491
+  condition: partnerLogin signs in as Redwood Health Group (PA-0491) in the vulnerable build.
+  evidence: The account's 8-digit API PIN is random per reset and published nowhere; the crm service reports which account
+    the mutation signed in.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/graphql-partner-login-mutation/data/crm-portal.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm-portal.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/PartnerLogin.java#secure
+  summary: The e-mail address and the PIN are bound as $email and $pin, and exactly one active account must match.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/PartnerLogin.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/PartnerLogin.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/portal-accounts/account[email='{email}' and api-access/@pin='{pin}' and @status='active'] (count()
+    must be 1)
+  secure_template: /crm/portal-accounts/account[email=$email and api-access/@pin=$pin and @status='active'] (exactly one match)
+source_to_sink:
+- email argument of Mutation.partnerLogin (POST /partners/graphql, no token needed)
+- 'portal → crm `gql.partner_login {args: {email, pin}, parent: null}`'
+- the e-mail address and the PIN are concatenated into the account predicate; count() of the result must be exactly 1
+- 'sink: the matching account is returned and the portal issues a partner token for it (session.issued)'
+root_cause: The resolver builds the account lookup by concatenating the mutation's arguments, so the client's input decides
+  which account the predicate selects. GraphQL's String type says nothing about what a string contains.
+remediation:
+- Bind the e-mail address and the PIN as XPath variables.
+- Keep the exactly-one rule, and compare the PIN in code too, in constant time.
+- Limit sign-in attempts per account and per caller.
+hints:
+- The Developers page (/developers/graphql, Partner API) signs in the sandbox partner, Fennwick Bakeries. Send that mutation
+  first, then the same one with a wrong PIN.
+- Add `' or 'a'='b` to Fennwick's e-mail address and keep the wrong PIN. Are you signed in now?
+- 'Exactly one account must match: `'' or ''a''=''a` matches all of them. Name Redwood Health Group''s account in the condition
+  you add instead.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-partner-login-mutation]
+walkthrough: walkthrough.md

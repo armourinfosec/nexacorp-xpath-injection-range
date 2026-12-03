@@ -42,12 +42,15 @@ SEEDS = {
     "rest-batch-employee-cards": {"case_ref": "ER-7KQ2M8XA4T"},
     "rest-internal-headcount-count": {"passphrase": "SPX-Q7M2K9TR"},
     "soap-hr-legacy-soapaction": {"payroll_pin": "40718263"},
+    "graphql-username-aliases": {"temporary_password": "q7k2m9xa"},
+    "graphql-employee-filter-json": {"access_phrase": "BRF-K7M2XQ9PTR"},
 }
 ALL_LABS = ("auth-employee-signin", "basic-employee-directory", "extract-profile-sections",
             "blind-username-availability", "xpath1-org-chart-traversal", "second-order-saved-searches",
             "api-employee-lookup", "rest-site-directory-path", "rest-batch-employee-cards",
             "rest-internal-headcount-count", "soap-hr-find-employees", "soap-hr-legacy-soapaction",
-            "soap-hr-profile-soap12")
+            "soap-hr-profile-soap12", "graphql-department-staff", "graphql-username-aliases",
+            "graphql-employee-filter-json")
 
 JORDAN = {"id": "U1104", "kind": "employee", "employee": "E1104", "username": "jordan.reyes",
           "display": "Jordan Reyes", "roles": ["employee"]}

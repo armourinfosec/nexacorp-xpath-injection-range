@@ -15,7 +15,8 @@ use RuntimeException;
  *  - runtime (RUNTIME_DIR, /tmp/nexacorp on a tmpfs): per-lab mode, seeded flag, seed values and last reset.
  *    A container restart empties it, so every lab comes back in the default mode with seeded=false and the
  *    reconciler seeds it again. Seed values are only ever written here.
- *  - durable (STATE_DIR, the service volume): the baseline audit journal, replaced atomically (temp + rename).
+ *  - durable (STATE_DIR, the service volume): the baseline audit journal and the records a lab keeps (GQL-06's
+ *    saved watches), each replaced atomically (temp + rename).
  */
 final class Store
 {
@@ -184,6 +185,54 @@ final class Store
             }
         }
         return $events;
+    }
+
+    // ----------------------------------------------------------------------------------------- lab records
+
+    /**
+     * A lab's own records (STATE_DIR/lab-<id>.xml): what learners create through the lab, such as saved watches.
+     * Never a seeded value; dropped when the lab is reset.
+     */
+    public function labRecords(string $lab): ?DOMDocument
+    {
+        return $this->locked('records-' . $lab, LOCK_SH, fn (): ?DOMDocument => $this->readRecords($lab));
+    }
+
+    /**
+     * Runs $fn with the lab's records (null when there are none yet) and writes back the document it returns.
+     *
+     * @template T
+     * @param Closure(?DOMDocument): array{0: DOMDocument, 1: T} $fn
+     * @return T
+     */
+    public function updateLabRecords(string $lab, Closure $fn): mixed
+    {
+        return $this->locked('records-' . $lab, LOCK_EX, function () use ($lab, $fn): mixed {
+            [$document, $value] = $fn($this->readRecords($lab));
+            $this->writeAtomically($this->stateDir, self::recordsFile($lab), (string) $document->saveXML());
+            return $value;
+        });
+    }
+
+    public function clearLabRecords(string $lab): void
+    {
+        $this->locked('records-' . $lab, LOCK_EX, function () use ($lab): void {
+            $path = $this->stateDir . '/' . self::recordsFile($lab);
+            if (is_file($path) && !unlink($path)) {
+                throw new RuntimeException('Cannot clear the records of ' . $lab);
+            }
+        });
+    }
+
+    private function readRecords(string $lab): ?DOMDocument
+    {
+        $path = $this->stateDir . '/' . self::recordsFile($lab);
+        return is_file($path) ? Parser::parseFile($path) : null;
+    }
+
+    private static function recordsFile(string $lab): string
+    {
+        return 'lab-' . $lab . '.xml';
     }
 
     // ----------------------------------------------------------------------------------------- files

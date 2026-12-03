@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src=".github/banner.png" alt="NexaCorp XPath Injection Range — 34 hands-on XPath injection labs in a realistic enterprise portal, on three real XPath 1.0 engines" width="100%">
+  <img src=".github/banner.png" alt="NexaCorp XPath Injection Range — 42 hands-on XPath injection labs in a realistic enterprise portal, on three real XPath 1.0 engines" width="100%">
 </p>
 
 # NexaCorp XPath Injection Range
@@ -17,7 +17,8 @@
 
 This range teaches you to find, exploit, understand and fix **XPath injection** in the normal workflows of a
 realistic enterprise product: sign-in bypass, basic injection, data extraction, blind, error-based,
-XPath 1.0-specific, second-order and XML-API injection, then the same techniques through REST and SOAP APIs. The labs run on three real **XPath 1.0** engines:
+XPath 1.0-specific, second-order and XML-API injection, then the same techniques through REST, SOAP and GraphQL APIs. The labs run on three real **XPath 1.0**
+engines:
 **libxml2** (through Python's lxml), the **JDK 21 JAXP** implementation and **PHP 8.4 DOMXPath**.
 
 | Interface | URL | Purpose |
@@ -102,11 +103,19 @@ Accounts (synthetic; password `NexaCorp!2026`, set as `LAB_ACCOUNT_PASSWORD` in 
 | SOAP-06 | Records search: a CDATA section past the input filter | SOAP API · XML API injection | Intermediate | Records Registry SOAP service: SearchRecords (`/soap/RecordsRegistry`) | PHP DOMXPath |
 | SOAP-07 | Account search: a namespace the guard does not check | SOAP API · XPath 1.0 techniques | Advanced | Account search and escrow release (CustomerAccounts SOAP service) (`/soap/CustomerAccounts`) | JDK JAXP |
 | SOAP-08 | Directory profile: second-order through the SOAP 1.2 binding | SOAP API · Second-order injection | Advanced | HR Directory SOAP service: UpdateDirectoryProfile and GetMyTeam (SOAP 1.1 and 1.2 bindings) (`/soap/HRDirectory (UpdateDirectoryProfile over SOAP 1.2, then GetMyTeam)`) | libxml2 (lxml) |
+| GQL-01 | Workplace GraphQL: an argument on a nested field | GraphQL API · Basic injection | Beginner | Workplace GraphQL: department(code) { staff(search) } (`/graphql (Query.department, then Department.staff)`) | libxml2 (lxml) |
+| GQL-02 | Workplace GraphQL: a field only introspection shows | GraphQL API · Data extraction | Beginner | Workplace GraphQL: document(id) { metadata(key) } (`/graphql (Query.document, then Document.metadata)`) | PHP DOMXPath |
+| GQL-03 | Partner GraphQL: signing in through a mutation | GraphQL API · Authentication bypass | Intermediate | Partner API sign-in (Partner GraphQL mutation partnerLogin) (`/partners/graphql`) | JDK JAXP |
+| GQL-04 | Workplace GraphQL: aliases past a request limit | GraphQL API · Blind injection | Intermediate | Workplace GraphQL: usernameAvailable and activateAccount (`/graphql (Query.usernameAvailable, aliased; then Mutation.activateAccount)`) | libxml2 (lxml) |
+| GQL-05 | Partner GraphQL: a hidden field found through suggestions | GraphQL API · Error-based injection | Intermediate | Partner invoices and the invoice summary (Partner GraphQL) (`/partners/graphql`) | JDK JAXP |
+| GQL-06 | Document watches: second-order through an input object | GraphQL API · Second-order injection | Advanced | Workplace GraphQL: saveWatch(input) and myWatches { matches } (`/graphql (Mutation.saveWatch, then Query.myWatches and Watch.matches)`) | PHP DOMXPath |
+| GQL-07 | Document search: an XML custom scalar | GraphQL API · XML API injection | Advanced | Workplace GraphQL: searchDocuments(criteria: XMLCriteria!) (`/graphql (Query.searchDocuments)`) | PHP DOMXPath |
+| GQL-08 | Employee filter: JSON variable keys that become predicates | GraphQL API · XPath 1.0 techniques | Advanced | Workplace GraphQL: employees(filter: JSON) and openBriefing (`/graphql (Query.employees with a JSON filter variable; then Mutation.openBriefing)`) | libxml2 (lxml) |
 <!-- lab-table:end -->
 
-34 labs: 17 on the portal's pages and its XML API, 9 on the Workplace REST API and 8 on the SOAP services
-(categories `REST API` and `SOAP API`; the technique each one teaches follows it). Levels: 10 Beginner ·
-12 Intermediate · 12 Advanced. Full catalogue:
+42 labs: 17 on the portal's pages and its XML API, 9 on the Workplace REST API, 8 on the SOAP services and 8 on
+the GraphQL API (categories `REST API`, `SOAP API` and `GraphQL API`; the technique each one teaches follows it).
+Levels: 12 Beginner · 15 Intermediate · 15 Advanced. Full catalogue:
 [docs/lab-catalog.md](docs/lab-catalog.md).
 
 ### API labs
@@ -121,13 +130,17 @@ gateway, like the mobile app and the integrations would call them:
 | SOAP `PartnerBilling` (WS-Security) | `http://127.0.0.1:8780/soap/PartnerBilling` | WSDL at `/soap/PartnerBilling?wsdl` | SOAP-02 |
 | SOAP `CustomerAccounts` | `http://127.0.0.1:8780/soap/CustomerAccounts` | WSDL at `/soap/CustomerAccounts?wsdl` | SOAP-05, SOAP-07 |
 | SOAP `RecordsRegistry` | `http://127.0.0.1:8780/soap/RecordsRegistry` | WSDL at `/soap/RecordsRegistry?wsdl` | SOAP-03, SOAP-06 |
+| GraphQL, Workplace (introspection on) | `http://127.0.0.1:8780/graphql` | Introspection; guide at `/developers/graphql` | GQL-01, GQL-02, GQL-04, GQL-06, GQL-07, GQL-08 |
+| GraphQL, partners (introspection off) | `http://127.0.0.1:8780/partners/graphql` | No published schema: field suggestions in error messages | GQL-03, GQL-05 |
 
 Get a bearer token with `POST /api/auth/token` (XML, as for the XML API) or on *Settings → API tokens*, then send
-`Authorization: Bearer <token>` (REST and SOAP alike). Partners start a REST session with
-`POST /api/v2/partner/sessions`, and PartnerBilling takes a WS-Security `UsernameToken` instead of a token.
+`Authorization: Bearer <token>` (REST, SOAP and GraphQL alike). Partners start a REST session with
+`POST /api/v2/partner/sessions` or a GraphQL one with the `partnerLogin` mutation on `/partners/graphql`, and
+PartnerBilling takes a WS-Security `UsernameToken` instead of a token.
 SOAP 1.1 requests are `text/xml` with a `SOAPAction` header; SOAP 1.2 (HRDirectory) is `application/soap+xml`
 with an `action` parameter. The REST API edge forwards only GET and POST; clients send PUT as POST with
-`X-HTTP-Method-Override: PUT`.
+`X-HTTP-Method-Override: PUT`. GraphQL requests are `POST` `application/json` with `query`, `variables` and
+`operationName` (or a JSON array of up to 10 of them); `GET ?query=` runs queries only.
 
 Each lab has:
 - a manifest (`labs/<id>/lab-manifest.yaml`) with its objective, prerequisites, completion condition, reset
@@ -177,22 +190,22 @@ More: [architecture](docs/architecture.md) · [security model](docs/security-mod
 ```
 
 This runs every suite against a separate, throwaway copy of the range and removes it afterwards:
-- the regression suites of the three data services: 213 Python (lxml), 112 Java (JAXP) and 46 PHP (DOMXPath, 6,293
+- the regression suites of the three data services: 243 Python (lxml), 119 Java (JAXP) and 56 PHP (DOMXPath, 8,168
   assertions) tests. They prove each exploit works on the vulnerable implementation and fails on the secure one,
   that every XXE probe is rejected in both builds, and that the engines are the versions the manifests name;
-- the NexaCorp Portal (286), validator (52) and dashboard (73) suites, the launcher's tests (10 for the start
+- the NexaCorp Portal (297), validator (52) and dashboard (74) suites, the launcher's tests (10 for the start
   address: refused addresses start nothing and leave `.env` untouched, no address means `127.0.0.1`; 19 for the test
   summary), and a check that the XML datasets are regenerated byte for byte;
 - a host-side isolation inspection (120 checks across 7 containers) and in-container egress probes;
-- 86 end-to-end tests. They exploit every lab through the real NexaCorp Portal routes, its REST API and its SOAP
-  services (blind labs run a real extractor), confirm the validator marks it solved, then replay the same exploit against the patched build
+- 95 end-to-end tests. They exploit every lab through the real NexaCorp Portal routes, its REST API, its SOAP
+  services and its GraphQL endpoints (blind labs run a real extractor), confirm the validator marks it solved, then replay the same exploit against the patched build
   (blocked, lab unsolved, feature still working). They also send the XXE probes through the XML API in both builds
-  and check that no portal page shows training wording;
+  and check that no portal page, API description or GraphQL schema text shows training wording;
 - 6 tests in a real headless Chromium on this machine (Node 22+ over the DevTools protocol), each in a fresh
   profile: the portal's solve pill shows on every page of the first tab only, a later tab still gets the toast and
   the banner, and picking On or Off in the pill sets the switch and removes the pill for good in that tab.
 
-The run ends with one line across every suite, for example `TOTAL: 1028 passed, 0 failed, 0 skipped`, and reports
+The run ends with one line across every suite, for example `TOTAL: 1096 passed, 0 failed, 0 skipped`, and reports
 success (exit code 0) only when nothing failed and nothing was skipped. A suite that crashes counts as a failure.
 Tests that compare code with the manifests or read the lab sources get them mounted read-only from this checkout.
 

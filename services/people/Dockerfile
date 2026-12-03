@@ -37,6 +37,9 @@ COPY labs/rest-internal-headcount-count/data /opt/nexacorp/labs/rest-internal-he
 COPY labs/soap-hr-find-employees/data /opt/nexacorp/labs/soap-hr-find-employees/data
 COPY labs/soap-hr-legacy-soapaction/data /opt/nexacorp/labs/soap-hr-legacy-soapaction/data
 COPY labs/soap-hr-profile-soap12/data /opt/nexacorp/labs/soap-hr-profile-soap12/data
+COPY labs/graphql-department-staff/data /opt/nexacorp/labs/graphql-department-staff/data
+COPY labs/graphql-username-aliases/data /opt/nexacorp/labs/graphql-username-aliases/data
+COPY labs/graphql-employee-filter-json/data /opt/nexacorp/labs/graphql-employee-filter-json/data
 
 # Snapshots of mutable lab data (saved searches, onboarding) and the audit log live on this volume only.
 RUN mkdir -p /var/lib/nexacorp/state && chown 10001:10001 /var/lib/nexacorp/state

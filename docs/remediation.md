@@ -856,3 +856,156 @@ boolean(/directory/employee[@id=$id and personal/date-of-birth=$dob]) (one handl
 **Root cause:** Validation lives in one binding's code path, and stored data is trusted when it is read back.
 
 **Remediation:** validate after parsing, in one place, for every binding and content type; bind stored values as XPath variables like any other input; treat everything a client could have written as untrusted at every sink.
+
+## GraphQL API labs
+
+The GraphQL labs teach the same techniques through the Workplace GraphQL API (`/graphql`) and the partner API
+(`/partners/graphql`). Their own lessons: a resolver's arguments are inputs like any other, whatever the schema
+says about their type (a custom scalar or an input object can carry anything a client writes); enforce limits per
+field use, not per HTTP request, because aliases and batches put many uses in one request; turning introspection
+off does not hide a schema while error messages still suggest field names; and keep evaluation errors out of
+`extensions`.
+
+### GQL-01 · Workplace GraphQL: department(code) { staff(search) } (lxml)
+
+**Vulnerable:**
+
+```text
+/directory/employee[@listed='true' and department/@ref='{code}' and contains(name/display,'{search}')]
+```
+
+**Secure:** The staff resolver checks the department code again and binds both values as $code and $search; unlisted records are dropped in code as well.
+
+```text
+/directory/employee[@listed='true' and department/@ref=$code and contains(name/display, $search)]
+```
+
+**Root cause:** Only the root argument was typed. A nested field's argument is input like any other, and its resolver pasted it into the query.
+
+**Remediation:** bind values as XPath variables in every resolver, nested ones included; give arguments the narrowest GraphQL type (enums, custom scalars with validation); drop unlisted records in code as well.
+
+### GQL-02 · Workplace GraphQL: document(id) { metadata(key) } (DOMXPath)
+
+**Vulnerable:**
+
+```text
+string(metadata/{key})   (evaluated from the document element)
+```
+
+**Secure:** The key must be one of the six exported metadata keys and enters the expression only as a DOMXPath::quote() literal compared with name(), so it can never become part of the path.
+
+```text
+string(metadata/*[name()=quote(key)])   (key from the allowlist language, audience, format, pages, source, review-cycle)
+```
+
+**Root cause:** The key is used as part of a location path instead of as a value. A path can contain .., predicates and absolute steps, so it reaches any node of the registry, whatever the parent document is.
+
+**Remediation:** look keys up in an allowlist of the exported metadata names; insert values only as DOMXPath::quote() literals (DOMXPath has no variable binding), compared with name() rather than pasted as a step; do not count on a field being unused: introspection publishes every field and argument.
+
+### GQL-03 · Partner API sign-in (Partner GraphQL mutation partnerLogin) (JAXP)
+
+**Vulnerable:**
+
+```text
+/crm/portal-accounts/account[email='{email}' and api-access/@pin='{pin}' and @status='active'] (count() must be 1)
+```
+
+**Secure:** The e-mail address and the PIN are bound as $email and $pin, and exactly one active account must match.
+
+```text
+/crm/portal-accounts/account[email=$email and api-access/@pin=$pin and @status='active'] (exactly one match)
+```
+
+**Root cause:** The resolver builds the account lookup by concatenating the mutation's arguments, so the client's input decides which account the predicate selects. GraphQL's String type says nothing about what a string contains.
+
+**Remediation:** bind the e-mail address and the PIN as XPath variables; keep the exactly-one rule, and compare the PIN in code too, in constant time; limit sign-in attempts per account and per caller.
+
+### GQL-04 · Workplace GraphQL: usernameAvailable and activateAccount (lxml)
+
+**Vulnerable:**
+
+```text
+boolean(/directory/accounts/account[username='{username}'] | /directory/onboarding/request[username='{username}'])
+```
+
+**Secure:** The username's format is checked, then it is bound as $u; the check answers only whether that exact username is taken.
+
+```text
+boolean(/directory/accounts/account[username=$u] | /directory/onboarding/request[username=$u])
+```
+
+**Root cause:** The username is pasted into the expression, and the rate limit counts HTTP requests while one request can carry many aliased checks.
+
+**Remediation:** bind values as XPath variables, after a format check; limit per resolved field (or by query cost), not per HTTP request; cap aliases and batch sizes low; treat yes/no endpoints as oracles: rate-limit and monitor them.
+
+### GQL-05 · Partner invoices and the invoice summary (Partner GraphQL) (JAXP)
+
+**Vulnerable:**
+
+```text
+/crm/customers/customer[@id='{customer}']/billing/invoices/invoice[starts-with(@issued,'{period}')]/@amount (each node parsed with Double.parseDouble)
+```
+
+**Secure:** period must be a year or a month (^\d{4}(-\d{2})?$) and is bound with the customer id as $id and $period; an amount that cannot be read gives a generic error without detail.
+
+```text
+/crm/customers/customer[@id=$id]/billing/invoices/invoice[starts-with(@issued,$period)] (period ^\d{4}(-\d{2})?$)
+```
+
+**Root cause:** Leaving a field out of the documentation and turning introspection off does not hide it: validation still names it in suggestions. Its period argument is concatenated into the query, and the resolver's error handler copies the raw exception into extensions.detail.
+
+**Remediation:** validate arguments (a year or a month) before querying, and bind them as XPath variables; return generic GraphQL errors and keep exception details in the server log; turn off field suggestions in production as well as introspection, and authorise every field: an undocumented field is still reachable.
+
+### GQL-06 · Workplace GraphQL: saveWatch(input) and myWatches { matches } (DOMXPath)
+
+**Vulnerable:**
+
+```text
+/registry/document[@classification!='restricted' and department='{department}' and contains(keywords,'{keywords}')]   (values read from the stored watch)
+```
+
+**Secure:** The criteria are validated when the watch is saved (a department code from the registry, plain keywords) and quoted with DOMXPath::quote() when it runs, so a watch stored before the fix is harmless too; restricted documents are removed in code.
+
+```text
+/registry/document[@classification!='restricted' and department=quote(department) and contains(keywords,quote(keywords))], criteria validated when saved, then a scope filter in code
+```
+
+**Root cause:** Stored data is trusted when it is read back. The values were never validated when the watch was saved, and the watch run pastes them into literals, so a quote in a stored value rewrites the query on every run.
+
+**Remediation:** validate input objects field by field when they are written (known department codes, plain keywords); insert stored values only as DOMXPath::quote() literals when they are read; stored data is still input; enforce the reporting scope in code, not only in the expression.
+
+### GQL-07 · Workplace GraphQL: searchDocuments(criteria: XMLCriteria!) (DOMXPath)
+
+**Vulnerable:**
+
+```text
+/registry/document[(@classification='public' or … up to the caller's clearance) and contains(keywords,'{keywords}')]
+```
+
+**Secure:** The keywords are checked after parsing (letters, digits, spaces, dots, dashes, underscores), enter the expression only as a DOMXPath::quote() literal, and documents above the caller's clearance are removed in code.
+
+```text
+/registry/document[(clearance levels) and contains(keywords,quote(keywords))] (keywords validated after parsing), then a clearance filter in code
+```
+
+**Root cause:** The check runs on the encoded form and the query uses the decoded one. XML can write any character as a reference (&#39;, &#111;) or a predefined entity (&apos;), so a filter on the raw text never sees what reaches the query.
+
+**Remediation:** validate after parsing, on the value that reaches the sink; insert values only as DOMXPath::quote() literals (DOMXPath has no variable binding); enforce clearance in code, not only in the expression.
+
+### GQL-08 · Workplace GraphQL: employees(filter: JSON) and openBriefing (lxml)
+
+**Vulnerable:**
+
+```text
+/directory/employee[@listed='true' and {key}='{value}' and …] (values quoted, keys pasted)
+```
+
+**Secure:** Filter keys must be one of title, department and location and only choose which bound variable is set; the expression is fixed and the values are bound.
+
+```text
+/directory/employee[@listed='true' and ($title='' or title=$title) and ($department='' or department=$department) and ($location='' or location=$location)]
+```
+
+**Root cause:** Only the values were treated as data. The keys of a client-supplied object were trusted as field names and became part of the expression.
+
+**Remediation:** map keys through an allowlist of fields; never use a client-supplied name as a path; bind values as XPath variables; prefer a typed input object to a JSON scalar, so GraphQL validates the fields.

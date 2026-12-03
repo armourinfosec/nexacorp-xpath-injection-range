@@ -1,4 +1,4 @@
-"""The portal's own SQLite database: server-side sessions and personal API tokens."""
+"""The portal's own SQLite database: server-side sessions, personal API tokens and API request counts."""
 from __future__ import annotations
 
 import os
@@ -32,6 +32,11 @@ CREATE TABLE IF NOT EXISTS api_tokens (
     last_used   INTEGER
 );
 CREATE INDEX IF NOT EXISTS api_tokens_actor ON api_tokens(actor_id);
+CREATE TABLE IF NOT EXISTS request_counts (
+    key  TEXT NOT NULL,
+    at   REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS request_counts_key ON request_counts(key, at);
 """
 
 

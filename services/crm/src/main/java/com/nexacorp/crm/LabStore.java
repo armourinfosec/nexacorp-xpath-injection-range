@@ -38,6 +38,8 @@ public final class LabStore {
     public static final String SOAP_BILLING = "soap-billing-usernametoken";
     public static final String SOAP_FAULT_DETAIL = "soap-accounts-fault-detail";
     public static final String SOAP_NAMESPACE_GUARD = "soap-accounts-namespace-guard";
+    public static final String GQL_PARTNER_LOGIN = "graphql-partner-login-mutation";
+    public static final String GQL_PARTNER_SUGGESTIONS = "graphql-partner-suggestions";
 
     /** Lab id → dataset file in LABS_DIR/<lab>/data/. */
     public static final Map<String, String> DATASETS;
@@ -56,6 +58,8 @@ public final class LabStore {
         m.put(SOAP_BILLING, "crm.xml");
         m.put(SOAP_FAULT_DETAIL, "crm.xml");
         m.put(SOAP_NAMESPACE_GUARD, "crm.xml");
+        m.put(GQL_PARTNER_LOGIN, "crm-portal.xml");
+        m.put(GQL_PARTNER_SUGGESTIONS, "crm.xml");
         DATASETS = Collections.unmodifiableMap(m);
     }
 
@@ -81,7 +85,11 @@ public final class LabStore {
             Map.entry(SOAP_FAULT_DETAIL, List.of(new SeedField("facility_reference",
                     "/crm/finance/treasury/facility", "reference", false))),
             Map.entry(SOAP_NAMESPACE_GUARD, List.of(new SeedField("release_key",
-                    "/crm/finance/escrow/instruction[@id='ESC-2026-014']", "release-key", false))));
+                    "/crm/finance/escrow/instruction[@id='ESC-2026-014']", "release-key", false))),
+            Map.entry(GQL_PARTNER_LOGIN, List.of(new SeedField("pin",
+                    "/crm/portal-accounts/account[@id='PA-0491']/api-access", "pin", false))),
+            Map.entry(GQL_PARTNER_SUGGESTIONS, List.of(new SeedField("policy_number",
+                    "/crm/finance/insurance/policy[@cover='trade-credit']", "number", false))));
 
     static final String PUBLISHED_HASHES = "/crm/portal-accounts/account[@published='true']/password-hash";
     /** The published partner integration of the PartnerBilling SOAP service (SOAP-02) signs in the same way. */

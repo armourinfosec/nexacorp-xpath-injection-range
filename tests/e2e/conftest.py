@@ -114,6 +114,27 @@ class Portal:
                     + f"<soap:Body>{body}</soap:Body></soap:Envelope>")
         return self.soap_raw(service, action, envelope, token, version, headers)
 
+    def graphql(self, query: str, variables: dict | None = None, token: str | None = None,
+                endpoint: str = "/graphql", operation_name: str | None = None,
+                headers: dict | None = None) -> requests.Response:
+        """A GraphQL request (POST JSON), like the Workplace web client or a partner's client sends it."""
+        body = {"query": query}
+        if variables is not None:
+            body["variables"] = variables
+        if operation_name:
+            body["operationName"] = operation_name
+        return self.graphql_post(body, token, endpoint, headers)
+
+    def graphql_batch(self, operations: list, token: str | None = None, endpoint: str = "/graphql") -> requests.Response:
+        return self.graphql_post(operations, token, endpoint)
+
+    def graphql_post(self, body, token: str | None = None, endpoint: str = "/graphql",
+                     headers: dict | None = None) -> requests.Response:
+        h = {"Content-Type": "application/json", **(headers or {})}
+        if token:
+            h["Authorization"] = f"Bearer {token}"
+        return self.s.post(PORTAL + endpoint, data=json.dumps(body).encode("utf-8"), headers=h, timeout=60)
+
     def soap_raw(self, service: str, action: str, envelope: str, token: str | None = None, version: str = "1.1",
                  headers: dict | None = None) -> requests.Response:
         h = dict(headers or {})

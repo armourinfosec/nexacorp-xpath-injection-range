@@ -1,0 +1,119 @@
+# GQL-04 · Workplace GraphQL: aliases past a request limit
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-username-aliases
+number: 38
+code: GQL-04
+title: 'Workplace GraphQL: aliases past a request limit'
+category: GraphQL API
+category_section: '13.2'
+technique: Blind injection
+api: graphql
+api_entry:
+  endpoint: /graphql
+  docs: /developers/graphql
+  description: GraphQL over HTTP (POST JSON); introspection on
+difficulty: Intermediate
+summary: A rate-limited true/false username check, and aliases that ask it many times in one request.
+scenario: The onboarding form of the Workplace web client checks usernames live through the GraphQL field `usernameAvailable(username)`,
+  which answers true or false. The API allows each caller 10 requests a minute that ask for it. New starters activate their
+  account on their first day with the public mutation `activateAccount`, using the temporary password from their manager.
+objective: Activate Patrick OConnell's account (onboarding request ONB-0410, username p.oconnell) with the per-reset temporary
+  password.
+application:
+  product: NexaCorp Portal
+  feature: 'Workplace GraphQL: usernameAvailable and activateAccount'
+  route: /graphql (Query.usernameAvailable, aliased; then Mutation.activateAccount)
+  method: POST
+  operations:
+  - gql.username_available
+  - gql.activate_account
+  vulnerable_parameter: username (argument of usernameAvailable)
+  other_parameters:
+  - aliases
+  - ActivateAccountInput (username, temporaryPassword, newPassword)
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-username-aliases/data/directory.xml
+  document_root: /directory
+  nodes_of_interest:
+  - /directory/onboarding/request[@id='ONB-0410']/temporary-password
+engine:
+  service: people
+  name: libxml2
+  version: 2.14.6
+  binding: lxml
+  binding_version: 6.2.1
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Use GraphQL aliases to ask the same field many times in one request
+- See why a limit on HTTP requests does not limit the work inside them
+- 'Read a value with questions that do not depend on each other: the bits of each character''s index'
+prerequisites:
+- BLIND-02
+- GQL-01
+secrets:
+- name: temporary_password
+  alphabet: abcdefghijkmnpqrstuvwxyz23456789
+  length: 8
+  prefix: ''
+completion:
+  type: blind-use
+  event: account.activated
+  object: ONB-0410
+  oracle_ops:
+  - gql.username_available
+  require_error: false
+  condition: Onboarding request ONB-0410 is activated through activateAccount with its per-reset temporary password, after
+    vulnerable-mode usernameAvailable checks.
+  evidence: activateAccount allows 10 attempts per 5 minutes; the 8-character password has 32^8 (about 10^12) values.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The people service drops the lab's journal, reloads labs/graphql-username-aliases/data/directory.xml from its image and
+    writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - directory.xml
+secure_implementation:
+  reference: services/people/directory_service/labs/gql_username_aliases.py#secure
+  summary: The username's format is checked, then it is bound as $u; the check answers only whether that exact username is
+    taken.
+implementation:
+  vulnerable: services/people/directory_service/labs/gql_username_aliases.py#vulnerable
+  secure: services/people/directory_service/labs/gql_username_aliases.py#secure
+  region_marker: '# @region vulnerable|secure ... # @endregion'
+xpath:
+  vulnerable_template: boolean(/directory/accounts/account[username='{username}'] | /directory/onboarding/request[username='{username}'])
+  secure_template: boolean(/directory/accounts/account[username=$u] | /directory/onboarding/request[username=$u])
+source_to_sink:
+- 'POST /graphql with up to 60 aliases of usernameAvailable(username: …) in one request'
+- the portal counts the request once against 10 requests a minute and resolves each alias through `gql.username_available`
+- 'sink: the people service concatenates the username into both halves of boolean(…), so each answer is the truth of an injected
+  condition'
+- activateAccount (`gql.activate_account`, public, rate-limited) compares the temporary password and activates the account
+root_cause: The username is pasted into the expression, and the rate limit counts HTTP requests while one request can carry
+  many aliased checks.
+remediation:
+- Bind values as XPath variables, after a format check.
+- Limit per resolved field (or by query cost), not per HTTP request; cap aliases and batch sizes low.
+- 'Treat yes/no endpoints as oracles: rate-limit and monitor them.'
+hints:
+- 'usernameAvailable answers true or false. A quote changes the answer: `x'' or ''a''=''a` is taken, `x'' or ''a''=''b` is
+  free.'
+- The limit counts HTTP requests that ask for usernameAvailable, not how many times one request asks. Aliases put up to 60
+  checks in one request.
+- 'A binary search needs each answer before the next question. Ask questions that do not depend on each other: the 5 bits
+  of each character''s position in the 32-character alphabet.'
+- 'The password is `/directory/onboarding/request[username=''p.oconnell'']/temporary-password`: 8 characters from abcdefghijkmnpqrstuvwxyz23456789.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-username-aliases]
+walkthrough: walkthrough.md

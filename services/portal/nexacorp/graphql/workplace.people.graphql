@@ -1,0 +1,105 @@
+"""
+Any JSON value: an object, a list, a string, a number or a boolean. Send it inline or, more usually, as a variable.
+"""
+scalar JSON
+
+"The 14 business units of the organisation chart."
+enum DepartmentCode {
+  EXEC
+  FIN
+  BI
+  OPS
+  SDM
+  NOC
+  TECH
+  ENG
+  SEC
+  HR
+  SALES
+  CS
+  LEGAL
+  MKT
+}
+
+extend type Query {
+  "A department and its listed colleagues, as the department pages show them. Null when it has no one listed."
+  department(code: DepartmentCode!): Department
+
+  """
+  The people finder. filter is an object of directory fields and the values they must equal, for example
+  {"title": "Operations Analyst", "department": "Operations"}. Fields: title, department (its name) and location
+  (the office, such as "Manchester, Spinningfields"). At most 100 colleagues, ordered by surname.
+  """
+  employees(filter: JSON): [Employee!]!
+
+  """
+  Whether a username is still free for a new starter (the onboarding form). Limited to 10 requests a minute for
+  each caller.
+  """
+  usernameAvailable(username: String!): Boolean!
+}
+
+extend type Mutation {
+  """
+  Activate a new starter's account on their first day, with the temporary password from their manager, and choose
+  a new password. No sign-in needed.
+  """
+  activateAccount(input: ActivateAccountInput!): ActivatedAccount!
+
+  "Open a Board meeting pack. Board members receive the access phrase with the papers."
+  openBriefing(id: ID!, accessPhrase: String!): BoardBriefing!
+}
+
+"A department of NexaCorp."
+type Department {
+  code: DepartmentCode!
+  name: String!
+  "Listed colleagues in the department."
+  headcount: Int!
+  "The department's listed colleagues whose name contains search (all of them when it is empty), by surname."
+  staff(search: String): [Employee!]!
+}
+
+"A colleague's directory card."
+type Employee {
+  id: ID!
+  displayName: String!
+  title: String!
+  "Department name."
+  department: String!
+  departmentCode: String!
+  "Office name."
+  location: String!
+  "Office code."
+  site: String!
+  email: String!
+  phone: String!
+  extension: String!
+}
+
+"A new starter's first-day details."
+input ActivateAccountInput {
+  username: String!
+  "The temporary password from your manager."
+  temporaryPassword: String!
+  "At least 10 characters."
+  newPassword: String!
+}
+
+"A new starter's activated account."
+type ActivatedAccount {
+  id: ID!
+  username: String!
+  displayName: String!
+  startDate: String!
+}
+
+"A Board meeting pack."
+type BoardBriefing {
+  id: ID!
+  title: String!
+  meetingDate: String!
+  "The executive presenting the paper."
+  sponsor: String!
+  status: String!
+}

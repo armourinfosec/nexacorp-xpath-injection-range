@@ -244,3 +244,31 @@ Authorization: Bearer <token>
 @auth.employee_required
 def soap_services():
     return render_template("developers_soap.html", services=SOAP_SERVICES, samples=SOAP_SAMPLES)
+
+
+GRAPHQL_SAMPLES = {
+    "request": """POST /graphql HTTP/1.1
+Host: portal.nexacorp.example
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{"query": "query Me { viewer { username displayName } }"}""",
+    "curl": """curl -s https://portal.nexacorp.example/graphql \\
+  -H 'Content-Type: application/json' \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -d '{"query": "query Me { viewer { username displayName } }"}'""",
+    "variables": """{"query": "query Team($code: DepartmentCode!) { department(code: $code) { name staff { name title } } }",
+ "variables": {"code": "FIN"}}""",
+    "batch": """[{"query": "{ viewer { username } }"},
+ {"query": "query Doc($id: ID!) { document(id: $id) { title } }", "variables": {"id": "DOC-2026-0001"}}]""",
+    "partners": """POST /partners/graphql HTTP/1.1
+Content-Type: application/json
+
+{"query": "mutation { partnerLogin(email: \\"accounts@fennwick-bakeries.example\\", pin: \\"32571365\\") { token expires } }"}""",
+}
+
+
+@bp.get("/developers/graphql")
+@auth.employee_required
+def graphql_api():
+    return render_template("developers_graphql.html", samples=GRAPHQL_SAMPLES)

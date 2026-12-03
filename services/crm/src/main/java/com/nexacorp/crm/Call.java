@@ -111,6 +111,12 @@ public final class Call {
         return out;
     }
 
+    /** A GraphQL field's arguments: the portal sends {"args": {...}, "parent": ...}. Empty when there are none. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> graphqlArgs() {
+        return params.get("args") instanceof Map<?, ?> m ? (Map<String, Object>) m : Map.of();
+    }
+
     public Actor actor() {
         return actor;
     }

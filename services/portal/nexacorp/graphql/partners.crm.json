@@ -1,0 +1,9 @@
+{
+  "service": "crm",
+  "fields": {
+    "Mutation.partnerLogin": {"op": "gql.partner_login", "auth": "public", "issue": "partner_token"},
+    "Query.account": {"op": "gql.partner_account", "auth": "partner"},
+    "Query.invoices": {"op": "gql.partner_invoices", "auth": "partner"},
+    "Query.invoiceSummary": {"op": "gql.invoice_summary", "auth": "partner"}
+  }
+}

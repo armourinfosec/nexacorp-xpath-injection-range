@@ -187,8 +187,8 @@ def env(tmp_path):
 # ---------------------------------------------------------------------------- manifests and op map
 def test_real_manifests_load():
     labs = load_labs(LABS_DIR)
-    assert len(labs) == 34
-    assert [lab.number for lab in labs] == list(range(1, 35))
+    assert len(labs) == 42
+    assert [lab.number for lab in labs] == list(range(1, 43))
     assert {lab.service for lab in labs} == {"people", "crm", "intranet"}
     assert {lab.completion.type for lab in labs} == {"session-as", "record-exposure", "value-disclosure",
                                                      "blind-use"}
@@ -231,6 +231,7 @@ def test_revoke_targets():
     assert labs["REST-02"].revoke_accounts == ["PA-0469"]   # partner API tokens of the target
     assert labs["REST-07"].revoke_accounts == []
     assert labs["SOAP-02"].revoke_accounts == []        # an integration account: no portal session to revoke
+    assert labs["GQL-03"].revoke_accounts == ["PA-0491"]   # the partner token partnerLogin issued
 
 
 # ---------------------------------------------------------------------------- seeds
@@ -525,7 +526,7 @@ def test_reset_all(env):
     for lab in env.service.labs:
         env.service.store.update(lab.lab_id, solved_at=1.0, evidence="x")
     r = env.client.post("/v1/reset-all", headers=ACADEMY).get_json()
-    assert r["ok"] is True and len(r["labs"]) == 34 and not any(v["solved"] for v in r["labs"])
+    assert r["ok"] is True and len(r["labs"]) == 42 and not any(v["solved"] for v in r["labs"])
     for name, svc in env.services.items():
         assert ("POST", "/v1/control/baseline/reset", {}) in svc.calls
     assert env.portal.revoked == [{"all": True}]
@@ -540,7 +541,7 @@ def test_reset_cli(env, capsys):
     assert reset_main(["api-employee-lookup"], service=env.service) == 0
     assert env.seed("api-employee-lookup") != before
     assert reset_main(["all"], service=env.service) == 0
-    assert "Reset 34 labs" in capsys.readouterr().out
+    assert "Reset 42 labs" in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------------------- reconciler
@@ -612,7 +613,7 @@ def test_mode_all(env):
 # ---------------------------------------------------------------------------- academy API
 def test_labs_listing_fields(env):
     data = env.client.get("/v1/labs", headers=ACADEMY).get_json()
-    assert len(data["labs"]) == 34 and data["portal"]["reachable"] is True
+    assert len(data["labs"]) == 42 and data["portal"]["reachable"] is True
     for view in data["labs"]:
         assert {"id", "mode", "seeded", "solved", "solved_at", "evidence", "last_reset_at", "observations",
                 "blocked"} <= set(view)
@@ -626,7 +627,7 @@ def test_query_log_only_for_labs_that_show_it(env):
     assert "expressions" not in env.lab_json("extract-profile-sections")
     with_log = {lab.code for lab in env.service.labs if "expressions" in env.lab_json(lab.lab_id)}
     assert with_log == {"AUTH-01", "INJ-01", "INJ-02", "INJ-03", "REST-01", "REST-02", "REST-03",
-                        "SOAP-01", "SOAP-02", "SOAP-03"}
+                        "SOAP-01", "SOAP-02", "SOAP-03", "GQL-01", "GQL-02"}
 
 
 def test_activity_newest_first(env):

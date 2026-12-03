@@ -36,6 +36,9 @@ COPY labs/rest-document-feed-cursor/data /opt/nexacorp/labs/rest-document-feed-c
 COPY labs/rest-search-content-types/data /opt/nexacorp/labs/rest-search-content-types/data
 COPY labs/soap-records-document-array/data /opt/nexacorp/labs/soap-records-document-array/data
 COPY labs/soap-records-cdata-filter/data /opt/nexacorp/labs/soap-records-cdata-filter/data
+COPY labs/graphql-document-metadata/data /opt/nexacorp/labs/graphql-document-metadata/data
+COPY labs/graphql-saved-watch-input/data /opt/nexacorp/labs/graphql-saved-watch-input/data
+COPY labs/graphql-xml-criteria-scalar/data /opt/nexacorp/labs/graphql-xml-criteria-scalar/data
 
 RUN set -eux; \
     rm -rf /var/www/html; \

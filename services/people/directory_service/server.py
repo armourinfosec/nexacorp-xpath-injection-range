@@ -34,6 +34,8 @@ from .xmlparser import MAX_BODY_BYTES, parser_info
 log = logging.getLogger("people")
 
 LARGE_PARAMS = {"body", "envelope"}   # raw XML bodies and SOAP envelopes: bounded by the 64 KB request limit
+JSON_PARAMS = {"args", "parent"}      # GraphQL fields: the field's arguments and its parent object, as JSON objects
+MAX_JSON_PARAM_CHARS = 16 * 1024
 MAX_SEED_CHARS = 256
 
 
@@ -97,14 +99,20 @@ def _body() -> dict:
     return body
 
 
-def _clean_params(raw) -> dict[str, str]:
-    """Parameters are strings (numbers are accepted and converted); other types are refused."""
+def _clean_params(raw, json_names: frozenset | set = frozenset()) -> dict:
+    """Parameters are strings (numbers are accepted and converted); other types are refused. The names in
+    ``json_names`` may instead hold a JSON object (or null), kept as it is and bounded by its encoded size."""
     if raw is None:
         return {}
     if not isinstance(raw, dict):
         raise OpError("validation", "The request parameters are not valid.")
     params = {}
     for name, value in raw.items():
+        if name in json_names and (value is None or isinstance(value, dict)):
+            if value is not None and len(json.dumps(value, ensure_ascii=False)) > MAX_JSON_PARAM_CHARS:
+                raise OpError("validation", "That value is too long.")
+            params[str(name)] = value
+            continue
         if value is None:
             value = ""
         if isinstance(value, bool) or not isinstance(value, (str, int, float)):
@@ -171,7 +179,7 @@ def create_app(overrides: dict | None = None) -> Flask:
                             params={})
             result, error = None, None
             try:
-                ctx.params = _clean_params(body.get("params"))
+                ctx.params = _clean_params(body.get("params"), JSON_PARAMS)
                 result = handler(ctx)
             except OpError as exc:
                 error = {"kind": exc.kind, "message": exc.message, "detail": exc.detail}

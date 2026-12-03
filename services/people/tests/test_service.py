@@ -145,6 +145,15 @@ LEGIT_CALLS = [
         "payrollPin": SEEDS["soap-hr-legacy-soapaction"]["payroll_pin"]})),
     ("soap.hr_update_profile", JORDAN, hr_call("UpdateDirectoryProfile", {"teamFilter": "Analyst"})),
     ("soap.hr_get_my_team", JORDAN, hr_call("GetMyTeam", {})),
+    ("gql.department", JORDAN, {"args": {"code": "ENG"}, "parent": None}),
+    ("gql.department_staff", JORDAN, {"args": {"search": "a"}, "parent": {"code": "ENG", "name": "Engineering"}}),
+    ("gql.username_available", JORDAN, {"args": {"username": "j.smith"}, "parent": None}),
+    ("gql.activate_account", None, {"args": {"input": {
+        "username": "p.oconnell", "temporaryPassword": SEEDS["graphql-username-aliases"]["temporary_password"],
+        "newPassword": "a-new-long-password"}}, "parent": None}),
+    ("gql.employees", JORDAN, {"args": {"filter": {"title": "Operations Analyst"}}, "parent": None}),
+    ("gql.open_briefing", JORDAN, {"args": {"id": "BB-04", "accessPhrase":
+                                            SEEDS["graphql-employee-filter-json"]["access_phrase"]}, "parent": None}),
 ]
 
 
@@ -168,7 +177,8 @@ def test_meta_fields(svc, mode, name, actor, params):
                                      "api.employees_search", "rest.site_employees", "rest.employee_card",
                                      "rest.batch", "rest.internal_headcount", "soap.hr_find_employees",
                                      "soap.hr_verify_employee", "soap.hr_get_payslip", "soap.hr_update_profile",
-                                     "soap.hr_get_my_team"):
+                                     "soap.hr_get_my_team", "gql.department", "gql.department_staff",
+                                     "gql.username_available", "gql.activate_account", "gql.employees"):
         assert "$" in meta["expression"]
 
 

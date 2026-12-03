@@ -1,0 +1,113 @@
+# GQL-02 · Workplace GraphQL: a field only introspection shows
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-document-metadata
+number: 36
+code: GQL-02
+title: 'Workplace GraphQL: a field only introspection shows'
+category: GraphQL API
+category_section: '13.2'
+technique: Data extraction
+api: graphql
+api_entry:
+  endpoint: /graphql
+  docs: /developers/graphql
+  description: GraphQL over HTTP (POST JSON); introspection on
+difficulty: Beginner
+summary: Documents in the Workplace GraphQL API have a metadata field with a key argument that the web client never uses.
+scenario: 'The Workplace web client opens documents through the Workplace GraphQL API: `document(id: ID!)` returns the registry
+  entry if your clearance allows it. The `Document` type has one more field, `metadata(key: String!)`, added for the records-management
+  export (language, audience, format, page count, source system, review cycle). The web client never asks for it, but introspection
+  is on, so the schema shows it. Restricted documents such as the Records Retention Policy (DOC-2026-0006) resolve to null
+  for an employee.'
+objective: Read the release code of the restricted document DOC-2026-0006 (Records Retention Policy).
+application:
+  product: NexaCorp Portal
+  feature: 'Workplace GraphQL: document(id) { metadata(key) }'
+  route: /graphql (Query.document, then Document.metadata)
+  method: POST
+  operations:
+  - gql.document
+  - gql.document_metadata
+  vulnerable_parameter: key (argument of Document.metadata)
+  other_parameters:
+  - id (argument of Query.document; checked and quoted)
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-document-metadata/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/document[@id='DOC-2026-0006']/release/@code
+  - /registry/document/metadata
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Use introspection to find a field and an argument the web client never sends
+- Recognise a value that is evaluated as a path relative to a context node
+- Climb out of the context with .. and read a node the API never returns
+prerequisites:
+- REST-03
+secrets:
+- name: release_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 8
+  prefix: ''
+completion:
+  type: value-disclosure
+  ops:
+  - gql.document_metadata
+  secret: release_code
+  condition: The per-reset release code of DOC-2026-0006 appears in a vulnerable-mode Document.metadata response.
+  evidence: The value appears in the GraphQL response the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/graphql-document-metadata/data/registry.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/DocumentMetadata.php#secure
+  summary: The key must be one of the six exported metadata keys and enters the expression only as a DOMXPath::quote() literal
+    compared with name(), so it can never become part of the path.
+implementation:
+  vulnerable: services/intranet/src/Labs/DocumentMetadata.php#vulnerable
+  secure: services/intranet/src/Labs/DocumentMetadata.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: string(metadata/{key})   (evaluated from the document element)
+  secure_template: string(metadata/*[name()=quote(key)])   (key from the allowlist language, audience, format, pages, source,
+    review-cycle)
+source_to_sink:
+- 'GraphQL request to POST /graphql: the key argument of Document.metadata, selected under document(id)'
+- 'portal → intranet `gql.document_metadata {args: {key}, parent: <the document object>}` with the caller''s actor'
+- the service finds the parent document (by id, within the caller's clearance)
+- 'sink: string(metadata/{key}) is evaluated with the document element as the context node'
+root_cause: The key is used as part of a location path instead of as a value. A path can contain .., predicates and absolute
+  steps, so it reaches any node of the registry, whatever the parent document is.
+remediation:
+- Look keys up in an allowlist of the exported metadata names.
+- Insert values only as DOMXPath::quote() literals (DOMXPath has no variable binding), compared with name() rather than pasted
+  as a step.
+- 'Do not count on a field being unused: introspection publishes every field and argument.'
+hints:
+- Introspection is on. What fields does the Document type have that the web client never asks for?
+- 'The query log shows how metadata(key) is read: string(metadata/{key}), from the document element.'
+- 'A path step can be .. : what is two levels above metadata? DOC-2026-0006 keeps its release code in release/@code.'
+academy:
+  show_query_log: true
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-document-metadata]
+walkthrough: walkthrough.md

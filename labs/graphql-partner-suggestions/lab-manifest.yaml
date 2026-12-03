@@ -1,0 +1,117 @@
+# GQL-05 · Partner GraphQL: a hidden field found through suggestions
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-partner-suggestions
+number: 39
+code: GQL-05
+title: 'Partner GraphQL: a hidden field found through suggestions'
+category: GraphQL API
+category_section: '13.2'
+technique: Error-based injection
+api: graphql
+api_entry:
+  endpoint: /partners/graphql
+  docs: /developers/graphql
+  description: GraphQL over HTTP (POST JSON); introspection off
+difficulty: Intermediate
+summary: The Partner GraphQL API hides its schema, but its validation errors still suggest field names.
+scenario: The Partner GraphQL API gives partners their account and their invoices. Its schema comes with the onboarding pack,
+  and introspection is turned off on `/partners/graphql`. The account managers' console uses one more field on the same endpoint,
+  which the onboarding pack leaves out. The sandbox partner, Fennwick Bakeries, signs in with the mutation shown on the Developers
+  page.
+objective: Read the per-reset number of NexaCorp's trade credit insurance policy (/crm/finance/insurance/policy[@cover='trade-credit']/@number).
+application:
+  product: NexaCorp Portal
+  feature: Partner invoices and the invoice summary (Partner GraphQL)
+  route: /partners/graphql
+  method: POST (query invoiceSummary, with a partner token)
+  operations:
+  - gql.partner_invoices
+  - gql.invoice_summary
+  vulnerable_parameter: period (argument of the undocumented Query.invoiceSummary)
+  other_parameters:
+  - customer
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-partner-suggestions/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/finance/insurance/policy[@cover='trade-credit']/@number
+  - /crm/customers/customer[@id='C-20402']/billing/invoices/invoice
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Find fields of a schema without introspection, through the "Did you mean …?" suggestions of GraphQL validation
+- Read a field's arguments and types from validation errors
+- Use errors[].extensions.detail as an error channel, with a union that adds the node you want
+prerequisites:
+- ERR-01
+- GQL-03
+secrets:
+- name: policy_number
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: MTC-
+completion:
+  type: value-disclosure
+  ops:
+  - gql.invoice_summary
+  secret: policy_number
+  condition: The per-reset policy number appears in a vulnerable-mode invoiceSummary response (its error's extensions.detail).
+  evidence: The value appears in the GraphQL response the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/graphql-partner-suggestions/data/crm.xml from its image and writes
+    the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/InvoiceSummary.java#secure
+  summary: period must be a year or a month (^\d{4}(-\d{2})?$) and is bound with the customer id as $id and $period; an amount
+    that cannot be read gives a generic error without detail.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/InvoiceSummary.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/InvoiceSummary.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/customers/customer[@id='{customer}']/billing/invoices/invoice[starts-with(@issued,'{period}')]/@amount
+    (each node parsed with Double.parseDouble)
+  secure_template: /crm/customers/customer[@id=$id]/billing/invoices/invoice[starts-with(@issued,$period)] (period ^\d{4}(-\d{2})?$)
+source_to_sink:
+- period argument of the undocumented Query.invoiceSummary (POST /partners/graphql with a partner token)
+- 'portal → crm `gql.invoice_summary {args: {customer, period}, parent: null}`, the partner as actor'
+- customer must be the partner's own customer id; the period is concatenated into starts-with(@issued, '…')
+- 'sink: every selected node is parsed with Double.parseDouble, and the exception and the expression are returned in extensions.detail'
+root_cause: 'Leaving a field out of the documentation and turning introspection off does not hide it: validation still names
+  it in suggestions. Its period argument is concatenated into the query, and the resolver''s error handler copies the raw
+  exception into extensions.detail.'
+remediation:
+- Validate arguments (a year or a month) before querying, and bind them as XPath variables.
+- Return generic GraphQL errors and keep exception details in the server log.
+- 'Turn off field suggestions in production as well as introspection, and authorise every field: an undocumented field is
+  still reachable.'
+hints:
+- Introspection is off, but an unknown field still gets "Did you mean …?". Ask for fields a billing integration would want,
+  several in one query.
+- 'Ask for the field you found without arguments or subfields: the errors list what it needs.'
+- A quote in period gives INTERNAL_SERVER_ERROR, and extensions.detail shows the query. Every selected @amount is parsed as
+  a number.
+- A union (`|`) adds any attribute to the selection. One that is not a number ends up in the NumberFormatException message.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-partner-suggestions]
+walkthrough: walkthrough.md

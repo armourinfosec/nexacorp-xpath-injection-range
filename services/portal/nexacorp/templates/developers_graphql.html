@@ -1,0 +1,78 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, icon %}
+{% block title %}GraphQL API{% endblock %}
+{% block crumbs %}{{ crumbs([("Developers", "/developers"), ("GraphQL API", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>GraphQL API</h1><p class="subtitle">The API behind the new Workplace web client, and the partner API for customers' own systems.</p></div>
+  <div class="head-actions"><a class="btn btn-primary" href="/settings/api-tokens">{{ icon("key") }}Manage API tokens</a></div>
+</div>
+
+<div class="dev-layout">
+  <nav class="dev-toc card" aria-label="On this page">
+    <p class="nav-title">On this page</p>
+    <a href="#endpoints">Endpoints</a>
+    <a href="#requests">Requests</a>
+    <a href="#variables">Variables and batching</a>
+    <a href="#schema">Schema</a>
+    <a href="#partners">Partner API</a>
+    <a href="#errors">Errors and limits</a>
+    <a href="/developers/workplace-api">Workplace API (JSON)</a>
+    <a href="/developers/soap">SOAP services</a>
+    <a href="/developers">XML API reference</a>
+  </nav>
+
+  <div class="dev-body">
+    <section class="card prose" id="endpoints">
+      <h2>Endpoints</h2>
+      <table class="table table-compact">
+        <thead><tr><th>Endpoint</th><th>Used by</th><th>Authentication</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">/graphql</td><td>Workplace web client and employee integrations</td><td>API token (<code>Authorization: Bearer</code> or <code>X-NexaCorp-Token</code>), or a signed-in session with <code>X-CSRF-Token</code></td></tr>
+          <tr><td class="mono">/partners/graphql</td><td>Partners' finance and service systems</td><td>Partner token from the <code>partnerLogin</code> mutation</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card prose" id="requests">
+      <h2>Requests</h2>
+      <p>Send <code>POST</code> with <code>Content-Type: application/json</code> and a body with <code>query</code>, and optionally <code>variables</code> and <code>operationName</code>. Queries can also be sent with <code>GET ?query=</code>; mutations need <code>POST</code>. Requests are at most 64 KB.</p>
+      <pre class="code"><code>{{ samples.request }}</code></pre>
+      <pre class="code"><code>{{ samples.curl }}</code></pre>
+    </section>
+
+    <section class="card prose" id="variables">
+      <h2>Variables and batching</h2>
+      <p>Pass values as variables rather than writing them into the query:</p>
+      <pre class="code"><code>{{ samples.variables }}</code></pre>
+      <p>Clients on slow networks can send up to 10 operations as a JSON array and get an array of results back:</p>
+      <pre class="code"><code>{{ samples.batch }}</code></pre>
+    </section>
+
+    <section class="card prose" id="schema">
+      <h2>Schema</h2>
+      <p>The Workplace schema is self-documenting: point GraphiQL, Insomnia or your client's code generator at <code>/graphql</code> and it reads the types, fields and descriptions through introspection.</p>
+    </section>
+
+    <section class="card prose" id="partners">
+      <h2>Partner API</h2>
+      <p>Partners sign in with their portal e-mail address and the API PIN from the onboarding letter. The mutation returns a token for the <code>Authorization</code> header of later requests. The partner schema is part of the onboarding pack; introspection is not available on this endpoint.</p>
+      <pre class="code"><code>{{ samples.partners }}</code></pre>
+      <p>With the token, partners' systems read their own account and invoices:</p>
+      <table class="table table-compact">
+        <thead><tr><th>Field</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">account</td><td><code>number company email customer</code> of your partner account</td></tr>
+          <tr><td class="mono">invoices(status: PAID | OPEN | OVERDUE)</td><td><code>number issued amount currency status</code>, oldest first; leave out <code>status</code> for all invoices</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card prose" id="errors">
+      <h2>Errors and limits</h2>
+      <p>Errors are returned in the <code>errors</code> array of a <code>200</code> response, with a machine-readable <code>extensions.code</code> such as <code>UNAUTHENTICATED</code>, <code>FORBIDDEN</code> or <code>RATE_LIMITED</code>. A field whose resolver fails is <code>null</code> in <code>data</code>.</p>
+      <p>The username check used by the onboarding form is limited to 10 requests a minute per caller.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

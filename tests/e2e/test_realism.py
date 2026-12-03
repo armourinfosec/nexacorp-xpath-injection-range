@@ -17,7 +17,7 @@ EMPLOYEE_PAGES = ["/dashboard", "/employees", "/employees/E1104", "/employees/E1
                   "/organization/briefings", "/departments", "/departments?code=HR", "/projects", "/documents",
                   "/documents/search?q=policy", "/documents/search/advanced", "/documents/archives",
                   "/announcements", "/support", "/developers", "/developers/workplace-api", "/developers/soap",
-                   "/settings/api-tokens", "/no-such-page"]
+                  "/developers/graphql", "/settings/api-tokens", "/no-such-page"]
 # Machine-readable descriptions the API clients download: the same rule applies to their text.
 API_DESCRIPTIONS = ["/api/v2", "/api/v2/openapi.json", "/api/v2/api-docs", "/soap/HRDirectory?wsdl",
                     "/soap/PartnerBilling?wsdl", "/soap/CustomerAccounts?wsdl", "/soap/RecordsRegistry?wsdl"]
@@ -58,6 +58,31 @@ def test_api_descriptions_have_no_training_wording():
         assert r.status_code == 200, f"{path}: HTTP {r.status_code}"
         m = BANNED.search(r.text)
         assert not m, f"{path}: shows {m.group(0)!r}"
+
+
+def test_graphql_schema_text_has_no_training_wording():
+    """What introspection shows on /graphql, and the field suggestions /partners/graphql gives instead."""
+    p = Portal()
+    schema = p.graphql(INTROSPECTION, token=p.api_token("jordan.reyes"))
+    assert schema.status_code == 200 and schema.json()["data"]["__schema"]["types"], schema.text
+    m = BANNED.search(schema.text)
+    assert not m, f"/graphql introspection shows {m.group(0)!r}"
+    for query in ("{ invoice }", "{ __schema { types { name } } }"):
+        r = p.graphql(query, endpoint="/partners/graphql")
+        assert r.json()["errors"], r.text
+        m = BANNED.search(r.text)
+        assert not m, f"/partners/graphql {query} shows {m.group(0)!r}"
+
+
+INTROSPECTION = """query {
+  __schema {
+    description
+    types { name description
+      fields(includeDeprecated: true) { name description args { name description } }
+      inputFields { name description }
+      enumValues(includeDeprecated: true) { name description } }
+  }
+}"""
 
 
 def test_customer_and_public_pages_have_no_training_wording():

@@ -76,5 +76,11 @@ test('operation map matches the lab manifests', function (): void {
         'rest.documents_search' => 'rest-search-content-types',
         'soap.records_get_documents' => 'soap-records-document-array',
         'soap.records_search' => 'soap-records-cdata-filter',
+        'gql.document' => 'graphql-document-metadata',
+        'gql.document_metadata' => 'graphql-document-metadata',
+        'gql.save_watch' => 'graphql-saved-watch-input',
+        'gql.my_watches' => 'graphql-saved-watch-input',
+        'gql.watch_matches' => 'graphql-saved-watch-input',
+        'gql.search_documents' => 'graphql-xml-criteria-scalar',
     ], Server::operations(), 'op to lab');
 });

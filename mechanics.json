@@ -4,7 +4,7 @@
   {
    "name": "labs total",
    "group": "labs",
-   "value": 34,
+   "value": 42,
    "source": "labs/*/lab-manifest.yaml",
    "unit": "labs"
   },
@@ -93,44 +93,58 @@
    "unit": "labs"
   },
   {
+   "name": "GraphQL API labs",
+   "group": "labs",
+   "value": 8,
+   "source": "labs/*/lab-manifest.yaml (category)",
+   "unit": "labs"
+  },
+  {
+   "name": "GraphQL API labs per technique",
+   "group": "labs",
+   "value": "Authentication bypass 1, Basic injection 1, Data extraction 1, Blind injection 1, Error-based injection 1, XPath 1.0 techniques 1, Second-order injection 1, XML API injection 1",
+   "source": "labs/*/lab-manifest.yaml (technique)",
+   "unit": "labs"
+  },
+  {
    "name": "Beginner labs",
    "group": "labs",
-   "value": 10,
+   "value": 12,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "Intermediate labs",
    "group": "labs",
-   "value": 12,
+   "value": 15,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "Advanced labs",
    "group": "labs",
-   "value": 12,
+   "value": 15,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "labs on libxml2 via lxml (people)",
    "group": "engines",
-   "value": 13,
+   "value": 16,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
   {
    "name": "labs on JDK 21 JAXP (crm)",
    "group": "engines",
-   "value": 12,
+   "value": 14,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
   {
    "name": "labs on PHP 8.4 DOMXPath (intranet)",
    "group": "engines",
-   "value": 9,
+   "value": 12,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
@@ -193,14 +207,14 @@
   {
    "name": "labs with variable binding in the secure build",
    "group": "engines",
-   "value": 25,
+   "value": 30,
    "source": "labs/*/lab-manifest.yaml (engine.variable_binding)",
    "unit": "labs"
   },
   {
    "name": "labs with the query log shown in the dashboard",
    "group": "academy",
-   "value": 10,
+   "value": 12,
    "source": "labs/*/lab-manifest.yaml (academy.show_query_log)",
    "unit": "labs"
   },
@@ -343,6 +357,36 @@
    "source": "labs/soap-accounts-namespace-guard/lab-manifest.yaml (secrets)"
   },
   {
+   "name": "GQL-02 per-reset release_code",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/graphql-document-metadata/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-03 per-reset pin",
+   "group": "validation",
+   "value": "8 digits from 9 symbols (1-9)",
+   "source": "labs/graphql-partner-login-mutation/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-04 per-reset temporary_password",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/graphql-username-aliases/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-05 per-reset policy_number",
+   "group": "validation",
+   "value": "MTC-10 characters from 32 symbols",
+   "source": "labs/graphql-partner-suggestions/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "GQL-08 per-reset access_phrase",
+   "group": "validation",
+   "value": "BRF-10 characters from 32 symbols",
+   "source": "labs/graphql-employee-filter-json/lab-manifest.yaml (secrets)"
+  },
+  {
    "name": "completion rule types",
    "group": "validation",
    "value": "session-as, record-exposure, value-disclosure, blind-use",
@@ -409,6 +453,27 @@
    "value": 262144,
    "source": "services/README.md §2",
    "unit": "bytes"
+  },
+  {
+   "name": "GraphQL usernameAvailable requests per minute",
+   "group": "limits",
+   "value": 10,
+   "source": "services/portal/nexacorp/graphql/workplace.people.json (limit)",
+   "unit": "requests"
+  },
+  {
+   "name": "GraphQL usernameAvailable uses per request",
+   "group": "limits",
+   "value": 60,
+   "source": "services/portal/nexacorp/graphql/workplace.people.json (limit)",
+   "unit": "uses"
+  },
+  {
+   "name": "GraphQL operations per batch",
+   "group": "limits",
+   "value": 10,
+   "source": "services/portal/nexacorp/views/graphql.py (MAX_BATCH)",
+   "unit": "operations"
   },
   {
    "name": "portal port",

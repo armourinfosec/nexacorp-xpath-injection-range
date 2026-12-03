@@ -1,0 +1,9 @@
+{"service": "intranet",
+ "fields": {
+   "Query.document":         {"op": "gql.document", "auth": "employee"},
+   "Document.metadata":      {"op": "gql.document_metadata", "auth": "employee"},
+   "Query.searchDocuments":  {"op": "gql.search_documents", "auth": "employee"},
+   "Query.myWatches":        {"op": "gql.my_watches", "auth": "employee"},
+   "Watch.matches":          {"op": "gql.watch_matches", "auth": "employee"},
+   "Mutation.saveWatch":     {"op": "gql.save_watch", "auth": "employee"}
+ }}

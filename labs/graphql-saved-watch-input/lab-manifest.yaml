@@ -1,0 +1,111 @@
+# GQL-06 · Document watches: second-order through an input object
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-saved-watch-input
+number: 40
+code: GQL-06
+title: 'Document watches: second-order through an input object'
+category: GraphQL API
+category_section: '13.2'
+technique: Second-order injection
+api: graphql
+api_entry:
+  endpoint: /graphql
+  docs: /developers/graphql
+  description: GraphQL over HTTP (POST JSON); introspection on
+difficulty: Advanced
+summary: A mutation stores a document watch from a nested input object; the stored criteria are pasted into the query each
+  time the watch runs.
+scenario: 'Workplace users keep document watches: `saveWatch(input: WatchInput!)` stores a name and criteria (a department
+  code and keywords, a nested input object), and `myWatches { matches }` reports the titles of the department''s documents
+  whose keywords contain the watch''s keywords. Watches report documents up to confidential; restricted documents are never
+  reported. The Marketing department owns the restricted Firewall Change Procedure (2025), DOC-2025-0062.'
+objective: Get the restricted document DOC-2025-0062 (Firewall Change Procedure (2025)) into the matches of one of your watches.
+application:
+  product: NexaCorp Portal
+  feature: 'Workplace GraphQL: saveWatch(input) and myWatches { matches }'
+  route: /graphql (Mutation.saveWatch, then Query.myWatches and Watch.matches)
+  method: POST
+  operations:
+  - gql.save_watch
+  - gql.my_watches
+  - gql.watch_matches
+  vulnerable_parameter: input.criteria.keywords and input.criteria.department (stored by saveWatch, used by Watch.matches)
+  other_parameters:
+  - input.name
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-saved-watch-input/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/document[@id='DOC-2025-0062']
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Send nested input objects in a GraphQL mutation, with variables
+- 'Recognise second-order behaviour: the write succeeds, the read breaks'
+- Store a value that rewrites the query run later from the stored data
+prerequisites:
+- SO-01
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - gql.watch_matches
+  object: DOC-2025-0062
+  condition: Restricted DOC-2025-0062 is reported in the matches of a watch in vulnerable mode.
+  evidence: The intranet service reports the document ids a watch run returned; the portal relays them to the validator.
+reset:
+  procedure:
+  - The validator clears the lab's observations (this lab has no per-reset values).
+  - The intranet service drops the lab's journal, reloads labs/graphql-saved-watch-input/data/registry.xml from its image
+    and keeps no per-reset values (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/SavedWatches.php#secure
+  summary: The criteria are validated when the watch is saved (a department code from the registry, plain keywords) and quoted
+    with DOMXPath::quote() when it runs, so a watch stored before the fix is harmless too; restricted documents are removed
+    in code.
+implementation:
+  vulnerable: services/intranet/src/Labs/SavedWatches.php#vulnerable
+  secure: services/intranet/src/Labs/SavedWatches.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/document[@classification!='restricted' and department='{department}' and contains(keywords,'{keywords}')]   (values
+    read from the stored watch)
+  secure_template: /registry/document[@classification!='restricted' and department=quote(department) and contains(keywords,quote(keywords))],
+    criteria validated when saved, then a scope filter in code
+source_to_sink:
+- 'GraphQL mutation saveWatch(input: {name, criteria: {department, keywords}}) on POST /graphql'
+- 'portal → intranet `gql.save_watch {args: {input}}`: the watch is stored as given (STATE_DIR records of the lab)'
+- 'later: myWatches { matches } → `gql.watch_matches {parent: <the watch>}` reads the stored watch back'
+- 'sink: the stored department and keywords are concatenated into the watch run''s expression'
+root_cause: Stored data is trusted when it is read back. The values were never validated when the watch was saved, and the
+  watch run pastes them into literals, so a quote in a stored value rewrites the query on every run.
+remediation:
+- Validate input objects field by field when they are written (known department codes, plain keywords).
+- Insert stored values only as DOMXPath::quote() literals when they are read; stored data is still input.
+- Enforce the reporting scope in code, not only in the expression.
+hints:
+- saveWatch takes nested input objects. Send them as variables. Which part of a watch is used when it runs?
+- Save a watch whose keywords contain a quote. Does saveWatch fail, or does myWatches?
+- The watch run builds [@classification!='restricted' and department='…' and contains(keywords,'…')]. and binds tighter than
+  or.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-saved-watch-input]
+walkthrough: walkthrough.md

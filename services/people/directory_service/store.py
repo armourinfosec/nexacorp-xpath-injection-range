@@ -135,6 +135,12 @@ LAB_SPECS: dict[str, LabSpec] = {spec.lab_id: spec for spec in (
     LabSpec("soap-hr-legacy-soapaction", "directory.xml", seeds=(
         SeedTarget("payroll_pin", "employee[@id='E1004']/payroll", "pin"),)),
     LabSpec("soap-hr-profile-soap12", "directory.xml", mutable=True),
+    LabSpec("graphql-department-staff", "directory.xml"),
+    LabSpec("graphql-username-aliases", "directory.xml", mutable=True, seeds=(
+        SeedTarget("temporary_password", "onboarding/request[@id='ONB-0410']/temporary-password",
+                   scrub="onboarding/request/temporary-password"),)),
+    LabSpec("graphql-employee-filter-json", "directory.xml", seeds=(
+        SeedTarget("access_phrase", "board-briefings/briefing[@id='BB-04']", "access-phrase"),)),
 )}
 
 

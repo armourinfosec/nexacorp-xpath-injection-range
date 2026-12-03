@@ -1,0 +1,93 @@
+"""
+A search document from the Workplace desktop client, sent as text:
+<criteria><keywords>retention policy</keywords></criteria>. The keywords are matched against each document's
+registry keywords. Document type declarations are not accepted.
+"""
+scalar XMLCriteria
+
+extend type Query {
+  "A document from the Document Registry by its id (such as DOC-2026-0047). Null when it does not exist or is above your clearance."
+  document(id: ID!): Document
+
+  """
+  Search the Document Registry with a criteria document (the desktop client's format). Newest first, at most 25
+  documents, up to your clearance.
+  """
+  searchDocuments(criteria: XMLCriteria!): [Document!]!
+
+  "Your document watches, newest first."
+  myWatches: [Watch!]!
+}
+
+extend type Mutation {
+  """
+  Save a document watch: new and updated documents of a department whose keywords contain the watch's keywords.
+  A watch with the same name as one of yours replaces it. You can keep 20 watches; the oldest goes first.
+  """
+  saveWatch(input: WatchInput!): Watch!
+}
+
+"A document in the Document Registry."
+type Document {
+  id: ID!
+  title: String!
+  "policy, procedure, guide, report, minutes, template, contract, notice or board-pack."
+  type: String!
+  version: Int!
+  "The document owner's name."
+  owner: String!
+  "Code of the owning department, such as FIN or NOC."
+  department: String!
+  "Date of the last update (YYYY-MM-DD)."
+  updated: String!
+  "public, internal, confidential or restricted."
+  classification: String!
+  """
+  A metadata property exported to the records-management system: language, audience, format, pages, source or
+  review-cycle. Null when the document does not have it.
+  """
+  metadata(key: String!): String
+}
+
+"A new document watch."
+input WatchInput {
+  "A name for the watch, 1 to 60 characters."
+  name: String!
+  criteria: WatchCriteriaInput!
+}
+
+"What a watch looks for."
+input WatchCriteriaInput {
+  "Code of the department whose documents are watched, such as FIN or NOC."
+  department: String!
+  "Words the document keywords must contain. Leave empty to watch every document of the department."
+  keywords: String
+}
+
+"A saved document watch."
+type Watch {
+  id: ID!
+  name: String!
+  criteria: WatchCriteria!
+  "When the watch was saved (UTC)."
+  created: String!
+  """
+  Documents the watch reports, newest first, at most 25. Watches report titles of documents up to confidential;
+  open a document to read it. Restricted documents are never reported. Null when the watch could not be run.
+  """
+  matches: [WatchMatch!]
+}
+
+"The criteria of a saved watch."
+type WatchCriteria {
+  department: String!
+  keywords: String
+}
+
+"A document reported by a watch."
+type WatchMatch {
+  id: ID!
+  title: String!
+  "Date of the last update (YYYY-MM-DD)."
+  updated: String!
+}

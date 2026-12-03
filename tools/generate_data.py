@@ -1032,6 +1032,20 @@ def build() -> dict:
     # SOAP labs: intranet (SOAP-03, SOAP-06)
     out[lab("soap-records-document-array", "registry.xml")] = with_retention(intra.registry(), seeded="DOC-2026-0046")
     out[lab("soap-records-cdata-filter", "registry.xml")] = intra.registry()
+    # GraphQL labs: people (GQL-01, GQL-04, GQL-08)
+    out[lab("graphql-department-staff", "directory.xml")] = people.directory()
+    out[lab("graphql-username-aliases", "directory.xml")] = with_approved_request(
+        people.directory(accounts=True, onboarding=True), approved="ONB-0410")
+    out[lab("graphql-employee-filter-json", "directory.xml")] = with_board_briefings(people.directory(), seeded="BB-04")
+    # GraphQL labs: crm (GQL-03, GQL-05)
+    out[lab("graphql-partner-login-mutation", "crm-portal.xml")] = with_partner_pins(crm.document(
+        portal=True, portfolio=False, finance=False, reporting=False), seeded={"PA-0491"})
+    out[lab("graphql-partner-suggestions", "crm.xml")] = with_insurance(crm.document(portal=True),
+                                                                        seeded="trade-credit")
+    # GraphQL labs: intranet (GQL-02, GQL-06, GQL-07)
+    out[lab("graphql-document-metadata", "registry.xml")] = with_metadata(intra.registry())
+    out[lab("graphql-saved-watch-input", "registry.xml")] = intra.registry()
+    out[lab("graphql-xml-criteria-scalar", "registry.xml")] = intra.registry()
     return {path: serialize(el) for path, el in out.items()}
 
 
@@ -1249,6 +1263,92 @@ def with_retention(root: ET.Element, seeded: str) -> ET.Element:
         doc.insert(list(doc).index(doc.find("updated")) + 1, retention)
     return root
 
+
+
+# ------------------------------------------------------------------------------------------ GraphQL lab additions
+# GraphQL helpers: people
+def with_approved_request(root: ET.Element, approved: str) -> ET.Element:
+    """Onboarding as the new starter's activation day nears: one request approved (its temporary password is set
+    when the lab resets), the earlier approved request already activated."""
+    for req in root.iterfind("onboarding/request"):
+        if req.get("id") == approved:
+            req.set("status", "approved")
+        elif req.get("status") == "approved":
+            req.set("status", "activated")
+    return root
+
+
+def with_board_briefings(root: ET.Element, seeded: str) -> ET.Element:
+    """The Board's meeting packs. Each pack opens with an access phrase sent to board members with the papers."""
+    section = sub(root, "board-briefings", owner="EXEC", cycle="2026-27")
+    packs = (("BB-01", "2026-09-24", "Q2 trading update and full-year outlook", "E1003"),
+             ("BB-02", "2026-10-22", "Manchester data centre consolidation", "E1004"),
+             ("BB-03", "2026-11-19", "Group pay review 2027", "E1002"),
+             ("BB-04", "2026-12-17", "Acquisition of Corvel Analytics: final approval", "E1001"),
+             ("BB-05", "2027-01-28", "FY2027 budget and capital plan", "E1003"))
+    for brief_id, meeting, title, sponsor in packs:
+        brief = sub(section, "briefing", id=brief_id, meeting=meeting, classification="board-only",
+                    access_phrase="" if brief_id == seeded else "BRF-" + stable_code("briefing:" + brief_id,
+                                                                                     CODE_ALPHABET, 10))
+        sub(brief, "title", title)
+        sub(brief, "sponsor", ref=sponsor)
+        sub(brief, "status", "draft" if meeting > "2027-01-01" else "circulated")
+    return root
+
+
+# GraphQL helpers: crm
+INSURANCE = (  # cover, insurer, number prefix, limit, expires
+    ("property", "Hartwell Mutual", "HWM-", "12500000", "2027-03-31"),
+    ("employers-liability", "Hartwell Mutual", "HWM-", "10000000", "2027-03-31"),
+    ("cyber", "Castellan Specialty", "CSL-", "5000000", "2027-05-31"),
+    ("professional-indemnity", "Ormsby Vane Underwriting", "OVU-", "5000000", "2027-03-31"),
+    ("trade-credit", "Meridian Trade Credit", "MTC-", "4000000", "2027-06-30"),
+)
+
+
+def with_insurance(root: ET.Element, seeded: str) -> ET.Element:
+    """The group's insurance programme, kept by Finance beside the treasury facility. The trade-credit policy covers
+    customer receivables; its number is quoted on credit-limit requests (the seeded policy gets its number per
+    reset, in the same format as the others)."""
+    insurance = sub(root.find("finance"), "insurance", broker="Calloway Brooke Insurance Brokers",
+                    renewal="2027-03-31")
+    for cover, insurer, prefix, limit, expires in INSURANCE:
+        number = "" if cover == seeded else prefix + stable_code("policy:" + cover, CODE_ALPHABET, 10)
+        sub(insurance, "policy", cover=cover, insurer=insurer, number=number, limit=limit, currency="GBP",
+            expires=expires)
+    return root
+
+# GraphQL helpers: intranet
+METADATA_FORMATS = {"policy": "PDF", "procedure": "PDF", "guide": "PDF", "report": "PDF", "minutes": "DOCX",
+                    "template": "DOTX", "contract": "PDF", "notice": "PDF", "board-pack": "PDF"}
+METADATA_PAGES = {"policy": (6, 24), "procedure": (4, 18), "guide": (8, 36), "report": (10, 40), "minutes": (2, 8),
+                  "template": (1, 4), "contract": (12, 60), "notice": (1, 3), "board-pack": (40, 120)}
+METADATA_REVIEW = {"policy": "Annual", "procedure": "Annual", "guide": "Every two years", "report": "None",
+                   "minutes": "None", "template": "Every two years", "contract": "On renewal", "notice": "On change",
+                   "board-pack": "None"}
+METADATA_AUDIENCE = {"public": "Everyone", "internal": "All staff", "confidential": "Department and line managers",
+                     "restricted": "Named recipients"}
+
+
+def with_metadata(root: ET.Element) -> ET.Element:
+    """The Workplace API's view of the registry: a metadata block per document (language, audience, file format,
+    page count, source system, review cycle). Nothing here is per-reset; the seeded release code stays on the
+    document's release element."""
+    for doc in root.iter("document"):
+        did, typ = doc.get("id"), doc.findtext("type")
+        meta = ET.Element("metadata")
+        sub(meta, "language", "en-CA" if stable_number("language:" + did, 0, 9) == 0 else "en-GB")
+        sub(meta, "audience", METADATA_AUDIENCE[doc.get("classification")])
+        sub(meta, "format", METADATA_FORMATS[typ])
+        sub(meta, "pages", stable_number("pages:" + did, *METADATA_PAGES[typ]))
+        if typ == "board-pack":
+            source = "Board portal"
+        else:
+            source = "SharePoint (migrated 2024)" if stable_number("source:" + did, 0, 3) == 0 else "Document Registry"
+        sub(meta, "source", source)
+        sub(meta, "review-cycle", METADATA_REVIEW[typ])
+        doc.insert(list(doc).index(doc.find("updated")) + 1, meta)
+    return root
 
 
 def main() -> int:

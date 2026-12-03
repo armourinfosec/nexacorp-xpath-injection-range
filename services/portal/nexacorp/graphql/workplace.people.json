@@ -1,0 +1,10 @@
+{"service": "people",
+ "fields": {
+   "Query.department":         {"op": "gql.department", "auth": "employee"},
+   "Department.staff":         {"op": "gql.department_staff", "auth": "employee"},
+   "Query.employees":          {"op": "gql.employees", "auth": "employee"},
+   "Query.usernameAvailable":  {"op": "gql.username_available", "auth": "employee",
+                                "limit": {"requests_per_minute": 10, "per_request": 60}},
+   "Mutation.activateAccount": {"op": "gql.activate_account", "auth": "public"},
+   "Mutation.openBriefing":    {"op": "gql.open_briefing", "auth": "employee"}
+ }}

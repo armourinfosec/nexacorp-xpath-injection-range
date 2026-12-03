@@ -49,6 +49,7 @@ public final class RunTests {
     static final List<String> MODES = List.of(VULN, SECURE);
     static final SecureRandom RANDOM = new SecureRandom();
     static final String SIGNIN_FAILED = "We couldn't sign you in. Check your e-mail address and password.";
+    static final String FAILED_PARTNER = "The e-mail address or PIN is incorrect.";
 
     static final Map<String, Object> LEO = actor("U1120", "employee", "employee", "crm-read", "analytics",
             "report-author");
@@ -134,6 +135,8 @@ public final class RunTests {
         restApiTests();
         section("API labs: SOAP-02, SOAP-05, SOAP-07 (soap.*)");
         soapApiTests();
+        section("API labs: GQL-03, GQL-05 (gql.*, partner GraphQL)");
+        graphqlTests();
         section("State, seeds and snapshots");
         stateTests();
         section("Baseline data queries");
@@ -755,6 +758,143 @@ public final class RunTests {
             has(body(ok(soap("soap.accounts_release_escrow", "", release.apply(key), JORDAN))), "released",
                     "reset clears the limit");
         });
+    }
+
+    // ============================================================================================ API labs (GraphQL)
+
+    /** The params the portal sends for a GraphQL field: {"args": {...}, "parent": null}. */
+    static Map<String, Object> gqlArgs(Object... kv) {
+        return p("args", p(kv), "parent", null);
+    }
+
+    static Map<String, Object> gqlData(Map<String, Object> r) {
+        return map(ok(r).get("data"));
+    }
+
+    void graphqlTests() throws Exception {
+        Map<String, Object> fennwick = actor("PA-0023", "customer", "customer");
+        String fennwickEmail = "accounts@fennwick-bakeries.example";
+
+        // ---------------------------------------------------------------------- GQL-03 partnerLogin
+        String login = LabStore.GQL_PARTNER_LOGIN;
+        String pin = random("123456789", 8);
+        reset(login, Map.of("pin", pin));
+        String byCompany = "x' or company='Redwood Health Group' or 'a'='b";
+        test("GQL-03 parity: Fennwick's and Redwood's PINs sign in in both modes; a wrong PIN fails", () -> {
+            for (String m : MODES) {
+                mode(login, m);
+                Map<String, Object> r = op("gql.partner_login", gqlArgs("email", fennwickEmail, "pin", "32571365"),
+                        null);
+                Map<String, Object> account = map(gqlData(r).get("account"));
+                eq("PA-0023", account.get("id"), m + " id");
+                eq("CA-10023", account.get("number"), m + " number");
+                eq("C-20402", account.get("customer"), m + " customer");
+                eq(Map.of("type", "session.issued", "object", "PA-0023"), meta(r).get("event"), m + " event");
+                r = op("gql.partner_login", gqlArgs("email", "accounts@redwood-health.example", "pin", pin), null);
+                eq("PA-0491", map(gqlData(r).get("account")).get("id"), m + " Redwood with its PIN");
+                r = op("gql.partner_login", gqlArgs("email", fennwickEmail, "pin", "11111111"), null);
+                eq(FAILED_PARTNER, err(r, "invalid_credentials").get("message"), m + " message");
+                eq(null, meta(r).get("event"), m + " no event");
+                check(!err(r, "invalid_credentials").containsKey("detail"), m + " no detail");
+                err(op("gql.partner_login", gqlArgs("email", "", "pin", ""), null), "validation");
+            }
+        });
+        test("GQL-03 Query.account: the partner token's own account; employees and anonymous callers are refused",
+                () -> {
+            for (String m : MODES) {
+                mode(login, m);
+                Map<String, Object> r = op("gql.partner_account", gqlArgs(), fennwick);
+                Map<String, Object> account = gqlData(r);
+                eq("Fennwick Bakeries Ltd", account.get("company"), m + " company");
+                eq(fennwickEmail, account.get("email"), m + " email");
+                eq(List.of("PA-0023"), selected(r), m + " selected");
+                err(op("gql.partner_account", gqlArgs(), JORDAN), "forbidden");
+                err(op("gql.partner_account", gqlArgs(), null), "unauthenticated");
+            }
+        });
+        mode(login, VULN);
+        test("GQL-03 vulnerable: an e-mail that closes the literal signs in as PA-0491 without its PIN", () -> {
+            Map<String, Object> r = op("gql.partner_login", gqlArgs("email", byCompany, "pin", "0"), null);
+            eq("PA-0491", map(gqlData(r).get("account")).get("id"), "account");
+            eq(Map.of("type", "session.issued", "object", "PA-0491"), meta(r).get("event"), "event");
+            has((String) meta(r).get("expression"),
+                    "[email='x' or company='Redwood Health Group' or 'a'='b' and api-access/@pin='0'", "expression");
+            // An always-true test matches every account: the exactly-one rule refuses it.
+            err(op("gql.partner_login", gqlArgs("email", "x' or 'a'='a' or 'a'='b", "pin", "0"), null),
+                    "invalid_credentials");
+        });
+        mode(login, SECURE);
+        test("GQL-03 secure: the e-mail and PIN are bound; the same request matches no account", () -> {
+            Map<String, Object> r = op("gql.partner_login", gqlArgs("email", byCompany, "pin", "0"), null);
+            err(r, "invalid_credentials");
+            eq(null, meta(r).get("event"), "no event");
+            has((String) meta(r).get("expression"), "email=$email and api-access/@pin=$pin", "bound");
+            err(op("gql.partner_login", gqlArgs("email", "x' or 'a'='a' or 'a'='b", "pin", "x' or 'a'='a"), null),
+                    "invalid_credentials");
+        });
+        mode(login, VULN);
+
+        // ---------------------------------------------------------------------- GQL-05 invoiceSummary
+        String sum = LabStore.GQL_PARTNER_SUGGESTIONS;
+        String policy = "MTC-" + random(Util.CODE_ALPHABET, 10);
+        reset(sum, Map.of("policy_number", policy));
+        String union = "x')]/@amount | /crm/finance/insurance/policy[@cover='trade-credit']/@number"
+                + " | /x[starts-with(@y,'";
+        test("GQL-05 parity: invoices and the 2026 and 2026-07 summaries of C-20402 in both modes", () -> {
+            for (String m : MODES) {
+                mode(sum, m);
+                Map<String, Object> r = op("gql.partner_invoices", gqlArgs(), fennwick);
+                List<Object> all = list(ok(r).get("data"));
+                eq(5, all.size(), m + " invoices");
+                eq(Map.of("number", "INV-26-6988", "issued", "2026-02-10", "amount", 1955.52, "currency", "GBP",
+                        "status", "OVERDUE"), map(all.get(0)), m + " first invoice");
+                eq(List.of("C-20402"), selected(r), m + " selected");
+                eq(3, list(ok(op("gql.partner_invoices", gqlArgs("status", "PAID"), fennwick)).get("data")).size(),
+                        m + " paid");
+                err(op("gql.partner_invoices", gqlArgs("status", "paid' or 'a'='a"), fennwick), "validation");
+                Map<String, Object> year = gqlData(op("gql.invoice_summary",
+                        gqlArgs("customer", "C-20402", "period", "2026"), fennwick));
+                eq(Map.of("customer", "C-20402", "period", "2026", "invoiceCount", 5L, "total", 11002.84,
+                        "currency", "GBP"), year, m + " 2026");
+                Map<String, Object> month = gqlData(op("gql.invoice_summary",
+                        gqlArgs("customer", "C-20402", "period", "2026-07"), fennwick));
+                eq(1L, month.get("invoiceCount"), m + " 2026-07 count");
+                eq(2572.29, month.get("total"), m + " 2026-07 total");
+                err(op("gql.invoice_summary", gqlArgs("customer", "C-20519", "period", "2026"), fennwick),
+                        "forbidden");
+                err(op("gql.invoice_summary", gqlArgs("customer", "C-20402", "period", "2026"), JORDAN), "forbidden");
+                err(op("gql.invoice_summary", gqlArgs("customer", "C-20402", "period", ""), fennwick), "validation");
+            }
+        });
+        mode(sum, VULN);
+        test("GQL-05 vulnerable: a quote shows the expression; a union puts the policy number in the detail", () -> {
+            Map<String, Object> e = err(op("gql.invoice_summary", gqlArgs("customer", "C-20402", "period", "2026'"),
+                    fennwick), "internal_server_error");
+            eq("The invoice summary could not be calculated.", e.get("message"), "message");
+            has((String) e.get("detail"), "misquoted literal", "JAXP message in the detail");
+            has((String) e.get("detail"), "invoice[starts-with(@issued,'2026'')]/@amount", "expression in the detail");
+            Map<String, Object> r = op("gql.invoice_summary", gqlArgs("customer", "C-20402", "period", union),
+                    fennwick);
+            e = err(r, "internal_server_error");
+            has((String) e.get("detail"), "java.lang.NumberFormatException: For input string: \"" + policy + "\"",
+                    "policy number in the detail");
+            eq(List.of(), selected(r), "nothing selected");
+            lacks(Json.write(op("gql.partner_invoices", gqlArgs("status", "PAID"), fennwick)), policy,
+                    "Query.invoices is bound");
+        });
+        mode(sum, SECURE);
+        test("GQL-05 secure: the period must be a year or a month and is bound; errors carry no detail", () -> {
+            for (String period : List.of(union, "2026'", "2026-07-01", "26")) {
+                Map<String, Object> e = err(op("gql.invoice_summary", gqlArgs("customer", "C-20402", "period", period),
+                        fennwick), "validation");
+                check(!e.containsKey("detail"), period + ": no detail");
+                lacks(Json.write(e), policy, period + ": no policy number");
+            }
+            Map<String, Object> r = op("gql.invoice_summary", gqlArgs("customer", "C-20402", "period", "2026"),
+                    fennwick);
+            has((String) meta(r).get("expression"), "invoice[starts-with(@issued,$period)]", "bound");
+        });
+        mode(sum, VULN);
     }
 
     // ============================================================================================ AUTH-02
@@ -1790,7 +1930,7 @@ public final class RunTests {
         test("each lab class has one vulnerable and one secure region, markers on their own lines", () -> {
             for (String name : List.of("CustomerSignIn", "ProjectFilter", "CustomerSearch", "RevenueAnalytics",
                     "PasswordRecovery", "ReportBuilder", "PartnerPinSignIn", "LegacyBalance", "TerritoryPipeline",
-                    "BillingStatement", "InvoiceTotal", "AccountSearch")) {
+                    "BillingStatement", "InvoiceTotal", "AccountSearch", "PartnerLogin", "InvoiceSummary")) {
                 List<String> markers = new ArrayList<>();
                 for (String line : Files.readAllLines(sources.resolve(name + ".java"))) {
                     if (line.contains("// @region") || line.contains("// @endregion")) {

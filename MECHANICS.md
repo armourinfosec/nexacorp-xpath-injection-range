@@ -8,17 +8,18 @@ estimated.
 
 | Value | Amount | Source |
 |---|---|---|
-| Labs | 34 (17 on the portal's pages and XML API, 9 on the REST API, 8 on the SOAP services) | `labs/*/lab-manifest.yaml` |
+| Labs | 42 (17 on the portal's pages and XML API, 9 on the REST API, 8 on the SOAP services, 8 on the GraphQL API) | `labs/*/lab-manifest.yaml` |
 | Authentication bypass / Basic / Data extraction / Blind | 2 / 3 / 2 / 2 | manifest `category` |
 | Error-based / XPath 1.0 techniques / Second-order / XML APIs | 2 / 2 / 2 / 2 | manifest `category` |
-| REST API / SOAP API | 9 / 8 | manifest `category` |
+| REST API / SOAP API / GraphQL API | 9 / 8 / 8 | manifest `category` |
 | REST API labs per technique | Auth bypass 1, Basic 1, Data extraction 2, Blind 1, Error-based 1, XPath 1.0 1, Second-order 1, XML API 1 | manifest `technique` |
 | SOAP API labs per technique | one of each of the eight categories | manifest `technique` |
-| Beginner / Intermediate / Advanced | 10 / 12 / 12 | manifest `difficulty` |
-| Engines | libxml2 2.14.6 via lxml 6.2.1 (13 labs), JDK 21.0.13 JAXP (12), PHP 8.4.27 DOMXPath on libxml2 2.9.14 (9) | manifest `engine`, measured in the images |
+| GraphQL API labs per technique | one of each of the eight categories | manifest `technique` |
+| Beginner / Intermediate / Advanced | 12 / 15 / 15 | manifest `difficulty` |
+| Engines | libxml2 2.14.6 via lxml 6.2.1 (16 labs), JDK 21.0.13 JAXP (14), PHP 8.4.27 DOMXPath on libxml2 2.9.14 (12) | manifest `engine`, measured in the images |
 | XPath version | 1.0 for every lab | manifest `engine.xpath_version` |
-| Labs whose secure build uses variable binding | 25 (lxml and JAXP); the 9 DOMXPath labs use constant expressions or `DOMXPath::quote()` literals | manifest `engine.variable_binding` |
-| Labs that show the built XPath in the dashboard | 10 (the Beginner labs) | manifest `academy.show_query_log` |
+| Labs whose secure build uses variable binding | 30 (lxml and JAXP); the 12 DOMXPath labs use constant expressions or `DOMXPath::quote()` literals | manifest `engine.variable_binding` |
+| Labs that show the built XPath in the dashboard | 12 (the Beginner labs) | manifest `academy.show_query_log` |
 | Hints per lab | 3–4, revealed one at a time | manifest `hints` |
 | CWE | CWE-643 for every lab (no XXE, so no CWE-611) | manifest `cwe` |
 
@@ -28,11 +29,12 @@ estimated.
 |---|---|---|
 | Target account passwords (AUTH-01, AUTH-02) | 24 random characters per reset, never shown | manifest `secrets` |
 | Release, recovery and codename (BLIND-01, ERR-02, XP-01) | 8 characters from 32 symbols (`A–Z`, `2–9`, no `I O 0 1`) per reset | manifest `secrets` |
-| Temporary password and passphrase (BLIND-02, XP-02) | 8 characters from 32 symbols (`a–z`, `2–9`, no `l o`) per reset | manifest `secrets` |
+| Temporary password and passphrase (BLIND-02, XP-02, GQL-04) | 8 characters from 32 symbols (`a–z`, `2–9`, no `l o`) per reset | manifest `secrets` |
 | References (EXT-01, EXT-02, ERR-01, API-01, REST-03, REST-04, REST-06) | prefix + 10 characters from 32 symbols per reset | manifest `secrets` |
 | Release code and passphrase (REST-05, REST-09) | 8 characters from 32 symbols (`A–Z`, `2–9`, no `I O 0 1`; REST-09 after `SPX-`) per reset | manifest `secrets` |
 | Partner API PIN (REST-02) | 8 digits from `1–9` per reset | manifest `secrets` |
 | SOAP values (SOAP-02 password; SOAP-03 `LHR-`, SOAP-05 `TRF-` references; SOAP-04 payroll PIN; SOAP-07 release key) | 24 characters from 56 symbols; prefix + 10 from 32 symbols; 8 digits; 8 from 32 symbols | manifest `secrets` |
+| GraphQL values (GQL-02 release code; GQL-03 partner PIN; GQL-05 `MTC-` policy number, GQL-08 `BRF-` access phrase) | 8 from 32 symbols; 8 digits from `1–9`; prefix + 10 from 32 symbols | manifest `secrets` |
 | Completion rules | session-as, record-exposure, value-disclosure, blind-use | manifest `completion.type`, validator |
 | Values typed into an input | never count (checked per field and joined) | validator (value-disclosure rule) |
 | Attempts on the release, recovery, activation, briefing and archive forms | 10 per 5 minutes, both builds | data services (rate limiter) |
@@ -46,6 +48,8 @@ estimated.
 | Dashboard status poll | every 3 s | academy `academy.js` |
 | Portal session lifetime | 8 h | portal |
 | XML request body limit | 64 KB (gateway, portal and data services) | `services/gateway/nginx.conf`, services |
+| GraphQL username check (`usernameAvailable`) | 10 requests a minute per caller, at most 60 uses in one request | `services/portal/nexacorp/graphql/workplace.people.json` |
+| GraphQL batch | at most 10 operations per request | `services/portal/nexacorp/views/graphql.py` |
 | XML dataset limit | 4 MB per document | data services' parsers |
 | JAXP expression limits | 10 groups, 100 operators per expression (JDK 21 defaults) | crm regression tests |
 | Container memory limits | 1,472 MB in total | `docker-compose.yml` |

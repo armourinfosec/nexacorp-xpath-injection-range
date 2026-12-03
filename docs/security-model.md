@@ -1,7 +1,7 @@
 # Security model
 
 > **This environment is intentionally vulnerable.** It exists to teach XPath injection (CWE-643). Anyone who can
-> reach NexaCorp Portal can exploit all 34 labs. Keep it on `127.0.0.1`, use only the synthetic accounts, and never
+> reach NexaCorp Portal can exploit all 42 labs. Keep it on `127.0.0.1`, use only the synthetic accounts, and never
 > expose it to a network.
 
 ## What is deliberately vulnerable
@@ -24,7 +24,7 @@ There is no XXE: every XML parser is hardened in both modes ([xml-parser-securit
 
 | Actor | Can | Must not be able to |
 |---|---|---|
-| Learner using NexaCorp Portal (the intended attacker) | Inject XPath into the 34 lab features (pages, the XML API, the REST API and the SOAP services); read any node of the document a lab's feature queries; sign in as the lab targets | Run code, read files, open connections, change documents through XPath, read another lab's document, reach the validator or the academy's API, reach the host or the internet from a data service |
+| Learner using NexaCorp Portal (the intended attacker) | Inject XPath into the 42 lab features (pages, the XML API, the REST API, the SOAP services and the GraphQL API); read any node of the document a lab's feature queries; sign in as the lab targets | Run code, read files, open connections, change documents through XPath, read another lab's document, reach the validator or the academy's API, reach the host or the internet from a data service |
 | Anyone on the local network | Nothing: the ports are published on `127.0.0.1` only | Reach the range at all, unless it was started with `./nexacorp up <address>` |
 | An injected XPath 1.0 expression | Evaluate against one lab's in-memory document, within the service's limits | Anything outside that document (see below) |
 | Someone with Docker access on the host | Everything: read `.env`, exec into containers, change state | This range does not try to defend against them |
@@ -179,7 +179,7 @@ Read these before using the range for anything beyond a personal workstation.
    system.
 4. **The academy has no login.** It is built for a single learner, like the other ranges. Progress and resets are
    open to anyone who can reach port 8790.
-5. **Do not expose it.** Starting it with `./nexacorp up <address>` publishes all 34 labs, the dashboard and the
+5. **Do not expose it.** Starting it with `./nexacorp up <address>` publishes all 42 labs, the dashboard and the
    published accounts to anyone who can reach that address. Do that only on a trusted, isolated lab network, and
    run `./nexacorp up` to return to `127.0.0.1`.
 6. **Resource use.** An expensive expression can keep a data service busy up to its CPU and time limits. Other

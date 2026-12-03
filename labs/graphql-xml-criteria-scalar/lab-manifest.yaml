@@ -1,0 +1,105 @@
+# GQL-07 · Document search: an XML custom scalar
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: graphql-xml-criteria-scalar
+number: 41
+code: GQL-07
+title: 'Document search: an XML custom scalar'
+category: GraphQL API
+category_section: '13.2'
+technique: XML API injection
+api: graphql
+api_entry:
+  endpoint: /graphql
+  docs: /developers/graphql
+  description: GraphQL over HTTP (POST JSON); introspection on
+difficulty: Advanced
+summary: A custom scalar carries an XML search document; a filter checks its raw text, the parser decodes it afterwards.
+scenario: '`searchDocuments(criteria: XMLCriteria!)` keeps the old Workplace desktop client working: its search document,
+  `<criteria><keywords>…</keywords></criteria>`, travels as the text of the `XMLCriteria` custom scalar, and the service reads
+  it with its hardened XML parser (no DOCTYPE). Since the desktop client shipped, a filter refuses criteria whose text contains
+  a quote or the words `or` and `and`. The search returns documents up to the caller''s clearance.'
+objective: Get the restricted document DOC-2026-0166 (Brand Guidelines (2026)) into a searchDocuments response.
+application:
+  product: NexaCorp Portal
+  feature: 'Workplace GraphQL: searchDocuments(criteria: XMLCriteria!)'
+  route: /graphql (Query.searchDocuments)
+  method: POST
+  operations:
+  - gql.search_documents
+  vulnerable_parameter: 'criteria (XMLCriteria scalar text): criteria/keywords'
+  other_parameters: []
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/graphql-xml-criteria-scalar/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/document[@id='DOC-2026-0166']
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Read a custom scalar's description and send XML inside a GraphQL string
+- Find out that a filter checks the raw text, while the value is decoded later by the XML parser
+- Carry quotes and operators past the filter with character references
+prerequisites:
+- SOAP-06
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - gql.search_documents
+  object: DOC-2026-0166
+  condition: Restricted DOC-2026-0166 is returned by a vulnerable-mode searchDocuments request.
+  evidence: The intranet service reports the document ids it returned; the portal relays them to the validator.
+reset:
+  procedure:
+  - The validator clears the lab's observations (this lab has no per-reset values).
+  - The intranet service drops the lab's journal, reloads labs/graphql-xml-criteria-scalar/data/registry.xml from its image
+    and keeps no per-reset values (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/CriteriaSearch.php#secure
+  summary: The keywords are checked after parsing (letters, digits, spaces, dots, dashes, underscores), enter the expression
+    only as a DOMXPath::quote() literal, and documents above the caller's clearance are removed in code.
+implementation:
+  vulnerable: services/intranet/src/Labs/CriteriaSearch.php#vulnerable
+  secure: services/intranet/src/Labs/CriteriaSearch.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/document[(@classification='public' or … up to the caller's clearance) and contains(keywords,'{keywords}')]
+  secure_template: /registry/document[(clearance levels) and contains(keywords,quote(keywords))] (keywords validated after
+    parsing), then a clearance filter in code
+source_to_sink:
+- 'GraphQL request to POST /graphql: searchDocuments(criteria: XMLCriteria!), the scalar''s text'
+- 'portal → intranet `gql.search_documents {args: {criteria: <the text>}}`'
+- the raw text is checked for ' and the words or / and; the hardened parser then decodes character references
+- 'sink: criteria/keywords is concatenated into contains(keywords,''…'')'
+root_cause: The check runs on the encoded form and the query uses the decoded one. XML can write any character as a reference
+  (&#39;, &#111;) or a predefined entity (&apos;), so a filter on the raw text never sees what reaches the query.
+remediation:
+- Validate after parsing, on the value that reaches the sink.
+- Insert values only as DOMXPath::quote() literals (DOMXPath has no variable binding).
+- Enforce clearance in code, not only in the expression.
+hints:
+- Read the XMLCriteria scalar's description. Which part of the criteria document reaches the search?
+- A quote, or the word or between spaces, is refused before the criteria are parsed. Does br&#97;nd find the same documents
+  as brand?
+- '&#39; is a quote and &#111; is an o once the parser has read them. The search is contains(keywords,''…'').'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-xml-criteria-scalar]
+walkthrough: walkthrough.md

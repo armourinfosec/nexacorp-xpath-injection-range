@@ -2,7 +2,7 @@
 
 Generated from `labs/*/lab-manifest.yaml` by `tools/generate_lab_catalog.py`. Do not edit by hand.
 
-34 labs. Every lab uses **CWE-643** (Improper Neutralization of Data within XPath Expressions) and runs on an XPath **1.0** engine. Completion is observed from NexaCorp Portal's behaviour, never from the text you typed.
+42 labs. Every lab uses **CWE-643** (Improper Neutralization of Data within XPath Expressions) and runs on an XPath **1.0** engine. Completion is observed from NexaCorp Portal's behaviour, never from the text you typed.
 
 | # | Code · lab id | Title | Category | Difficulty | Route | Vulnerable parameter | XML data source | XPath engine | Completion |
 |---|---|---|---|---|---|---|---|---|---|
@@ -40,6 +40,14 @@ Generated from `labs/*/lab-manifest.yaml` by `tools/generate_lab_catalog.py`. Do
 | 32 | SOAP-06 · `soap-records-cdata-filter` | Records search: a CDATA section past the input filter | SOAP API · XML API injection (13.2) | Intermediate | `/soap/RecordsRegistry` | `SearchRecords/keywords` | `labs/soap-records-cdata-filter/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | Restricted DOC-2025-0107 is returned by a vulnerable-mode SearchRecords request. |
 | 33 | SOAP-07 · `soap-accounts-namespace-guard` | Account search: a namespace the guard does not check | SOAP API · XPath 1.0 techniques (13.2) | Advanced | `/soap/CustomerAccounts` | `criteria/companyName (read in any namespace)` | `labs/soap-accounts-namespace-guard/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | Escrow instruction ESC-2026-014 is released through ReleaseEscrow with its per-reset key, after vulnerable-mode SearchAccounts requests. |
 | 34 | SOAP-08 · `soap-hr-profile-soap12` | Directory profile: second-order through the SOAP 1.2 binding | SOAP API · Second-order injection (13.2) | Advanced | `/soap/HRDirectory (UpdateDirectoryProfile over SOAP 1.2, then GetMyTeam)` | `teamFilter (stored through the SOAP 1.2 binding)` | `labs/soap-hr-profile-soap12/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Leaver E0870 (Diego Ramirez, unlisted, another department) is listed by the vulnerable GetMyTeam of the caller. |
+| 35 | GQL-01 · `graphql-department-staff` | Workplace GraphQL: an argument on a nested field | GraphQL API · Basic injection (13.2) | Beginner | `/graphql (Query.department, then Department.staff)` | `search (argument of the nested field Department.staff)` | `labs/graphql-department-staff/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Contractor E1198 (Lucas Moreau, unlisted) is returned by the vulnerable Department.staff field. |
+| 36 | GQL-02 · `graphql-document-metadata` | Workplace GraphQL: a field only introspection shows | GraphQL API · Data extraction (13.2) | Beginner | `/graphql (Query.document, then Document.metadata)` | `key (argument of Document.metadata)` | `labs/graphql-document-metadata/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | The per-reset release code of DOC-2026-0006 appears in a vulnerable-mode Document.metadata response. |
+| 37 | GQL-03 · `graphql-partner-login-mutation` | Partner GraphQL: signing in through a mutation | GraphQL API · Authentication bypass (13.2) | Intermediate | `/partners/graphql` | `email (argument of Mutation.partnerLogin)` | `labs/graphql-partner-login-mutation/data/crm-portal.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | partnerLogin signs in as Redwood Health Group (PA-0491) in the vulnerable build. |
+| 38 | GQL-04 · `graphql-username-aliases` | Workplace GraphQL: aliases past a request limit | GraphQL API · Blind injection (13.2) | Intermediate | `/graphql (Query.usernameAvailable, aliased; then Mutation.activateAccount)` | `username (argument of usernameAvailable)` | `labs/graphql-username-aliases/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Onboarding request ONB-0410 is activated through activateAccount with its per-reset temporary password, after vulnerable-mode usernameAvailable checks. |
+| 39 | GQL-05 · `graphql-partner-suggestions` | Partner GraphQL: a hidden field found through suggestions | GraphQL API · Error-based injection (13.2) | Intermediate | `/partners/graphql` | `period (argument of the undocumented Query.invoiceSummary)` | `labs/graphql-partner-suggestions/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | The per-reset policy number appears in a vulnerable-mode invoiceSummary response (its error's extensions.detail). |
+| 40 | GQL-06 · `graphql-saved-watch-input` | Document watches: second-order through an input object | GraphQL API · Second-order injection (13.2) | Advanced | `/graphql (Mutation.saveWatch, then Query.myWatches and Watch.matches)` | `input.criteria.keywords and input.criteria.department (stored by saveWatch, used by Watch.matches)` | `labs/graphql-saved-watch-input/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | Restricted DOC-2025-0062 is reported in the matches of a watch in vulnerable mode. |
+| 41 | GQL-07 · `graphql-xml-criteria-scalar` | Document search: an XML custom scalar | GraphQL API · XML API injection (13.2) | Advanced | `/graphql (Query.searchDocuments)` | `criteria (XMLCriteria scalar text): criteria/keywords` | `labs/graphql-xml-criteria-scalar/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | Restricted DOC-2026-0166 is returned by a vulnerable-mode searchDocuments request. |
+| 42 | GQL-08 · `graphql-employee-filter-json` | Employee filter: JSON variable keys that become predicates | GraphQL API · XPath 1.0 techniques (13.2) | Advanced | `/graphql (Query.employees with a JSON filter variable; then Mutation.openBriefing)` | `the keys of the filter object (JSON scalar)` | `labs/graphql-employee-filter-json/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Board pack BB-04 is opened through openBriefing with its per-reset access phrase, after vulnerable-mode employees(filter) requests. |
 
 ## AUTH-01 · Employee sign-in: bypassing an XPath credential check
 
@@ -2179,3 +2187,519 @@ secure:     /directory/employee[@listed='true' and department/@ref=$dept and con
 4. The lab's observations and solved state are cleared (academy progress is kept).
 
 Walkthrough: [`labs/soap-hr-profile-soap12/walkthrough.md`](../labs/soap-hr-profile-soap12/walkthrough.md)
+
+## GQL-01 · Workplace GraphQL: an argument on a nested field
+
+*GraphQL API · Basic injection · Beginner · CWE-643 · lab id `graphql-department-staff`*
+
+The Workplace web client reads department pages from the Workplace GraphQL API: `department(code: DepartmentCode!)` returns the department, and its nested field `staff(search: String)` lists the colleagues whose name contains the search. The code is an enum, so only the 14 department codes get through. Contractors and leavers are unlisted and never appear.
+
+**Objective.** Make a department's staff list return the unlisted contractor Lucas Moreau (E1198).
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/graphql` (GraphQL over HTTP (POST JSON); introspection on); documentation `/developers/graphql` |
+| Technique | Basic injection |
+| Feature | Workplace GraphQL: department(code) { staff(search) } |
+| Route | `/graphql (Query.department, then Department.staff)` (POST) |
+| Vulnerable parameter | `search (argument of the nested field Department.staff)` |
+| XML data source | `labs/graphql-department-staff/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Contractor E1198 (Lucas Moreau, unlisted) is returned by the vulnerable Department.staff field. |
+| Evidence | The people service reports the employee ids the staff field returned; the portal relays them to the validator. |
+| Secure implementation | `services/people/directory_service/labs/gql_department_staff.py#secure`: The staff resolver checks the department code again and binds both values as $code and $search; unlisted records are dropped in code as well. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-department-staff]` |
+
+**Learning objectives**
+
+- Read a GraphQL schema through introspection: types, fields and their arguments
+- See that every field, nested ones included, has its own resolver and its own arguments to test
+- Tell a typed argument (an enum GraphQL validates) from a free string the resolver trusts
+
+**Prerequisites**
+
+- INJ-01
+
+**XPath built**
+
+```text
+vulnerable: /directory/employee[@listed='true' and department/@ref='{code}' and contains(name/display,'{search}')]
+secure:     /directory/employee[@listed='true' and department/@ref=$code and contains(name/display, $search)]
+```
+
+**Source to sink**
+
+1. POST /graphql with department(code: ENG) { staff(search: $s) { … } } and an API token
+2. GraphQL validates code against the DepartmentCode enum; the portal resolves department through `gql.department`
+3. the nested staff field is resolved through `gql.department_staff` with the parent department and its own search argument
+4. sink: the people service concatenates search into the predicate that also checks @listed
+
+**Root cause.** Only the root argument was typed. A nested field's argument is input like any other, and its resolver pasted it into the query.
+
+**Remediation**
+
+- Bind values as XPath variables in every resolver, nested ones included.
+- Give arguments the narrowest GraphQL type (enums, custom scalars with validation).
+- Drop unlisted records in code as well.
+
+**Reset**
+
+1. The validator clears the lab's observations (this lab has no per-reset values).
+2. The people service drops the lab's journal, reloads labs/graphql-department-staff/data/directory.xml from its image and keeps no per-reset values (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-department-staff/walkthrough.md`](../labs/graphql-department-staff/walkthrough.md)
+
+## GQL-02 · Workplace GraphQL: a field only introspection shows
+
+*GraphQL API · Data extraction · Beginner · CWE-643 · lab id `graphql-document-metadata`*
+
+The Workplace web client opens documents through the Workplace GraphQL API: `document(id: ID!)` returns the registry entry if your clearance allows it. The `Document` type has one more field, `metadata(key: String!)`, added for the records-management export (language, audience, format, page count, source system, review cycle). The web client never asks for it, but introspection is on, so the schema shows it. Restricted documents such as the Records Retention Policy (DOC-2026-0006) resolve to null for an employee.
+
+**Objective.** Read the release code of the restricted document DOC-2026-0006 (Records Retention Policy).
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/graphql` (GraphQL over HTTP (POST JSON); introspection on); documentation `/developers/graphql` |
+| Technique | Data extraction |
+| Feature | Workplace GraphQL: document(id) { metadata(key) } |
+| Route | `/graphql (Query.document, then Document.metadata)` (POST) |
+| Vulnerable parameter | `key (argument of Document.metadata)` |
+| XML data source | `labs/graphql-document-metadata/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | The per-reset release code of DOC-2026-0006 appears in a vulnerable-mode Document.metadata response. |
+| Evidence | The value appears in the GraphQL response the portal returned and in none of the request inputs. |
+| Secure implementation | `services/intranet/src/Labs/DocumentMetadata.php#secure`: The key must be one of the six exported metadata keys and enters the expression only as a DOMXPath::quote() literal compared with name(), so it can never become part of the path. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-document-metadata]` |
+
+**Learning objectives**
+
+- Use introspection to find a field and an argument the web client never sends
+- Recognise a value that is evaluated as a path relative to a context node
+- Climb out of the context with .. and read a node the API never returns
+
+**Prerequisites**
+
+- REST-03
+
+**XPath built**
+
+```text
+vulnerable: string(metadata/{key})   (evaluated from the document element)
+secure:     string(metadata/*[name()=quote(key)])   (key from the allowlist language, audience, format, pages, source, review-cycle)
+```
+
+**Source to sink**
+
+1. GraphQL request to POST /graphql: the key argument of Document.metadata, selected under document(id)
+2. portal → intranet `gql.document_metadata {args: {key}, parent: <the document object>}` with the caller's actor
+3. the service finds the parent document (by id, within the caller's clearance)
+4. sink: string(metadata/{key}) is evaluated with the document element as the context node
+
+**Root cause.** The key is used as part of a location path instead of as a value. A path can contain .., predicates and absolute steps, so it reaches any node of the registry, whatever the parent document is.
+
+**Remediation**
+
+- Look keys up in an allowlist of the exported metadata names.
+- Insert values only as DOMXPath::quote() literals (DOMXPath has no variable binding), compared with name() rather than pasted as a step.
+- Do not count on a field being unused: introspection publishes every field and argument.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/graphql-document-metadata/data/registry.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-document-metadata/walkthrough.md`](../labs/graphql-document-metadata/walkthrough.md)
+
+## GQL-03 · Partner GraphQL: signing in through a mutation
+
+*GraphQL API · Authentication bypass · Intermediate · CWE-643 · lab id `graphql-partner-login-mutation`*
+
+Partners' finance and procurement systems use the Partner GraphQL API at `/partners/graphql`. They sign in with the `partnerLogin` mutation, which takes the portal e-mail address and the API PIN from the onboarding letter and returns a bearer token for the partner's later queries. Redwood Health Group (account CA-10491) is one of the partners.
+
+**Objective.** Get a Partner API token for Redwood Health Group (account CA-10491, PA-0491) without its PIN.
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/partners/graphql` (GraphQL over HTTP (POST JSON); introspection off); documentation `/developers/graphql` |
+| Technique | Authentication bypass |
+| Feature | Partner API sign-in (Partner GraphQL mutation partnerLogin) |
+| Route | `/partners/graphql` (POST (mutation partnerLogin)) |
+| Vulnerable parameter | `email (argument of Mutation.partnerLogin)` |
+| XML data source | `labs/graphql-partner-login-mutation/data/crm-portal.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | partnerLogin signs in as Redwood Health Group (PA-0491) in the vulnerable build. |
+| Evidence | The account's 8-digit API PIN is random per reset and published nowhere; the crm service reports which account the mutation signed in. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/PartnerLogin.java#secure`: The e-mail address and the PIN are bound as $email and $pin, and exactly one active account must match. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-partner-login-mutation]` |
+
+**Learning objectives**
+
+- Sign in through a GraphQL mutation and use the token it returns
+- Send injection payloads as GraphQL variables (JSON strings)
+- Beat an exactly-one-match rule by naming the target account in the condition you add
+
+**Prerequisites**
+
+- AUTH-02
+
+**XPath built**
+
+```text
+vulnerable: /crm/portal-accounts/account[email='{email}' and api-access/@pin='{pin}' and @status='active'] (count() must be 1)
+secure:     /crm/portal-accounts/account[email=$email and api-access/@pin=$pin and @status='active'] (exactly one match)
+```
+
+**Source to sink**
+
+1. email argument of Mutation.partnerLogin (POST /partners/graphql, no token needed)
+2. portal → crm `gql.partner_login {args: {email, pin}, parent: null}`
+3. the e-mail address and the PIN are concatenated into the account predicate; count() of the result must be exactly 1
+4. sink: the matching account is returned and the portal issues a partner token for it (session.issued)
+
+**Root cause.** The resolver builds the account lookup by concatenating the mutation's arguments, so the client's input decides which account the predicate selects. GraphQL's String type says nothing about what a string contains.
+
+**Remediation**
+
+- Bind the e-mail address and the PIN as XPath variables.
+- Keep the exactly-one rule, and compare the PIN in code too, in constant time.
+- Limit sign-in attempts per account and per caller.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/graphql-partner-login-mutation/data/crm-portal.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-partner-login-mutation/walkthrough.md`](../labs/graphql-partner-login-mutation/walkthrough.md)
+
+## GQL-04 · Workplace GraphQL: aliases past a request limit
+
+*GraphQL API · Blind injection · Intermediate · CWE-643 · lab id `graphql-username-aliases`*
+
+The onboarding form of the Workplace web client checks usernames live through the GraphQL field `usernameAvailable(username)`, which answers true or false. The API allows each caller 10 requests a minute that ask for it. New starters activate their account on their first day with the public mutation `activateAccount`, using the temporary password from their manager.
+
+**Objective.** Activate Patrick OConnell's account (onboarding request ONB-0410, username p.oconnell) with the per-reset temporary password.
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/graphql` (GraphQL over HTTP (POST JSON); introspection on); documentation `/developers/graphql` |
+| Technique | Blind injection |
+| Feature | Workplace GraphQL: usernameAvailable and activateAccount |
+| Route | `/graphql (Query.usernameAvailable, aliased; then Mutation.activateAccount)` (POST) |
+| Vulnerable parameter | `username (argument of usernameAvailable)` |
+| XML data source | `labs/graphql-username-aliases/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Onboarding request ONB-0410 is activated through activateAccount with its per-reset temporary password, after vulnerable-mode usernameAvailable checks. |
+| Evidence | activateAccount allows 10 attempts per 5 minutes; the 8-character password has 32^8 (about 10^12) values. |
+| Secure implementation | `services/people/directory_service/labs/gql_username_aliases.py#secure`: The username's format is checked, then it is bound as $u; the check answers only whether that exact username is taken. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-username-aliases]` |
+
+**Learning objectives**
+
+- Use GraphQL aliases to ask the same field many times in one request
+- See why a limit on HTTP requests does not limit the work inside them
+- Read a value with questions that do not depend on each other: the bits of each character's index
+
+**Prerequisites**
+
+- BLIND-02
+- GQL-01
+
+**XPath built**
+
+```text
+vulnerable: boolean(/directory/accounts/account[username='{username}'] | /directory/onboarding/request[username='{username}'])
+secure:     boolean(/directory/accounts/account[username=$u] | /directory/onboarding/request[username=$u])
+```
+
+**Source to sink**
+
+1. POST /graphql with up to 60 aliases of usernameAvailable(username: …) in one request
+2. the portal counts the request once against 10 requests a minute and resolves each alias through `gql.username_available`
+3. sink: the people service concatenates the username into both halves of boolean(…), so each answer is the truth of an injected condition
+4. activateAccount (`gql.activate_account`, public, rate-limited) compares the temporary password and activates the account
+
+**Root cause.** The username is pasted into the expression, and the rate limit counts HTTP requests while one request can carry many aliased checks.
+
+**Remediation**
+
+- Bind values as XPath variables, after a format check.
+- Limit per resolved field (or by query cost), not per HTTP request; cap aliases and batch sizes low.
+- Treat yes/no endpoints as oracles: rate-limit and monitor them.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/graphql-username-aliases/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-username-aliases/walkthrough.md`](../labs/graphql-username-aliases/walkthrough.md)
+
+## GQL-05 · Partner GraphQL: a hidden field found through suggestions
+
+*GraphQL API · Error-based injection · Intermediate · CWE-643 · lab id `graphql-partner-suggestions`*
+
+The Partner GraphQL API gives partners their account and their invoices. Its schema comes with the onboarding pack, and introspection is turned off on `/partners/graphql`. The account managers' console uses one more field on the same endpoint, which the onboarding pack leaves out. The sandbox partner, Fennwick Bakeries, signs in with the mutation shown on the Developers page.
+
+**Objective.** Read the per-reset number of NexaCorp's trade credit insurance policy (/crm/finance/insurance/policy[@cover='trade-credit']/@number).
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/partners/graphql` (GraphQL over HTTP (POST JSON); introspection off); documentation `/developers/graphql` |
+| Technique | Error-based injection |
+| Feature | Partner invoices and the invoice summary (Partner GraphQL) |
+| Route | `/partners/graphql` (POST (query invoiceSummary, with a partner token)) |
+| Vulnerable parameter | `period (argument of the undocumented Query.invoiceSummary)` |
+| XML data source | `labs/graphql-partner-suggestions/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset policy number appears in a vulnerable-mode invoiceSummary response (its error's extensions.detail). |
+| Evidence | The value appears in the GraphQL response the portal returned and in none of the request inputs. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/InvoiceSummary.java#secure`: period must be a year or a month (^\d{4}(-\d{2})?$) and is bound with the customer id as $id and $period; an amount that cannot be read gives a generic error without detail. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-partner-suggestions]` |
+
+**Learning objectives**
+
+- Find fields of a schema without introspection, through the "Did you mean …?" suggestions of GraphQL validation
+- Read a field's arguments and types from validation errors
+- Use errors[].extensions.detail as an error channel, with a union that adds the node you want
+
+**Prerequisites**
+
+- ERR-01
+- GQL-03
+
+**XPath built**
+
+```text
+vulnerable: /crm/customers/customer[@id='{customer}']/billing/invoices/invoice[starts-with(@issued,'{period}')]/@amount (each node parsed with Double.parseDouble)
+secure:     /crm/customers/customer[@id=$id]/billing/invoices/invoice[starts-with(@issued,$period)] (period ^\d{4}(-\d{2})?$)
+```
+
+**Source to sink**
+
+1. period argument of the undocumented Query.invoiceSummary (POST /partners/graphql with a partner token)
+2. portal → crm `gql.invoice_summary {args: {customer, period}, parent: null}`, the partner as actor
+3. customer must be the partner's own customer id; the period is concatenated into starts-with(@issued, '…')
+4. sink: every selected node is parsed with Double.parseDouble, and the exception and the expression are returned in extensions.detail
+
+**Root cause.** Leaving a field out of the documentation and turning introspection off does not hide it: validation still names it in suggestions. Its period argument is concatenated into the query, and the resolver's error handler copies the raw exception into extensions.detail.
+
+**Remediation**
+
+- Validate arguments (a year or a month) before querying, and bind them as XPath variables.
+- Return generic GraphQL errors and keep exception details in the server log.
+- Turn off field suggestions in production as well as introspection, and authorise every field: an undocumented field is still reachable.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/graphql-partner-suggestions/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-partner-suggestions/walkthrough.md`](../labs/graphql-partner-suggestions/walkthrough.md)
+
+## GQL-06 · Document watches: second-order through an input object
+
+*GraphQL API · Second-order injection · Advanced · CWE-643 · lab id `graphql-saved-watch-input`*
+
+Workplace users keep document watches: `saveWatch(input: WatchInput!)` stores a name and criteria (a department code and keywords, a nested input object), and `myWatches { matches }` reports the titles of the department's documents whose keywords contain the watch's keywords. Watches report documents up to confidential; restricted documents are never reported. The Marketing department owns the restricted Firewall Change Procedure (2025), DOC-2025-0062.
+
+**Objective.** Get the restricted document DOC-2025-0062 (Firewall Change Procedure (2025)) into the matches of one of your watches.
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/graphql` (GraphQL over HTTP (POST JSON); introspection on); documentation `/developers/graphql` |
+| Technique | Second-order injection |
+| Feature | Workplace GraphQL: saveWatch(input) and myWatches { matches } |
+| Route | `/graphql (Mutation.saveWatch, then Query.myWatches and Watch.matches)` (POST) |
+| Vulnerable parameter | `input.criteria.keywords and input.criteria.department (stored by saveWatch, used by Watch.matches)` |
+| XML data source | `labs/graphql-saved-watch-input/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | Restricted DOC-2025-0062 is reported in the matches of a watch in vulnerable mode. |
+| Evidence | The intranet service reports the document ids a watch run returned; the portal relays them to the validator. |
+| Secure implementation | `services/intranet/src/Labs/SavedWatches.php#secure`: The criteria are validated when the watch is saved (a department code from the registry, plain keywords) and quoted with DOMXPath::quote() when it runs, so a watch stored before the fix is harmless too; restricted documents are removed in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-saved-watch-input]` |
+
+**Learning objectives**
+
+- Send nested input objects in a GraphQL mutation, with variables
+- Recognise second-order behaviour: the write succeeds, the read breaks
+- Store a value that rewrites the query run later from the stored data
+
+**Prerequisites**
+
+- SO-01
+
+**XPath built**
+
+```text
+vulnerable: /registry/document[@classification!='restricted' and department='{department}' and contains(keywords,'{keywords}')]   (values read from the stored watch)
+secure:     /registry/document[@classification!='restricted' and department=quote(department) and contains(keywords,quote(keywords))], criteria validated when saved, then a scope filter in code
+```
+
+**Source to sink**
+
+1. GraphQL mutation saveWatch(input: {name, criteria: {department, keywords}}) on POST /graphql
+2. portal → intranet `gql.save_watch {args: {input}}`: the watch is stored as given (STATE_DIR records of the lab)
+3. later: myWatches { matches } → `gql.watch_matches {parent: <the watch>}` reads the stored watch back
+4. sink: the stored department and keywords are concatenated into the watch run's expression
+
+**Root cause.** Stored data is trusted when it is read back. The values were never validated when the watch was saved, and the watch run pastes them into literals, so a quote in a stored value rewrites the query on every run.
+
+**Remediation**
+
+- Validate input objects field by field when they are written (known department codes, plain keywords).
+- Insert stored values only as DOMXPath::quote() literals when they are read; stored data is still input.
+- Enforce the reporting scope in code, not only in the expression.
+
+**Reset**
+
+1. The validator clears the lab's observations (this lab has no per-reset values).
+2. The intranet service drops the lab's journal, reloads labs/graphql-saved-watch-input/data/registry.xml from its image and keeps no per-reset values (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-saved-watch-input/walkthrough.md`](../labs/graphql-saved-watch-input/walkthrough.md)
+
+## GQL-07 · Document search: an XML custom scalar
+
+*GraphQL API · XML API injection · Advanced · CWE-643 · lab id `graphql-xml-criteria-scalar`*
+
+`searchDocuments(criteria: XMLCriteria!)` keeps the old Workplace desktop client working: its search document, `<criteria><keywords>…</keywords></criteria>`, travels as the text of the `XMLCriteria` custom scalar, and the service reads it with its hardened XML parser (no DOCTYPE). Since the desktop client shipped, a filter refuses criteria whose text contains a quote or the words `or` and `and`. The search returns documents up to the caller's clearance.
+
+**Objective.** Get the restricted document DOC-2026-0166 (Brand Guidelines (2026)) into a searchDocuments response.
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/graphql` (GraphQL over HTTP (POST JSON); introspection on); documentation `/developers/graphql` |
+| Technique | XML API injection |
+| Feature | Workplace GraphQL: searchDocuments(criteria: XMLCriteria!) |
+| Route | `/graphql (Query.searchDocuments)` (POST) |
+| Vulnerable parameter | `criteria (XMLCriteria scalar text): criteria/keywords` |
+| XML data source | `labs/graphql-xml-criteria-scalar/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | Restricted DOC-2026-0166 is returned by a vulnerable-mode searchDocuments request. |
+| Evidence | The intranet service reports the document ids it returned; the portal relays them to the validator. |
+| Secure implementation | `services/intranet/src/Labs/CriteriaSearch.php#secure`: The keywords are checked after parsing (letters, digits, spaces, dots, dashes, underscores), enter the expression only as a DOMXPath::quote() literal, and documents above the caller's clearance are removed in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-xml-criteria-scalar]` |
+
+**Learning objectives**
+
+- Read a custom scalar's description and send XML inside a GraphQL string
+- Find out that a filter checks the raw text, while the value is decoded later by the XML parser
+- Carry quotes and operators past the filter with character references
+
+**Prerequisites**
+
+- SOAP-06
+
+**XPath built**
+
+```text
+vulnerable: /registry/document[(@classification='public' or … up to the caller's clearance) and contains(keywords,'{keywords}')]
+secure:     /registry/document[(clearance levels) and contains(keywords,quote(keywords))] (keywords validated after parsing), then a clearance filter in code
+```
+
+**Source to sink**
+
+1. GraphQL request to POST /graphql: searchDocuments(criteria: XMLCriteria!), the scalar's text
+2. portal → intranet `gql.search_documents {args: {criteria: <the text>}}`
+3. the raw text is checked for ' and the words or / and; the hardened parser then decodes character references
+4. sink: criteria/keywords is concatenated into contains(keywords,'…')
+
+**Root cause.** The check runs on the encoded form and the query uses the decoded one. XML can write any character as a reference (&#39;, &#111;) or a predefined entity (&apos;), so a filter on the raw text never sees what reaches the query.
+
+**Remediation**
+
+- Validate after parsing, on the value that reaches the sink.
+- Insert values only as DOMXPath::quote() literals (DOMXPath has no variable binding).
+- Enforce clearance in code, not only in the expression.
+
+**Reset**
+
+1. The validator clears the lab's observations (this lab has no per-reset values).
+2. The intranet service drops the lab's journal, reloads labs/graphql-xml-criteria-scalar/data/registry.xml from its image and keeps no per-reset values (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-xml-criteria-scalar/walkthrough.md`](../labs/graphql-xml-criteria-scalar/walkthrough.md)
+
+## GQL-08 · Employee filter: JSON variable keys that become predicates
+
+*GraphQL API · XPath 1.0 techniques · Advanced · CWE-643 · lab id `graphql-employee-filter-json`*
+
+The people finder of the Workplace web client sends `employees(filter: JSON)` with a variable such as `{"filter": {"title": "Operations Analyst"}}`. The values are quoted correctly before they reach the directory query. The schema also has `openBriefing(id, accessPhrase)`, which opens a Board meeting pack with the access phrase sent to board members.
+
+**Objective.** Open the Board meeting pack BB-04 with its per-reset access phrase.
+
+| Fact | Value |
+|---|---|
+| API | GraphQL · `/graphql` (GraphQL over HTTP (POST JSON); introspection on); documentation `/developers/graphql` |
+| Technique | XPath 1.0 techniques |
+| Feature | Workplace GraphQL: employees(filter: JSON) and openBriefing |
+| Route | `/graphql (Query.employees with a JSON filter variable; then Mutation.openBriefing)` (POST) |
+| Vulnerable parameter | `the keys of the filter object (JSON scalar)` |
+| XML data source | `labs/graphql-employee-filter-json/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Board pack BB-04 is opened through openBriefing with its per-reset access phrase, after vulnerable-mode employees(filter) requests. |
+| Evidence | openBriefing allows 10 attempts per 5 minutes; the 10-character phrase has 32^10 (about 10^15) values. |
+| Secure implementation | `services/people/directory_service/labs/gql_employee_filter.py#secure`: Filter keys must be one of title, department and location and only choose which bound variable is set; the expression is fixed and the values are bound. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[graphql-employee-filter-json]` |
+
+**Learning objectives**
+
+- Send JSON-typed variables (a JSON scalar) and see which parts reach the query
+- Turn a key, not a value, into a condition: results or no results as the oracle
+- Map an unknown document with count(), name() and string-length(), then read a value from it
+
+**Prerequisites**
+
+- XP-01
+- GQL-01
+
+**XPath built**
+
+```text
+vulnerable: /directory/employee[@listed='true' and {key}='{value}' and …] (values quoted, keys pasted)
+secure:     /directory/employee[@listed='true' and ($title='' or title=$title) and ($department='' or department=$department) and ($location='' or location=$location)]
+```
+
+**Source to sink**
+
+1. POST /graphql with employees(filter: $f) and the variable f = {"<key>": "<value>"}
+2. the JSON scalar passes the object through unchanged; the portal resolves the field through `gql.employees`
+3. the people service quotes each value as an XPath literal but writes each key in as an element name
+4. sink: a key can hold a whole condition, and results or no results tell whether it was true
+5. openBriefing (`gql.open_briefing`, employee, rate-limited) compares the access phrase
+
+**Root cause.** Only the values were treated as data. The keys of a client-supplied object were trusted as field names and became part of the expression.
+
+**Remediation**
+
+- Map keys through an allowlist of fields; never use a client-supplied name as a path.
+- Bind values as XPath variables.
+- Prefer a typed input object to a JSON scalar, so GraphQL validates the fields.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/graphql-employee-filter-json/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/graphql-employee-filter-json/walkthrough.md`](../labs/graphql-employee-filter-json/walkthrough.md)

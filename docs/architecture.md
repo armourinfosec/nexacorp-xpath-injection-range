@@ -33,16 +33,18 @@ What each one does:
   port 8080 to NexaCorp Portal and port 8090 to the academy, answers 404 for any path under `/internal/`, hides
   its version (`server_tokens off`) and caps request bodies at 64 KB. It runs as uid 101.
 * **`portal`** is NexaCorp Portal, the business application: server-rendered pages, server-side sessions, CSRF
-  protection, the customer portal under `/account` and the public XML API under `/api/`. **It never parses XML
-  and never evaluates XPath.** Each data operation is a call to the data service that owns the dataset. After
+  protection, the customer portal under `/account`, the public XML API under `/api/`, the Workplace REST API under
+  `/api/v2/`, the SOAP services under `/soap/` and GraphQL at `/graphql` and `/partners/graphql`. **It never parses
+  XML and never evaluates XPath**: a SOAP envelope is relayed to the data service as text, and a GraphQL field is
+  resolved by calling the operation its mapping file names. Each data operation is a call to the data service that owns the dataset. After
   each lab operation it reports what it showed the learner to the validator (an *observation*). Its internal
   endpoint, `/internal/sessions/revoke` on port 9000, is never proxied by the gateway.
 * **`people`** (*NexaCorp Directory Service*) holds employees, sign-in accounts, roles, the organisation chart,
-  onboarding requests and saved searches. 7 labs.
+  onboarding requests and saved searches. 16 labs (7 on pages and the XML API, 9 on the REST, SOAP and GraphQL APIs).
 * **`crm`** (*NexaCorp CRM Service*) holds customers, customer portal accounts, projects, analytics and report
-  definitions, and runs a scheduler thread for queued report runs. 6 labs.
+  definitions, and runs a scheduler thread for queued report runs. 14 labs (6 on pages, 8 on the APIs).
 * **`intranet`** (*NexaCorp Intranet and Document Registry*) holds department pages, announcements, documents,
-  legal-hold archives and the documents XML API. 4 labs.
+  legal-hold archives and the documents XML API. 12 labs (4 on pages and the XML API, 8 on the APIs).
 * **`validator`** is the one authority on lab state. It generates the per-reset values, seeds the data services,
   switches lab modes, receives observations from the portal, evaluates each lab's completion rule and runs
   resets.
@@ -55,9 +57,9 @@ What each one does:
 
 | Engine | Service | Labs | Variable binding | How errors reach the application |
 |---|---|---|---|---|
-| libxml2 2.14.6 through lxml 6.2.1 | `people` | AUTH-01, INJ-01, EXT-01, BLIND-02, XP-01, SO-01, API-01 | yes (`$name` keyword arguments) | `XPathEvalError` with terse messages |
-| JDK 21.0.13 JAXP (`com.sun.org.apache.xpath.internal`, a fork of Apache Xalan's XPath) | `crm` | AUTH-02, INJ-03, EXT-02, ERR-01, ERR-02, SO-02 | yes (`XPathVariableResolver`) | `XPathExpressionException` with descriptive messages |
-| PHP 8.4.27 `DOMXPath` on libxml2 2.9.14 | `intranet` | INJ-02, BLIND-01, XP-02, API-02 | **no** | libxml2 errors, which the intranet never shows |
+| libxml2 2.14.6 through lxml 6.2.1 | `people` | AUTH-01, INJ-01, EXT-01, BLIND-02, XP-01, SO-01, API-01, REST-01, REST-06, REST-09, SOAP-01, SOAP-04, SOAP-08, GQL-01, GQL-04, GQL-08 | yes (`$name` keyword arguments) | `XPathEvalError` with terse messages |
+| JDK 21.0.13 JAXP (`com.sun.org.apache.xpath.internal`, a fork of Apache Xalan's XPath) | `crm` | AUTH-02, INJ-03, EXT-02, ERR-01, ERR-02, SO-02, REST-02, REST-04, REST-07, SOAP-02, SOAP-05, SOAP-07, GQL-03, GQL-05 | yes (`XPathVariableResolver`) | `XPathExpressionException` with descriptive messages |
+| PHP 8.4.27 `DOMXPath` on libxml2 2.9.14 | `intranet` | INJ-02, BLIND-01, XP-02, API-02, REST-03, REST-05, REST-08, SOAP-03, SOAP-06, GQL-02, GQL-06, GQL-07 | **no** | libxml2 errors, which the intranet never shows |
 
 All three implement **XPath 1.0 only**. The details, including what each engine reports and the JAXP
 expression limits, are in [xpath-1.0-reference.md](xpath-1.0-reference.md).
@@ -147,7 +149,7 @@ The employee directory search (INJ-01) as an example:
   * `NEXACORP_DEFAULT_MODE=secure` in `.env` starts every lab patched.
 * NexaCorp Portal is identical in both modes. Only the data service's implementation of that one operation
   changes, so you can replay the same request against the fix on the same URL.
-* Each feature belongs to exactly one lab, so all 34 labs are live at once and switching one does not affect the
+* Each feature belongs to exactly one lab, so all 42 labs are live at once and switching one does not affect the
   others. A reset keeps the lab's mode.
 * Secure-mode observations are recorded and shown as *blocked* activity, but never solve a lab.
 * Some operations are marked *always safe* in the contract: they run on the lab's dataset but have no vulnerable
@@ -184,6 +186,13 @@ results, is in `services/README.md`. In short:
 | `crm` | `portal.signin` (AUTH-02), `projects.list` (INJ-03), `customers.search` (EXT-02), `analytics.segment_revenue` (ERR-01), `portal.request_recovery` (ERR-02), the scheduler's report runs (SO-02) |
 | `intranet` | `departments.lookup` (INJ-02), `documents.search` (BLIND-01), `documents.expert_search` (XP-02), `api.documents_search` (API-02) |
 
+The API labs follow the same rule, with the API in the operation's name: `rest.*` for the REST API, `soap.*` for
+the SOAP actions (the params carry the envelope as text, the SOAP version and the action; the service parses the
+envelope with its hardened parser and answers with an envelope or a fault) and `gql.*` for GraphQL fields (the
+params are `{args, parent}`: the field's arguments and the object its parent field returned; the result is
+`{data}`). The portal's mapping files in `services/portal/nexacorp/graphql/` name the operation behind each
+GraphQL field. Each lab's operations are listed in its manifest (`application.operations`).
+
 **Results.** `meta.selected` holds the ids of the business objects returned (employee, account, unit,
 department, customer, project or document ids). `meta.event` names a business event that succeeded:
 `session.issued`, `account.activated`, `recovery.completed`, `document.released`, `archive.unlocked` or
@@ -211,7 +220,7 @@ The portal sends one observation after every `/v1/ops/` call (never for `/v1/dat
 ```
 
 * `trigger` is `interactive` (a form or page), `dashboard` (the saved-search widget on `/dashboard`), `api`
-  (`/api/*`) or `scheduled-view` (viewing a report run that the scheduler executed).
+  (`/api/*`, `/soap/*`, `/graphql` and `/partners/graphql`) or `scheduled-view` (viewing a report run that the scheduler executed).
 * `output_text` is the body the portal actually sent back (HTML, XML or JSON), at most 256 KB.
 * `inputs` holds every user-controlled field. The validator uses it only to **exclude echoes**: a value that
   appears in any input does not count as disclosed.
@@ -224,11 +233,11 @@ observations from that lab's own operation since the lab's last reset.
 
 | Type | Labs | Rule |
 |---|---|---|
-| `session-as` | AUTH-01, AUTH-02 | The sign-in operation issued a session (`session.issued`) for the designated account, whose password is random per reset and published nowhere. |
-| `record-exposure` | INJ-01, INJ-02, INJ-03, API-02 | The designated record's id is in `selected` and was rendered. |
+| `session-as` | AUTH-01, AUTH-02, REST-02, SOAP-02, GQL-03 | The sign-in operation issued a session (`session.issued`) for the designated account, whose password is random per reset and published nowhere. |
+| `record-exposure` | INJ-01, INJ-02, INJ-03, API-02, REST-01, REST-07, REST-08, SOAP-01, SOAP-06, SOAP-08, GQL-01, GQL-06, GQL-07 | The designated record's id is in `selected` and was rendered. |
 | `record-exposure` with a trigger | SO-01, SO-02 | As above, but only from the later operation: the dashboard widget run (`dashboard`) for SO-01, a scheduler run viewed by the learner (`scheduled-view`) for SO-02. |
-| `value-disclosure` | EXT-01, EXT-02, ERR-01, API-01 | The per-reset value appears in `output_text` and in none of the inputs (each field, and all fields joined). |
-| `blind-use` | BLIND-01, BLIND-02, ERR-02, XP-01, XP-02 | The business event succeeded with the per-reset value (`document.released`, `account.activated`, `recovery.completed`, `briefing.opened`, `archive.unlocked`), **and** at least one vulnerable-mode oracle request was observed since the reset. For ERR-02, at least one of those requests must have raised an evaluation error. |
+| `value-disclosure` | EXT-01, EXT-02, ERR-01, API-01, REST-03, REST-04, REST-06, SOAP-03, SOAP-05, GQL-02, GQL-05 | The per-reset value appears in `output_text` and in none of the inputs (each field, and all fields joined). |
+| `blind-use` | BLIND-01, BLIND-02, ERR-02, XP-01, XP-02, REST-05, REST-09, SOAP-04, SOAP-07, GQL-04, GQL-08 | The business event succeeded with the per-reset value (`document.released`, `account.activated`, `recovery.completed`, `briefing.opened`, `archive.unlocked`), **and** at least one vulnerable-mode oracle request was observed since the reset. For ERR-02, at least one of those requests must have raised an evaluation error. |
 
 Nothing is judged from the text of a payload. The validator stores the solve time and a readable evidence line.
 

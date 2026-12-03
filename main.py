@@ -251,7 +251,7 @@ def self_test(out: Path) -> int:
         # hud: the dashboard shows the solve on the lab page and in the progress ring
         _, lab_page = academy.request(f"/labs/{LAB}")
         _, catalog = academy.request("/")
-        ring = re.search(r"(\d+)\s*/\s*34", catalog)
+        ring = re.search(r"(\d+)\s*/\s*42", catalog)
         step("hud", "Solved" in lab_page and bool(ring) and ring.group(1) != "0",
              f"lab page shows Solved; Labs page reports {ring.group(0) if ring else 'no'} labs solved")
     except Exception as exc:  # report, never crash without a result file

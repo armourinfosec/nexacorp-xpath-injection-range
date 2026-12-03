@@ -31,6 +31,8 @@ COPY labs/rest-territory-method-override/data/ /opt/nexacorp/labs/rest-territory
 COPY labs/soap-billing-usernametoken/data/ /opt/nexacorp/labs/soap-billing-usernametoken/data/
 COPY labs/soap-accounts-fault-detail/data/ /opt/nexacorp/labs/soap-accounts-fault-detail/data/
 COPY labs/soap-accounts-namespace-guard/data/ /opt/nexacorp/labs/soap-accounts-namespace-guard/data/
+COPY labs/graphql-partner-login-mutation/data/ /opt/nexacorp/labs/graphql-partner-login-mutation/data/
+COPY labs/graphql-partner-suggestions/data/ /opt/nexacorp/labs/graphql-partner-suggestions/data/
 COPY labs/auth-customer-portal/lab-manifest.yaml /opt/nexacorp/labs/auth-customer-portal/
 COPY labs/basic-project-year-filter/lab-manifest.yaml /opt/nexacorp/labs/basic-project-year-filter/
 COPY labs/extract-customer-search-union/lab-manifest.yaml /opt/nexacorp/labs/extract-customer-search-union/
@@ -43,6 +45,8 @@ COPY labs/rest-territory-method-override/lab-manifest.yaml /opt/nexacorp/labs/re
 COPY labs/soap-billing-usernametoken/lab-manifest.yaml /opt/nexacorp/labs/soap-billing-usernametoken/
 COPY labs/soap-accounts-fault-detail/lab-manifest.yaml /opt/nexacorp/labs/soap-accounts-fault-detail/
 COPY labs/soap-accounts-namespace-guard/lab-manifest.yaml /opt/nexacorp/labs/soap-accounts-namespace-guard/
+COPY labs/graphql-partner-login-mutation/lab-manifest.yaml /opt/nexacorp/labs/graphql-partner-login-mutation/
+COPY labs/graphql-partner-suggestions/lab-manifest.yaml /opt/nexacorp/labs/graphql-partner-suggestions/
 RUN chmod 0755 /opt/crm/run-tests \
     && chmod -R a+rX /opt/crm /opt/nexacorp \
     && mkdir -p /var/lib/nexacorp/state \

@@ -1,0 +1,68 @@
+"""
+NexaCorp Partner API, for partners' finance and procurement systems. Sign in with partnerLogin (the portal e-mail
+address and the API PIN from your onboarding letter), then send the token as Authorization: Bearer <token>.
+"""
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type Query {
+  "Your partner account."
+  account: PartnerAccount
+  "Your account's invoices, oldest first. Pass a status to list only paid, open or overdue invoices."
+  invoices(status: InvoiceStatus): [Invoice!]
+  """
+  Number and total of a customer's invoices issued in a year (2026) or a month (2026-10). Partners see their own
+  account only.
+  """
+  invoiceSummary(customer: ID!, period: String!): InvoiceSummary
+}
+
+type Mutation {
+  "Sign in with your portal e-mail address and your API PIN. The token expires after 8 hours."
+  partnerLogin(email: String!, pin: String!): PartnerSession
+}
+
+"A partner API session."
+type PartnerSession {
+  "Send it as Authorization: Bearer <token>."
+  token: String!
+  "When the token stops working (UTC)."
+  expires: String!
+  account: PartnerAccount!
+}
+
+"A customer's partner account."
+type PartnerAccount {
+  "Customer account number, for example CA-10023."
+  number: String!
+  company: String!
+  "The e-mail address the account signs in with."
+  email: String
+  "The customer record the account belongs to."
+  customer: ID
+}
+
+enum InvoiceStatus {
+  PAID
+  OPEN
+  OVERDUE
+}
+
+type Invoice {
+  number: String!
+  "Issue date (YYYY-MM-DD)."
+  issued: String!
+  amount: Float!
+  currency: String!
+  status: InvoiceStatus!
+}
+
+type InvoiceSummary {
+  customer: ID!
+  period: String!
+  invoiceCount: Int!
+  total: Float!
+  currency: String!
+}

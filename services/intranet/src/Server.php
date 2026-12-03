@@ -6,16 +6,20 @@ namespace NexaCorp\Intranet;
 
 use Closure;
 use JsonException;
+use NexaCorp\Intranet\Labs\CriteriaSearch;
 use NexaCorp\Intranet\Labs\DepartmentFields;
 use NexaCorp\Intranet\Labs\DepartmentLookup;
 use NexaCorp\Intranet\Labs\DocumentFeed;
 use NexaCorp\Intranet\Labs\DocumentApi;
+use NexaCorp\Intranet\Labs\DocumentMetadata;
 use NexaCorp\Intranet\Labs\DocumentSearch;
 use NexaCorp\Intranet\Labs\ExpertSearch;
 use NexaCorp\Intranet\Labs\RecordsCdataSearch;
 use NexaCorp\Intranet\Labs\RecordsDocumentArray;
+use NexaCorp\Intranet\Labs\SavedWatches;
 use NexaCorp\Intranet\Labs\SearchContentTypes;
 use NexaCorp\Intranet\Labs\Lab;
+use NexaCorp\Intranet\Labs\Stateful;
 use Throwable;
 
 /**
@@ -40,6 +44,9 @@ final class Server
         SearchContentTypes::ID => SearchContentTypes::class,
         RecordsDocumentArray::ID => RecordsDocumentArray::class,
         RecordsCdataSearch::ID => RecordsCdataSearch::class,
+        DocumentMetadata::ID => DocumentMetadata::class,
+        SavedWatches::ID => SavedWatches::class,
+        CriteriaSearch::ID => CriteriaSearch::class,
     ];
 
     /** Forms limited to 10 attempts per 5 minutes per lab, in both modes. */
@@ -48,7 +55,10 @@ final class Server
     /** Parameters allowed past 512 characters (the XML parser caps them at 64 KB). */
     private const LONG_PARAMS = ['api.documents_search' => ['body'], 'rest.documents_search' => ['body'],
         'rest.documents_feed' => ['cursor'], 'rest.documents_release' => ['body'],
-        'soap.records_get_documents' => ['envelope'], 'soap.records_search' => ['envelope']];
+        'soap.records_get_documents' => ['envelope'], 'soap.records_search' => ['envelope'],
+        'gql.document' => GraphQL::JSON_PARAMS, 'gql.document_metadata' => GraphQL::JSON_PARAMS,
+        'gql.save_watch' => GraphQL::JSON_PARAMS, 'gql.my_watches' => GraphQL::JSON_PARAMS,
+        'gql.watch_matches' => GraphQL::JSON_PARAMS, 'gql.search_documents' => GraphQL::JSON_PARAMS];
 
     private const SERVICE_KEY_HEADER = 'x-nexacorp-service-key';
     private const CONTROL_KEY_HEADER = 'x-nexacorp-control-key';
@@ -170,7 +180,11 @@ final class Server
         $state = $this->store->labState($lab);
         $started = hrtime(true);
 
-        $params = self::params($request['params'] ?? [], self::LONG_PARAMS[$op] ?? []);
+        $raw = $request['params'] ?? [];
+        if (str_starts_with($op, GraphQL::PREFIX)) {
+            $raw = GraphQL::params($raw, $request['actor'] ?? null);
+        }
+        $params = self::params($raw, self::LONG_PARAMS[$op] ?? []);
         if ($params instanceof Result) {
             $result = $params;
         } elseif (in_array($op, self::RATE_LIMITED, true) && !$this->limiter->attempt($lab, $op)) {
@@ -202,7 +216,11 @@ final class Server
         $class = self::LABS[$lab];
         $document = Parser::parseFile($this->config['labs_dir'] . '/' . $lab . '/data/' . $class::DATASET);
         $class::applySeed($document, $seed);
-        return new $class($document);
+        $instance = new $class($document);
+        if ($instance instanceof Stateful) {
+            $instance->useStore($this->store);
+        }
+        return $instance;
     }
 
     // ------------------------------------------------------------------------------------------ baseline data
@@ -280,9 +298,11 @@ final class Server
             }
             $seed[$name] = $value;
         }
-        // The lab has no journal of its own: the pristine dataset is re-read from the image on every request.
+        // The pristine dataset is re-read from the image on every request; the records a lab keeps (GQL-06's
+        // saved watches) are dropped.
         $this->store->reset($lab, $seed);
         $this->limiter->clear($lab);
+        $this->store->clearLabRecords($lab);
         return [200, ['ok' => true]];
     }
 

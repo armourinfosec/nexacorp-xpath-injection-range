@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 // Assertion helpers and fixtures for tests/run.php.
 
+use NexaCorp\Intranet\Labs\CriteriaSearch;
 use NexaCorp\Intranet\Labs\DepartmentFields;
 use NexaCorp\Intranet\Labs\DepartmentLookup;
 use NexaCorp\Intranet\Labs\DocumentApi;
 use NexaCorp\Intranet\Labs\DocumentFeed;
+use NexaCorp\Intranet\Labs\DocumentMetadata;
 use NexaCorp\Intranet\Labs\DocumentSearch;
 use NexaCorp\Intranet\Labs\ExpertSearch;
 use NexaCorp\Intranet\Labs\Lab;
 use NexaCorp\Intranet\Labs\RecordsCdataSearch;
 use NexaCorp\Intranet\Labs\RecordsDocumentArray;
+use NexaCorp\Intranet\Labs\SavedWatches;
 use NexaCorp\Intranet\Labs\SearchContentTypes;
 use NexaCorp\Intranet\Parser;
 use NexaCorp\Intranet\Server;
@@ -82,6 +85,7 @@ const PASSPHRASE = 'k3mnp7qa';     // alphabet abcdefghijkmnpqrstuvwxyz23456789
 const APPROVAL_CODE = 'AP-Q4M7K2XT9R';  // API labs (PLAN §13)
 const FEED_RELEASE_CODE = 'R7KQ2MXP';
 const LEGAL_HOLD_REF = 'LHR-T4QK7MZ2XA';  // SOAP labs (PLAN §13)
+const METADATA_RELEASE_CODE = 'M4QX7KPZ';  // GraphQL labs (PLAN §13)
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PASS_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
 
@@ -182,6 +186,9 @@ function seeded(string $mode): Server
     reset_lab($server, SearchContentTypes::ID);
     reset_lab($server, RecordsDocumentArray::ID, ['legal_hold_ref' => LEGAL_HOLD_REF]);
     reset_lab($server, RecordsCdataSearch::ID);
+    reset_lab($server, DocumentMetadata::ID, ['release_code' => METADATA_RELEASE_CODE]);
+    reset_lab($server, SavedWatches::ID);
+    reset_lab($server, CriteriaSearch::ID);
     foreach (array_keys(Server::LABS) as $lab) {
         mode($server, $lab, $mode);
     }
