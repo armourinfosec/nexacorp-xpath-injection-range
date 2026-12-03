@@ -41,16 +41,40 @@ SEEDS = {
     "api-employee-lookup": {"provisioning_code": "BPC-9R4TW2K7HM"},
     "rest-batch-employee-cards": {"case_ref": "ER-7KQ2M8XA4T"},
     "rest-internal-headcount-count": {"passphrase": "SPX-Q7M2K9TR"},
+    "soap-hr-legacy-soapaction": {"payroll_pin": "40718263"},
 }
 ALL_LABS = ("auth-employee-signin", "basic-employee-directory", "extract-profile-sections",
             "blind-username-availability", "xpath1-org-chart-traversal", "second-order-saved-searches",
             "api-employee-lookup", "rest-site-directory-path", "rest-batch-employee-cards",
-            "rest-internal-headcount-count")
+            "rest-internal-headcount-count", "soap-hr-find-employees", "soap-hr-legacy-soapaction",
+            "soap-hr-profile-soap12")
 
 JORDAN = {"id": "U1104", "kind": "employee", "employee": "E1104", "username": "jordan.reyes",
           "display": "Jordan Reyes", "roles": ["employee"]}
 NINA = {"id": "U1077", "kind": "employee", "employee": "E1077", "username": "nina.patel",
         "display": "Nina Patel", "roles": ["employee", "manager"]}
+
+SOAP_NS = {"1.1": "http://schemas.xmlsoap.org/soap/envelope/", "1.2": "http://www.w3.org/2003/05/soap-envelope"}
+HR = "urn:nexacorp:hr:2023"
+
+
+def envelope(body: str, version: str = "1.1", header: str = "") -> str:
+    """A SOAP envelope as an HRDirectory client sends it; ``body`` is the content of soap:Body."""
+    return (f'<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="{SOAP_NS[version]}">'
+            + (f"<soap:Header>{header}</soap:Header>" if header else "")
+            + f"<soap:Body>{body}</soap:Body></soap:Envelope>")
+
+
+def xml_text(value: str) -> str:
+    """A value written as XML character data (as a SOAP client library escapes it)."""
+    return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def hr_call(operation: str, fields: dict, version: str = "1.1", action: str | None = None) -> dict:
+    """The params the portal relays for an HRDirectory call."""
+    children = "".join(f"<hr:{k}>{xml_text(v)}</hr:{k}>" for k, v in fields.items())
+    body = f'<hr:{operation} xmlns:hr="{HR}">{children}</hr:{operation}>'
+    return {"envelope": envelope(body, version), "soap_version": version, "action": action or f"{HR}#{operation}"}
 
 
 class Service:

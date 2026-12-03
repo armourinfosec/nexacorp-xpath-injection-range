@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions name="HRDirectory"
+    targetNamespace="urn:nexacorp:hr:2023"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="urn:nexacorp:hr:2023"
+    xmlns:v2019="http://hr.nexacorp.example/2019/">
+
+  <wsdl:documentation>
+    NexaCorp HR Directory service, version 2023.4. Used by the badge system and by the payroll provider
+    (Paylane Payroll). Authenticate every call with a NexaCorp API token: "Authorization: Bearer &lt;token&gt;"
+    or "X-NexaCorp-Token: &lt;token&gt;" (Settings, API tokens; or POST /api/auth/token).
+    SOAP 1.1: Content-Type text/xml and the SOAPAction header. SOAP 1.2: Content-Type application/soap+xml with
+    the action parameter (binding added in 2026 for the payroll gateway).
+    Payroll onboarding sample: VerifyEmployee with employeeId E1104 and dateOfBirth 1992-04-17 returns true.
+  </wsdl:documentation>
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:nexacorp:hr:2023" elementFormDefault="qualified">
+      <xsd:simpleType name="EmployeeId">
+        <xsd:restriction base="xsd:string"><xsd:pattern value="E[0-9]{4}"/></xsd:restriction>
+      </xsd:simpleType>
+      <xsd:simpleType name="DepartmentCode">
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="EXEC"/><xsd:enumeration value="FIN"/><xsd:enumeration value="BI"/>
+          <xsd:enumeration value="OPS"/><xsd:enumeration value="SDM"/><xsd:enumeration value="NOC"/>
+          <xsd:enumeration value="TECH"/><xsd:enumeration value="ENG"/><xsd:enumeration value="SEC"/>
+          <xsd:enumeration value="HR"/><xsd:enumeration value="SALES"/><xsd:enumeration value="CS"/>
+          <xsd:enumeration value="LEGAL"/><xsd:enumeration value="MKT"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+      <xsd:complexType name="Employee">
+        <xsd:sequence>
+          <xsd:element name="name" type="xsd:string"/>
+          <xsd:element name="title" type="xsd:string"/>
+          <xsd:element name="department" type="xsd:string"/>
+          <xsd:element name="site" type="xsd:string"/>
+          <xsd:element name="email" type="xsd:string"/>
+          <xsd:element name="phone" type="xsd:string"/>
+        </xsd:sequence>
+        <xsd:attribute name="id" type="tns:EmployeeId"/>
+      </xsd:complexType>
+      <xsd:complexType name="TeamMember">
+        <xsd:sequence>
+          <xsd:element name="name" type="xsd:string"/>
+          <xsd:element name="title" type="xsd:string"/>
+          <xsd:element name="email" type="xsd:string"/>
+          <xsd:element name="extension" type="xsd:string"/>
+        </xsd:sequence>
+        <xsd:attribute name="id" type="tns:EmployeeId"/>
+      </xsd:complexType>
+
+      <xsd:element name="FindEmployees">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="departmentCode" type="tns:DepartmentCode"/>
+          <xsd:element name="nameContains" type="xsd:string" minOccurs="0"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="FindEmployeesResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="count" type="xsd:int"/>
+          <xsd:element name="employees">
+            <xsd:complexType><xsd:sequence>
+              <xsd:element name="employee" type="tns:Employee" minOccurs="0" maxOccurs="unbounded"/>
+            </xsd:sequence></xsd:complexType>
+          </xsd:element>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="VerifyEmployee">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="employeeId" type="tns:EmployeeId"/>
+          <xsd:element name="dateOfBirth" type="xsd:date"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="VerifyEmployeeResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="verified" type="xsd:boolean"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="GetPayslip">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="employeeId" type="tns:EmployeeId"/>
+          <xsd:element name="period" type="xsd:gYearMonth"/>
+          <xsd:element name="payrollPin" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetPayslipResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="payslip">
+            <xsd:complexType><xsd:sequence>
+              <xsd:element name="id" type="xsd:string"/>
+              <xsd:element name="employeeId" type="tns:EmployeeId"/>
+              <xsd:element name="employeeName" type="xsd:string"/>
+              <xsd:element name="title" type="xsd:string"/>
+              <xsd:element name="period" type="xsd:gYearMonth"/>
+              <xsd:element name="paid" type="xsd:date"/>
+              <xsd:element name="currency" type="xsd:string"/>
+              <xsd:element name="gross" type="xsd:decimal"/>
+              <xsd:element name="incomeTax" type="xsd:decimal"/>
+              <xsd:element name="nationalInsurance" type="xsd:decimal"/>
+              <xsd:element name="pension" type="xsd:decimal"/>
+              <xsd:element name="net" type="xsd:decimal"/>
+            </xsd:sequence></xsd:complexType>
+          </xsd:element>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="UpdateDirectoryProfile">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="teamFilter">
+            <xsd:annotation><xsd:documentation>Job-title words that "My team" keeps (letters and spaces, up to 40).</xsd:documentation></xsd:annotation>
+            <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:pattern value="[A-Za-z ]{0,40}"/></xsd:restriction></xsd:simpleType>
+          </xsd:element>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="UpdateDirectoryProfileResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="saved" type="xsd:boolean"/>
+          <xsd:element name="teamFilter" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="GetMyTeam">
+        <xsd:complexType><xsd:sequence/></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetMyTeamResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="department" type="xsd:string"/>
+          <xsd:element name="teamFilter" type="xsd:string"/>
+          <xsd:element name="count" type="xsd:int"/>
+          <xsd:element name="members">
+            <xsd:complexType><xsd:sequence>
+              <xsd:element name="member" type="tns:TeamMember" minOccurs="0" maxOccurs="unbounded"/>
+            </xsd:sequence></xsd:complexType>
+          </xsd:element>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+
+    <xsd:schema targetNamespace="http://hr.nexacorp.example/2019/" elementFormDefault="qualified">
+      <xsd:element name="VerifyEmployee">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="employeeId" type="xsd:string"/>
+          <xsd:element name="dateOfBirth" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="VerifyEmployeeResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="verified" type="xsd:boolean"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="FindEmployeesRequest"><wsdl:part name="parameters" element="tns:FindEmployees"/></wsdl:message>
+  <wsdl:message name="FindEmployeesResponse"><wsdl:part name="parameters" element="tns:FindEmployeesResponse"/></wsdl:message>
+  <wsdl:message name="VerifyEmployeeRequest"><wsdl:part name="parameters" element="tns:VerifyEmployee"/></wsdl:message>
+  <wsdl:message name="VerifyEmployeeResponse"><wsdl:part name="parameters" element="tns:VerifyEmployeeResponse"/></wsdl:message>
+  <wsdl:message name="GetPayslipRequest"><wsdl:part name="parameters" element="tns:GetPayslip"/></wsdl:message>
+  <wsdl:message name="GetPayslipResponse"><wsdl:part name="parameters" element="tns:GetPayslipResponse"/></wsdl:message>
+  <wsdl:message name="UpdateDirectoryProfileRequest"><wsdl:part name="parameters" element="tns:UpdateDirectoryProfile"/></wsdl:message>
+  <wsdl:message name="UpdateDirectoryProfileResponse"><wsdl:part name="parameters" element="tns:UpdateDirectoryProfileResponse"/></wsdl:message>
+  <wsdl:message name="GetMyTeamRequest"><wsdl:part name="parameters" element="tns:GetMyTeam"/></wsdl:message>
+  <wsdl:message name="GetMyTeamResponse"><wsdl:part name="parameters" element="tns:GetMyTeamResponse"/></wsdl:message>
+  <wsdl:message name="VerifyEmployee2019Request"><wsdl:part name="parameters" element="v2019:VerifyEmployee"/></wsdl:message>
+  <wsdl:message name="VerifyEmployee2019Response"><wsdl:part name="parameters" element="v2019:VerifyEmployeeResponse"/></wsdl:message>
+
+  <wsdl:portType name="HRDirectoryPortType">
+    <wsdl:operation name="FindEmployees">
+      <wsdl:documentation>Listed employees of a department, optionally filtered by part of the name.</wsdl:documentation>
+      <wsdl:input message="tns:FindEmployeesRequest"/><wsdl:output message="tns:FindEmployeesResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="VerifyEmployee">
+      <wsdl:documentation>Identity check for the payroll provider: true when the employee id and date of birth match.</wsdl:documentation>
+      <wsdl:input message="tns:VerifyEmployeeRequest"/><wsdl:output message="tns:VerifyEmployeeResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetPayslip">
+      <wsdl:documentation>A payslip, released with the employee's payroll PIN (10 attempts per 5 minutes).</wsdl:documentation>
+      <wsdl:input message="tns:GetPayslipRequest"/><wsdl:output message="tns:GetPayslipResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateDirectoryProfile">
+      <wsdl:documentation>Saves the caller's team filter, used by GetMyTeam.</wsdl:documentation>
+      <wsdl:input message="tns:UpdateDirectoryProfileRequest"/><wsdl:output message="tns:UpdateDirectoryProfileResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetMyTeam">
+      <wsdl:documentation>Listed colleagues of the caller's department whose job title contains the saved team filter.</wsdl:documentation>
+      <wsdl:input message="tns:GetMyTeamRequest"/><wsdl:output message="tns:GetMyTeamResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:portType name="HRDirectory2019PortType">
+    <wsdl:documentation>Deprecated. The 2019 VerifyEmployee action is kept for the Paylane payroll migration and will be
+      removed after the March 2027 cut-over. Use VerifyEmployee in HRDirectoryPortType.</wsdl:documentation>
+    <wsdl:operation name="VerifyEmployee">
+      <wsdl:input message="tns:VerifyEmployee2019Request"/><wsdl:output message="tns:VerifyEmployee2019Response"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="HRDirectorySoap11" type="tns:HRDirectoryPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="FindEmployees">
+      <soap:operation soapAction="urn:nexacorp:hr:2023#FindEmployees" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="VerifyEmployee">
+      <soap:operation soapAction="urn:nexacorp:hr:2023#VerifyEmployee" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetPayslip">
+      <soap:operation soapAction="urn:nexacorp:hr:2023#GetPayslip" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateDirectoryProfile">
+      <soap:operation soapAction="urn:nexacorp:hr:2023#UpdateDirectoryProfile" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetMyTeam">
+      <soap:operation soapAction="urn:nexacorp:hr:2023#GetMyTeam" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:binding name="HRDirectorySoap12" type="tns:HRDirectoryPortType">
+    <wsdl:documentation>SOAP 1.2 binding for the payroll gateway (2026).</wsdl:documentation>
+    <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="FindEmployees">
+      <soap12:operation soapAction="urn:nexacorp:hr:2023#FindEmployees" soapActionRequired="true" style="document"/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input><wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="VerifyEmployee">
+      <soap12:operation soapAction="urn:nexacorp:hr:2023#VerifyEmployee" soapActionRequired="true" style="document"/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input><wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetPayslip">
+      <soap12:operation soapAction="urn:nexacorp:hr:2023#GetPayslip" soapActionRequired="true" style="document"/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input><wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateDirectoryProfile">
+      <soap12:operation soapAction="urn:nexacorp:hr:2023#UpdateDirectoryProfile" soapActionRequired="true" style="document"/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input><wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetMyTeam">
+      <soap12:operation soapAction="urn:nexacorp:hr:2023#GetMyTeam" soapActionRequired="true" style="document"/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input><wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:binding name="HRDirectory2019Soap11" type="tns:HRDirectory2019PortType">
+    <wsdl:documentation>Deprecated: payroll migration only.</wsdl:documentation>
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="VerifyEmployee">
+      <soap:operation soapAction="http://hr.nexacorp.example/2019/VerifyEmployee" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input><wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="HRDirectory">
+    <wsdl:port name="HRDirectorySoap11" binding="tns:HRDirectorySoap11">
+      <soap:address location="{{ADDRESS}}"/>
+    </wsdl:port>
+    <wsdl:port name="HRDirectorySoap12" binding="tns:HRDirectorySoap12">
+      <soap12:address location="{{ADDRESS}}"/>
+    </wsdl:port>
+    <wsdl:port name="HRDirectory2019Soap11" binding="tns:HRDirectory2019Soap11">
+      <wsdl:documentation>Deprecated: kept for the payroll migration.</wsdl:documentation>
+      <soap:address location="{{ADDRESS}}"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

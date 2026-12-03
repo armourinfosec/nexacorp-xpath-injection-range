@@ -74,5 +74,7 @@ test('operation map matches the lab manifests', function (): void {
         'rest.documents_feed' => 'rest-document-feed-cursor',
         'rest.documents_release' => 'rest-document-feed-cursor',
         'rest.documents_search' => 'rest-search-content-types',
+        'soap.records_get_documents' => 'soap-records-document-array',
+        'soap.records_search' => 'soap-records-cdata-filter',
     ], Server::operations(), 'op to lab');
 });

@@ -12,6 +12,8 @@ use NexaCorp\Intranet\Labs\DocumentFeed;
 use NexaCorp\Intranet\Labs\DocumentApi;
 use NexaCorp\Intranet\Labs\DocumentSearch;
 use NexaCorp\Intranet\Labs\ExpertSearch;
+use NexaCorp\Intranet\Labs\RecordsCdataSearch;
+use NexaCorp\Intranet\Labs\RecordsDocumentArray;
 use NexaCorp\Intranet\Labs\SearchContentTypes;
 use NexaCorp\Intranet\Labs\Lab;
 use Throwable;
@@ -36,6 +38,8 @@ final class Server
         DepartmentFields::ID => DepartmentFields::class,
         DocumentFeed::ID => DocumentFeed::class,
         SearchContentTypes::ID => SearchContentTypes::class,
+        RecordsDocumentArray::ID => RecordsDocumentArray::class,
+        RecordsCdataSearch::ID => RecordsCdataSearch::class,
     ];
 
     /** Forms limited to 10 attempts per 5 minutes per lab, in both modes. */
@@ -43,7 +47,8 @@ final class Server
 
     /** Parameters allowed past 512 characters (the XML parser caps them at 64 KB). */
     private const LONG_PARAMS = ['api.documents_search' => ['body'], 'rest.documents_search' => ['body'],
-        'rest.documents_feed' => ['cursor'], 'rest.documents_release' => ['body']];
+        'rest.documents_feed' => ['cursor'], 'rest.documents_release' => ['body'],
+        'soap.records_get_documents' => ['envelope'], 'soap.records_search' => ['envelope']];
 
     private const SERVICE_KEY_HEADER = 'x-nexacorp-service-key';
     private const CONTROL_KEY_HEADER = 'x-nexacorp-control-key';

@@ -1,5 +1,6 @@
 package com.nexacorp.crm;
 
+import com.nexacorp.crm.labs.Soap;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -131,6 +132,8 @@ public final class RunTests {
         reportTests();
         section("API labs: REST-02, REST-04, REST-07 (rest.*)");
         restApiTests();
+        section("API labs: SOAP-02, SOAP-05, SOAP-07 (soap.*)");
+        soapApiTests();
         section("State, seeds and snapshots");
         stateTests();
         section("Baseline data queries");
@@ -492,6 +495,265 @@ public final class RunTests {
             eq(400L, ((Number) result.get("status")).longValue(), "status");
             Map<String, Object> r = op("rest.my_pipeline", p(), jordan);
             check(!selected(r).contains("C-20555"), "not listed");
+        });
+    }
+
+    // ============================================================================================ API labs (SOAP)
+
+    static final String ACC = "urn:nexacorp:accounts:2022";
+    static final String BIL = "urn:nexacorp:billing:2024";
+    static final String FENNWICK_BILLING = "accounts@fennwick-bakeries.example";
+
+    static String envelope(String version, String header, String body) {
+        String ns = "1.2".equals(version) ? Soap.SOAP12 : Soap.SOAP11;
+        return "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"" + ns + "\">"
+                + (header.isEmpty() ? "" : "<soap:Header>" + header + "</soap:Header>")
+                + "<soap:Body>" + body + "</soap:Body></soap:Envelope>";
+    }
+
+    Map<String, Object> soapRaw(String op, String version, String envelope, Map<String, Object> actor) throws Exception {
+        return op(op, p("envelope", envelope, "soap_version", version, "action", "urn:test#" + op), actor);
+    }
+
+    Map<String, Object> soap(String op, String header, String body, Map<String, Object> actor) throws Exception {
+        return soapRaw(op, "1.1", envelope("1.1", header, body), actor);
+    }
+
+    static String token(String username, String password) {
+        return "<wsse:Security xmlns:wsse=\"" + Soap.WSSE + "\"><wsse:UsernameToken><wsse:Username>" + xmlText(username)
+                + "</wsse:Username><wsse:Password Type=\"" + Soap.PASSWORD_TEXT + "\">" + xmlText(password)
+                + "</wsse:Password></wsse:UsernameToken></wsse:Security>";
+    }
+
+    static String xmlText(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;");
+    }
+
+    static int status(Map<String, Object> result) {
+        return ((Number) result.get("status")).intValue();
+    }
+
+    static String body(Map<String, Object> result) {
+        return (String) result.get("body");
+    }
+
+    /** A SOAP 1.1 fault reply: HTTP 500, the faultcode and the faultstring. */
+    static String fault11(Map<String, Object> result, String code, String reason) {
+        eq(500, status(result), "fault status");
+        has(body(result), "<faultcode>soap:" + code + "</faultcode>", "faultcode");
+        has(body(result), reason, "faultstring");
+        eq("text/xml; charset=utf-8", result.get("content_type"), "content type");
+        return body(result);
+    }
+
+    void soapApiTests() throws Exception {
+        // ---------------------------------------------------------------------- SOAP-02 PartnerBilling
+        String bill = LabStore.SOAP_BILLING;
+        String svc07 = random("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789", 24);
+        reset(bill, Map.of("password", svc07));
+        String statement = "<bil:GetAccountStatement xmlns:bil=\"" + BIL + "\"><bil:period>2026</bil:period>"
+                + "</bil:GetAccountStatement>";
+        String injected = "treasury.export' or 'a'='b";
+        test("SOAP-02 parity: Fennwick's integration and the treasury export sign in with their passwords in both modes", () -> {
+            for (String m : MODES) {
+                mode(bill, m);
+                Map<String, Object> r = soap("soap.billing_statement", token(FENNWICK_BILLING, PASSWORD), statement, null);
+                Map<String, Object> res = ok(r);
+                eq(200, status(res), m + " status");
+                has(body(res), "Fennwick Bakeries Ltd", m + " statement");
+                has(body(res), "<bil:invoice ", m + " invoices");
+                eq(Map.of("type", "session.issued", "object", "SVC-01"), meta(r).get("event"), m + " event");
+                Map<String, Object> t = soap("soap.billing_statement", token("treasury.export", svc07), statement, null);
+                eq(Map.of("type", "session.issued", "object", "SVC-07"), meta(t).get("event"), m + " SVC-07");
+                Map<String, Object> wrong = soap("soap.billing_statement", token(FENNWICK_BILLING, "nope"), statement, null);
+                fault11(ok(wrong), "Client", "could not be authenticated");
+                eq(null, meta(wrong).get("event"), m + " no event");
+            }
+        });
+        mode(bill, VULN);
+        test("SOAP-02 vulnerable: a Username with or 'a'='b authenticates as SVC-07 without its password", () -> {
+            Map<String, Object> r = soap("soap.billing_statement", token(injected, "x"), statement, null);
+            Map<String, Object> res = ok(r);
+            eq(200, status(res), "status");
+            has(body(res), "treasury.export", "account");
+            has(body(res), "<bil:receivable ", "treasury statement");
+            eq(Map.of("type", "session.issued", "object", "SVC-07"), meta(r).get("event"), "event");
+            has((String) meta(r).get("expression"), "username='treasury.export' or 'a'='b' and password-hash=", "expr");
+        });
+        mode(bill, SECURE);
+        test("SOAP-02 secure: the same Username is bound and fails; no session is issued", () -> {
+            Map<String, Object> r = soap("soap.billing_statement", token(injected, "x"), statement, null);
+            fault11(ok(r), "Client", "could not be authenticated");
+            eq(null, meta(r).get("event"), "event");
+            has((String) meta(r).get("expression"), "$username", "bound");
+        });
+        test("SOAP-02 header rules: a missing token and PasswordDigest are refused in both modes", () -> {
+            for (String m : MODES) {
+                mode(bill, m);
+                fault11(ok(soap("soap.billing_statement", "", statement, null)), "Client", "UsernameToken is required");
+                String digest = token(FENNWICK_BILLING, PASSWORD).replace(Soap.PASSWORD_TEXT,
+                        Soap.PASSWORD_TEXT.replace("PasswordText", "PasswordDigest"));
+                fault11(ok(soap("soap.billing_statement", digest, statement, null)), "Client", "PasswordText");
+            }
+        });
+        test("SOAP envelopes: a DOCTYPE is refused in both modes (1.1: 500 Client; 1.2: 400 Sender)", () -> {
+            String dtd = "<?xml version=\"1.0\"?><!DOCTYPE x [<!ENTITY e SYSTEM \"file:///etc/passwd\">]>"
+                    + envelope("1.1", token(FENNWICK_BILLING, PASSWORD), statement.replace("2026", "&e;"));
+            for (String m : MODES) {
+                mode(bill, m);
+                Map<String, Object> r = soapRaw("soap.billing_statement", "1.1", dtd, null);
+                String text = fault11(ok(r), "Client", "The message could not be parsed.");
+                lacks(text, "root:", m + " no file");
+                eq(null, meta(r).get("event"), m + " no event");
+                Map<String, Object> r12 = ok(soapRaw("soap.billing_statement", "1.2",
+                        dtd.replace(Soap.SOAP11, Soap.SOAP12), null));
+                eq(400, status(r12), m + " 1.2 status");
+                has(body(r12), "<soap:Value>soap:Sender</soap:Value>", m + " 1.2 code");
+                eq("application/soap+xml; charset=utf-8", r12.get("content_type"), m + " 1.2 type");
+            }
+        });
+        test("SOAP envelopes: a 1.1 envelope sent as SOAP 1.2 is a VersionMismatch; 1.2 works end to end", () -> {
+            mode(bill, VULN);
+            Map<String, Object> r = ok(soapRaw("soap.billing_statement", "1.2",
+                    envelope("1.1", token(FENNWICK_BILLING, PASSWORD), statement), null));
+            eq(500, status(r), "status");
+            has(body(r), "<soap:Value>soap:VersionMismatch</soap:Value>", "code");
+            Map<String, Object> ok12 = ok(soapRaw("soap.billing_statement", "1.2",
+                    envelope("1.2", token(FENNWICK_BILLING, PASSWORD), statement), null));
+            eq(200, status(ok12), "1.2 status");
+            has(body(ok12), Soap.SOAP12, "1.2 envelope");
+            Map<String, Object> wrongOp = ok(soap("soap.billing_statement", token(FENNWICK_BILLING, PASSWORD),
+                    "<bil:Other xmlns:bil=\"" + BIL + "\"/>", null));
+            fault11(wrongOp, "Client", "does not match the SOAPAction");
+        });
+        test("SOAP-02 the published integration's hash is set from LAB_ACCOUNT_PASSWORD on load", () -> {
+            Element published = Xpath.element(doc(bill),
+                    "/crm/integrations/service-accounts/account[@published='true']");
+            eq(Util.sha256Hex(PASSWORD), Util.childText(published, "password-hash"), "hash");
+            eq(FENNWICK_BILLING, Util.childText(published, "username"), "username");
+        });
+
+        // ---------------------------------------------------------------------- SOAP-05 GetInvoiceTotal
+        String totals = LabStore.SOAP_FAULT_DETAIL;
+        String ref = "TRF-" + random(Util.CODE_ALPHABET, 10);
+        reset(totals, Map.of("facility_reference", ref));
+        java.util.function.Function<String, String> total = st -> "<acc:GetInvoiceTotal xmlns:acc=\"" + ACC
+                + "\"><acc:customerId>C-20402</acc:customerId><acc:status>" + xmlText(st)
+                + "</acc:status></acc:GetInvoiceTotal>";
+        String union = "x']/@amount | /crm/finance/treasury/facility/@reference | /x[@y='";
+        test("SOAP-05 parity: the paid total of C-20402 is 6475.03 over 3 invoices in both modes", () -> {
+            for (String m : MODES) {
+                mode(totals, m);
+                Map<String, Object> res = ok(soap("soap.accounts_invoice_total", "", total.apply("paid"), JORDAN));
+                eq(200, status(res), m + " status");
+                has(body(res), "<acc:total currency=\"GBP\">6475.03</acc:total>", m + " total");
+                has(body(res), "<acc:invoiceCount>3</acc:invoiceCount>", m + " count");
+                fault11(ok(soap("soap.accounts_invoice_total", "", total.apply("paid").replace("C-20402", "C-1"),
+                        JORDAN)), "Client", "customerId is a customer id");
+            }
+        });
+        mode(totals, VULN);
+        test("SOAP-05 vulnerable: a quote gives a QueryFault; a union puts the facility reference in the detail", () -> {
+            String quote = fault11(ok(soap("soap.accounts_invoice_total", "", total.apply("paid'"), JORDAN)),
+                    "Server", "Invoice total could not be calculated.");
+            has(quote, "misquoted literal", "query fault message");
+            Map<String, Object> r = soap("soap.accounts_invoice_total", "", total.apply(union), JORDAN);
+            String text = fault11(ok(r), "Server", "Invoice total could not be calculated.");
+            has(text, "<acc:AmountConversionFault", "detail");
+            has(text, "<acc:value>" + ref + "</acc:value>", "value in the detail");
+            eq("internal", meta(r).get("error_kind"), "error kind");
+        });
+        mode(totals, SECURE);
+        test("SOAP-05 secure: the status is checked against paid, open and overdue; nothing leaks", () -> {
+            Map<String, Object> r = soap("soap.accounts_invoice_total", "", total.apply(union), JORDAN);
+            String text = fault11(ok(r), "Client", "status is paid, open or overdue.");
+            lacks(text, ref, "no reference");
+            lacks(text, "<detail>", "no detail");
+        });
+
+        // ---------------------------------------------------------------------- SOAP-07 SearchAccounts
+        String guard = LabStore.SOAP_NAMESPACE_GUARD;
+        String key = random(Util.CODE_ALPHABET, 8);
+        reset(guard, Map.of("release_key", key));
+        java.util.function.Function<String, String> search = name -> "<acc:SearchAccounts xmlns:acc=\"" + ACC
+                + "\"><acc:criteria><acc:companyName>" + xmlText(name) + "</acc:companyName></acc:criteria>"
+                + "</acc:SearchAccounts>";
+        java.util.function.Function<String, String> foreign = name -> "<acc:SearchAccounts xmlns:acc=\"" + ACC
+                + "\"><acc:criteria><x:companyName xmlns:x=\"urn:example:any\">" + xmlText(name)
+                + "</x:companyName></acc:criteria></acc:SearchAccounts>";
+        java.util.function.Function<String, String> release = k -> "<acc:ReleaseEscrow xmlns:acc=\"" + ACC
+                + "\"><acc:reference>ESC-2026-014</acc:reference><acc:releaseKey>" + xmlText(k)
+                + "</acc:releaseKey></acc:ReleaseEscrow>";
+        test("SOAP-07 parity: a company name finds the account in both modes; the guard refuses ( [ / |", () -> {
+            for (String m : MODES) {
+                mode(guard, m);
+                Map<String, Object> r = soap("soap.accounts_search", "", search.apply("Fennwick"), JORDAN);
+                has(body(ok(r)), "Fennwick Bakeries Ltd", m + " found");
+                eq(List.of("C-20402"), selected(r), m + " selected");
+                for (String bad : List.of("Fenn(", "a[1]", "x/y", "a|b")) {
+                    fault11(ok(soap("soap.accounts_search", "", search.apply(bad), JORDAN)), "Client",
+                            "characters that are not allowed");
+                }
+            }
+        });
+        mode(guard, VULN);
+        test("SOAP-07 vulnerable: companyName in another namespace skips the guard and is a boolean oracle", () -> {
+            java.util.function.Predicate<String> oracle = cond -> {
+                try {
+                    Map<String, Object> r = soap("soap.accounts_search", "",
+                            foreign.apply("Fennwick') and (" + cond + ") and contains(name,'"), JORDAN);
+                    return selected(r).contains("C-20402");
+                } catch (Exception e) {
+                    throw new AssertionError(e);
+                }
+            };
+            check(oracle.test("'a'='a'") && !oracle.test("'a'='b'"), "the oracle flips");
+            check(oracle.test("count(/crm/finance/*)=2"), "finance has two children");
+            check(oracle.test("name(/crm/finance/*[2])='escrow'"), "escrow found");
+            check(oracle.test("count(/crm/finance/escrow/instruction)=5"), "five instructions");
+            check(oracle.test("name(/crm/finance/escrow/instruction[1]/@*[2])='release-key'"), "key attribute");
+            String value = "/crm/finance/escrow/instruction[@id='ESC-2026-014']/@release-key";
+            check(oracle.test("string-length(" + value + ")=8"), "key length");
+            StringBuilder found = new StringBuilder();
+            for (int n = 1; n <= 8; n++) {
+                for (char ch : Util.CODE_ALPHABET.toCharArray()) {
+                    if (oracle.test("substring(" + value + "," + n + ",1)='" + ch + "'")) {
+                        found.append(ch);
+                        break;
+                    }
+                }
+            }
+            eq(key, found.toString(), "release key extracted");
+            Map<String, Object> r = soap("soap.accounts_release_escrow", "", release.apply(found.toString()), JORDAN);
+            has(body(ok(r)), "<acc:status>released</acc:status>", "released");
+            eq(Map.of("type", "document.released", "object", "ESC-2026-014"), meta(r).get("event"), "event");
+        });
+        mode(guard, SECURE);
+        test("SOAP-07 secure: only the service-namespace companyName is read, and it is bound", () -> {
+            fault11(ok(soap("soap.accounts_search", "", foreign.apply("Fennwick') and ('a'='a"), JORDAN)), "Client",
+                    "criteria/companyName is required");
+            String both = search.apply("Fennwick").replace("<acc:companyName>",
+                    "<x:companyName xmlns:x=\"urn:example:any\">x') or ('a'='a</x:companyName><acc:companyName>");
+            Map<String, Object> r = soap("soap.accounts_search", "", both, JORDAN);
+            eq(List.of("C-20402"), selected(r), "only the checked element is used");
+            has((String) meta(r).get("expression"), "$name", "bound");
+        });
+        test("SOAP-07 release: a wrong key is refused, and attempts are limited to 10 per 5 minutes", () -> {
+            reset(guard, Map.of("release_key", key));
+            for (String m : MODES) {
+                mode(guard, m);
+                Map<String, Object> r = soap("soap.accounts_release_escrow", "", release.apply("WRONGKEY"), JORDAN);
+                fault11(ok(r), "Client", "release key is not valid");
+                eq(null, meta(r).get("event"), m + " no event");
+            }
+            for (int i = 0; i < 8; i++) {
+                soap("soap.accounts_release_escrow", "", release.apply("WRONGKEY"), JORDAN);
+            }
+            fault11(ok(soap("soap.accounts_release_escrow", "", release.apply(key), JORDAN)), "Client",
+                    "Too many release attempts");
+            reset(guard, Map.of("release_key", key));
+            has(body(ok(soap("soap.accounts_release_escrow", "", release.apply(key), JORDAN))), "released",
+                    "reset clears the limit");
         });
     }
 
@@ -1527,7 +1789,8 @@ public final class RunTests {
         }
         test("each lab class has one vulnerable and one secure region, markers on their own lines", () -> {
             for (String name : List.of("CustomerSignIn", "ProjectFilter", "CustomerSearch", "RevenueAnalytics",
-                    "PasswordRecovery", "ReportBuilder", "PartnerPinSignIn", "LegacyBalance", "TerritoryPipeline")) {
+                    "PasswordRecovery", "ReportBuilder", "PartnerPinSignIn", "LegacyBalance", "TerritoryPipeline",
+                    "BillingStatement", "InvoiceTotal", "AccountSearch")) {
                 List<String> markers = new ArrayList<>();
                 for (String line : Files.readAllLines(sources.resolve(name + ".java"))) {
                     if (line.contains("// @region") || line.contains("// @endregion")) {

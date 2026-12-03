@@ -71,7 +71,7 @@ lab network**, give `up` one of this machine's IPv4 addresses (see `ip -4 -o add
   (every interface), host names such as `example.com`, malformed addresses such as `999.1.1.1`, and addresses that
   are not on this machine.
 
-> ⚠️ While the range is bound to a network address, **every machine that can reach that address can exploit all 26
+> ⚠️ While the range is bound to a network address, **every machine that can reach that address can exploit all 34
 > labs**, use the dashboard and sign in with the published accounts. The launcher prints this warning on `up` and
 > `status`. Return it to `127.0.0.1` with `./nexacorp up` as soon as you are done.
 
@@ -176,7 +176,7 @@ they load their datasets, so the new password applies as soon as the recreated c
    and its own volumes;
 5. runs the host-side isolation inspection and the in-container egress probes (`tools/verify_isolation.py`);
 6. runs the end-to-end suite through the test copy's gateway: every lab exploited through NexaCorp Portal (its pages,
-   the XML API and the REST API) and confirmed solved by the validator, then replayed against the patched build (blocked, lab unsolved, feature
+   the XML API, the REST API and the SOAP services) and confirmed solved by the validator, then replayed against the patched build (blocked, lab unsolved, feature
    still working), the XXE probes against both XML APIs in both modes, and the realism checks;
 7. runs the browser suite (`tests/browser/`): a real headless Chromium on the host, in fresh profiles, opens the
    test copy's NexaCorp Portal and checks that the "Solve messages On | Off" pill shows on every page of the first
@@ -184,7 +184,7 @@ they load their datasets, so the new password applies as soon as the recreated c
    picking Off or On in the pill sets the switch (`GET /__solve/settings`) and removes the pill, also after a
    reload, while a solve with the switch On still shows the toast and the banner;
 8. prints one line per suite (passed, failed and skipped counts) and a total, for example
-   `TOTAL: 952 passed, 0 failed, 0 skipped`, then removes the test copy. It prints *ALL TEST SUITES PASSED* and exits
+   `TOTAL: 1028 passed, 0 failed, 0 skipped`, then removes the test copy. It prints *ALL TEST SUITES PASSED* and exits
    0 only when nothing failed and nothing was skipped; a suite that crashes or reports no counts is a failure
    (`tools/test_summary.py`).
 

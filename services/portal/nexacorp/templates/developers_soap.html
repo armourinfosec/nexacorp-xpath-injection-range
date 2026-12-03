@@ -1,0 +1,63 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, icon %}
+{% block title %}SOAP services{% endblock %}
+{% block crumbs %}{{ crumbs([("Developers", "/developers"), ("SOAP services", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>SOAP services</h1><p class="subtitle">Web services for the integrations that predate the Workplace API: payroll, badges, partner finance, ERP and records management.</p></div>
+  <div class="head-actions"><a class="btn btn-primary" href="/settings/api-tokens">{{ icon("key") }}Manage API tokens</a></div>
+</div>
+
+<div class="dev-layout">
+  <nav class="dev-toc card" aria-label="On this page">
+    <p class="nav-title">On this page</p>
+    <a href="#services">Services</a>
+    <a href="#requests">Requests</a>
+    <a href="#authentication">Authentication</a>
+    <a href="#soap12">SOAP 1.2</a>
+    <a href="#faults">Faults</a>
+    <a href="/developers/workplace-api">Workplace API (JSON)</a>
+    <a href="/developers">XML API reference</a>
+  </nav>
+
+  <div class="dev-body">
+    <section class="card prose" id="services">
+      <h2>Services</h2>
+      <p>Each service is described by its WSDL. Import it into your SOAP client to generate the operations and types.</p>
+      <table class="table table-compact">
+        <thead><tr><th>Service</th><th>Purpose</th><th>Authentication</th><th>Bindings</th><th>WSDL</th></tr></thead>
+        <tbody>
+        {% for name, purpose, authn, bindings in services %}
+          <tr><td class="mono">/soap/{{ name }}</td><td>{{ purpose }}</td><td>{{ authn }}</td><td>{{ bindings }}</td><td><a class="mono" href="/soap/{{ name }}?wsdl">?wsdl</a></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card prose" id="requests">
+      <h2>Requests</h2>
+      <p>Send SOAP 1.1 requests with <code>POST</code>, <code>Content-Type: text/xml</code> and the operation's <code>SOAPAction</code> from the WSDL. Messages are UTF-8 and at most 64 KB.</p>
+      <pre class="code"><code>{{ samples.request }}</code></pre>
+      <pre class="code"><code>{{ samples.curl }}</code></pre>
+    </section>
+
+    <section class="card prose" id="authentication">
+      <h2>Authentication</h2>
+      <p>HRDirectory, CustomerAccounts and RecordsRegistry take the same API tokens as the Workplace API, in <code>Authorization: Bearer &lt;token&gt;</code> or <code>X-NexaCorp-Token</code>.</p>
+      <p>PartnerBilling is called by partners' systems without a NexaCorp token. Each request carries the integration account in a WS-Security <code>UsernameToken</code> (password as text, over TLS):</p>
+      <pre class="code"><code>{{ samples.wsse }}</code></pre>
+    </section>
+
+    <section class="card prose" id="soap12">
+      <h2>SOAP 1.2</h2>
+      <p>HRDirectory also has a SOAP 1.2 binding for the payroll gateway. Send <code>application/soap+xml</code> with the action as a parameter of the content type, and the SOAP 1.2 envelope namespace:</p>
+      <pre class="code"><code>{{ samples.soap12 }}</code></pre>
+    </section>
+
+    <section class="card prose" id="faults">
+      <h2>Faults</h2>
+      <p>Errors come back as SOAP faults: <code>soap:Client</code> (1.1) or <code>soap:Sender</code> (1.2) when the request must be changed, <code>soap:Server</code> or <code>soap:Receiver</code> when the service could not complete it. Requests with a document type declaration are refused.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

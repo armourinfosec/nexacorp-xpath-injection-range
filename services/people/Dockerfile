@@ -34,6 +34,9 @@ COPY labs/api-employee-lookup/data /opt/nexacorp/labs/api-employee-lookup/data
 COPY labs/rest-site-directory-path/data /opt/nexacorp/labs/rest-site-directory-path/data
 COPY labs/rest-batch-employee-cards/data /opt/nexacorp/labs/rest-batch-employee-cards/data
 COPY labs/rest-internal-headcount-count/data /opt/nexacorp/labs/rest-internal-headcount-count/data
+COPY labs/soap-hr-find-employees/data /opt/nexacorp/labs/soap-hr-find-employees/data
+COPY labs/soap-hr-legacy-soapaction/data /opt/nexacorp/labs/soap-hr-legacy-soapaction/data
+COPY labs/soap-hr-profile-soap12/data /opt/nexacorp/labs/soap-hr-profile-soap12/data
 
 # Snapshots of mutable lab data (saved searches, onboarding) and the audit log live on this volume only.
 RUN mkdir -p /var/lib/nexacorp/state && chown 10001:10001 /var/lib/nexacorp/state

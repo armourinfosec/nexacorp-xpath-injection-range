@@ -374,6 +374,14 @@ through one lab's feature can read only that lab's copy.
 | REST-07 | crm | `crm.xml` | customers, portfolio, finance, integrations, reporting with sales territories |
 | REST-08 | intranet | `registry.xml` | documents, archives |
 | REST-09 | people | `directory.xml` | employees, succession plans |
+| SOAP-01 | people | `directory.xml` | employees |
+| SOAP-02 | crm | `crm.xml` | customers, portfolio, finance, integrations with partner service accounts |
+| SOAP-03 | intranet | `registry.xml` | documents with retention schedules and legal-hold references, archives |
+| SOAP-04 | people | `directory.xml` | employees with dates of birth and payroll PINs, payslips |
+| SOAP-05 | crm | `crm.xml` | customers, portfolio, finance, integrations, reporting |
+| SOAP-06 | intranet | `registry.xml` | documents, archives |
+| SOAP-07 | crm | `crm.xml` | customers, portfolio, finance with escrow instructions, integrations, reporting |
+| SOAP-08 | people | `directory.xml` | employees, directory profiles (stored team filters) |
 
 The lab's manifest names the file (`xml.data_source`), its root (`xml.document_root`) and the nodes that matter
 (`xml.nodes_of_interest`).
@@ -405,7 +413,7 @@ datasets into their images at build time, so run `./nexacorp up` after regenerat
 
 ## Per-reset values
 
-Twenty-six labs, seventeen secrets. The validator generates each value from the lab manifest's `secrets` entry (name,
+Thirty-four labs, twenty-two secrets. The validator generates each value from the lab manifest's `secrets` entry (name,
 alphabet, length, prefix) on every reset and sends it to the owning service:
 
 ```http
@@ -438,6 +446,11 @@ passwords, as the SHA-256 hex digest of the value.
 | REST-05 | `release_code` | `document[@id='DOC-2026-0064']/release/@code` | 8 characters from 32 symbols |
 | REST-06 | `case_ref` | `employee[@id='E1002']/hr-record/case-ref` | `ER-` + 10 characters from 32 symbols |
 | REST-09 | `passphrase` | `succession/plan[@id='SP-03']/@passphrase` | `SPX-` + 8 characters from 32 symbols |
+| SOAP-02 | `password` | `integrations/service-accounts/account[@id='SVC-07']/password-hash` (as SHA-256) | 24 characters from 56 symbols |
+| SOAP-03 | `legal_hold_ref` | `document[@id='DOC-2026-0046']/retention/@reference` | `LHR-` + 10 characters from 32 symbols |
+| SOAP-04 | `payroll_pin` | `employee[@id='E1004']/payroll/@pin` | 8 digits |
+| SOAP-05 | `facility_reference` | `finance/treasury/facility/@reference` | `TRF-` + 10 characters from 32 symbols |
+| SOAP-07 | `release_key` | `finance/escrow/instruction[@id='ESC-2026-014']/@release-key` | 8 characters from 32 symbols |
 
 The alphabets avoid characters that are easy to confuse:
 
@@ -449,7 +462,7 @@ The alphabets avoid characters that are easy to confuse:
 
 An 8-character value from 32 symbols has about 1.1 × 10¹² possibilities, and the forms that accept one allow 10
 attempts per 5 minutes, so guessing is not a way to solve a lab. INJ-01, INJ-02, INJ-03, SO-01, SO-02, API-02,
-REST-01, REST-07 and REST-08 have no secret: their targets are fixed records. The REST-02 PIN has about
+REST-01, REST-07, REST-08, SOAP-01, SOAP-06 and SOAP-08 have no secret: their targets are fixed records. The REST-02 PIN has about
 4.3 × 10⁷ values; the partner sign-in has no attempt limit, so guessing it takes tens of millions of requests.
 
 When a service restarts, every lab starts with `seeded: false` and empty placeholders; the validator's reconciler

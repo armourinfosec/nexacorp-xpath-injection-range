@@ -71,6 +71,9 @@ def render_error(status: int, title: str | None = None, message: str | None = No
                 413: "too_large", 429: "rate_limited", 503: "unavailable"}.get(status, "bad_request" if status < 500
                                                                                   else "internal")
         return json_error(status, code, message)
+    if request.path.startswith("/soap/"):
+        from .views.soap import soap_error
+        return soap_error(status, message)
     if request.path.startswith("/api/"):
         code = {401: "unauthorized", 403: "forbidden", 404: "not_found", 413: "too_large", 429: "rate_limited",
                 503: "unavailable"}.get(status, "bad_request" if status < 500 else "internal")
@@ -98,9 +101,9 @@ def create_app(overrides: dict | None = None) -> Flask:
     db.init(app.config["DATABASE_PATH"])
 
     from .views import (account, admin, analytics, api, api_v2, auth as auth_views, customers, developers,
-                        documents, home, org, people, projects, support)
+                        documents, home, org, people, projects, soap, support)
     for module in (auth_views, home, people, org, customers, projects, documents, analytics, support, admin,
-                   account, developers, api, api_v2):
+                   account, developers, api, api_v2, soap):
         app.register_blueprint(module.bp)
 
     from .navigation import navigation
@@ -112,7 +115,7 @@ def create_app(overrides: dict | None = None) -> Flask:
             return None
         auth.load_session()
         if (request.method in ("POST", "PUT", "PATCH", "DELETE") and request.url_rule is not None
-                and not request.path.startswith("/api/")):
+                and not request.path.startswith(("/api/", "/soap/"))):
             auth.check_csrf()
         return None
 

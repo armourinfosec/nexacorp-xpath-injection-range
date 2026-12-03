@@ -10,13 +10,17 @@ import requests
 from conftest import ACADEMY, Portal
 
 BANNED = re.compile(r"\b(labs?|training|vulnerab\w*|inject\w*|xpath|hints?|armour|academy|exploit\w*|walkthrough|"
-                    r"AUTH-0\d|INJ-0\d|EXT-0\d|BLIND-0\d|ERR-0\d|XP-0\d|SO-0\d|API-0\d)\b", re.I)
+                    r"AUTH-0\d|INJ-0\d|EXT-0\d|BLIND-0\d|ERR-0\d|XP-0\d|SO-0\d|API-0\d|REST-0\d|SOAP-0\d|GQL-0\d)\b", re.I)
 
 EMPLOYEE_PAGES = ["/dashboard", "/employees", "/employees/E1104", "/employees/E1104?section=employment",
                   "/employees/E1104?section=skills", "/employees/saved", "/organization", "/organization?unit=OPS",
                   "/organization/briefings", "/departments", "/departments?code=HR", "/projects", "/documents",
                   "/documents/search?q=policy", "/documents/search/advanced", "/documents/archives",
-                  "/announcements", "/support", "/developers", "/settings/api-tokens", "/no-such-page"]
+                  "/announcements", "/support", "/developers", "/developers/workplace-api", "/developers/soap",
+                   "/settings/api-tokens", "/no-such-page"]
+# Machine-readable descriptions the API clients download: the same rule applies to their text.
+API_DESCRIPTIONS = ["/api/v2", "/api/v2/openapi.json", "/api/v2/api-docs", "/soap/HRDirectory?wsdl",
+                    "/soap/PartnerBilling?wsdl", "/soap/CustomerAccounts?wsdl", "/soap/RecordsRegistry?wsdl"]
 ANALYST_PAGES = ["/customers", "/customers/search?q=a", "/analytics", "/analytics/revenue?segment=Gold",
                  "/admin/reports", "/admin/reports/new"]
 MANAGER_PAGES = ["/onboarding", "/onboarding/new"]
@@ -45,6 +49,15 @@ def test_employee_pages_have_no_training_wording(account, pages):
         r = p.get(page)
         assert r.status_code in (200, 404), f"{page}: HTTP {r.status_code}"
         assert_clean(page, r.text)
+
+
+def test_api_descriptions_have_no_training_wording():
+    p = Portal()
+    for path in API_DESCRIPTIONS:
+        r = p.get(path)
+        assert r.status_code == 200, f"{path}: HTTP {r.status_code}"
+        m = BANNED.search(r.text)
+        assert not m, f"{path}: shows {m.group(0)!r}"
 
 
 def test_customer_and_public_pages_have_no_training_wording():

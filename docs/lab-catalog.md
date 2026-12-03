@@ -2,7 +2,7 @@
 
 Generated from `labs/*/lab-manifest.yaml` by `tools/generate_lab_catalog.py`. Do not edit by hand.
 
-26 labs. Every lab uses **CWE-643** (Improper Neutralization of Data within XPath Expressions) and runs on an XPath **1.0** engine. Completion is observed from NexaCorp Portal's behaviour, never from the text you typed.
+34 labs. Every lab uses **CWE-643** (Improper Neutralization of Data within XPath Expressions) and runs on an XPath **1.0** engine. Completion is observed from NexaCorp Portal's behaviour, never from the text you typed.
 
 | # | Code · lab id | Title | Category | Difficulty | Route | Vulnerable parameter | XML data source | XPath engine | Completion |
 |---|---|---|---|---|---|---|---|---|---|
@@ -32,6 +32,14 @@ Generated from `labs/*/lab-manifest.yaml` by `tools/generate_lab_catalog.py`. Do
 | 24 | REST-07 · `rest-territory-method-override` | Territory preference: second-order through a tunnelled PUT | REST API · Second-order injection (13.2) | Advanced | `/api/v2/me/territory, then /api/v2/me/pipeline` | `region (stored, then read by the pipeline)` | `labs/rest-territory-method-override/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | Watch-list customer C-20555 is listed by the vulnerable pipeline (GET /api/v2/me/pipeline, which takes no input). |
 | 25 | REST-08 · `rest-search-content-types` | Document search API: switching the body to XML | REST API · XML API injection (13.2) | Advanced | `/api/v2/documents/search` | `keywords (XML body)` | `labs/rest-search-content-types/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | Restricted DOC-2026-0227 is returned by a vulnerable-mode search. |
 | 26 | REST-09 · `rest-internal-headcount-count` | Undocumented metrics endpoint: reading a document through count() | REST API · XPath 1.0 techniques (13.2) | Advanced | `/api/v2/internal/headcount?where=` | `where` | `labs/rest-internal-headcount-count/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Succession briefing SP-03 is opened through POST /api/v2/briefings/SP-03/open with the per-reset passphrase, after vulnerable-mode headcount requests. |
+| 27 | SOAP-01 · `soap-hr-find-employees` | HR directory SOAP service: an envelope built from the WSDL | SOAP API · Basic injection (13.2) | Beginner | `/soap/HRDirectory (SOAPAction urn:nexacorp:hr:2023#FindEmployees)` | `nameContains (SOAP body)` | `labs/soap-hr-find-employees/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Leaver E0868 (Samuel Adeyemi, unlisted) is returned by the vulnerable FindEmployees. |
+| 28 | SOAP-02 · `soap-billing-usernametoken` | Partner billing service: bypassing a WS-Security UsernameToken | SOAP API · Authentication bypass (13.2) | Beginner | `/soap/PartnerBilling` | `wsse:Username (UsernameToken in the SOAP header)` | `labs/soap-billing-usernametoken/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | PartnerBilling authenticates a request as the Treasury export account SVC-07 in the vulnerable build. |
+| 29 | SOAP-03 · `soap-records-document-array` | Records registry: an array parameter that joins conditions | SOAP API · Data extraction (13.2) | Beginner | `/soap/RecordsRegistry` | `GetDocuments/ids/string (each item of the ArrayOfString)` | `labs/soap-records-document-array/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | The per-reset legal-hold reference of DOC-2026-0046 appears in a vulnerable-mode GetDocuments response. |
+| 30 | SOAP-04 · `soap-hr-legacy-soapaction` | Payroll identity check: a legacy SOAPAction still routed | SOAP API · Blind injection (13.2) | Intermediate | `/soap/HRDirectory (SOAPAction http://hr.nexacorp.example/2019/VerifyEmployee)` | `dateOfBirth (2019 VerifyEmployee action)` | `labs/soap-hr-legacy-soapaction/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Payslip PS-E1004-2026-11 is released by GetPayslip with E1004's per-reset payroll PIN, after vulnerable-mode VerifyEmployee requests. |
+| 31 | SOAP-05 · `soap-accounts-fault-detail` | Customer accounts service: data in SOAP fault details | SOAP API · Error-based injection (13.2) | Intermediate | `/soap/CustomerAccounts` | `status` | `labs/soap-accounts-fault-detail/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | The per-reset facility reference appears in a vulnerable-mode GetInvoiceTotal response (its fault detail). |
+| 32 | SOAP-06 · `soap-records-cdata-filter` | Records search: a CDATA section past the input filter | SOAP API · XML API injection (13.2) | Intermediate | `/soap/RecordsRegistry` | `SearchRecords/keywords` | `labs/soap-records-cdata-filter/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | Restricted DOC-2025-0107 is returned by a vulnerable-mode SearchRecords request. |
+| 33 | SOAP-07 · `soap-accounts-namespace-guard` | Account search: a namespace the guard does not check | SOAP API · XPath 1.0 techniques (13.2) | Advanced | `/soap/CustomerAccounts` | `criteria/companyName (read in any namespace)` | `labs/soap-accounts-namespace-guard/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | Escrow instruction ESC-2026-014 is released through ReleaseEscrow with its per-reset key, after vulnerable-mode SearchAccounts requests. |
+| 34 | SOAP-08 · `soap-hr-profile-soap12` | Directory profile: second-order through the SOAP 1.2 binding | SOAP API · Second-order injection (13.2) | Advanced | `/soap/HRDirectory (UpdateDirectoryProfile over SOAP 1.2, then GetMyTeam)` | `teamFilter (stored through the SOAP 1.2 binding)` | `labs/soap-hr-profile-soap12/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | Leaver E0870 (Diego Ramirez, unlisted, another department) is listed by the vulnerable GetMyTeam of the caller. |
 
 ## AUTH-01 · Employee sign-in: bypassing an XPath credential check
 
@@ -1656,3 +1664,518 @@ secure:     count(/directory/employee[@listed='true' and ($dept='' or department
 4. The lab's observations and solved state are cleared (academy progress is kept).
 
 Walkthrough: [`labs/rest-internal-headcount-count/walkthrough.md`](../labs/rest-internal-headcount-count/walkthrough.md)
+
+## SOAP-01 · HR directory SOAP service: an envelope built from the WSDL
+
+*SOAP API · Basic injection · Beginner · CWE-643 · lab id `soap-hr-find-employees`*
+
+NexaCorp's badge system and its payroll provider call the HR Directory SOAP service. `FindEmployees` takes a department code and part of a name and returns the listed employees who match. Leavers and other unlisted records are never returned. The service describes itself in a WSDL.
+
+**Objective.** Make FindEmployees return the leaver Samuel Adeyemi (E0868), whose record is unlisted.
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/HRDirectory` (SOAP 1.1 and 1.2; WSDL at /soap/HRDirectory?wsdl); documentation `/developers/soap` |
+| Technique | Basic injection |
+| Feature | HR Directory SOAP service: FindEmployees |
+| Route | `/soap/HRDirectory (SOAPAction urn:nexacorp:hr:2023#FindEmployees)` (POST) |
+| Vulnerable parameter | `nameContains (SOAP body)` |
+| XML data source | `labs/soap-hr-find-employees/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Leaver E0868 (Samuel Adeyemi, unlisted) is returned by the vulnerable FindEmployees. |
+| Evidence | The people service reports the employee ids it returned; the portal relays them to the validator. |
+| Secure implementation | `services/people/directory_service/labs/soap_find_employees.py#secure`: The department code must be one of the business units, and both values reach a compiled expression only as $d and $n. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-hr-find-employees]` |
+
+**Learning objectives**
+
+- Read a WSDL: the operation, its namespace, its message types and its SOAPAction
+- Build a SOAP 1.1 envelope by hand and send it with the right headers
+- Inject through an element of the SOAP body (and binds tighter than or)
+
+**Prerequisites**
+
+- INJ-01
+
+**XPath built**
+
+```text
+vulnerable: /directory/employee[@listed='true' and department/@ref='{departmentCode}' and contains(name/display,'{nameContains}')]
+secure:     /directory/employee[@listed='true' and department/@ref=$d and contains(name/display, $n)]
+```
+
+**Source to sink**
+
+1. SOAP 1.1 POST /soap/HRDirectory with SOAPAction urn:nexacorp:hr:2023#FindEmployees
+2. the portal checks the API token, maps the SOAPAction to `soap.hr_find_employees` and relays the envelope
+3. the people service parses the envelope (hardened parser) and reads hr:departmentCode and hr:nameContains
+4. sink: both values are concatenated into the predicate that also checks @listed
+
+**Root cause.** A SOAP body element is user input like any form field; parsing it as XML does not make the text safe to paste into an expression.
+
+**Remediation**
+
+- Validate values against the WSDL types (the department code is an enumeration).
+- Bind values as XPath variables.
+- Drop unlisted records in code as well.
+
+**Reset**
+
+1. The validator clears the lab's observations (this lab has no per-reset values).
+2. The people service drops the lab's journal, reloads labs/soap-hr-find-employees/data/directory.xml from its image and keeps no per-reset values (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-hr-find-employees/walkthrough.md`](../labs/soap-hr-find-employees/walkthrough.md)
+
+## SOAP-02 · Partner billing service: bypassing a WS-Security UsernameToken
+
+*SOAP API · Authentication bypass · Beginner · CWE-643 · lab id `soap-billing-usernametoken`*
+
+The PartnerBilling SOAP service gives each partner integration the statement of its own account. The integration sends `GetAccountStatement` with a WS-Security `UsernameToken` (`wsse:Username` and a PasswordText `wsse:Password`) in the SOAP header. NexaCorp Treasury uses the same service for its nightly receivables export, through the integration account `treasury.export`.
+
+**Objective.** Authenticate to PartnerBilling as the Treasury export account (SVC-07, treasury.export) without its password.
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/PartnerBilling` (SOAP 1.1; WSDL at /soap/PartnerBilling?wsdl; WS-Security UsernameToken in the header); documentation `/developers/soap` |
+| Technique | Authentication bypass |
+| Feature | Partner account statements (PartnerBilling SOAP service) |
+| Route | `/soap/PartnerBilling` (POST (SOAPAction urn:nexacorp:billing:2024#GetAccountStatement)) |
+| Vulnerable parameter | `wsse:Username (UsernameToken in the SOAP header)` |
+| XML data source | `labs/soap-billing-usernametoken/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | PartnerBilling authenticates a request as the Treasury export account SVC-07 in the vulnerable build. |
+| Evidence | SVC-07's password is 24 random characters per reset and published nowhere; the crm service reports which integration account the UsernameToken authenticated. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/BillingStatement.java#secure`: The username is bound as $username, exactly one enabled account must match, and the password hash is compared in Java in constant time. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-billing-usernametoken]` |
+
+**Learning objectives**
+
+- Read a WSDL and its WS-SecurityPolicy, and build a signed-in SOAP 1.1 request by hand
+- Find the injection point in a SOAP header field (wsse:Username)
+- Bypass a credential check with and/or precedence, without knowing the password
+
+**Prerequisites**
+
+- AUTH-01
+
+**XPath built**
+
+```text
+vulnerable: /crm/integrations/service-accounts/account[username='{Username}' and password-hash='{sha256(Password)}' and @enabled='true']
+secure:     /crm/integrations/service-accounts/account[username=$username and @enabled='true'], then a constant-time hash comparison in Java
+```
+
+**Source to sink**
+
+1. wsse:Security/wsse:UsernameToken/wsse:Username in the SOAP header of POST /soap/PartnerBilling
+2. portal → crm `soap.billing_statement {envelope, soap_version, action}` (no portal sign-in: WS-Security is the authentication)
+3. the crm service parses the envelope with its hardened parser and reads the UsernameToken
+4. sink: the Username is concatenated into the account lookup; the first match is the authenticated integration
+
+**Root cause.** The WS-Security handler builds the account lookup by concatenating the Username, so the token's owner is chosen by the expression the client wrote.
+
+**Remediation**
+
+- Bind the username as an XPath variable.
+- Check the password in code with a constant-time comparison, and require exactly one account.
+- Store integration secrets with a slow, salted KDF, or use certificates (X.509 tokens) for machine accounts.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/soap-billing-usernametoken/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-billing-usernametoken/walkthrough.md`](../labs/soap-billing-usernametoken/walkthrough.md)
+
+## SOAP-03 · Records registry: an array parameter that joins conditions
+
+*SOAP API · Data extraction · Beginner · CWE-643 · lab id `soap-records-document-array`*
+
+NexaCorp's records-management system calls the Records Registry SOAP service to keep its retention schedule in step with the document registry. `GetDocuments` takes an `ArrayOfString` of document ids and returns each document with its retention schedule and reference; documents under a legal hold also carry the hold's matter and its legal-hold reference. Restricted documents are outside the integration's scope.
+
+**Objective.** Read the legal-hold reference of the restricted document DOC-2026-0046 (Project Charter Template).
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/RecordsRegistry` (SOAP 1.1; WSDL at /soap/RecordsRegistry?wsdl); documentation `/developers/soap` |
+| Technique | Data extraction |
+| Feature | Records Registry SOAP service: GetDocuments |
+| Route | `/soap/RecordsRegistry` (POST (SOAPAction urn:nexacorp:records:2021#GetDocuments)) |
+| Vulnerable parameter | `GetDocuments/ids/string (each item of the ArrayOfString)` |
+| XML data source | `labs/soap-records-document-array/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | The per-reset legal-hold reference of DOC-2026-0046 appears in a vulnerable-mode GetDocuments response. |
+| Evidence | The value appears in the SOAP response the portal returned and in none of the request inputs. |
+| Secure implementation | `services/intranet/src/Labs/RecordsDocumentArray.php#secure`: Each id must have the document id format and enters the expression only as a DOMXPath::quote() literal; documents outside the integration's scope are removed in code as well. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-records-document-array]` |
+
+**Learning objectives**
+
+- Read a WSDL: operation, namespace, SOAPAction and an ArrayOfString parameter
+- Write a SOAP 1.1 envelope by hand and send it with a bearer token
+- Break out of a group of conditions built from an array, where and binds tighter than or
+
+**Prerequisites**
+
+- INJ-02
+
+**XPath built**
+
+```text
+vulnerable: /registry/document[(@id='{id1}' or @id='{id2}' …) and @classification!='restricted']
+secure:     /registry/document[(@id=quote(id1) or …) and @classification!='restricted'] (each id DOC-\d{4}-\d{4}), then a scope filter in code
+```
+
+**Source to sink**
+
+1. SOAP body of POST /soap/RecordsRegistry, SOAPAction urn:nexacorp:records:2021#GetDocuments: GetDocuments/ids/string
+2. portal → intranet `soap.records_get_documents {envelope, soap_version, action}` (the envelope is relayed as text)
+3. the hardened parser reads the envelope; each array item becomes @id='…', joined with or inside parentheses
+4. sink: the matching documents are returned with their retention schedule and reference
+
+**Root cause.** Each item of an array parameter is concatenated into its own comparison; a quote and a closing parenthesis in one item end the group, and the restricted filter after it no longer covers what came before.
+
+**Remediation**
+
+- Validate every item of an array parameter against the expected format (document ids).
+- Insert values only as DOMXPath::quote() literals (DOMXPath has no variable binding).
+- Enforce the integration's scope in code, not only in the expression.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/soap-records-document-array/data/registry.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-records-document-array/walkthrough.md`](../labs/soap-records-document-array/walkthrough.md)
+
+## SOAP-04 · Payroll identity check: a legacy SOAPAction still routed
+
+*SOAP API · Blind injection · Intermediate · CWE-643 · lab id `soap-hr-legacy-soapaction`*
+
+Before it releases payslips, NexaCorp's payroll provider checks an employee's identity with `VerifyEmployee(employeeId, dateOfBirth)`, which answers only true or false. Payslips are then fetched with `GetPayslip` and the employee's payroll PIN. The WSDL still lists the 2019 VerifyEmployee action as deprecated, kept for the payroll migration.
+
+**Objective.** Release Daniel Whitcombe's November 2026 payslip (PS-E1004-2026-11) with his per-reset payroll PIN.
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/HRDirectory` (SOAP 1.1 and 1.2; WSDL at /soap/HRDirectory?wsdl); documentation `/developers/soap` |
+| Technique | Blind injection |
+| Feature | HR Directory SOAP service: VerifyEmployee (2023 and 2019 actions) and GetPayslip |
+| Route | `/soap/HRDirectory (SOAPAction http://hr.nexacorp.example/2019/VerifyEmployee)` (POST) |
+| Vulnerable parameter | `dateOfBirth (2019 VerifyEmployee action)` |
+| XML data source | `labs/soap-hr-legacy-soapaction/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Payslip PS-E1004-2026-11 is released by GetPayslip with E1004's per-reset payroll PIN, after vulnerable-mode VerifyEmployee requests. |
+| Evidence | GetPayslip allows 10 attempts per 5 minutes; the 8-digit PIN has 10^8 values. |
+| Secure implementation | `services/people/directory_service/labs/soap_payroll_verify.py#secure`: The 2019 action runs the same validated handler as the 2023 one: employeeId and dateOfBirth are checked, then bound as $id and $dob. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-hr-legacy-soapaction]` |
+
+**Learning objectives**
+
+- See how the SOAPAction header, not the body, chooses the server-side handler
+- Use a deprecated action that a WSDL still documents
+- Extract a value through a true/false answer, escaping < as &lt; inside XML
+
+**Prerequisites**
+
+- BLIND-01
+- SOAP-01
+
+**XPath built**
+
+```text
+vulnerable: boolean(/directory/employee[@id='{employeeId}' and personal/date-of-birth='{dateOfBirth}']) (2019 handler)
+secure:     boolean(/directory/employee[@id=$id and personal/date-of-birth=$dob]) (one handler for both actions)
+```
+
+**Source to sink**
+
+1. SOAP 1.1 POST /soap/HRDirectory with SOAPAction http://hr.nexacorp.example/2019/VerifyEmployee
+2. the portal maps both VerifyEmployee actions to `soap.hr_verify_employee` and relays the action
+3. the people service picks the handler from the SOAPAction: the 2019 handler has no validation
+4. sink: the dateOfBirth is concatenated into boolean(…), and `verified` answers the injected condition
+
+**Root cause.** An old SOAPAction kept for a migration still reaches old code: the fix was applied to the 2023 handler only.
+
+**Remediation**
+
+- Route every action that is still served to the current, validated handler, and retire old actions on a date.
+- Bind values as XPath variables.
+- Rate-limit and monitor identity checks, which are yes/no oracles by design.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/soap-hr-legacy-soapaction/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-hr-legacy-soapaction/walkthrough.md`](../labs/soap-hr-legacy-soapaction/walkthrough.md)
+
+## SOAP-05 · Customer accounts service: data in SOAP fault details
+
+*SOAP API · Error-based injection · Intermediate · CWE-643 · lab id `soap-accounts-fault-detail`*
+
+Ledgerline, NexaCorp's ERP, reconciles receivables through the CustomerAccounts SOAP service: `GetInvoiceTotal(customerId, status)` returns the total of a customer's paid, open or overdue invoices. When a total cannot be calculated, the service answers with a SOAP fault whose `detail` explains why.
+
+**Objective.** Read the per-reset reference of NexaCorp's Northgate Commercial Bank facility (/crm/finance/treasury/facility/@reference).
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/CustomerAccounts` (SOAP 1.1; WSDL at /soap/CustomerAccounts?wsdl; bearer token); documentation `/developers/soap` |
+| Technique | Error-based injection |
+| Feature | Invoice totals for the ERP (CustomerAccounts SOAP service) |
+| Route | `/soap/CustomerAccounts` (POST (SOAPAction urn:nexacorp:accounts:2022#GetInvoiceTotal)) |
+| Vulnerable parameter | `status` |
+| XML data source | `labs/soap-accounts-fault-detail/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset facility reference appears in a vulnerable-mode GetInvoiceTotal response (its fault detail). |
+| Evidence | The value appears in the SOAP response the portal returned and in none of the request inputs. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/InvoiceTotal.java#secure`: The status must be paid, open or overdue and is bound with the id as $id and $status; a value that cannot be read gives a generic fault without detail. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-accounts-fault-detail]` |
+
+**Learning objectives**
+
+- Use SOAP faults (faultstring and detail) as an error channel
+- Turn a location path into a union that returns a node of your choice
+- Make a number conversion fail on the value you want to read
+
+**Prerequisites**
+
+- ERR-01
+
+**XPath built**
+
+```text
+vulnerable: /crm/customers/customer[@id='{customerId}']/billing/invoices/invoice[@status='{status}']/@amount (each node parsed with BigDecimal)
+secure:     /crm/customers/customer[@id=$id]/billing/invoices/invoice[@status=$status] (status in paid, open, overdue)
+```
+
+**Source to sink**
+
+1. acc:status in the GetInvoiceTotal body of POST /soap/CustomerAccounts
+2. portal → crm `soap.accounts_invoice_total {envelope, soap_version, action}`
+3. the status is concatenated into a location path that selects the invoices' @amount nodes
+4. sink: every selected node is parsed as a decimal; a failure is returned as a Server fault whose detail quotes the value
+
+**Root cause.** The status is concatenated into the query, and the fault handler copies the value it could not convert into the SOAP fault's detail.
+
+**Remediation**
+
+- Validate enumerations against the schema (paid, open, overdue) before querying.
+- Bind values as XPath variables.
+- Return generic faults; log the details server-side.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/soap-accounts-fault-detail/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-accounts-fault-detail/walkthrough.md`](../labs/soap-accounts-fault-detail/walkthrough.md)
+
+## SOAP-06 · Records search: a CDATA section past the input filter
+
+*SOAP API · XML API injection · Intermediate · CWE-643 · lab id `soap-records-cdata-filter`*
+
+`SearchRecords` on the Records Registry SOAP service searches document keywords for the records-management integration. Since an incident in 2019 the service runs the gateway's old message filter first: any quote, `&apos;`, `&quot;` or character reference (`&#…;`) in the text of the message is refused before the request is read. Restricted documents are outside the integration's scope.
+
+**Objective.** Get the restricted document DOC-2025-0107 (Customer Onboarding Procedure (2025)) into a SearchRecords response.
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/RecordsRegistry` (SOAP 1.1; WSDL at /soap/RecordsRegistry?wsdl); documentation `/developers/soap` |
+| Technique | XML API injection |
+| Feature | Records Registry SOAP service: SearchRecords |
+| Route | `/soap/RecordsRegistry` (POST (SOAPAction urn:nexacorp:records:2021#SearchRecords)) |
+| Vulnerable parameter | `SearchRecords/keywords` |
+| XML data source | `labs/soap-records-cdata-filter/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | Restricted DOC-2025-0107 is returned by a vulnerable-mode SearchRecords request. |
+| Evidence | The intranet service reports the document ids it returned; the portal relays them to the validator. |
+| Secure implementation | `services/intranet/src/Labs/RecordsCdataSearch.php#secure`: The check runs on the parsed value (letters, digits, spaces, dots, dashes, underscores), the value enters the expression only as a DOMXPath::quote() literal, and restricted documents are removed in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-records-cdata-filter]` |
+
+**Learning objectives**
+
+- Find out what a filter on the raw message inspects, and what it does not
+- Use a CDATA section to carry characters a raw-text filter refuses; the parser decodes it before the sink
+- Rewrite a contains() predicate so the restricted filter no longer applies
+
+**Prerequisites**
+
+- API-02
+
+**XPath built**
+
+```text
+vulnerable: /registry/document[@classification!='restricted' and contains(keywords,'{keywords}')]
+secure:     /registry/document[@classification!='restricted' and contains(keywords,quote(keywords))] (keywords validated after parsing), then a scope filter in code
+```
+
+**Source to sink**
+
+1. SOAP body of POST /soap/RecordsRegistry, SOAPAction urn:nexacorp:records:2021#SearchRecords: SearchRecords/keywords
+2. portal → intranet `soap.records_search {envelope, soap_version, action}` (the envelope is relayed as text)
+3. the legacy filter checks the text between > and < of the raw envelope; a CDATA section is not text to it
+4. the hardened parser decodes the CDATA section; sink: the keywords are concatenated into contains(keywords,'…')
+
+**Root cause.** Validation runs on the raw message instead of the decoded value: XML has several ways to write the same text (CDATA sections, entities, character references), and the filter only knows some of them.
+
+**Remediation**
+
+- Validate after parsing, on the value that reaches the sink.
+- Insert values only as DOMXPath::quote() literals (DOMXPath has no variable binding).
+- Enforce the integration's scope in code, not only in the expression.
+
+**Reset**
+
+1. The validator clears the lab's observations (this lab has no per-reset values).
+2. The intranet service drops the lab's journal, reloads labs/soap-records-cdata-filter/data/registry.xml from its image and keeps no per-reset values (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-records-cdata-filter/walkthrough.md`](../labs/soap-records-cdata-filter/walkthrough.md)
+
+## SOAP-07 · Account search: a namespace the guard does not check
+
+*SOAP API · XPath 1.0 techniques · Advanced · CWE-643 · lab id `soap-accounts-namespace-guard`*
+
+`SearchAccounts` on the CustomerAccounts SOAP service finds customer accounts by part of the company name. After a penetration test, a request guard was added: text in the service's elements may not contain `(`, `[`, `/` or `|`. Treasury uses the same service to release escrow instructions (`ReleaseEscrow`) with a release key that only Treasury holds.
+
+**Objective.** Release the pending escrow instruction ESC-2026-014 with its per-reset release key.
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/CustomerAccounts` (SOAP 1.1; WSDL at /soap/CustomerAccounts?wsdl; bearer token); documentation `/developers/soap` |
+| Technique | XPath 1.0 techniques |
+| Feature | Account search and escrow release (CustomerAccounts SOAP service) |
+| Route | `/soap/CustomerAccounts` (POST (SOAPAction urn:nexacorp:accounts:2022#SearchAccounts, then #ReleaseEscrow)) |
+| Vulnerable parameter | `criteria/companyName (read in any namespace)` |
+| XML data source | `labs/soap-accounts-namespace-guard/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Escrow instruction ESC-2026-014 is released through ReleaseEscrow with its per-reset key, after vulnerable-mode SearchAccounts requests. |
+| Evidence | ReleaseEscrow allows 10 attempts per 5 minutes; the 8-character key has about 10^12 values. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/AccountSearch.java#secure`: Only criteria/companyName in the service namespace (the element the guard checked) is read, and its value is bound as $name. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-accounts-namespace-guard]` |
+
+**Learning objectives**
+
+- Use XML namespaces to get past a guard that checks only some elements
+- Map an undocumented part of a document with count(), name() and string-length()
+- Extract a value blind with substring() and the index trick, then use it
+
+**Prerequisites**
+
+- XP-01
+- BLIND-01
+
+**XPath built**
+
+```text
+vulnerable: /crm/customers/customer[contains(name,'{companyName}')] (the first element named companyName, in any namespace)
+secure:     /crm/customers/customer[contains(name, $name)] (acc:criteria/acc:companyName only)
+```
+
+**Source to sink**
+
+1. an element named companyName in the SearchAccounts body of POST /soap/CustomerAccounts, in any namespace
+2. portal → crm `soap.accounts_search {envelope, soap_version, action}`
+3. the guard checks text in the urn:nexacorp:accounts:2022 namespace only; the handler reads the first companyName by local name
+4. sink: the value is concatenated into contains(name,'…'); accounts or none answer the condition
+
+**Root cause.** The guard and the handler disagree about which element is the input: the guard checks the service namespace, the handler matches the local name in any namespace.
+
+**Remediation**
+
+- Read inputs by their qualified name (namespace and local name), the same way the guard does.
+- Bind values as XPath variables instead of filtering characters.
+- Keep secrets such as release keys out of documents that a search can reach.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/soap-accounts-namespace-guard/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-accounts-namespace-guard/walkthrough.md`](../labs/soap-accounts-namespace-guard/walkthrough.md)
+
+## SOAP-08 · Directory profile: second-order through the SOAP 1.2 binding
+
+*SOAP API · Second-order injection · Advanced · CWE-643 · lab id `soap-hr-profile-soap12`*
+
+Employees can save a team filter in their directory profile with `UpdateDirectoryProfile`; `GetMyTeam` then lists the listed colleagues of their department whose job title contains it. The SOAP 1.1 binding checks the filter (letters and spaces). A SOAP 1.2 binding was added in 2026 for the payroll gateway.
+
+**Objective.** Get the leaver Diego Ramirez (E0870) listed by your own GetMyTeam.
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/HRDirectory` (SOAP 1.1 and 1.2; WSDL at /soap/HRDirectory?wsdl); documentation `/developers/soap` |
+| Technique | Second-order injection |
+| Feature | HR Directory SOAP service: UpdateDirectoryProfile and GetMyTeam (SOAP 1.1 and 1.2 bindings) |
+| Route | `/soap/HRDirectory (UpdateDirectoryProfile over SOAP 1.2, then GetMyTeam)` (POST) |
+| Vulnerable parameter | `teamFilter (stored through the SOAP 1.2 binding)` |
+| XML data source | `labs/soap-hr-profile-soap12/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | Leaver E0870 (Diego Ramirez, unlisted, another department) is listed by the vulnerable GetMyTeam of the caller. |
+| Evidence | The people service reports the employee ids GetMyTeam listed; GetMyTeam takes no input. |
+| Secure implementation | `services/people/directory_service/labs/soap_team_profile.py#secure`: One validator for both bindings when the filter is written, and the stored filter is bound as $filter when GetMyTeam reads it. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-hr-profile-soap12]` |
+
+**Learning objectives**
+
+- Tell SOAP 1.1 from SOAP 1.2: envelope namespace, application/soap+xml and the action parameter
+- Find a check that one binding applies and another skips
+- Store a payload through one call and trigger it through another (second-order injection)
+
+**Prerequisites**
+
+- SO-01
+- SOAP-01
+
+**XPath built**
+
+```text
+vulnerable: /directory/employee[@listed='true' and department/@ref='{own department}' and contains(title,'{stored teamFilter}')]
+secure:     /directory/employee[@listed='true' and department/@ref=$dept and contains(title, $filter)]
+```
+
+**Source to sink**
+
+1. SOAP 1.2 POST /soap/HRDirectory (application/soap+xml; action=urn:nexacorp:hr:2023#UpdateDirectoryProfile)
+2. the people service skips the letters-and-spaces check for SOAP 1.2 and stores the filter through the DOM
+3. GetMyTeam (no input) reads the stored filter back
+4. sink: the filter is concatenated into contains(title,'…') of the team query
+
+**Root cause.** Validation lives in one binding's code path, and stored data is trusted when it is read back.
+
+**Remediation**
+
+- Validate after parsing, in one place, for every binding and content type.
+- Bind stored values as XPath variables like any other input.
+- Treat everything a client could have written as untrusted at every sink.
+
+**Reset**
+
+1. The validator clears the lab's observations (this lab has no per-reset values).
+2. The people service drops the lab's journal, reloads labs/soap-hr-profile-soap12/data/directory.xml from its image and keeps no per-reset values (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-hr-profile-soap12/walkthrough.md`](../labs/soap-hr-profile-soap12/walkthrough.md)

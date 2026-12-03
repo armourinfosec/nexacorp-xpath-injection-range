@@ -1,0 +1,115 @@
+# SOAP-07 · Account search: a namespace the guard does not check
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: soap-accounts-namespace-guard
+number: 33
+code: SOAP-07
+title: 'Account search: a namespace the guard does not check'
+category: SOAP API
+category_section: '13.2'
+technique: XPath 1.0 techniques
+api: soap
+api_entry:
+  endpoint: /soap/CustomerAccounts
+  docs: /developers/soap
+  description: SOAP 1.1; WSDL at /soap/CustomerAccounts?wsdl; bearer token
+difficulty: Advanced
+summary: A request guard keeps brackets and slashes out of the account search, but only in one namespace.
+scenario: '`SearchAccounts` on the CustomerAccounts SOAP service finds customer accounts by part of the company name. After
+  a penetration test, a request guard was added: text in the service''s elements may not contain `(`, `[`, `/` or `|`. Treasury
+  uses the same service to release escrow instructions (`ReleaseEscrow`) with a release key that only Treasury holds.'
+objective: Release the pending escrow instruction ESC-2026-014 with its per-reset release key.
+application:
+  product: NexaCorp Portal
+  feature: Account search and escrow release (CustomerAccounts SOAP service)
+  route: /soap/CustomerAccounts
+  method: 'POST (SOAPAction urn:nexacorp:accounts:2022#SearchAccounts, then #ReleaseEscrow)'
+  operations:
+  - soap.accounts_search
+  - soap.accounts_release_escrow
+  vulnerable_parameter: criteria/companyName (read in any namespace)
+  other_parameters:
+  - reference
+  - releaseKey
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/soap-accounts-namespace-guard/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/finance/escrow/instruction[@id='ESC-2026-014']/@release-key
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Use XML namespaces to get past a guard that checks only some elements
+- Map an undocumented part of a document with count(), name() and string-length()
+- Extract a value blind with substring() and the index trick, then use it
+prerequisites:
+- XP-01
+- BLIND-01
+secrets:
+- name: release_key
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 8
+  prefix: ''
+completion:
+  type: blind-use
+  event: document.released
+  object: ESC-2026-014
+  oracle_ops:
+  - soap.accounts_search
+  require_error: false
+  condition: Escrow instruction ESC-2026-014 is released through ReleaseEscrow with its per-reset key, after vulnerable-mode
+    SearchAccounts requests.
+  evidence: ReleaseEscrow allows 10 attempts per 5 minutes; the 8-character key has about 10^12 values.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/soap-accounts-namespace-guard/data/crm.xml from its image and writes
+    the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/AccountSearch.java#secure
+  summary: Only criteria/companyName in the service namespace (the element the guard checked) is read, and its value is bound
+    as $name.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/AccountSearch.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/AccountSearch.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/customers/customer[contains(name,'{companyName}')] (the first element named companyName, in any
+    namespace)
+  secure_template: /crm/customers/customer[contains(name, $name)] (acc:criteria/acc:companyName only)
+source_to_sink:
+- an element named companyName in the SearchAccounts body of POST /soap/CustomerAccounts, in any namespace
+- portal → crm `soap.accounts_search {envelope, soap_version, action}`
+- the guard checks text in the urn:nexacorp:accounts:2022 namespace only; the handler reads the first companyName by local
+  name
+- 'sink: the value is concatenated into contains(name,''…''); accounts or none answer the condition'
+root_cause: 'The guard and the handler disagree about which element is the input: the guard checks the service namespace,
+  the handler matches the local name in any namespace.'
+remediation:
+- Read inputs by their qualified name (namespace and local name), the same way the guard does.
+- Bind values as XPath variables instead of filtering characters.
+- Keep secrets such as release keys out of documents that a search can reach.
+hints:
+- A quote in companyName changes the answer, but brackets and slashes are refused. Which elements does the guard look at?
+- XML elements are identified by namespace and local name. Try `<x:companyName xmlns:x="urn:example">`.
+- Use `Fennwick') and (CONDITION) and contains(name,'` as a boolean oracle, then map `/crm/finance/*` with count() and name().
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-accounts-namespace-guard]
+walkthrough: walkthrough.md

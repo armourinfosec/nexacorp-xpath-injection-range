@@ -1,0 +1,109 @@
+# SOAP-05 · Customer accounts service: data in SOAP fault details
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: soap-accounts-fault-detail
+number: 31
+code: SOAP-05
+title: 'Customer accounts service: data in SOAP fault details'
+category: SOAP API
+category_section: '13.2'
+technique: Error-based injection
+api: soap
+api_entry:
+  endpoint: /soap/CustomerAccounts
+  docs: /developers/soap
+  description: SOAP 1.1; WSDL at /soap/CustomerAccounts?wsdl; bearer token
+difficulty: Intermediate
+summary: The ERP integration asks the CustomerAccounts SOAP service for invoice totals; its faults are verbose.
+scenario: 'Ledgerline, NexaCorp''s ERP, reconciles receivables through the CustomerAccounts SOAP service: `GetInvoiceTotal(customerId,
+  status)` returns the total of a customer''s paid, open or overdue invoices. When a total cannot be calculated, the service
+  answers with a SOAP fault whose `detail` explains why.'
+objective: Read the per-reset reference of NexaCorp's Northgate Commercial Bank facility (/crm/finance/treasury/facility/@reference).
+application:
+  product: NexaCorp Portal
+  feature: Invoice totals for the ERP (CustomerAccounts SOAP service)
+  route: /soap/CustomerAccounts
+  method: POST (SOAPAction urn:nexacorp:accounts:2022#GetInvoiceTotal)
+  operations:
+  - soap.accounts_invoice_total
+  vulnerable_parameter: status
+  other_parameters:
+  - customerId
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/soap-accounts-fault-detail/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/finance/treasury/facility/@reference
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Use SOAP faults (faultstring and detail) as an error channel
+- Turn a location path into a union that returns a node of your choice
+- Make a number conversion fail on the value you want to read
+prerequisites:
+- ERR-01
+secrets:
+- name: facility_reference
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: TRF-
+completion:
+  type: value-disclosure
+  ops:
+  - soap.accounts_invoice_total
+  secret: facility_reference
+  condition: The per-reset facility reference appears in a vulnerable-mode GetInvoiceTotal response (its fault detail).
+  evidence: The value appears in the SOAP response the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/soap-accounts-fault-detail/data/crm.xml from its image and writes
+    the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/InvoiceTotal.java#secure
+  summary: The status must be paid, open or overdue and is bound with the id as $id and $status; a value that cannot be read
+    gives a generic fault without detail.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/InvoiceTotal.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/InvoiceTotal.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/customers/customer[@id='{customerId}']/billing/invoices/invoice[@status='{status}']/@amount (each
+    node parsed with BigDecimal)
+  secure_template: /crm/customers/customer[@id=$id]/billing/invoices/invoice[@status=$status] (status in paid, open, overdue)
+source_to_sink:
+- acc:status in the GetInvoiceTotal body of POST /soap/CustomerAccounts
+- portal → crm `soap.accounts_invoice_total {envelope, soap_version, action}`
+- the status is concatenated into a location path that selects the invoices' @amount nodes
+- 'sink: every selected node is parsed as a decimal; a failure is returned as a Server fault whose detail quotes the value'
+root_cause: The status is concatenated into the query, and the fault handler copies the value it could not convert into the
+  SOAP fault's detail.
+remediation:
+- Validate enumerations against the schema (paid, open, overdue) before querying.
+- Bind values as XPath variables.
+- Return generic faults; log the details server-side.
+hints:
+- The WSDL says status is an enumeration, but the service does not refuse other values. Try a quote.
+- A quote gives a Server fault with a QueryFault detail. The query selects @amount nodes and adds them up.
+- A union (`|`) adds any node to the selection; a node that is not a number makes the conversion fail. Where would a bank
+  facility be kept in /crm?
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-accounts-fault-detail]
+walkthrough: walkthrough.md

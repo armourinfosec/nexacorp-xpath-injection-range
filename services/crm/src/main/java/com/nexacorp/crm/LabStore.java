@@ -35,6 +35,9 @@ public final class LabStore {
     public static final String REST_PARTNER_PIN = "rest-partner-pin-types";
     public static final String REST_LEGACY_BALANCE = "rest-legacy-v1-balance";
     public static final String REST_TERRITORY = "rest-territory-method-override";
+    public static final String SOAP_BILLING = "soap-billing-usernametoken";
+    public static final String SOAP_FAULT_DETAIL = "soap-accounts-fault-detail";
+    public static final String SOAP_NAMESPACE_GUARD = "soap-accounts-namespace-guard";
 
     /** Lab id → dataset file in LABS_DIR/<lab>/data/. */
     public static final Map<String, String> DATASETS;
@@ -50,6 +53,9 @@ public final class LabStore {
         m.put(REST_PARTNER_PIN, "crm-portal.xml");
         m.put(REST_LEGACY_BALANCE, "crm.xml");
         m.put(REST_TERRITORY, "crm.xml");
+        m.put(SOAP_BILLING, "crm.xml");
+        m.put(SOAP_FAULT_DETAIL, "crm.xml");
+        m.put(SOAP_NAMESPACE_GUARD, "crm.xml");
         DATASETS = Collections.unmodifiableMap(m);
     }
 
@@ -69,9 +75,18 @@ public final class LabStore {
             Map.entry(REST_PARTNER_PIN, List.of(new SeedField("pin",
                     "/crm/portal-accounts/account[@id='PA-0469']/api-access", "pin", false))),
             Map.entry(REST_LEGACY_BALANCE, List.of(new SeedField("settlement_ref",
-                    "/crm/integrations/payments/settlement", "account-ref", false))));
+                    "/crm/integrations/payments/settlement", "account-ref", false))),
+            Map.entry(SOAP_BILLING, List.of(new SeedField("password",
+                    "/crm/integrations/service-accounts/account[@id='SVC-07']/password-hash", null, true))),
+            Map.entry(SOAP_FAULT_DETAIL, List.of(new SeedField("facility_reference",
+                    "/crm/finance/treasury/facility", "reference", false))),
+            Map.entry(SOAP_NAMESPACE_GUARD, List.of(new SeedField("release_key",
+                    "/crm/finance/escrow/instruction[@id='ESC-2026-014']", "release-key", false))));
 
     static final String PUBLISHED_HASHES = "/crm/portal-accounts/account[@published='true']/password-hash";
+    /** The published partner integration of the PartnerBilling SOAP service (SOAP-02) signs in the same way. */
+    static final String PUBLISHED_SERVICE_HASHES =
+            "/crm/integrations/service-accounts/account[@published='true']/password-hash";
     static final int RECOVERY_ATTEMPTS = 10;
     static final long RECOVERY_WINDOW_MILLIS = Duration.ofMinutes(5).toMillis();
 
@@ -324,10 +339,14 @@ public final class LabStore {
 
     // ------------------------------------------------------------------------------------------ seeds
 
-    /** The published customer account (CA-10023) signs in with LAB_ACCOUNT_PASSWORD. */
+    /** The published customer account (CA-10023) signs in with LAB_ACCOUNT_PASSWORD, and so does the published
+     * partner integration account of PartnerBilling (accounts@fennwick-bakeries.example). */
     private void applyPublished(Document doc) {
         String hash = Util.sha256Hex(config.labAccountPassword());
         for (Element e : Xpath.elements(doc, PUBLISHED_HASHES)) {
+            e.setTextContent(hash);
+        }
+        for (Element e : Xpath.elements(doc, PUBLISHED_SERVICE_HASHES)) {
             e.setTextContent(hash);
         }
     }
@@ -346,6 +365,9 @@ public final class LabStore {
 
     private static void blank(String labId, Document copy) {
         for (Element e : Xpath.elements(copy, PUBLISHED_HASHES)) {
+            e.setTextContent("");
+        }
+        for (Element e : Xpath.elements(copy, PUBLISHED_SERVICE_HASHES)) {
             e.setTextContent("");
         }
         for (SeedField f : SEEDS.getOrDefault(labId, List.of())) {

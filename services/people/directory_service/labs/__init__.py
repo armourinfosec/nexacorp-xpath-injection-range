@@ -6,7 +6,8 @@ Each module keeps its mode-dependent code between ``# @region vulnerable`` / ``#
 from __future__ import annotations
 
 from . import (api_employees, auth_signin, directory_search, org_chart, profile_sections, rest_batch_cards,
-               rest_internal_headcount, rest_site_employees, saved_searches, username_check)
+               rest_internal_headcount, rest_site_employees, saved_searches, soap_find_employees,
+               soap_payroll_verify, soap_team_profile, username_check)
 
 # op name -> (lab id whose dataset and mode it uses, handler)
 OPERATIONS = {
@@ -31,4 +32,10 @@ OPERATIONS = {
     "rest.batch": ("rest-batch-employee-cards", rest_batch_cards.batch),
     "rest.internal_headcount": ("rest-internal-headcount-count", rest_internal_headcount.internal_headcount),
     "rest.briefing_open": ("rest-internal-headcount-count", rest_internal_headcount.briefing_open),
+    # HRDirectory SOAP service (PLAN §13)
+    "soap.hr_find_employees": ("soap-hr-find-employees", soap_find_employees.find_employees),
+    "soap.hr_verify_employee": ("soap-hr-legacy-soapaction", soap_payroll_verify.verify_employee),
+    "soap.hr_get_payslip": ("soap-hr-legacy-soapaction", soap_payroll_verify.get_payslip),
+    "soap.hr_update_profile": ("soap-hr-profile-soap12", soap_team_profile.update_profile),
+    "soap.hr_get_my_team": ("soap-hr-profile-soap12", soap_team_profile.get_my_team),
 }

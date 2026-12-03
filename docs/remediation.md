@@ -705,3 +705,154 @@ count(/directory/employee[@listed='true' and ($dept='' or department/@ref=$dept)
 **Root cause:** An internal endpoint takes a raw predicate, and hiding it from the published document is not access control.
 
 **Remediation:** never accept expressions from clients; offer named filters; publish and protect every route the API serves; remove internal ones from public deployments; bind filter values as XPath variables.
+
+## SOAP API labs
+
+The SOAP labs teach the same techniques through four SOAP services. Their own lessons: the SOAPAction and the
+binding (1.1 or 1.2) must not change which checks run; validate the parsed values, not the raw envelope (CDATA,
+character references and namespaces all change the raw text without changing the value); keep fault details
+generic; and authenticate WS-Security tokens in code, not in the query.
+
+### SOAP-01 · HR Directory SOAP service: FindEmployees (lxml)
+
+**Vulnerable:**
+
+```text
+/directory/employee[@listed='true' and department/@ref='{departmentCode}' and contains(name/display,'{nameContains}')]
+```
+
+**Secure:** The department code must be one of the business units, and both values reach a compiled expression only as $d and $n.
+
+```text
+/directory/employee[@listed='true' and department/@ref=$d and contains(name/display, $n)]
+```
+
+**Root cause:** A SOAP body element is user input like any form field; parsing it as XML does not make the text safe to paste into an expression.
+
+**Remediation:** validate values against the WSDL types (the department code is an enumeration); bind values as XPath variables; drop unlisted records in code as well.
+
+### SOAP-02 · Partner account statements (PartnerBilling SOAP service) (JAXP)
+
+**Vulnerable:**
+
+```text
+/crm/integrations/service-accounts/account[username='{Username}' and password-hash='{sha256(Password)}' and @enabled='true']
+```
+
+**Secure:** The username is bound as $username, exactly one enabled account must match, and the password hash is compared in Java in constant time.
+
+```text
+/crm/integrations/service-accounts/account[username=$username and @enabled='true'], then a constant-time hash comparison in Java
+```
+
+**Root cause:** The WS-Security handler builds the account lookup by concatenating the Username, so the token's owner is chosen by the expression the client wrote.
+
+**Remediation:** bind the username as an XPath variable; check the password in code with a constant-time comparison, and require exactly one account; store integration secrets with a slow, salted KDF, or use certificates (X.509 tokens) for machine accounts.
+
+### SOAP-03 · Records Registry SOAP service: GetDocuments (DOMXPath)
+
+**Vulnerable:**
+
+```text
+/registry/document[(@id='{id1}' or @id='{id2}' …) and @classification!='restricted']
+```
+
+**Secure:** Each id must have the document id format and enters the expression only as a DOMXPath::quote() literal; documents outside the integration's scope are removed in code as well.
+
+```text
+/registry/document[(@id=quote(id1) or …) and @classification!='restricted'] (each id DOC-\d{4}-\d{4}), then a scope filter in code
+```
+
+**Root cause:** Each item of an array parameter is concatenated into its own comparison; a quote and a closing parenthesis in one item end the group, and the restricted filter after it no longer covers what came before.
+
+**Remediation:** validate every item of an array parameter against the expected format (document ids); insert values only as DOMXPath::quote() literals (DOMXPath has no variable binding); enforce the integration's scope in code, not only in the expression.
+
+### SOAP-04 · HR Directory SOAP service: VerifyEmployee (2023 and 2019 actions) and GetPayslip (lxml)
+
+**Vulnerable:**
+
+```text
+boolean(/directory/employee[@id='{employeeId}' and personal/date-of-birth='{dateOfBirth}']) (2019 handler)
+```
+
+**Secure:** The 2019 action runs the same validated handler as the 2023 one: employeeId and dateOfBirth are checked, then bound as $id and $dob.
+
+```text
+boolean(/directory/employee[@id=$id and personal/date-of-birth=$dob]) (one handler for both actions)
+```
+
+**Root cause:** An old SOAPAction kept for a migration still reaches old code: the fix was applied to the 2023 handler only.
+
+**Remediation:** route every action that is still served to the current, validated handler, and retire old actions on a date; bind values as XPath variables; rate-limit and monitor identity checks, which are yes/no oracles by design.
+
+### SOAP-05 · Invoice totals for the ERP (CustomerAccounts SOAP service) (JAXP)
+
+**Vulnerable:**
+
+```text
+/crm/customers/customer[@id='{customerId}']/billing/invoices/invoice[@status='{status}']/@amount (each node parsed with BigDecimal)
+```
+
+**Secure:** The status must be paid, open or overdue and is bound with the id as $id and $status; a value that cannot be read gives a generic fault without detail.
+
+```text
+/crm/customers/customer[@id=$id]/billing/invoices/invoice[@status=$status] (status in paid, open, overdue)
+```
+
+**Root cause:** The status is concatenated into the query, and the fault handler copies the value it could not convert into the SOAP fault's detail.
+
+**Remediation:** validate enumerations against the schema (paid, open, overdue) before querying; bind values as XPath variables; return generic faults; log the details server-side.
+
+### SOAP-06 · Records Registry SOAP service: SearchRecords (DOMXPath)
+
+**Vulnerable:**
+
+```text
+/registry/document[@classification!='restricted' and contains(keywords,'{keywords}')]
+```
+
+**Secure:** The check runs on the parsed value (letters, digits, spaces, dots, dashes, underscores), the value enters the expression only as a DOMXPath::quote() literal, and restricted documents are removed in code.
+
+```text
+/registry/document[@classification!='restricted' and contains(keywords,quote(keywords))] (keywords validated after parsing), then a scope filter in code
+```
+
+**Root cause:** Validation runs on the raw message instead of the decoded value: XML has several ways to write the same text (CDATA sections, entities, character references), and the filter only knows some of them.
+
+**Remediation:** validate after parsing, on the value that reaches the sink; insert values only as DOMXPath::quote() literals (DOMXPath has no variable binding); enforce the integration's scope in code, not only in the expression.
+
+### SOAP-07 · Account search and escrow release (CustomerAccounts SOAP service) (JAXP)
+
+**Vulnerable:**
+
+```text
+/crm/customers/customer[contains(name,'{companyName}')] (the first element named companyName, in any namespace)
+```
+
+**Secure:** Only criteria/companyName in the service namespace (the element the guard checked) is read, and its value is bound as $name.
+
+```text
+/crm/customers/customer[contains(name, $name)] (acc:criteria/acc:companyName only)
+```
+
+**Root cause:** The guard and the handler disagree about which element is the input: the guard checks the service namespace, the handler matches the local name in any namespace.
+
+**Remediation:** read inputs by their qualified name (namespace and local name), the same way the guard does; bind values as XPath variables instead of filtering characters; keep secrets such as release keys out of documents that a search can reach.
+
+### SOAP-08 · HR Directory SOAP service: UpdateDirectoryProfile and GetMyTeam (SOAP 1.1 and 1.2 bindings) (lxml)
+
+**Vulnerable:**
+
+```text
+/directory/employee[@listed='true' and department/@ref='{own department}' and contains(title,'{stored teamFilter}')]
+```
+
+**Secure:** One validator for both bindings when the filter is written, and the stored filter is bound as $filter when GetMyTeam reads it.
+
+```text
+/directory/employee[@listed='true' and department/@ref=$dept and contains(title, $filter)]
+```
+
+**Root cause:** Validation lives in one binding's code path, and stored data is trusted when it is read back.
+
+**Remediation:** validate after parsing, in one place, for every binding and content type; bind stored values as XPath variables like any other input; treat everything a client could have written as untrusted at every sink.

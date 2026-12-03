@@ -23,6 +23,8 @@ ACADEMY_TOKEN = os.environ.get("ACADEMY_TOKEN", "nexacorp-local-academy-token")
 PASSWORD = os.environ.get("LAB_ACCOUNT_PASSWORD", "NexaCorp!2026")
 LABS_DIR = Path(os.environ.get("LABS_DIR", Path(__file__).resolve().parents[2] / "labs"))
 
+SOAP11_NS = "http://schemas.xmlsoap.org/soap/envelope/"
+SOAP12_NS = "http://www.w3.org/2003/05/soap-envelope"
 HIDDEN = re.compile(r"<input\b[^>]*>", re.I)
 ATTR = re.compile(r'([a-zA-Z_:-]+)\s*=\s*"([^"]*)"')
 
@@ -100,6 +102,29 @@ class Portal:
             if content_type:
                 h["Content-Type"] = content_type
         return self.s.request(method, PORTAL + path, data=data, headers=h, timeout=30, **kw)
+
+    def soap(self, service: str, action: str, body: str, token: str | None = None, version: str = "1.1",
+             header: str = "", headers: dict | None = None) -> requests.Response:
+        """A SOAP call to /soap/<service>, as an integration would send it. `body` is the content of soap:Body,
+        `header` the content of soap:Header. SOAP 1.1: text/xml with a SOAPAction header; SOAP 1.2:
+        application/soap+xml with the action parameter."""
+        ns = SOAP11_NS if version == "1.1" else SOAP12_NS
+        envelope = (f'<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="{ns}">'
+                    + (f"<soap:Header>{header}</soap:Header>" if header else "")
+                    + f"<soap:Body>{body}</soap:Body></soap:Envelope>")
+        return self.soap_raw(service, action, envelope, token, version, headers)
+
+    def soap_raw(self, service: str, action: str, envelope: str, token: str | None = None, version: str = "1.1",
+                 headers: dict | None = None) -> requests.Response:
+        h = dict(headers or {})
+        if version == "1.1":
+            h["Content-Type"] = "text/xml; charset=utf-8"
+            h["SOAPAction"] = f'"{action}"'
+        else:
+            h["Content-Type"] = f'application/soap+xml; charset=utf-8; action="{action}"'
+        if token:
+            h["Authorization"] = f"Bearer {token}"
+        return self.s.post(f"{PORTAL}/soap/{service}", data=envelope.encode("utf-8"), headers=h, timeout=30)
 
 
 class Validator:

@@ -191,3 +191,56 @@ RETIRED_V1 = [
 def workplace_api():
     return render_template("developers_workplace.html", samples=WORKPLACE_SAMPLES, endpoints=WORKPLACE_ENDPOINTS,
                            retired=RETIRED_V1)
+
+
+SOAP_SERVICES = [
+    ("HRDirectory", "Employee directory, identity checks and payslips for the payroll provider and the badge system",
+     "API token", "SOAP 1.1 and 1.2"),
+    ("PartnerBilling", "Account statements for partners' finance systems", "WS-Security UsernameToken", "SOAP 1.1"),
+    ("CustomerAccounts", "Customer accounts and invoice totals for the ERP integration", "API token", "SOAP 1.1"),
+    ("RecordsRegistry", "Document records for the records-management integration", "API token", "SOAP 1.1"),
+]
+
+SOAP_SAMPLES = {
+    "request": """POST /soap/HRDirectory HTTP/1.1
+Host: portal.nexacorp.example
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "urn:nexacorp:hr:2023#FindEmployees"
+Authorization: Bearer <token>
+
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:hr="urn:nexacorp:hr:2023">
+  <soap:Body>
+    <hr:FindEmployees>
+      <hr:departmentCode>FIN</hr:departmentCode>
+      <hr:nameContains>Natarajan</hr:nameContains>
+    </hr:FindEmployees>
+  </soap:Body>
+</soap:Envelope>""",
+    "curl": """curl -s https://portal.nexacorp.example/soap/HRDirectory \\
+  -H 'Content-Type: text/xml; charset=utf-8' \\
+  -H 'SOAPAction: "urn:nexacorp:hr:2023#FindEmployees"' \\
+  -H "Authorization: Bearer $TOKEN" \\
+  --data-binary @find-employees.xml""",
+    "soap12": """POST /soap/HRDirectory HTTP/1.1
+Content-Type: application/soap+xml; charset=utf-8; action="urn:nexacorp:hr:2023#GetMyTeam"
+Authorization: Bearer <token>
+
+<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:hr="urn:nexacorp:hr:2023">
+  <soap:Body><hr:GetMyTeam/></soap:Body>
+</soap:Envelope>""",
+    "wsse": """<soap:Header>
+  <wsse:Security xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
+    <wsse:UsernameToken>
+      <wsse:Username>your-integration-user</wsse:Username>
+      <wsse:Password Type="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-username-token-profile-1.0#PasswordText">…</wsse:Password>
+    </wsse:UsernameToken>
+  </wsse:Security>
+</soap:Header>""",
+}
+
+
+@bp.get("/developers/soap")
+@auth.employee_required
+def soap_services():
+    return render_template("developers_soap.html", services=SOAP_SERVICES, samples=SOAP_SAMPLES)

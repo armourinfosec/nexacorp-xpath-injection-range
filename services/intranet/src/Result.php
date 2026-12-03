@@ -65,6 +65,20 @@ final class Result
         return self::json($status, ['error' => ['code' => $code, 'message' => $message]], [], $expression, $errorKind);
     }
 
+    /**
+     * A SOAP reply (PLAN §13): the whole envelope, which the portal relays unchanged with its status and content
+     * type. A fault also sets error_kind.
+     *
+     * @param list<string> $selected
+     * @param array{type: string, object: string}|null $event
+     */
+    public static function soap(int $status, string $contentType, string $body, array $selected = [],
+                                ?string $expression = null, ?string $errorKind = null, ?array $event = null): self
+    {
+        $result = ['status' => $status, 'content_type' => $contentType, 'body' => $body];
+        return new self(true, $result, $errorKind, null, array_values($selected), $expression, $event);
+    }
+
     public static function api(int $status, string $body, array $selected, ?string $expression, ?string $errorKind): self
     {
         $result = ['status' => $status, 'content_type' => 'application/xml', 'body' => $body];

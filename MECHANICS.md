@@ -8,16 +8,17 @@ estimated.
 
 | Value | Amount | Source |
 |---|---|---|
-| Labs | 26 (17 on the portal's pages and XML API, 9 on the REST API) | `labs/*/lab-manifest.yaml` |
+| Labs | 34 (17 on the portal's pages and XML API, 9 on the REST API, 8 on the SOAP services) | `labs/*/lab-manifest.yaml` |
 | Authentication bypass / Basic / Data extraction / Blind | 2 / 3 / 2 / 2 | manifest `category` |
 | Error-based / XPath 1.0 techniques / Second-order / XML APIs | 2 / 2 / 2 / 2 | manifest `category` |
-| REST API | 9 | manifest `category` |
+| REST API / SOAP API | 9 / 8 | manifest `category` |
 | REST API labs per technique | Auth bypass 1, Basic 1, Data extraction 2, Blind 1, Error-based 1, XPath 1.0 1, Second-order 1, XML API 1 | manifest `technique` |
-| Beginner / Intermediate / Advanced | 7 / 9 / 10 | manifest `difficulty` |
-| Engines | libxml2 2.14.6 via lxml 6.2.1 (10 labs), JDK 21.0.13 JAXP (9), PHP 8.4.27 DOMXPath on libxml2 2.9.14 (7) | manifest `engine`, measured in the images |
+| SOAP API labs per technique | one of each of the eight categories | manifest `technique` |
+| Beginner / Intermediate / Advanced | 10 / 12 / 12 | manifest `difficulty` |
+| Engines | libxml2 2.14.6 via lxml 6.2.1 (13 labs), JDK 21.0.13 JAXP (12), PHP 8.4.27 DOMXPath on libxml2 2.9.14 (9) | manifest `engine`, measured in the images |
 | XPath version | 1.0 for every lab | manifest `engine.xpath_version` |
-| Labs whose secure build uses variable binding | 19 (lxml and JAXP); the 7 DOMXPath labs use constant expressions or `DOMXPath::quote()` literals | manifest `engine.variable_binding` |
-| Labs that show the built XPath in the dashboard | 7 (the Beginner labs) | manifest `academy.show_query_log` |
+| Labs whose secure build uses variable binding | 25 (lxml and JAXP); the 9 DOMXPath labs use constant expressions or `DOMXPath::quote()` literals | manifest `engine.variable_binding` |
+| Labs that show the built XPath in the dashboard | 10 (the Beginner labs) | manifest `academy.show_query_log` |
 | Hints per lab | 3–4, revealed one at a time | manifest `hints` |
 | CWE | CWE-643 for every lab (no XXE, so no CWE-611) | manifest `cwe` |
 
@@ -31,6 +32,7 @@ estimated.
 | References (EXT-01, EXT-02, ERR-01, API-01, REST-03, REST-04, REST-06) | prefix + 10 characters from 32 symbols per reset | manifest `secrets` |
 | Release code and passphrase (REST-05, REST-09) | 8 characters from 32 symbols (`A–Z`, `2–9`, no `I O 0 1`; REST-09 after `SPX-`) per reset | manifest `secrets` |
 | Partner API PIN (REST-02) | 8 digits from `1–9` per reset | manifest `secrets` |
+| SOAP values (SOAP-02 password; SOAP-03 `LHR-`, SOAP-05 `TRF-` references; SOAP-04 payroll PIN; SOAP-07 release key) | 24 characters from 56 symbols; prefix + 10 from 32 symbols; 8 digits; 8 from 32 symbols | manifest `secrets` |
 | Completion rules | session-as, record-exposure, value-disclosure, blind-use | manifest `completion.type`, validator |
 | Values typed into an input | never count (checked per field and joined) | validator (value-disclosure rule) |
 | Attempts on the release, recovery, activation, briefing and archive forms | 10 per 5 minutes, both builds | data services (rate limiter) |

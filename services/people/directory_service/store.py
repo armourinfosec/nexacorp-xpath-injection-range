@@ -131,6 +131,10 @@ LAB_SPECS: dict[str, LabSpec] = {spec.lab_id: spec for spec in (
         SeedTarget("case_ref", "employee[@id='E1002']/hr-record/case-ref"),)),
     LabSpec("rest-internal-headcount-count", "directory.xml", seeds=(
         SeedTarget("passphrase", "succession/plan[@id='SP-03']", "passphrase"),)),
+    LabSpec("soap-hr-find-employees", "directory.xml"),
+    LabSpec("soap-hr-legacy-soapaction", "directory.xml", seeds=(
+        SeedTarget("payroll_pin", "employee[@id='E1004']/payroll", "pin"),)),
+    LabSpec("soap-hr-profile-soap12", "directory.xml", mutable=True),
 )}
 
 

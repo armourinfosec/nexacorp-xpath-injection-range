@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="PartnerBilling"
+    targetNamespace="urn:nexacorp:billing:2024"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy"
+    xmlns:sp="http://docs.oasis-open.org/ws-sx/ws-securitypolicy/200702"
+    xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd"
+    xmlns:bil="urn:nexacorp:billing:2024">
+
+  <wsdl:documentation>
+    NexaCorp PartnerBilling 2024. Account statements for partners' finance systems.
+    Every request carries a WS-Security UsernameToken (wsse:Username and wsse:Password, PasswordText) in the
+    SOAP header, issued per integration by NexaCorp Partner Operations. Transport: SOAP 1.1 over HTTPS.
+  </wsdl:documentation>
+
+  <wsp:Policy wsu:Id="UsernameTokenPolicy">
+    <sp:SupportingTokens>
+      <wsp:Policy>
+        <sp:UsernameToken sp:IncludeToken="http://docs.oasis-open.org/ws-sx/ws-securitypolicy/200702/IncludeToken/AlwaysToRecipient">
+          <wsp:Policy>
+            <sp:WssUsernameToken10/>
+          </wsp:Policy>
+        </sp:UsernameToken>
+      </wsp:Policy>
+    </sp:SupportingTokens>
+  </wsp:Policy>
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:nexacorp:billing:2024" elementFormDefault="qualified">
+      <xsd:element name="GetAccountStatement">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="period" type="xsd:string" minOccurs="0">
+              <xsd:annotation><xsd:documentation>A year (2026) or a month (2026-11). Omit for every period.</xsd:documentation></xsd:annotation>
+            </xsd:element>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:complexType name="Account">
+        <xsd:sequence>
+          <xsd:element name="username" type="xsd:string"/>
+          <xsd:element name="display" type="xsd:string"/>
+          <xsd:element name="scope" type="xsd:string"/>
+        </xsd:sequence>
+        <xsd:attribute name="id" type="xsd:string"/>
+      </xsd:complexType>
+      <xsd:complexType name="Invoice">
+        <xsd:simpleContent>
+          <xsd:extension base="xsd:decimal">
+            <xsd:attribute name="number" type="xsd:string"/>
+            <xsd:attribute name="issued" type="xsd:date"/>
+            <xsd:attribute name="status" type="xsd:string"/>
+          </xsd:extension>
+        </xsd:simpleContent>
+      </xsd:complexType>
+      <xsd:complexType name="Statement">
+        <xsd:sequence>
+          <xsd:element name="customerName" type="xsd:string" minOccurs="0"/>
+          <xsd:element name="invoice" type="bil:Invoice" minOccurs="0" maxOccurs="unbounded"/>
+        </xsd:sequence>
+        <xsd:attribute name="period" type="xsd:string"/>
+        <xsd:attribute name="currency" type="xsd:string"/>
+        <xsd:attribute name="customer" type="xsd:string"/>
+      </xsd:complexType>
+      <xsd:element name="GetAccountStatementResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="account" type="bil:Account"/>
+            <xsd:element name="statement" type="bil:Statement"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="GetAccountStatementRequest">
+    <wsdl:part name="parameters" element="bil:GetAccountStatement"/>
+  </wsdl:message>
+  <wsdl:message name="GetAccountStatementResponse">
+    <wsdl:part name="parameters" element="bil:GetAccountStatementResponse"/>
+  </wsdl:message>
+
+  <wsdl:portType name="PartnerBillingPortType">
+    <wsdl:operation name="GetAccountStatement">
+      <wsdl:documentation>The statement of the partner account the UsernameToken belongs to.</wsdl:documentation>
+      <wsdl:input message="bil:GetAccountStatementRequest"/>
+      <wsdl:output message="bil:GetAccountStatementResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="PartnerBillingSoap11" type="bil:PartnerBillingPortType">
+    <wsp:PolicyReference URI="#UsernameTokenPolicy"/>
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="GetAccountStatement">
+      <soap:operation soapAction="urn:nexacorp:billing:2024#GetAccountStatement" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="PartnerBilling">
+    <wsdl:port name="PartnerBillingSoap11" binding="bil:PartnerBillingSoap11">
+      <soap:address location="{{ADDRESS}}"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

@@ -4,7 +4,7 @@
   {
    "name": "labs total",
    "group": "labs",
-   "value": 26,
+   "value": 34,
    "source": "labs/*/lab-manifest.yaml",
    "unit": "labs"
   },
@@ -79,44 +79,58 @@
    "unit": "labs"
   },
   {
+   "name": "SOAP API labs",
+   "group": "labs",
+   "value": 8,
+   "source": "labs/*/lab-manifest.yaml (category)",
+   "unit": "labs"
+  },
+  {
+   "name": "SOAP API labs per technique",
+   "group": "labs",
+   "value": "Authentication bypass 1, Basic injection 1, Data extraction 1, Blind injection 1, Error-based injection 1, XPath 1.0 techniques 1, Second-order injection 1, XML API injection 1",
+   "source": "labs/*/lab-manifest.yaml (technique)",
+   "unit": "labs"
+  },
+  {
    "name": "Beginner labs",
    "group": "labs",
-   "value": 7,
+   "value": 10,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "Intermediate labs",
    "group": "labs",
-   "value": 9,
+   "value": 12,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "Advanced labs",
    "group": "labs",
-   "value": 10,
+   "value": 12,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "labs on libxml2 via lxml (people)",
    "group": "engines",
-   "value": 10,
+   "value": 13,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
   {
    "name": "labs on JDK 21 JAXP (crm)",
    "group": "engines",
-   "value": 9,
+   "value": 12,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
   {
    "name": "labs on PHP 8.4 DOMXPath (intranet)",
    "group": "engines",
-   "value": 7,
+   "value": 9,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
@@ -179,14 +193,14 @@
   {
    "name": "labs with variable binding in the secure build",
    "group": "engines",
-   "value": 19,
+   "value": 25,
    "source": "labs/*/lab-manifest.yaml (engine.variable_binding)",
    "unit": "labs"
   },
   {
    "name": "labs with the query log shown in the dashboard",
    "group": "academy",
-   "value": 7,
+   "value": 10,
    "source": "labs/*/lab-manifest.yaml (academy.show_query_log)",
    "unit": "labs"
   },
@@ -297,6 +311,36 @@
    "group": "validation",
    "value": "SPX-8 characters from 32 symbols",
    "source": "labs/rest-internal-headcount-count/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-02 per-reset password",
+   "group": "validation",
+   "value": "24 characters from 56 symbols",
+   "source": "labs/soap-billing-usernametoken/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-03 per-reset legal_hold_ref",
+   "group": "validation",
+   "value": "LHR-10 characters from 32 symbols",
+   "source": "labs/soap-records-document-array/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-04 per-reset payroll_pin",
+   "group": "validation",
+   "value": "8 digits from 10 symbols (0-9)",
+   "source": "labs/soap-hr-legacy-soapaction/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-05 per-reset facility_reference",
+   "group": "validation",
+   "value": "TRF-10 characters from 32 symbols",
+   "source": "labs/soap-accounts-fault-detail/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-07 per-reset release_key",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/soap-accounts-namespace-guard/lab-manifest.yaml (secrets)"
   },
   {
    "name": "completion rule types",

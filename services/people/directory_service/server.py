@@ -33,7 +33,7 @@ from .xmlparser import MAX_BODY_BYTES, parser_info
 
 log = logging.getLogger("people")
 
-LARGE_PARAMS = {"body"}       # raw XML bodies: bounded by the 64 KB request limit instead
+LARGE_PARAMS = {"body", "envelope"}   # raw XML bodies and SOAP envelopes: bounded by the 64 KB request limit
 MAX_SEED_CHARS = 256
 
 

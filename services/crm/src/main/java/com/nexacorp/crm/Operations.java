@@ -1,7 +1,10 @@
 package com.nexacorp.crm;
 
+import com.nexacorp.crm.labs.AccountSearch;
+import com.nexacorp.crm.labs.BillingStatement;
 import com.nexacorp.crm.labs.CustomerSearch;
 import com.nexacorp.crm.labs.CustomerSignIn;
+import com.nexacorp.crm.labs.InvoiceTotal;
 import com.nexacorp.crm.labs.LegacyBalance;
 import com.nexacorp.crm.labs.PartnerPinSignIn;
 import com.nexacorp.crm.labs.PasswordRecovery;
@@ -48,6 +51,10 @@ public final class Operations {
         m.put("rest.territory_get", new Op(LabStore.REST_TERRITORY, TerritoryPipeline::get));
         m.put("rest.territory_set", new Op(LabStore.REST_TERRITORY, TerritoryPipeline::set));
         m.put("rest.my_pipeline", new Op(LabStore.REST_TERRITORY, TerritoryPipeline::pipeline));
+        m.put("soap.billing_statement", new Op(LabStore.SOAP_BILLING, BillingStatement::statement));
+        m.put("soap.accounts_invoice_total", new Op(LabStore.SOAP_FAULT_DETAIL, InvoiceTotal::invoiceTotal));
+        m.put("soap.accounts_search", new Op(LabStore.SOAP_NAMESPACE_GUARD, AccountSearch::search));
+        m.put("soap.accounts_release_escrow", new Op(LabStore.SOAP_NAMESPACE_GUARD, AccountSearch::releaseEscrow));
         OPS = Collections.unmodifiableMap(m);
         Map<String, String> labs = new LinkedHashMap<>();
         m.forEach((op, def) -> labs.put(op, def.lab()));

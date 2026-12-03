@@ -34,6 +34,8 @@ COPY labs/api-document-search/data /opt/nexacorp/labs/api-document-search/data
 COPY labs/rest-department-field-selection/data /opt/nexacorp/labs/rest-department-field-selection/data
 COPY labs/rest-document-feed-cursor/data /opt/nexacorp/labs/rest-document-feed-cursor/data
 COPY labs/rest-search-content-types/data /opt/nexacorp/labs/rest-search-content-types/data
+COPY labs/soap-records-document-array/data /opt/nexacorp/labs/soap-records-document-array/data
+COPY labs/soap-records-cdata-filter/data /opt/nexacorp/labs/soap-records-cdata-filter/data
 
 RUN set -eux; \
     rm -rf /var/www/html; \

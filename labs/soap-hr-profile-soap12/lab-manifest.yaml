@@ -1,0 +1,108 @@
+# SOAP-08 · Directory profile: second-order through the SOAP 1.2 binding
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: soap-hr-profile-soap12
+number: 34
+code: SOAP-08
+title: 'Directory profile: second-order through the SOAP 1.2 binding'
+category: SOAP API
+category_section: '13.2'
+technique: Second-order injection
+api: soap
+api_entry:
+  endpoint: /soap/HRDirectory
+  docs: /developers/soap
+  description: SOAP 1.1 and 1.2; WSDL at /soap/HRDirectory?wsdl
+difficulty: Advanced
+summary: A team filter is saved through SOAP and used later by GetMyTeam; the SOAP 1.2 binding skips the check.
+scenario: Employees can save a team filter in their directory profile with `UpdateDirectoryProfile`; `GetMyTeam` then lists
+  the listed colleagues of their department whose job title contains it. The SOAP 1.1 binding checks the filter (letters and
+  spaces). A SOAP 1.2 binding was added in 2026 for the payroll gateway.
+objective: Get the leaver Diego Ramirez (E0870) listed by your own GetMyTeam.
+application:
+  product: NexaCorp Portal
+  feature: 'HR Directory SOAP service: UpdateDirectoryProfile and GetMyTeam (SOAP 1.1 and 1.2 bindings)'
+  route: /soap/HRDirectory (UpdateDirectoryProfile over SOAP 1.2, then GetMyTeam)
+  method: POST
+  operations:
+  - soap.hr_update_profile
+  - soap.hr_get_my_team
+  vulnerable_parameter: teamFilter (stored through the SOAP 1.2 binding)
+  other_parameters:
+  - Content-Type (SOAP version)
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/soap-hr-profile-soap12/data/directory.xml
+  document_root: /directory
+  nodes_of_interest:
+  - /directory/employee[@id='E0870']
+  - /directory/profiles/profile[@owner]/team-filter
+engine:
+  service: people
+  name: libxml2
+  version: 2.14.6
+  binding: lxml
+  binding_version: 6.2.1
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- 'Tell SOAP 1.1 from SOAP 1.2: envelope namespace, application/soap+xml and the action parameter'
+- Find a check that one binding applies and another skips
+- Store a payload through one call and trigger it through another (second-order injection)
+prerequisites:
+- SO-01
+- SOAP-01
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - soap.hr_get_my_team
+  object: E0870
+  condition: Leaver E0870 (Diego Ramirez, unlisted, another department) is listed by the vulnerable GetMyTeam of the caller.
+  evidence: The people service reports the employee ids GetMyTeam listed; GetMyTeam takes no input.
+reset:
+  procedure:
+  - The validator clears the lab's observations (this lab has no per-reset values).
+  - The people service drops the lab's journal, reloads labs/soap-hr-profile-soap12/data/directory.xml from its image and
+    keeps no per-reset values (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - directory.xml
+secure_implementation:
+  reference: services/people/directory_service/labs/soap_team_profile.py#secure
+  summary: One validator for both bindings when the filter is written, and the stored filter is bound as $filter when GetMyTeam
+    reads it.
+implementation:
+  vulnerable: services/people/directory_service/labs/soap_team_profile.py#vulnerable
+  secure: services/people/directory_service/labs/soap_team_profile.py#secure
+  region_marker: '# @region vulnerable|secure ... # @endregion'
+xpath:
+  vulnerable_template: /directory/employee[@listed='true' and department/@ref='{own department}' and contains(title,'{stored
+    teamFilter}')]
+  secure_template: /directory/employee[@listed='true' and department/@ref=$dept and contains(title, $filter)]
+source_to_sink:
+- SOAP 1.2 POST /soap/HRDirectory (application/soap+xml; action=urn:nexacorp:hr:2023#UpdateDirectoryProfile)
+- the people service skips the letters-and-spaces check for SOAP 1.2 and stores the filter through the DOM
+- GetMyTeam (no input) reads the stored filter back
+- 'sink: the filter is concatenated into contains(title,''…'') of the team query'
+root_cause: Validation lives in one binding's code path, and stored data is trusted when it is read back.
+remediation:
+- Validate after parsing, in one place, for every binding and content type.
+- Bind stored values as XPath variables like any other input.
+- Treat everything a client could have written as untrusted at every sink.
+hints:
+- UpdateDirectoryProfile refuses anything but letters and spaces over SOAP 1.1. The WSDL has a second binding.
+- 'SOAP 1.2: the envelope namespace is http://www.w3.org/2003/05/soap-envelope, the content type application/soap+xml with
+  action="…".'
+- Nothing happens when the filter is saved. GetMyTeam builds `contains(title,'{filter}')` from it later.
+- '`zz'') or @id=''E0870'' or contains(title,''zz`'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-hr-profile-soap12]
+walkthrough: walkthrough.md

@@ -1,0 +1,114 @@
+# SOAP-02 · Partner billing service: bypassing a WS-Security UsernameToken
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: soap-billing-usernametoken
+number: 28
+code: SOAP-02
+title: 'Partner billing service: bypassing a WS-Security UsernameToken'
+category: SOAP API
+category_section: '13.2'
+technique: Authentication bypass
+api: soap
+api_entry:
+  endpoint: /soap/PartnerBilling
+  docs: /developers/soap
+  description: SOAP 1.1; WSDL at /soap/PartnerBilling?wsdl; WS-Security UsernameToken in the header
+difficulty: Beginner
+summary: Partners' finance systems fetch their account statements over SOAP, signing every request with a WS-Security UsernameToken.
+scenario: The PartnerBilling SOAP service gives each partner integration the statement of its own account. The integration
+  sends `GetAccountStatement` with a WS-Security `UsernameToken` (`wsse:Username` and a PasswordText `wsse:Password`) in the
+  SOAP header. NexaCorp Treasury uses the same service for its nightly receivables export, through the integration account
+  `treasury.export`.
+objective: Authenticate to PartnerBilling as the Treasury export account (SVC-07, treasury.export) without its password.
+application:
+  product: NexaCorp Portal
+  feature: Partner account statements (PartnerBilling SOAP service)
+  route: /soap/PartnerBilling
+  method: POST (SOAPAction urn:nexacorp:billing:2024#GetAccountStatement)
+  operations:
+  - soap.billing_statement
+  vulnerable_parameter: wsse:Username (UsernameToken in the SOAP header)
+  other_parameters:
+  - wsse:Password
+  - period
+  accounts:
+  - username: accounts@fennwick-bakeries.example
+    role: Customer portal user (CA-10023); its login also signs Fennwick's PartnerBilling integration (WS-Security UsernameToken)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/soap-billing-usernametoken/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/integrations/service-accounts/account[@id='SVC-07']
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Read a WSDL and its WS-SecurityPolicy, and build a signed-in SOAP 1.1 request by hand
+- Find the injection point in a SOAP header field (wsse:Username)
+- Bypass a credential check with and/or precedence, without knowing the password
+prerequisites:
+- AUTH-01
+secrets:
+- name: password
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789
+  length: 24
+  prefix: ''
+completion:
+  type: session-as
+  ops:
+  - soap.billing_statement
+  event: session.issued
+  object: SVC-07
+  condition: PartnerBilling authenticates a request as the Treasury export account SVC-07 in the vulnerable build.
+  evidence: SVC-07's password is 24 random characters per reset and published nowhere; the crm service reports which integration
+    account the UsernameToken authenticated.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/soap-billing-usernametoken/data/crm.xml from its image and writes
+    the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/BillingStatement.java#secure
+  summary: The username is bound as $username, exactly one enabled account must match, and the password hash is compared in
+    Java in constant time.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/BillingStatement.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/BillingStatement.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/integrations/service-accounts/account[username='{Username}' and password-hash='{sha256(Password)}'
+    and @enabled='true']
+  secure_template: /crm/integrations/service-accounts/account[username=$username and @enabled='true'], then a constant-time
+    hash comparison in Java
+source_to_sink:
+- wsse:Security/wsse:UsernameToken/wsse:Username in the SOAP header of POST /soap/PartnerBilling
+- 'portal → crm `soap.billing_statement {envelope, soap_version, action}` (no portal sign-in: WS-Security is the authentication)'
+- the crm service parses the envelope with its hardened parser and reads the UsernameToken
+- 'sink: the Username is concatenated into the account lookup; the first match is the authenticated integration'
+root_cause: The WS-Security handler builds the account lookup by concatenating the Username, so the token's owner is chosen
+  by the expression the client wrote.
+remediation:
+- Bind the username as an XPath variable.
+- Check the password in code with a constant-time comparison, and require exactly one account.
+- Store integration secrets with a slow, salted KDF, or use certificates (X.509 tokens) for machine accounts.
+hints:
+- The WSDL (`/soap/PartnerBilling?wsdl`) names the operation, its SOAPAction and the UsernameToken policy. Send a normal request
+  first with Fennwick's login, accounts@fennwick-bakeries.example.
+- A quote in wsse:Username changes the fault you get. Where could the username go in an expression?
+- The lookup checks username, password hash and enabled with `and`. What does `treasury.export' or 'a'='b` leave of it?
+academy:
+  show_query_log: true
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-billing-usernametoken]
+walkthrough: walkthrough.md

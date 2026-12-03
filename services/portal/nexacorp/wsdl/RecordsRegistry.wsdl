@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                  xmlns:tns="urn:nexacorp:records:2021"
+                  targetNamespace="urn:nexacorp:records:2021"
+                  name="RecordsRegistry">
+  <wsdl:documentation>
+    NexaCorp Records Registry service, version 2021.4. Read access to the document registry for the records-management
+    integration: documents by id with their retention schedule, and keyword search. Documents classified restricted
+    are outside the integration's scope. Authenticate with an API token (Authorization: Bearer, or X-NexaCorp-Token).
+  </wsdl:documentation>
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:nexacorp:records:2021" elementFormDefault="qualified">
+      <xsd:complexType name="ArrayOfString">
+        <xsd:sequence>
+          <xsd:element name="string" type="xsd:string" minOccurs="1" maxOccurs="20"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="Retention">
+        <xsd:sequence>
+          <xsd:element name="schedule" type="xsd:string"/>
+          <xsd:element name="years" type="xsd:int"/>
+          <xsd:element name="legalHold" type="xsd:string" minOccurs="0"/>
+          <xsd:element name="reference" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="Document">
+        <xsd:sequence>
+          <xsd:element name="title" type="xsd:string"/>
+          <xsd:element name="type" type="xsd:string"/>
+          <xsd:element name="owner" type="xsd:string"/>
+          <xsd:element name="department" type="xsd:string"/>
+          <xsd:element name="status" type="xsd:string"/>
+          <xsd:element name="updated" type="xsd:date"/>
+          <xsd:element name="retention" type="tns:Retention" minOccurs="0"/>
+        </xsd:sequence>
+        <xsd:attribute name="id" type="xsd:string" use="required"/>
+        <xsd:attribute name="classification" type="xsd:string" use="required"/>
+      </xsd:complexType>
+
+      <xsd:complexType name="ArrayOfDocument">
+        <xsd:sequence>
+          <xsd:element name="document" type="tns:Document" minOccurs="0" maxOccurs="unbounded"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="Record">
+        <xsd:sequence>
+          <xsd:element name="title" type="xsd:string"/>
+          <xsd:element name="type" type="xsd:string"/>
+          <xsd:element name="owner" type="xsd:string"/>
+          <xsd:element name="department" type="xsd:string"/>
+          <xsd:element name="updated" type="xsd:date"/>
+        </xsd:sequence>
+        <xsd:attribute name="id" type="xsd:string" use="required"/>
+        <xsd:attribute name="classification" type="xsd:string" use="required"/>
+      </xsd:complexType>
+
+      <xsd:complexType name="ArrayOfRecord">
+        <xsd:sequence>
+          <xsd:element name="record" type="tns:Record" minOccurs="0" maxOccurs="unbounded"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:element name="GetDocuments">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="ids" type="tns:ArrayOfString"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetDocumentsResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="documents" type="tns:ArrayOfDocument"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="SearchRecords">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="keywords" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="SearchRecordsResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="count" type="xsd:int"/>
+            <xsd:element name="records" type="tns:ArrayOfRecord"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="GetDocumentsRequest">
+    <wsdl:part name="parameters" element="tns:GetDocuments"/>
+  </wsdl:message>
+  <wsdl:message name="GetDocumentsResponse">
+    <wsdl:part name="parameters" element="tns:GetDocumentsResponse"/>
+  </wsdl:message>
+  <wsdl:message name="SearchRecordsRequest">
+    <wsdl:part name="parameters" element="tns:SearchRecords"/>
+  </wsdl:message>
+  <wsdl:message name="SearchRecordsResponse">
+    <wsdl:part name="parameters" element="tns:SearchRecordsResponse"/>
+  </wsdl:message>
+
+  <wsdl:portType name="RecordsRegistryPortType">
+    <wsdl:operation name="GetDocuments">
+      <wsdl:documentation>Documents by id (1 to 20 ids), newest first, with their retention schedule and reference.</wsdl:documentation>
+      <wsdl:input message="tns:GetDocumentsRequest"/>
+      <wsdl:output message="tns:GetDocumentsResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="SearchRecords">
+      <wsdl:documentation>Documents whose keywords contain the text, newest first, at most 25.</wsdl:documentation>
+      <wsdl:input message="tns:SearchRecordsRequest"/>
+      <wsdl:output message="tns:SearchRecordsResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="RecordsRegistrySoap" type="tns:RecordsRegistryPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="GetDocuments">
+      <soap:operation soapAction="urn:nexacorp:records:2021#GetDocuments" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SearchRecords">
+      <soap:operation soapAction="urn:nexacorp:records:2021#SearchRecords" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="RecordsRegistry">
+    <wsdl:port name="RecordsRegistrySoap" binding="tns:RecordsRegistrySoap">
+      <soap:address location="{{ADDRESS}}"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

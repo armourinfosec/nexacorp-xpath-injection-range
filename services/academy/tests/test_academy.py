@@ -45,13 +45,14 @@ SHARED_SHA256 = {
     "brand/armour-infosec-shield-32.png": "61afef09126604281f5f6c8ec6664509dc75204077d96e71b345a0bda9db1be2",
     "brand/armour-infosec-shield-192.png": "2f1b6e6a5abbd967dd295373f2f1be8f5cc429423329004df544d22946590fbb",
 }
-BEGINNER_CODES = {"AUTH-01", "INJ-01", "INJ-02", "INJ-03", "REST-01", "REST-02", "REST-03"}
+BEGINNER_CODES = {"AUTH-01", "INJ-01", "INJ-02", "INJ-03", "REST-01", "REST-02", "REST-03", "SOAP-01", "SOAP-02",
+                  "SOAP-03"}
 # The eight technique categories, then the API categories (PLAN §13), in catalogue order.
 TECHNIQUES = ["Authentication bypass", "Basic injection", "Data extraction", "Blind injection",
               "Error-based injection", "XPath 1.0 techniques", "Second-order injection", "XML API injection"]
-API_CATEGORIES = ["REST API"]
+API_CATEGORIES = ["REST API", "SOAP API"]
 CATEGORIES = TECHNIQUES + API_CATEGORIES
-LAB_COUNT = 26
+LAB_COUNT = 34
 HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 FUNC_COLOUR = re.compile(r"\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(", re.I)
 NAMED_COLOUR = re.compile(r"(?<![-\w])(?:white|black|red|green|blue|gray|grey|silver|orange|purple|yellow|"
@@ -261,7 +262,7 @@ def test_all_manifests_load_and_validate():
         assert lab.walkthrough == "walkthrough.md"
         for account in lab.application["accounts"]:
             assert account["password"] == "LAB_ACCOUNT_PASSWORD"
-    assert Counter(lab.difficulty for lab in catalog.labs) == {"Beginner": 7, "Intermediate": 9, "Advanced": 10}
+    assert Counter(lab.difficulty for lab in catalog.labs) == {"Beginner": 10, "Intermediate": 12, "Advanced": 12}
     assert [c for c in CATEGORIES if any(lab.category == c for lab in catalog.labs)] == CATEGORIES
     assert {lab.category for lab in catalog.labs} == set(CATEGORIES)
     assert {lab.lab_code for lab in catalog.labs if lab.show_query_log} == BEGINNER_CODES
@@ -277,10 +278,19 @@ def test_api_labs_name_their_api_and_technique():
     assert [lab.difficulty for lab in rest] == ["Beginner"] * 3 + ["Intermediate"] * 3 + ["Advanced"] * 3
     assert [lab.number for lab in rest] == list(range(18, 27))          # after the 17 existing labs
     assert Counter(lab.engine["service"] for lab in rest) == {"people": 3, "crm": 3, "intranet": 3}
+    soap = [lab for lab in api_labs if lab.category == "SOAP API"]
+    assert [lab.lab_code for lab in soap] == [f"SOAP-0{n}" for n in range(1, 9)]
+    assert [lab.difficulty for lab in soap] == ["Beginner"] * 3 + ["Intermediate"] * 3 + ["Advanced"] * 2
+    assert [lab.number for lab in soap] == list(range(27, 35))
+    assert Counter(lab.engine["service"] for lab in soap) == {"people": 3, "crm": 3, "intranet": 2}
+    entry = {"REST API": ("rest", "REST", "/api/"), "SOAP API": ("soap", "SOAP", "/soap/")}
     for lab in api_labs:
-        assert lab.technique in TECHNIQUES and lab.api == "rest" and lab.api_label == "REST"
-        assert lab.api_entry["endpoint"].startswith("/api/") and lab.api_entry["docs"].startswith("/developers/")
+        api, label, prefix = entry[lab.category]
+        assert lab.technique in TECHNIQUES and lab.api == api and lab.api_label == label
+        assert lab.api_entry["endpoint"].startswith(prefix) and lab.api_entry["docs"].startswith("/developers/")
         assert lab.portal_path == lab.api_entry["docs"]
+    # every technique category is taught through the APIs at least once
+    assert {lab.technique for lab in api_labs} == set(TECHNIQUES)
     for lab in catalog.labs:
         if lab.category in TECHNIQUES:
             assert not lab.technique and "api" not in lab.data
@@ -490,7 +500,7 @@ def test_catalog_structure(env):
     assert [c.all_text() for c in chips[1:]] == [
         "Authentication bypass (2)", "Basic injection (3)", "Data extraction (2)", "Blind injection (2)",
         "Error-based injection (2)", "XPath 1.0 techniques (2)", "Second-order injection (2)", "XML API injection (2)",
-        "REST API (9)"]
+        "REST API (9)", "SOAP API (8)"]
     engines = [o.all_text() for o in root.find("select", id="f-engine").find_all("option")]
     assert engines == ["All engines", "libxml2 (lxml)", "JDK JAXP", "PHP DOMXPath"]
     statuses = [o.all_text().strip() for o in root.find("select", id="f-status").find_all("option")]
@@ -521,12 +531,14 @@ def test_catalog_server_side_filters(env):
         return len(dom(env.get("/?" + query)).find("div", id="lab-grid").find_all("a", cls="lab-card"))
 
     assert count("category=blind-injection") == 2
-    assert count("difficulty=Beginner") == 7
-    assert count("engine=domxpath") == 7
-    assert count("engine=jaxp") == 9
-    assert count("engine=lxml") == 10
+    assert count("difficulty=Beginner") == 10
+    assert count("engine=domxpath") == 9
+    assert count("engine=jaxp") == 12
+    assert count("engine=lxml") == 13
     assert count("category=rest-api") == 9
-    assert count("q=Error-based") == 3            # ERR-01, ERR-02 and REST-04 (technique)
+    assert count("category=soap-api") == 8
+    assert count("q=Error-based") == 4            # ERR-01, ERR-02, REST-04 and SOAP-05 (technique)
+    assert count("q=/soap/HRDirectory") == 3      # the API entry point is searchable
     assert count("q=CWE-643") == LAB_COUNT
     assert count("q=org.unit") == 1
     assert count("status=solved") == 0
@@ -624,6 +636,16 @@ def test_api_lab_page_names_its_api_entry_point_and_technique(env):
     docs = [a for a in facts.find_all("a") if a.all_text() == "/developers/workplace-api"]
     assert docs and docs[0].attrs["href"] == "http://127.0.0.1:8780/developers/workplace-api"
     assert 'href="http://127.0.0.1:8780/developers/workplace-api"' in env.get(f"/labs/{lab.id}")
+
+
+def test_soap_lab_page_names_its_wsdl_service(env):
+    lab = env.catalog.by_code["SOAP-08"]
+    root = dom(env.get(f"/labs/{lab.id}"))
+    badges = [b.all_text() for b in root.find("div", cls="lab-head").find_all("span", cls="badge")]
+    assert badges == ["Not started", "SOAP API", "Second-order injection", "Advanced", "CWE-643"]
+    values = [dd.all_text() for dd in root.find("dl", cls="facts").find_all("dd")]
+    assert values[0].startswith("SOAP · /soap/HRDirectory") and "?wsdl" in values[0]
+    assert 'href="http://127.0.0.1:8780/developers/soap"' in env.get(f"/labs/{lab.id}")
 
 
 def test_prerequisite_lab_codes_link_to_their_labs(env):

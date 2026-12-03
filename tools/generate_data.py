@@ -1020,6 +1020,18 @@ def build() -> dict:
     out[lab("rest-territory-method-override", "crm.xml")] = with_territories(crm.document())
     out[lab("rest-search-content-types", "registry.xml")] = intra.registry()
     out[lab("rest-internal-headcount-count", "directory.xml")] = with_succession(people.directory(), seeded="SP-03")
+    # SOAP labs: people (SOAP-01, SOAP-04, SOAP-08)
+    out[lab("soap-hr-find-employees", "directory.xml")] = people.directory()
+    out[lab("soap-hr-legacy-soapaction", "directory.xml")] = with_payroll(people.directory(), seeded="E1004")
+    out[lab("soap-hr-profile-soap12", "directory.xml")] = with_profiles(people.directory())
+    # SOAP labs: crm (SOAP-02, SOAP-05, SOAP-07)
+    out[lab("soap-billing-usernametoken", "crm.xml")] = with_service_accounts(crm.document(
+        portfolio=False, finance=False, reporting=False), seeded="SVC-07")
+    out[lab("soap-accounts-fault-detail", "crm.xml")] = crm.document()
+    out[lab("soap-accounts-namespace-guard", "crm.xml")] = with_escrow(crm.document(), seeded="ESC-2026-014")
+    # SOAP labs: intranet (SOAP-03, SOAP-06)
+    out[lab("soap-records-document-array", "registry.xml")] = with_retention(intra.registry(), seeded="DOC-2026-0046")
+    out[lab("soap-records-cdata-filter", "registry.xml")] = intra.registry()
     return {path: serialize(el) for path, el in out.items()}
 
 
@@ -1055,7 +1067,7 @@ def with_cost_centres(root: ET.Element, seeded: str) -> ET.Element:
         cc = sub(centres, "cost-centre", code=code, department=dep.get("code"))
         sub(cc, "holder", dep.findtext("head"), ref=dep.find("head").get("ref"))
         sub(cc, "budget", 250000 + 50000 * (int(code[3:]) % 9), currency="GBP", year="2026")
-        sub(cc, "approval", code="" if code == seeded else "AP-" + stable_code(code, CODE_ALPHABET, 8),
+        sub(cc, "approval", code="" if code == seeded else "AP-" + stable_code(code, CODE_ALPHABET, 10),
             limit="25000")
     return root
 
@@ -1094,6 +1106,149 @@ def with_succession(root: ET.Element, seeded: str) -> ET.Element:
         sub(plan, "incumbent", ref=incumbent)
         sub(plan, "candidate", ref=candidate, readiness="ready-in-1-2-years")
     return root
+
+
+# ------------------------------------------------------------------------------------------ SOAP lab additions
+# SOAP helpers: people
+SAMPLE_BIRTH_DATES = {"E1104": "1992-04-17"}     # the payroll provider's documented sample (HRDirectory WSDL)
+PAYSLIP_EMPLOYEES = ("E1001", "E1002", "E1003", "E1004", "E1005", "E1006", "E1104")
+
+
+def stable_number(label: str, low: int, high: int) -> int:
+    digest = hashlib.sha256(("nexacorp-api:" + label).encode()).digest()
+    return low + int.from_bytes(digest[:4], "big") % (high - low + 1)
+
+
+def with_payroll(root: ET.Element, seeded: str) -> ET.Element:
+    """Dates of birth and payroll self-service PINs (the payroll provider's HR feed), and the November payslips."""
+    for emp in root.iter("employee"):
+        eid = emp.get("id")
+        started = int(emp.findtext("employment/start-date")[:4])     # joined between 22 and 38
+        dob = SAMPLE_BIRTH_DATES.get(eid) or "%04d-%02d-%02d" % (
+            started - stable_number(eid + ":age", 22, 38), stable_number(eid + ":month", 1, 12),
+            stable_number(eid + ":day", 1, 28))
+        at = list(emp).index(emp.find("employment")) + 1
+        personal = ET.Element("personal")
+        sub(personal, "date-of-birth", dob)
+        payroll = ET.Element("payroll", {"frequency": "monthly", "provider": "Paylane Payroll",
+                                         "pin": "" if eid == seeded else stable_code(eid + ":pin", "0123456789", 8)})
+        emp.insert(at, personal)
+        emp.insert(at + 1, payroll)
+    slips = sub(root, "payslips", period="2026-11", paid="2026-11-27", provider="Paylane Payroll")
+    for emp in root.iter("employee"):
+        if emp.get("id") not in PAYSLIP_EMPLOYEES:
+            continue
+        gross = round(int(emp.find("compensation/base").text) / 12, 2)
+        tax, ni, pension = round(gross * 0.31, 2), round(gross * 0.06, 2), round(gross * 0.05, 2)
+        slip = sub(slips, "payslip", id=f"PS-{emp.get('id')}-2026-11", employee=emp.get("id"), period="2026-11")
+        for tag, value in (("gross", gross), ("income-tax", tax), ("national-insurance", ni), ("pension", pension),
+                           ("net", round(gross - tax - ni - pension, 2))):
+            sub(slip, tag, f"{value:.2f}", currency="GBP")
+    return root
+
+
+def with_profiles(root: ET.Element) -> ET.Element:
+    """Directory profile preferences (the team filter of "My team"), written by HRDirectory clients."""
+    profiles = sub(root, "profiles")
+    for owner, team_filter in (("U1077", "Analyst"), ("U1120", "Manager")):
+        profile = sub(profiles, "profile", owner=owner, updated="2026-11-12T08:30:00Z")
+        sub(profile, "team-filter", team_filter)
+    return root
+
+# SOAP helpers: crm
+SECRET56 = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"
+
+
+def with_service_accounts(root: ET.Element, seeded: str) -> ET.Element:
+    """Machine accounts of the PartnerBilling SOAP service (WS-Security UsernameToken, PasswordText). Passwords
+    are stored as legacy unsalted SHA-256. The published partner integration gets LAB_ACCOUNT_PASSWORD on load;
+    the seeded account gets its password per reset."""
+    integrations = root.find("integrations")
+    if integrations is None:
+        integrations = sub(root, "integrations")
+    accounts = sub(integrations, "service-accounts", service="PartnerBilling",
+                   token_profile="UsernameToken PasswordText")
+    customers = {c.get("id"): c.findtext("name") for c in root.iter("customer")}
+    partners = ["C-20402"] + [cid for cid in sorted(customers) if cid != "C-20402"
+                              and root.find(f"customers/customer[@id='{cid}']").get("watchlist") == "false"][3:7]
+    rows = []
+    for n, cid in enumerate(partners, start=1):
+        # Partners sign their requests with their customer portal login (Fennwick: the published account) or a
+        # billing@ address of their own domain.
+        website = root.find(f"customers/customer[@id='{cid}']/website").text
+        username = ("accounts@" if n == 1 else "billing@") + website.split("://www.", 1)[-1]
+        rows.append((f"SVC-0{n}", username, f"{customers[cid]} · billing integration", "customer", cid,
+                     "true", n == 1))
+    rows += [("SVC-06", "ledgerline.erp", "Ledgerline ERP · invoice sync", "erp", "", "true", False),
+             ("SVC-07", "treasury.export", "NexaCorp Treasury · nightly receivables export", "treasury", "",
+              "true", False),
+             ("SVC-08", "paylane.legacy", "Paylane settlement connector (retired 2025)", "treasury", "", "false",
+              False)]
+    for sid, username, display, scope, cid, enabled, published in rows:
+        account = sub(accounts, "account", id=sid, enabled=enabled, scope=scope)
+        if published:
+            account.set("published", "true")
+        if cid:
+            account.set("customer", cid)
+        sub(account, "username", username)
+        sub(account, "display", display)
+        password = "" if (published or sid == seeded) else hashlib.sha256(
+            stable_code("svc-password:" + sid, SECRET56, 24).encode()).hexdigest()
+        sub(account, "password-hash", password, alg="sha256")
+        sub(account, "issued", "2025-0" + str(2 + int(sid[-1]) % 7) + "-14")
+    return root
+
+
+def with_escrow(root: ET.Element, seeded: str) -> ET.Element:
+    """Treasury's escrow instructions (not part of any published interface). Each release needs its key."""
+    finance = root.find("finance")
+    escrow = sub(finance, "escrow", agent="Harbourside Trust Services", account="ESC-GBP-0042")
+    rows = (("ESC-2026-011", "Orion Freight Brokers", "1250000", "released"),
+            ("ESC-2026-012", "Halvorsen Maritime AS", "480000", "released"),
+            ("ESC-2026-013", "Brightwater Clinics", "315000", "pending"),
+            ("ESC-2026-014", "Marlowe Trading Co", "2750000", "pending"),
+            ("ESC-2026-015", "Stonebridge Energy Ltd", "960000", "pending"))
+    for eid, beneficiary, amount, status in rows:
+        key = "" if eid == seeded else stable_code("escrow:" + eid, CODE_ALPHABET, 8)
+        instruction = sub(escrow, "instruction", id=eid, status=status, release_key=key)
+        sub(instruction, "beneficiary", beneficiary)
+        sub(instruction, "amount", amount, currency="GBP")
+        sub(instruction, "condition", "Completion certificate countersigned by Legal")
+    return root
+
+
+# SOAP helpers: intranet
+RETENTION_SCHEDULES = {"policy": ("RS-POL", 10), "procedure": ("RS-PRC", 7), "guide": ("RS-GDE", 5),
+                       "report": ("RS-RPT", 7), "minutes": ("RS-MIN", 10), "template": ("RS-TPL", 3),
+                       "contract": ("RS-CON", 12), "notice": ("RS-NOT", 10), "board-pack": ("RS-BRD", 15)}
+
+
+def with_retention(root: ET.Element, seeded: str) -> ET.Element:
+    """The records-management view of the registry: each document's retention schedule and reference. Documents
+    under a legal hold carry the hold's matter and an LHR- reference; the seeded document joins the 2025 supplier
+    dispute hold and gets its reference per reset."""
+    holds: dict[str, str] = {}
+    for archive in root.iter("archive"):
+        if archive.get("id") == "LH-2025-02":
+            title = next(d.findtext("title") for d in root.iter("document") if d.get("id") == seeded)
+            sub(archive, "item", title, doc=seeded)
+        for item in archive.iter("item"):
+            holds.setdefault(item.get("doc"), archive.get("id"))
+    for doc in root.iter("document"):
+        schedule, years = RETENTION_SCHEDULES[doc.findtext("type")]
+        attrs = {"schedule": schedule, "years": str(years)}
+        held = holds.get(doc.get("id"))
+        if held:
+            attrs["hold"] = held
+        if doc.get("id") == seeded:
+            attrs["reference"] = ""
+        else:
+            prefix = "LHR-" if held else "RET-"
+            attrs["reference"] = prefix + stable_code("retention:" + doc.get("id"), CODE_ALPHABET, 10)
+        retention = ET.Element("retention", attrs)
+        doc.insert(list(doc).index(doc.find("updated")) + 1, retention)
+    return root
+
 
 
 def main() -> int:

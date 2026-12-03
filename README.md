@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src=".github/banner.png" alt="NexaCorp XPath Injection Range — 26 hands-on XPath injection labs in a realistic enterprise portal, on three real XPath 1.0 engines" width="100%">
+  <img src=".github/banner.png" alt="NexaCorp XPath Injection Range — 34 hands-on XPath injection labs in a realistic enterprise portal, on three real XPath 1.0 engines" width="100%">
 </p>
 
 # NexaCorp XPath Injection Range
@@ -17,7 +17,7 @@
 
 This range teaches you to find, exploit, understand and fix **XPath injection** in the normal workflows of a
 realistic enterprise product: sign-in bypass, basic injection, data extraction, blind, error-based,
-XPath 1.0-specific, second-order and XML-API injection, then the same techniques through a REST API. The labs run on three real **XPath 1.0** engines:
+XPath 1.0-specific, second-order and XML-API injection, then the same techniques through REST and SOAP APIs. The labs run on three real **XPath 1.0** engines:
 **libxml2** (through Python's lxml), the **JDK 21 JAXP** implementation and **PHP 8.4 DOMXPath**.
 
 | Interface | URL | Purpose |
@@ -94,24 +94,40 @@ Accounts (synthetic; password `NexaCorp!2026`, set as `LAB_ACCOUNT_PASSWORD` in 
 | REST-07 | Territory preference: second-order through a tunnelled PUT | REST API · Second-order injection | Advanced | Territory and pipeline (Workplace API v2) (`/api/v2/me/territory, then /api/v2/me/pipeline`) | JDK JAXP |
 | REST-08 | Document search API: switching the body to XML | REST API · XML API injection | Advanced | Document search with JSON, form and XML bodies (Workplace API v2) (`/api/v2/documents/search`) | PHP DOMXPath |
 | REST-09 | Undocumented metrics endpoint: reading a document through count() | REST API · XPath 1.0 techniques | Advanced | Internal headcount metric and succession briefings (Workplace API v2, undocumented) (`/api/v2/internal/headcount?where=`) | libxml2 (lxml) |
+| SOAP-01 | HR directory SOAP service: an envelope built from the WSDL | SOAP API · Basic injection | Beginner | HR Directory SOAP service: FindEmployees (`/soap/HRDirectory (SOAPAction urn:nexacorp:hr:2023#FindEmployees)`) | libxml2 (lxml) |
+| SOAP-02 | Partner billing service: bypassing a WS-Security UsernameToken | SOAP API · Authentication bypass | Beginner | Partner account statements (PartnerBilling SOAP service) (`/soap/PartnerBilling`) | JDK JAXP |
+| SOAP-03 | Records registry: an array parameter that joins conditions | SOAP API · Data extraction | Beginner | Records Registry SOAP service: GetDocuments (`/soap/RecordsRegistry`) | PHP DOMXPath |
+| SOAP-04 | Payroll identity check: a legacy SOAPAction still routed | SOAP API · Blind injection | Intermediate | HR Directory SOAP service: VerifyEmployee (2023 and 2019 actions) and GetPayslip (`/soap/HRDirectory (SOAPAction http://hr.nexacorp.example/2019/VerifyEmployee)`) | libxml2 (lxml) |
+| SOAP-05 | Customer accounts service: data in SOAP fault details | SOAP API · Error-based injection | Intermediate | Invoice totals for the ERP (CustomerAccounts SOAP service) (`/soap/CustomerAccounts`) | JDK JAXP |
+| SOAP-06 | Records search: a CDATA section past the input filter | SOAP API · XML API injection | Intermediate | Records Registry SOAP service: SearchRecords (`/soap/RecordsRegistry`) | PHP DOMXPath |
+| SOAP-07 | Account search: a namespace the guard does not check | SOAP API · XPath 1.0 techniques | Advanced | Account search and escrow release (CustomerAccounts SOAP service) (`/soap/CustomerAccounts`) | JDK JAXP |
+| SOAP-08 | Directory profile: second-order through the SOAP 1.2 binding | SOAP API · Second-order injection | Advanced | HR Directory SOAP service: UpdateDirectoryProfile and GetMyTeam (SOAP 1.1 and 1.2 bindings) (`/soap/HRDirectory (UpdateDirectoryProfile over SOAP 1.2, then GetMyTeam)`) | libxml2 (lxml) |
 <!-- lab-table:end -->
 
-26 labs: 17 on the portal's pages and its XML API, and 9 on the Workplace REST API (category `REST API`; the
-technique each one teaches follows it). Levels: 7 Beginner · 9 Intermediate · 10 Advanced. Full catalogue:
+34 labs: 17 on the portal's pages and its XML API, 9 on the Workplace REST API and 8 on the SOAP services
+(categories `REST API` and `SOAP API`; the technique each one teaches follows it). Levels: 10 Beginner ·
+12 Intermediate · 12 Advanced. Full catalogue:
 [docs/lab-catalog.md](docs/lab-catalog.md).
 
 ### API labs
 
-The REST labs run on the same port as the rest of NexaCorp Portal (`http://127.0.0.1:8780`), through the
-gateway, like the mobile app and partner integrations would call them:
+The API labs run on the same port as the rest of NexaCorp Portal (`http://127.0.0.1:8780`), through the
+gateway, like the mobile app and the integrations would call them:
 
 | API | Base URL | Documentation | Labs |
 |---|---|---|---|
 | Workplace REST API (JSON) | `http://127.0.0.1:8780/api/v2` (retired `/api/v1` routes still answer) | OpenAPI at `/api/v2/openapi.json`; guide at `/developers/workplace-api` (sign in first) | REST-01 … REST-09 |
+| SOAP `HRDirectory` (1.1 and 1.2) | `http://127.0.0.1:8780/soap/HRDirectory` | WSDL at `/soap/HRDirectory?wsdl`; guide at `/developers/soap` | SOAP-01, SOAP-04, SOAP-08 |
+| SOAP `PartnerBilling` (WS-Security) | `http://127.0.0.1:8780/soap/PartnerBilling` | WSDL at `/soap/PartnerBilling?wsdl` | SOAP-02 |
+| SOAP `CustomerAccounts` | `http://127.0.0.1:8780/soap/CustomerAccounts` | WSDL at `/soap/CustomerAccounts?wsdl` | SOAP-05, SOAP-07 |
+| SOAP `RecordsRegistry` | `http://127.0.0.1:8780/soap/RecordsRegistry` | WSDL at `/soap/RecordsRegistry?wsdl` | SOAP-03, SOAP-06 |
 
 Get a bearer token with `POST /api/auth/token` (XML, as for the XML API) or on *Settings → API tokens*, then send
-`Authorization: Bearer <token>`. Partners start a session with `POST /api/v2/partner/sessions` instead. The API
-edge forwards only GET and POST; clients send PUT as POST with `X-HTTP-Method-Override: PUT`.
+`Authorization: Bearer <token>` (REST and SOAP alike). Partners start a REST session with
+`POST /api/v2/partner/sessions`, and PartnerBilling takes a WS-Security `UsernameToken` instead of a token.
+SOAP 1.1 requests are `text/xml` with a `SOAPAction` header; SOAP 1.2 (HRDirectory) is `application/soap+xml`
+with an `action` parameter. The REST API edge forwards only GET and POST; clients send PUT as POST with
+`X-HTTP-Method-Override: PUT`.
 
 Each lab has:
 - a manifest (`labs/<id>/lab-manifest.yaml`) with its objective, prerequisites, completion condition, reset
@@ -161,22 +177,22 @@ More: [architecture](docs/architecture.md) · [security model](docs/security-mod
 ```
 
 This runs every suite against a separate, throwaway copy of the range and removes it afterwards:
-- the regression suites of the three data services: 178 Python (lxml), 98 Java (JAXP) and 38 PHP (DOMXPath, 5,085
+- the regression suites of the three data services: 213 Python (lxml), 112 Java (JAXP) and 46 PHP (DOMXPath, 6,293
   assertions) tests. They prove each exploit works on the vulnerable implementation and fails on the secure one,
   that every XXE probe is rejected in both builds, and that the engines are the versions the manifests name;
-- the NexaCorp Portal (277), validator (52) and dashboard (72) suites, the launcher's tests (10 for the start
+- the NexaCorp Portal (286), validator (52) and dashboard (73) suites, the launcher's tests (10 for the start
   address: refused addresses start nothing and leave `.env` untouched, no address means `127.0.0.1`; 19 for the test
   summary), and a check that the XML datasets are regenerated byte for byte;
 - a host-side isolation inspection (120 checks across 7 containers) and in-container egress probes;
-- 77 end-to-end tests. They exploit every lab through the real NexaCorp Portal routes and its REST API (blind labs
-  run a real extractor), confirm the validator marks it solved, then replay the same exploit against the patched build
+- 86 end-to-end tests. They exploit every lab through the real NexaCorp Portal routes, its REST API and its SOAP
+  services (blind labs run a real extractor), confirm the validator marks it solved, then replay the same exploit against the patched build
   (blocked, lab unsolved, feature still working). They also send the XXE probes through the XML API in both builds
   and check that no portal page shows training wording;
 - 6 tests in a real headless Chromium on this machine (Node 22+ over the DevTools protocol), each in a fresh
   profile: the portal's solve pill shows on every page of the first tab only, a later tab still gets the toast and
   the banner, and picking On or Off in the pill sets the switch and removes the pill for good in that tab.
 
-The run ends with one line across every suite, for example `TOTAL: 952 passed, 0 failed, 0 skipped`, and reports
+The run ends with one line across every suite, for example `TOTAL: 1028 passed, 0 failed, 0 skipped`, and reports
 success (exit code 0) only when nothing failed and nothing was skipped. A suite that crashes counts as a failure.
 Tests that compare code with the manifests or read the lab sources get them mounted read-only from this checkout.
 

@@ -8,13 +8,13 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from conftest import CONTROL_KEY, JORDAN, LABS_DIR, NINA, SERVICE_KEY, SEEDS
+from conftest import CONTROL_KEY, JORDAN, LABS_DIR, NINA, SERVICE_KEY, SEEDS, hr_call
 from directory_service import server
 from directory_service.labs import OPERATIONS
 
 PACKAGE = Path(server.__file__).resolve().parent
 LAB_MODULES = ("auth_signin", "directory_search", "profile_sections", "username_check", "org_chart",
-               "saved_searches", "api_employees")
+               "saved_searches", "api_employees", "soap_find_employees", "soap_payroll_verify", "soap_team_profile")
 
 
 def test_healthz(svc):
@@ -137,6 +137,14 @@ LEGIT_CALLS = [
     ("rest.internal_headcount", JORDAN, {"department": "FIN"}),
     ("rest.briefing_open", JORDAN, {"id": "SP-03", "body": '{"passphrase": "%s"}'
                                     % SEEDS["rest-internal-headcount-count"]["passphrase"]}),
+    ("soap.hr_find_employees", JORDAN, hr_call("FindEmployees", {"departmentCode": "FIN", "nameContains": "a"})),
+    ("soap.hr_verify_employee", JORDAN, hr_call("VerifyEmployee", {"employeeId": "E1104",
+                                                                   "dateOfBirth": "1992-04-17"})),
+    ("soap.hr_get_payslip", JORDAN, hr_call("GetPayslip", {
+        "employeeId": "E1004", "period": "2026-11",
+        "payrollPin": SEEDS["soap-hr-legacy-soapaction"]["payroll_pin"]})),
+    ("soap.hr_update_profile", JORDAN, hr_call("UpdateDirectoryProfile", {"teamFilter": "Analyst"})),
+    ("soap.hr_get_my_team", JORDAN, hr_call("GetMyTeam", {})),
 ]
 
 
@@ -158,7 +166,9 @@ def test_meta_fields(svc, mode, name, actor, params):
     if mode == "secure" and name in ("auth.signin", "directory.search", "profile.section", "org.unit",
                                      "onboarding.username_available", "searches.run_for_owner",
                                      "api.employees_search", "rest.site_employees", "rest.employee_card",
-                                     "rest.batch", "rest.internal_headcount"):
+                                     "rest.batch", "rest.internal_headcount", "soap.hr_find_employees",
+                                     "soap.hr_verify_employee", "soap.hr_get_payslip", "soap.hr_update_profile",
+                                     "soap.hr_get_my_team"):
         assert "$" in meta["expression"]
 
 
