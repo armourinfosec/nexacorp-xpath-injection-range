@@ -243,7 +243,10 @@ Authorization: Bearer <token>
 @bp.get("/developers/soap")
 @auth.employee_required
 def soap_services():
-    return render_template("developers_soap.html", services=SOAP_SERVICES, samples=SOAP_SAMPLES)
+    from . import hard_crm, hard_intranet, hard_people     # SOAP_DOCS: rows for the services they document
+    services = SOAP_SERVICES + [row for module in (hard_people, hard_crm, hard_intranet)
+                                for row in getattr(module, "SOAP_DOCS", [])]
+    return render_template("developers_soap.html", services=services, samples=SOAP_SAMPLES)
 
 
 GRAPHQL_SAMPLES = {

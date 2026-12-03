@@ -47,6 +47,8 @@ SEEDS = {
     "rest-vh-badge-sync-oracle": {"override_code": "K7M2XQ9P"},
     "rest-vh-skills-matrix-no-quotes": {"voucher_code": "Q7M2K9TR"},
     "rest-ins-payroll-export-batch": {"approval_pin": "40718263", "download_key": "DLK-K7M2XQ9PTR4W"},
+    "soap-vh-payrun-diagnostics": {"submission_key": "BSK-K7M2XQ9PTR"},
+    "soap-ins-payroll-supervisor": {"supervisor_passcode": "407182", "bank_file_key": "BFK-Q7M2K9TRX4WP"},
 }
 ALL_LABS = ("auth-employee-signin", "basic-employee-directory", "extract-profile-sections",
             "blind-username-availability", "xpath1-org-chart-traversal", "second-order-saved-searches",
@@ -54,7 +56,8 @@ ALL_LABS = ("auth-employee-signin", "basic-employee-directory", "extract-profile
             "rest-internal-headcount-count", "soap-hr-find-employees", "soap-hr-legacy-soapaction",
             "soap-hr-profile-soap12", "graphql-department-staff", "graphql-username-aliases",
             "graphql-employee-filter-json", "rest-vh-badge-sync-oracle", "rest-vh-skills-matrix-no-quotes",
-            "rest-ins-payroll-export-batch")
+            "rest-ins-payroll-export-batch", "soap-vh-payrun-diagnostics", "soap-vh-starter-import-file",
+            "soap-ins-payroll-supervisor")
 
 JORDAN = {"id": "U1104", "kind": "employee", "employee": "E1104", "username": "jordan.reyes",
           "display": "Jordan Reyes", "roles": ["employee"]}
@@ -82,6 +85,45 @@ def hr_call(operation: str, fields: dict, version: str = "1.1", action: str | No
     children = "".join(f"<hr:{k}>{xml_text(v)}</hr:{k}>" for k, v in fields.items())
     body = f'<hr:{operation} xmlns:hr="{HR}">{children}</hr:{operation}>'
     return {"envelope": envelope(body, version), "soap_version": version, "action": action or f"{HR}#{operation}"}
+
+
+PAYROLL = "urn:nexacorp:payroll:2024"
+DIAGNOSTICS = "urn:nexacorp:payroll:diagnostics:2024"
+STARTERS = "urn:nexacorp:payroll:starters:2024"
+
+
+def payroll_call(operation: str, fields: dict, header: str = "", version: str = "1.2") -> dict:
+    """The params the portal relays for a PayrollGateway call (SOAP 1.2, the action parameter)."""
+    children = "".join(f"<pg:{k}>{xml_text(v)}</pg:{k}>" for k, v in fields.items())
+    body = f'<pg:{operation} xmlns:pg="{PAYROLL}">{children}</pg:{operation}>'
+    return {"envelope": envelope(body, version, header), "soap_version": version,
+            "action": f"{PAYROLL}#{operation}"}
+
+
+def diagnostics_header(level: str = "full") -> str:
+    return f'<diag:Diagnostics xmlns:diag="{DIAGNOSTICS}"><diag:level>{level}</diag:level></diag:Diagnostics>'
+
+
+def session_header(ticket: str) -> str:
+    return f'<pg:SupervisorSession xmlns:pg="{PAYROLL}"><pg:ticket>{ticket}</pg:ticket></pg:SupervisorSession>'
+
+
+def starter_file(rows: list, raw: bool = False) -> str:
+    """A starter file as the onboarding system writes it, base64-encoded; each row is (forename, surname,
+    startDate, department). Values are written as they are given (``raw``) or as XML character data."""
+    import base64
+    write = (lambda v: v) if raw else xml_text
+    starters = "".join(f"<starter><forename>{write(f)}</forename><surname>{write(s)}</surname>"
+                       f"<startDate>{d}</startDate><department>{dep}</department></starter>"
+                       for f, s, d, dep in rows)
+    doc = f'<?xml version="1.0" encoding="utf-8"?><starters xmlns="{STARTERS}">{starters}</starters>'
+    return base64.b64encode(doc.encode("utf-8")).decode("ascii")
+
+
+def supervisor_ticket(passcode: str | None = None) -> str:
+    from directory_service.labs.soap_payroll_supervisor import ticket_for
+    return ticket_for(SERVICE_KEY, "soap-ins-payroll-supervisor", "priya.natarajan",
+                      passcode or SEEDS["soap-ins-payroll-supervisor"]["supervisor_passcode"])
 
 
 class Service:

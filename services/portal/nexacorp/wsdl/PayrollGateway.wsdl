@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions name="PayrollGateway"
+    targetNamespace="urn:nexacorp:payroll:2024"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="urn:nexacorp:payroll:2024"
+    xmlns:diag="urn:nexacorp:payroll:diagnostics:2024"
+    xmlns:st="urn:nexacorp:payroll:starters:2024">
+
+  <wsdl:documentation>
+    NexaCorp Payroll Gateway, version 2024.3, for the payroll bureau (Bankline Direct) and the onboarding system.
+    SOAP 1.2 only: Content-Type application/soap+xml with the action parameter. Authenticate every call with a
+    NexaCorp API token: "Authorization: Bearer &lt;token&gt;" or "X-NexaCorp-Token: &lt;token&gt;" (Settings, API
+    tokens; or POST /api/auth/token). Pay periods are written YYYY-MM; amounts are GBP with two decimals.
+  </wsdl:documentation>
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:nexacorp:payroll:2024" elementFormDefault="qualified">
+      <xsd:simpleType name="Period">
+        <xsd:restriction base="xsd:string"><xsd:pattern value="[0-9]{4}-(0[1-9]|1[0-2])"/></xsd:restriction>
+      </xsd:simpleType>
+      <xsd:simpleType name="CostCentre">
+        <xsd:restriction base="xsd:string"><xsd:pattern value="CC-[0-9]{3}"/></xsd:restriction>
+      </xsd:simpleType>
+      <xsd:simpleType name="Money">
+        <xsd:restriction base="xsd:decimal"><xsd:fractionDigits value="2"/></xsd:restriction>
+      </xsd:simpleType>
+      <xsd:complexType name="PayRunLine">
+        <xsd:sequence>
+          <xsd:element name="gross" type="tns:Money"/>
+          <xsd:element name="deductions" type="tns:Money"/>
+          <xsd:element name="net" type="tns:Money"/>
+        </xsd:sequence>
+        <xsd:attribute name="cost-centre" type="tns:CostCentre"/>
+        <xsd:attribute name="department" type="xsd:string"/>
+        <xsd:attribute name="employees" type="xsd:int"/>
+      </xsd:complexType>
+      <xsd:complexType name="StarterMatch">
+        <xsd:sequence>
+          <xsd:element name="name" type="xsd:string"/>
+          <xsd:element name="title" type="xsd:string"/>
+          <xsd:element name="department" type="xsd:string"/>
+          <xsd:element name="status" type="xsd:string"/>
+        </xsd:sequence>
+        <xsd:attribute name="id" type="xsd:string"/>
+      </xsd:complexType>
+
+      <xsd:element name="GetPayRunTotal">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="period" type="tns:Period"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetPayRunTotalResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="period" type="tns:Period"/>
+          <xsd:element name="status" type="xsd:string"/>
+          <xsd:element name="payDate" type="xsd:date"/>
+          <xsd:element name="lines" type="xsd:int"/>
+          <xsd:element name="currency" type="xsd:string"/>
+          <xsd:element name="total" type="tns:Money"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="ImportStarters">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="batchReference" type="xsd:string">
+            <xsd:annotation><xsd:documentation>The onboarding batch, for example ONB-2026-12.</xsd:documentation></xsd:annotation>
+          </xsd:element>
+          <xsd:element name="file" type="xsd:base64Binary">
+            <xsd:annotation><xsd:documentation>The starter file (st:starters, UTF-8, at most 32 KB and 50 starters),
+              base64-encoded.</xsd:documentation></xsd:annotation>
+          </xsd:element>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ImportStartersResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="batch" type="xsd:string"/>
+          <xsd:element name="rows" type="xsd:int"/>
+          <xsd:element name="new" type="xsd:int"/>
+          <xsd:element name="existing" type="xsd:int"/>
+          <xsd:element name="starters">
+            <xsd:complexType><xsd:sequence>
+              <xsd:element name="starter" minOccurs="0" maxOccurs="unbounded">
+                <xsd:complexType><xsd:sequence>
+                  <xsd:element name="name" type="xsd:string"/>
+                  <xsd:element name="startDate" type="xsd:date"/>
+                  <xsd:element name="department" type="xsd:string"/>
+                  <xsd:element name="status" type="xsd:string"/>
+                  <xsd:element name="matches">
+                    <xsd:complexType><xsd:sequence>
+                      <xsd:element name="employee" type="tns:StarterMatch" minOccurs="0" maxOccurs="unbounded"/>
+                    </xsd:sequence></xsd:complexType>
+                  </xsd:element>
+                </xsd:sequence><xsd:attribute name="row" type="xsd:int"/></xsd:complexType>
+              </xsd:element>
+            </xsd:sequence></xsd:complexType>
+          </xsd:element>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="OpenSupervisorSession">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="supervisor" type="xsd:string">
+            <xsd:annotation><xsd:documentation>The payroll supervisor's portal sign-in name. Pay runs are supervised
+              by the head of the Finance department.</xsd:documentation></xsd:annotation>
+          </xsd:element>
+          <xsd:element name="passcode" type="xsd:string">
+            <xsd:annotation><xsd:documentation>The six-digit passcode shown on the supervisor's payroll
+              token.</xsd:documentation></xsd:annotation>
+          </xsd:element>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="OpenSupervisorSessionResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="ticket" type="xsd:string"/>
+          <xsd:element name="supervisor" type="xsd:string"/>
+          <xsd:element name="expires" type="xsd:dateTime"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="SupervisorSession">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="ticket" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="ExportPayRun">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="period" type="tns:Period"/>
+          <xsd:element name="costCentre" type="tns:CostCentre" minOccurs="0"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ExportPayRunResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="period" type="tns:Period"/>
+          <xsd:element name="status" type="xsd:string"/>
+          <xsd:element name="payDate" type="xsd:date"/>
+          <xsd:element name="supervisor" type="xsd:string"/>
+          <xsd:element name="count" type="xsd:int"/>
+          <xsd:element name="lines">
+            <xsd:complexType><xsd:sequence>
+              <xsd:element name="line" type="tns:PayRunLine" minOccurs="0" maxOccurs="unbounded"/>
+            </xsd:sequence></xsd:complexType>
+          </xsd:element>
+          <xsd:element name="bankFile">
+            <xsd:complexType><xsd:sequence>
+              <xsd:element name="reference" type="xsd:string"/>
+              <xsd:element name="status" type="xsd:string"/>
+            </xsd:sequence></xsd:complexType>
+          </xsd:element>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+
+    <xsd:schema targetNamespace="urn:nexacorp:payroll:diagnostics:2024" elementFormDefault="qualified">
+      <xsd:simpleType name="Level">
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="none"/><xsd:enumeration value="summary"/><xsd:enumeration value="full"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+      <xsd:element name="Diagnostics">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="level" type="diag:Level"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+
+    <xsd:schema targetNamespace="urn:nexacorp:payroll:starters:2024" elementFormDefault="qualified">
+      <xsd:annotation><xsd:documentation>The starter file exported by the onboarding system (one per batch).
+        Names are matched against the employee directory before the first pay run.</xsd:documentation></xsd:annotation>
+      <xsd:element name="starters">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="starter" maxOccurs="50">
+            <xsd:complexType><xsd:sequence>
+              <xsd:element name="forename" type="xsd:string"/>
+              <xsd:element name="surname" type="xsd:string"/>
+              <xsd:element name="startDate" type="xsd:date"/>
+              <xsd:element name="department" type="xsd:string"/>
+            </xsd:sequence></xsd:complexType>
+          </xsd:element>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="GetPayRunTotalRequest"><wsdl:part name="parameters" element="tns:GetPayRunTotal"/></wsdl:message>
+  <wsdl:message name="GetPayRunTotalResponse"><wsdl:part name="parameters" element="tns:GetPayRunTotalResponse"/></wsdl:message>
+  <wsdl:message name="ImportStartersRequest"><wsdl:part name="parameters" element="tns:ImportStarters"/></wsdl:message>
+  <wsdl:message name="ImportStartersResponse"><wsdl:part name="parameters" element="tns:ImportStartersResponse"/></wsdl:message>
+  <wsdl:message name="OpenSupervisorSessionRequest"><wsdl:part name="parameters" element="tns:OpenSupervisorSession"/></wsdl:message>
+  <wsdl:message name="OpenSupervisorSessionResponse"><wsdl:part name="parameters" element="tns:OpenSupervisorSessionResponse"/></wsdl:message>
+  <wsdl:message name="ExportPayRunRequest"><wsdl:part name="parameters" element="tns:ExportPayRun"/></wsdl:message>
+  <wsdl:message name="ExportPayRunResponse"><wsdl:part name="parameters" element="tns:ExportPayRunResponse"/></wsdl:message>
+  <wsdl:message name="DiagnosticsHeader"><wsdl:part name="Diagnostics" element="diag:Diagnostics"/></wsdl:message>
+  <wsdl:message name="SupervisorSessionHeader"><wsdl:part name="SupervisorSession" element="tns:SupervisorSession"/></wsdl:message>
+
+  <wsdl:portType name="PayrollGatewayPortType">
+    <wsdl:operation name="GetPayRunTotal">
+      <wsdl:documentation>The gross total of a pay run, for the bureau's reconciliation before the bank file is submitted.</wsdl:documentation>
+      <wsdl:input message="tns:GetPayRunTotalRequest"/><wsdl:output message="tns:GetPayRunTotalResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="ImportStarters">
+      <wsdl:documentation>Checks a batch of starters from the onboarding system against the directory: each starter is new, or matches existing employees.</wsdl:documentation>
+      <wsdl:input message="tns:ImportStartersRequest"/><wsdl:output message="tns:ImportStartersResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="OpenSupervisorSession">
+      <wsdl:documentation>Opens a 30-minute payroll supervisor session (10 attempts per 5 minutes). The ticket is sent in the SupervisorSession header of ExportPayRun.</wsdl:documentation>
+      <wsdl:input message="tns:OpenSupervisorSessionRequest"/><wsdl:output message="tns:OpenSupervisorSessionResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="ExportPayRun">
+      <wsdl:documentation>A pay run's lines, all cost centres or one, with the run's bank file reference and status. Supervisors only.</wsdl:documentation>
+      <wsdl:input message="tns:ExportPayRunRequest"/><wsdl:output message="tns:ExportPayRunResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="PayrollGatewaySoap12" type="tns:PayrollGatewayPortType">
+    <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="GetPayRunTotal">
+      <soap12:operation soapAction="urn:nexacorp:payroll:2024#GetPayRunTotal" soapActionRequired="true" style="document"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+        <soap12:header message="tns:DiagnosticsHeader" part="Diagnostics" use="literal"/>
+      </wsdl:input>
+      <wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ImportStarters">
+      <soap12:operation soapAction="urn:nexacorp:payroll:2024#ImportStarters" soapActionRequired="true" style="document"/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input><wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="OpenSupervisorSession">
+      <soap12:operation soapAction="urn:nexacorp:payroll:2024#OpenSupervisorSession" soapActionRequired="true" style="document"/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input><wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ExportPayRun">
+      <soap12:operation soapAction="urn:nexacorp:payroll:2024#ExportPayRun" soapActionRequired="true" style="document"/>
+      <wsdl:input>
+        <soap12:body use="literal"/>
+        <soap12:header message="tns:SupervisorSessionHeader" part="SupervisorSession" use="literal"/>
+      </wsdl:input>
+      <wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="PayrollGateway">
+    <wsdl:port name="PayrollGatewaySoap12" binding="tns:PayrollGatewaySoap12">
+      <soap12:address location="{{ADDRESS}}"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

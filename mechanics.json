@@ -4,7 +4,7 @@
   {
    "name": "labs total",
    "group": "labs",
-   "value": 50,
+   "value": 58,
    "source": "labs/*/lab-manifest.yaml",
    "unit": "labs"
   },
@@ -81,14 +81,14 @@
   {
    "name": "SOAP API labs",
    "group": "labs",
-   "value": 8,
+   "value": 16,
    "source": "labs/*/lab-manifest.yaml (category)",
    "unit": "labs"
   },
   {
    "name": "SOAP API labs per technique",
    "group": "labs",
-   "value": "Authentication bypass 1, Basic injection 1, Data extraction 1, Blind injection 1, Error-based injection 1, XPath 1.0 techniques 1, Second-order injection 1, XML API injection 1",
+   "value": "Authentication bypass 2, Basic injection 2, Data extraction 2, Blind injection 2, Error-based injection 2, XPath 1.0 techniques 2, Second-order injection 2, XML API injection 2",
    "source": "labs/*/lab-manifest.yaml (technique)",
    "unit": "labs"
   },
@@ -130,35 +130,35 @@
   {
    "name": "Very Hard labs",
    "group": "labs",
-   "value": 4,
+   "value": 8,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "Insane labs",
    "group": "labs",
-   "value": 4,
+   "value": 8,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "labs on libxml2 via lxml (people)",
    "group": "engines",
-   "value": 19,
+   "value": 22,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
   {
    "name": "labs on JDK 21 JAXP (crm)",
    "group": "engines",
-   "value": 17,
+   "value": 19,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
   {
    "name": "labs on PHP 8.4 DOMXPath (intranet)",
    "group": "engines",
-   "value": 14,
+   "value": 17,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
@@ -221,7 +221,7 @@
   {
    "name": "labs with variable binding in the secure build",
    "group": "engines",
-   "value": 36,
+   "value": 41,
    "source": "labs/*/lab-manifest.yaml (engine.variable_binding)",
    "unit": "labs"
   },
@@ -453,6 +453,60 @@
    "group": "validation",
    "value": "DLK-12 characters from 32 symbols",
    "source": "labs/rest-ins-payroll-export-batch/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-VH-01 per-reset passphrase",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/soap-vh-retention-encoding/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-VH-02 per-reset submission_key",
+   "group": "validation",
+   "value": "BSK-10 characters from 32 symbols",
+   "source": "labs/soap-vh-payrun-diagnostics/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-VH-04 per-reset release_code",
+   "group": "validation",
+   "value": "10 characters from 32 symbols",
+   "source": "labs/soap-vh-facility-finder-limits/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-INS-01 per-reset supervisor_passcode",
+   "group": "validation",
+   "value": "6 digits from 10 symbols (0-9)",
+   "source": "labs/soap-ins-payroll-supervisor/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-INS-01 per-reset bank_file_key",
+   "group": "validation",
+   "value": "BFK-12 characters from 32 symbols",
+   "source": "labs/soap-ins-payroll-supervisor/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-INS-02 per-reset writeoff_authorisation",
+   "group": "validation",
+   "value": "WOA-10 characters from 32 symbols",
+   "source": "labs/soap-ins-credit-escalation/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-INS-03 per-reset seal_code",
+   "group": "validation",
+   "value": "SC-10 characters from 32 symbols",
+   "source": "labs/soap-ins-sealed-records-index/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-INS-04 per-reset override_code",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/soap-ins-records-alerts/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "SOAP-INS-04 per-reset release_reference",
+   "group": "validation",
+   "value": "RR-10 characters from 32 symbols",
+   "source": "labs/soap-ins-records-alerts/lab-manifest.yaml (secrets)"
   },
   {
    "name": "completion rule types",

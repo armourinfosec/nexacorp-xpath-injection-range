@@ -44,6 +44,8 @@ public final class LabStore {
     public static final String REST_VH_STATEMENTS = "rest-vh-statements-media-type";
     public static final String REST_INS_RESELLER = "rest-ins-reseller-client-credentials";
     public static final String REST_INS_DIGESTS = "rest-ins-digest-forecast";
+    public static final String SOAP_VH_FACILITY = "soap-vh-facility-finder-limits";
+    public static final String SOAP_INS_CREDIT = "soap-ins-credit-escalation";
 
     /** Lab id → dataset file in LABS_DIR/<lab>/data/. */
     public static final Map<String, String> DATASETS;
@@ -67,6 +69,8 @@ public final class LabStore {
         m.put(REST_VH_STATEMENTS, "crm.xml");
         m.put(REST_INS_RESELLER, "crm.xml");
         m.put(REST_INS_DIGESTS, "crm.xml");
+        m.put(SOAP_VH_FACILITY, "crm.xml");
+        m.put(SOAP_INS_CREDIT, "crm.xml");
         DATASETS = Collections.unmodifiableMap(m);
     }
 
@@ -105,7 +109,11 @@ public final class LabStore {
                     new SeedField("forecast_code", "/crm/finance/forecasts/forecast[@id='FY2027']", "unlock-code",
                             false),
                     new SeedField("forecast_reference", "/crm/finance/forecasts/forecast[@id='FY2027']/board-pack",
-                            "reference", false))));
+                            "reference", false))),
+            Map.entry(SOAP_VH_FACILITY, List.of(new SeedField("release_code",
+                    "/crm/finance/facilities/facility[@id='TLB-2026-02']/drawdown", "release-code", false))),
+            Map.entry(SOAP_INS_CREDIT, List.of(new SeedField("writeoff_authorisation",
+                    "/crm/credit-control/writeoffs/authorisation[@case='CC-2026-0419']", "code", false))));
 
     static final String PUBLISHED_HASHES = "/crm/portal-accounts/account[@published='true']/password-hash";
     /** The published partner integration of the PartnerBilling SOAP service (SOAP-02) signs in the same way. */

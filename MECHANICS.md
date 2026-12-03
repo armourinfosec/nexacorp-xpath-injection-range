@@ -8,17 +8,17 @@ estimated.
 
 | Value | Amount | Source |
 |---|---|---|
-| Labs | 50 (17 on the portal's pages and XML API, 17 on the REST API, 8 on the SOAP services, 8 on the GraphQL API; 8 of the API labs Very Hard or Insane) | `labs/*/lab-manifest.yaml` |
+| Labs | 58 (17 on the portal's pages and XML API, 17 on the REST API, 16 on the SOAP services, 8 on the GraphQL API; 16 of the API labs Very Hard or Insane) | `labs/*/lab-manifest.yaml` |
 | Authentication bypass / Basic / Data extraction / Blind | 2 / 3 / 2 / 2 | manifest `category` |
 | Error-based / XPath 1.0 techniques / Second-order / XML APIs | 2 / 2 / 2 / 2 | manifest `category` |
-| REST API / SOAP API / GraphQL API | 17 / 8 / 8 | manifest `category` |
+| REST API / SOAP API / GraphQL API | 17 / 16 / 8 | manifest `category` |
 | REST API labs per technique | Authentication bypass 2, Basic injection 2, Data extraction 3, Blind injection 2, Error-based injection 2, XPath 1.0 techniques 2, Second-order injection 2, XML API injection 2 | manifest `technique` |
-| SOAP API labs per technique | one of each of the eight categories | manifest `technique` |
+| SOAP API labs per technique | Authentication bypass 2, Basic injection 2, Data extraction 2, Blind injection 2, Error-based injection 2, XPath 1.0 techniques 2, Second-order injection 2, XML API injection 2 | manifest `technique` |
 | GraphQL API labs per technique | one of each of the eight categories | manifest `technique` |
-| Beginner / Intermediate / Advanced / Very Hard / Insane | 12 / 15 / 15 / 4 / 4 | manifest `difficulty` |
-| Engines | libxml2 2.14.6 via lxml 6.2.1 (19 labs), JDK 21.0.13 JAXP (17), PHP 8.4.27 DOMXPath on libxml2 2.9.14 (14) | manifest `engine`, measured in the images |
+| Beginner / Intermediate / Advanced / Very Hard / Insane | 12 / 15 / 15 / 8 / 8 | manifest `difficulty` |
+| Engines | libxml2 2.14.6 via lxml 6.2.1 (22 labs), JDK 21.0.13 JAXP (19), PHP 8.4.27 DOMXPath on libxml2 2.9.14 (17) | manifest `engine`, measured in the images |
 | XPath version | 1.0 for every lab | manifest `engine.xpath_version` |
-| Labs whose secure build uses variable binding | 36 (lxml and JAXP); the 14 DOMXPath labs use constant expressions or `DOMXPath::quote()` literals | manifest `engine.variable_binding` |
+| Labs whose secure build uses variable binding | 41 (lxml and JAXP); the 17 DOMXPath labs use constant expressions or `DOMXPath::quote()` literals | manifest `engine.variable_binding` |
 | Labs that show the built XPath in the dashboard | 12 (the Beginner labs) | manifest `academy.show_query_log` |
 | Hints per lab | 3–4, revealed one at a time | manifest `hints` |
 | CWE | CWE-643 for every lab (no XXE, so no CWE-611) | manifest `cwe` |
@@ -35,7 +35,7 @@ estimated.
 | Partner API PIN (REST-02) | 8 digits from `1–9` per reset | manifest `secrets` |
 | SOAP values (SOAP-02 password; SOAP-03 `LHR-`, SOAP-05 `TRF-` references; SOAP-04 payroll PIN; SOAP-07 release key) | 24 characters from 56 symbols; prefix + 10 from 32 symbols; 8 digits; 8 from 32 symbols | manifest `secrets` |
 | GraphQL values (GQL-02 release code; GQL-03 partner PIN; GQL-05 `MTC-` policy number, GQL-08 `BRF-` access phrase) | 8 from 32 symbols; 8 digits from `1–9`; prefix + 10 from 32 symbols | manifest `secrets` |
-| Very Hard and Insane values (REST-VH-01, REST-VH-02, REST-VH-04, REST-INS-01, REST-INS-02, REST-INS-03, REST-INS-04) | 8 characters from 32 symbols; 8 digits; `DLK-` + 12 characters from 32 symbols; `FAC-` + 10 characters from 32 symbols; `FCR-` + 10 characters from 32 symbols; `RK-` + 10 characters from 32 symbols; `SC-` + 10 characters from 32 symbols | manifest `secrets` |
+| Very Hard and Insane values (REST-VH-01, REST-VH-02, REST-VH-04, REST-INS-01, REST-INS-02, REST-INS-03, REST-INS-04, SOAP-VH-01, SOAP-VH-02, SOAP-VH-04, SOAP-INS-01, SOAP-INS-02, SOAP-INS-03, SOAP-INS-04) | 10 characters from 32 symbols; 6 digits; 8 characters from 32 lower-case symbols; 8 characters from 32 symbols; 8 digits; `BFK-` + 12 characters from 32 symbols; `BSK-` + 10 characters from 32 symbols; `DLK-` + 12 characters from 32 symbols; `FAC-` + 10 characters from 32 symbols; `FCR-` + 10 characters from 32 symbols; `RK-` + 10 characters from 32 symbols; `RR-` + 10 characters from 32 symbols; `SC-` + 10 characters from 32 symbols; `WOA-` + 10 characters from 32 symbols | manifest `secrets` |
 | Completion rules | session-as, record-exposure, value-disclosure, blind-use | manifest `completion.type`, validator |
 | Values typed into an input | never count (checked per field and joined) | validator (value-disclosure rule) |
 | Attempts on the release, recovery, activation, briefing and archive forms | 10 per 5 minutes, both builds | data services (rate limiter) |

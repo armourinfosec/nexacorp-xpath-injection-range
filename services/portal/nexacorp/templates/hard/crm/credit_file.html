@@ -1,0 +1,66 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, badge %}
+{% block title %}Credit file · {{ account.name }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Customers", "/customers"), ("Credit control", "/customers/credit-control"), (account.name, None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><span class="mono">{{ account.id }}</span> · Credit file</p>
+    <h1>{{ account.name }}</h1>
+    <p class="subtitle">{{ badge(account.segment, account.segment) }} {{ account.region|region_name }}</p>
+  </div>
+  <div class="head-actions"><a class="btn" href="/customers/{{ account.id }}">Customer account</a></div>
+</div>
+
+<div class="grid grid-4 stat-grid">
+  <div class="kpi"><span class="kpi-label">Credit limit</span><span class="kpi-value">{{ account.credit_limit|money(account.currency) }}</span></div>
+  <div class="kpi"><span class="kpi-label">Payment terms</span><span class="kpi-text">{{ account.terms }}</span></div>
+  <div class="kpi"><span class="kpi-label">Overdue</span><span class="kpi-value">{{ (collection.overdue if collection else 0)|money(account.currency) }}</span></div>
+  <div class="kpi"><span class="kpi-label">Days overdue</span><span class="kpi-text">{{ collection.days_overdue if collection else "None" }}</span></div>
+</div>
+
+{% if collection and collection.stage == "escalated" %}
+<div class="alert alert-info" role="note"><strong>With the Credit Committee.</strong> This account has been escalated; its collection case is managed by the committee.</div>
+{% endif %}
+
+<div class="split">
+  <section class="card">
+    <h2>Credit review</h2>
+    {% if review %}
+    <dl class="facts">
+      <dt>Reference</dt><dd class="mono">{{ review.reference }}</dd>
+      <dt>Status</dt><dd>{{ badge(review.status) }}</dd>
+      <dt>Note</dt><dd>{{ review.note }}</dd>
+    </dl>
+    {% else %}<p class="muted">No credit review is open for this account.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Collection</h2>
+    {% if collection %}
+    <dl class="facts">
+      <dt>Stage</dt><dd>{{ badge(collection.stage) }}</dd>
+      <dt>Days overdue</dt><dd>{{ collection.days_overdue }}</dd>
+      <dt>Overdue</dt><dd>{{ collection.overdue|money(account.currency) }}</dd>
+    </dl>
+    {% else %}<p class="muted">Nothing is overdue on this account.</p>{% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Overdue invoices</h2>
+  {% if not invoices %}
+    {{ empty("No overdue invoices.") }}
+  {% else %}
+  <div class="table-wrap table-flat">
+  <table class="table">
+    <thead><tr><th>Invoice</th><th>Issued</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+    {% for i in invoices %}
+      <tr><td class="mono">{{ i.number }}</td><td>{{ i.issued|date }}</td><td class="num">{{ i.amount|money(account.currency) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

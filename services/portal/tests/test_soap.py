@@ -46,6 +46,32 @@ def test_every_documented_action_is_routed():
     assert len(set(ops)) == 11 and all(op.startswith("soap.") for op in ops)
 
 
+def test_the_new_services_publish_their_descriptions_and_route_every_action():
+    """PayrollGateway, TreasuryServices, CreditControl and RecordsArchive (views/hard_*.py) join the relay; every
+    action they route is declared in their WSDL, and only some are listed on the developer page."""
+    from nexacorp.views.soap import SERVICES as BASE, _description, _endpoints
+    new = {name: endpoint for name, endpoint in _endpoints().items() if name not in BASE}
+    assert sorted(new) == ["CreditControl", "PayrollGateway", "RecordsArchive", "TreasuryServices"]
+    old_ops = {op for endpoint in BASE.values() for op in endpoint.actions.values()}
+    new_ops = [op for endpoint in new.values() for op in endpoint.actions.values()]
+    assert len(new_ops) == len(set(new_ops)) and not old_ops & set(new_ops)
+    for name, endpoint in new.items():
+        text = _description(name)
+        assert text and "{{ADDRESS}}" in text and "<!DOCTYPE" not in text, name
+        for action in endpoint.actions:
+            assert f'soapAction="{action}"' in text, (name, action)
+
+
+def test_new_services_are_served_and_listed(client, login):
+    for name in ("PayrollGateway", "TreasuryServices", "CreditControl", "RecordsArchive"):
+        resp = client.get(f"/soap/{name}?wsdl")
+        assert resp.status_code == 200 and f'location="http://localhost/soap/{name}"' in resp.get_data(as_text=True)
+    html = login("jordan.reyes").get("/developers/soap").get_data(as_text=True)
+    for name in ("PayrollGateway", "TreasuryServices", "RecordsArchive"):
+        assert f'href="/soap/{name}?wsdl"' in html, name
+    assert "CreditControl" not in html          # found through the credit control page, not the developer page
+
+
 def test_soap11_request_is_relayed_as_text_and_observed(client, fake):
     fake.override("people", "ops", "soap.hr_find_employees", ok(REPLY, op="soap.hr_find_employees"))
     token = issue_token(client)

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="TreasuryServices"
+    targetNamespace="urn:nexacorp:treasury:2025"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:trs="urn:nexacorp:treasury:2025">
+
+  <wsdl:documentation>
+    NexaCorp TreasuryServices 2025, used by the payments hub and the loan agency desk of Group Treasury.
+    Authenticate with an API token (Authorization: Bearer). Transport: SOAP 1.1. Requests are validated against
+    this schema before they are processed.
+  </wsdl:documentation>
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:nexacorp:treasury:2025" elementFormDefault="qualified">
+      <xsd:simpleType name="SafeToken">
+        <xsd:annotation><xsd:documentation>Integration text field: whitespace is collapsed, quotation marks are not allowed.</xsd:documentation></xsd:annotation>
+        <xsd:restriction base="xsd:token">
+          <xsd:maxLength value="64"/>
+          <xsd:pattern value="[^'&quot;]+"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+      <xsd:simpleType name="FacilityId">
+        <xsd:restriction base="xsd:token">
+          <xsd:pattern value="[A-Z]{3}-\d{4}-\d{2}"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+      <xsd:simpleType name="ReleaseCode">
+        <xsd:annotation><xsd:documentation>Single-use code issued by Group Treasury under dual control. Codes expire after 48 hours.</xsd:documentation></xsd:annotation>
+        <xsd:restriction base="xsd:token">
+          <xsd:pattern value="[A-HJ-NP-Z2-9]{10}"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+      <xsd:element name="FindFacility">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="lender" type="trs:SafeToken">
+              <xsd:annotation><xsd:documentation>The bank's counterparty number in the treasury system, for example 30418 (Northgate Commercial Bank).</xsd:documentation></xsd:annotation>
+            </xsd:element>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="FindFacilityResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="matches" type="xsd:int"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ReleaseFacility">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="facilityId" type="trs:FacilityId"/>
+            <xsd:element name="releaseCode" type="trs:ReleaseCode"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ReleaseFacilityResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="facilityId" type="trs:FacilityId"/>
+            <xsd:element name="drawdownId" type="xsd:string"/>
+            <xsd:element name="status" type="xsd:string"/>
+            <xsd:element name="amount">
+              <xsd:complexType>
+                <xsd:simpleContent>
+                  <xsd:extension base="xsd:decimal">
+                    <xsd:attribute name="currency" type="xsd:string"/>
+                  </xsd:extension>
+                </xsd:simpleContent>
+              </xsd:complexType>
+            </xsd:element>
+            <xsd:element name="valueDate" type="xsd:date"/>
+            <xsd:element name="releasedAt" type="xsd:dateTime"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="FindFacilityRequest"><wsdl:part name="parameters" element="trs:FindFacility"/></wsdl:message>
+  <wsdl:message name="FindFacilityResponse"><wsdl:part name="parameters" element="trs:FindFacilityResponse"/></wsdl:message>
+  <wsdl:message name="ReleaseFacilityRequest"><wsdl:part name="parameters" element="trs:ReleaseFacility"/></wsdl:message>
+  <wsdl:message name="ReleaseFacilityResponse"><wsdl:part name="parameters" element="trs:ReleaseFacilityResponse"/></wsdl:message>
+
+  <wsdl:portType name="TreasuryServicesPortType">
+    <wsdl:operation name="FindFacility">
+      <wsdl:documentation>How many active or committed syndicated facilities the bank takes part in, as agent, arranger or lender.</wsdl:documentation>
+      <wsdl:input message="trs:FindFacilityRequest"/>
+      <wsdl:output message="trs:FindFacilityResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="ReleaseFacility">
+      <wsdl:documentation>Releases the facility's pending drawdown to the payments hub with its release code. Ten attempts per five minutes.</wsdl:documentation>
+      <wsdl:input message="trs:ReleaseFacilityRequest"/>
+      <wsdl:output message="trs:ReleaseFacilityResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="TreasuryServicesSoap11" type="trs:TreasuryServicesPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="FindFacility">
+      <soap:operation soapAction="urn:nexacorp:treasury:2025#FindFacility" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ReleaseFacility">
+      <soap:operation soapAction="urn:nexacorp:treasury:2025#ReleaseFacility" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="TreasuryServices">
+    <wsdl:port name="TreasuryServicesSoap11" binding="trs:TreasuryServicesSoap11">
+      <soap:address location="{{ADDRESS}}"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

@@ -3,7 +3,9 @@ package com.nexacorp.crm;
 import com.nexacorp.crm.labs.AccountSearch;
 import com.nexacorp.crm.labs.BillingStatement;
 import com.nexacorp.crm.labs.CustomerSearch;
+import com.nexacorp.crm.labs.CreditEscalation;
 import com.nexacorp.crm.labs.CustomerSignIn;
+import com.nexacorp.crm.labs.FacilityFinder;
 import com.nexacorp.crm.labs.ForecastDigests;
 import com.nexacorp.crm.labs.InvoiceSummary;
 import com.nexacorp.crm.labs.InvoiceTotal;
@@ -75,6 +77,13 @@ public final class Operations {
         m.put("rest.digest_create", new Op(LabStore.REST_INS_DIGESTS, ForecastDigests::create));
         m.put("rest.v1_digest_save", new Op(LabStore.REST_INS_DIGESTS, ForecastDigests::v1Save));
         m.put("rest.forecast_unlock", new Op(LabStore.REST_INS_DIGESTS, ForecastDigests::unlock));
+        m.put("soap.treasury_find_facility", new Op(LabStore.SOAP_VH_FACILITY, FacilityFinder::find));
+        m.put("soap.treasury_release_facility", new Op(LabStore.SOAP_VH_FACILITY, FacilityFinder::release));
+        m.put("credit.overview", new Op(LabStore.SOAP_INS_CREDIT, CreditEscalation::overview));
+        m.put("credit.file", new Op(LabStore.SOAP_INS_CREDIT, CreditEscalation::file));
+        m.put("soap.credit_list_overdue", new Op(LabStore.SOAP_INS_CREDIT, CreditEscalation::listOverdue));
+        m.put("soap.credit_escalation_summary", new Op(LabStore.SOAP_INS_CREDIT,
+                CreditEscalation::escalationSummary));
         OPS = Collections.unmodifiableMap(m);
         Map<String, String> labs = new LinkedHashMap<>();
         m.forEach((op, def) -> labs.put(op, def.lab()));

@@ -17,13 +17,15 @@ EMPLOYEE_PAGES = ["/dashboard", "/employees", "/employees/E1104", "/employees/E1
                   "/organization/briefings", "/departments", "/departments?code=HR", "/projects", "/documents",
                   "/documents/search?q=policy", "/documents/search/advanced", "/documents/archives",
                   "/announcements", "/support", "/developers", "/developers/workplace-api", "/developers/soap",
-                  "/developers/graphql", "/settings/api-tokens", "/no-such-page"]
+                  "/developers/graphql", "/settings/api-tokens", "/settings/alerts", "/no-such-page"]
 # Machine-readable descriptions the API clients download: the same rule applies to their text.
 API_DESCRIPTIONS = ["/api/v2", "/api/v2/openapi.json", "/api/v2/api-docs", "/soap/HRDirectory?wsdl",
-                    "/soap/PartnerBilling?wsdl", "/soap/CustomerAccounts?wsdl", "/soap/RecordsRegistry?wsdl"]
+                    "/soap/PartnerBilling?wsdl", "/soap/CustomerAccounts?wsdl", "/soap/RecordsRegistry?wsdl",
+                    "/soap/PayrollGateway?wsdl", "/soap/TreasuryServices?wsdl", "/soap/CreditControl?wsdl",
+                    "/soap/RecordsArchive?wsdl"]
 ANALYST_PAGES = ["/customers", "/customers/search?q=a", "/analytics", "/analytics/revenue?segment=Gold",
                  "/admin/reports", "/admin/reports/new", "/admin/integrations", "/analytics/digests",
-                 "/analytics/digests/D-0101"]
+                 "/analytics/digests/D-0101", "/customers/credit-control", "/customers/credit-control/C-20602"]
 MANAGER_PAGES = ["/onboarding", "/onboarding/new", "/team/exports"]
 CUSTOMER_PAGES = ["/account", "/account/support"]
 PUBLIC_PAGES = ["/login", "/account/login", "/account/forgot", "/account/recover", "/onboarding/activate"]

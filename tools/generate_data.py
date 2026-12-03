@@ -1060,8 +1060,19 @@ def build() -> dict:
     out[lab("rest-vh-records-import-xml", "registry.xml")] = with_import_exception(intra.registry())
     out[lab("rest-ins-archive-hypermedia", "registry.xml")] = with_records_centre(intra.registry(), seeded="BOX-7731")
     # Hard labs (SOAP): people
-    # Hard labs (SOAP): crm
+    out[lab("soap-vh-payrun-diagnostics", "directory.xml")] = with_bureau(with_payruns(people.directory()))
+    out[lab("soap-vh-starter-import-file", "directory.xml")] = people.directory()
+    out[lab("soap-ins-payroll-supervisor", "directory.xml")] = with_supervisors_and_bank_files(
+        with_payruns(people.directory()), seeded="2026-12")
+    # Hard labs (SOAP): crm (SOAP-VH-04, SOAP-INS-02)
+    out[lab("soap-vh-facility-finder-limits", "crm.xml")] = with_syndicated_facilities(crm.document(),
+                                                                                       seeded="TLB-2026-02")
+    out[lab("soap-ins-credit-escalation", "crm.xml")] = with_credit_control(crm.document(), seeded="CC-2026-0419")
     # Hard labs (SOAP): intranet
+    out[lab("soap-vh-retention-encoding", "registry.xml")] = with_retention_register(
+        intra.registry(), seeded="ARC-2026-0118")
+    out[lab("soap-ins-sealed-records-index", "registry.xml")] = with_sealed_boxes(intra.registry(), seeded="BOX-8814")
+    out[lab("soap-ins-records-alerts", "registry.xml")] = with_hold_notices(intra.registry(), seeded="LH-2025-02")
     # Hard labs (GraphQL): people
     # Hard labs (GraphQL): crm
     # Hard labs (GraphQL): intranet
@@ -1642,10 +1653,305 @@ def with_records_centre(root: ET.Element, seeded: str) -> ET.Element:
 
 
 # Hard lab helpers (SOAP): people
+PAY_RUNS = (  # period, status, pay date
+    ("2026-09", "paid", "2026-09-25"),
+    ("2026-10", "paid", "2026-10-30"),
+    ("2026-11", "paid", "2026-11-27"),
+    ("2026-12", "open", "2026-12-23"),
+)
+
+
+def money(pence: int) -> str:
+    return f"{pence // 100}.{pence % 100:02d}"
+
+
+def with_payruns(root: ET.Element) -> ET.Element:
+    """The payroll bureau's monthly pay runs (UK payroll, GBP): one line per cost centre with the gross pay of its
+    salaried staff (a twelfth of each base salary plus a stable monthly variation for overtime and allowances), the
+    deductions and the net pay."""
+    payruns = sub(root, "payruns", bureau="Bankline Direct", currency="GBP")
+    for period, status, pay_date in PAY_RUNS:
+        run = sub(payruns, "run", period=period, status=status, pay_date=pay_date)
+        for code, _name, _type, _parent, _head, cc, _site, _desc in UNITS:
+            staff = [e for e in root.iterfind("employee")
+                     if e.get("status") == "active" and e.get("type") != "contractor"
+                     and e.find("department").get("ref") == code and e.find("compensation").get("currency") == "GBP"]
+            if not staff:
+                continue
+            base = sum(int(e.findtext("compensation/base")) for e in staff)
+            gross = base * 100 // 12 + stable_number(f"payrun:{period}:{code}", 0, 40000) * len(staff)
+            deductions = gross * 31 // 100
+            line = sub(run, "line", cost_centre=cc, department=code, employees=len(staff))
+            sub(line, "gross", money(gross))
+            sub(line, "deductions", money(deductions))
+            sub(line, "net", money(gross - deductions))
+    return root
+
+
+def with_bureau(root: ET.Element) -> ET.Element:
+    """The bureau's BACS submission profile; its submission key is set at each reset."""
+    bureau = sub(root, "bureau", name="Bankline Direct", service_user_number="417263")
+    sub(bureau, "submission", profile="BACS-STD18", channel="Bacstel-IP", key="")
+    return root
+
+
+def with_supervisors_and_bank_files(root: ET.Element, seeded: str) -> ET.Element:
+    """Payroll supervisor accounts of the gateway (the head of Finance; a former payroll specialist's account is
+    disabled) with their token passcodes, and each pay run's bank file with its key. The head of Finance's passcode
+    and the seeded period's bank file key are set at each reset."""
+    gateway = sub(root, "gateway", system="Bankline Direct", sessions="30m")
+    sub(gateway, "supervisor", username="priya.natarajan", employee="E1003", unit="FIN", status="active",
+        token="HID-4471-2209", passcode="")
+    sub(gateway, "supervisor", username="bethany.cole", employee="E0863", unit="FIN", status="disabled",
+        token="HID-4471-1187", passcode=str(stable_number("payroll-passcode:E0863", 100000, 999999)))
+    bankfiles = sub(root, "bankfiles", format="Standard 18")
+    for period, status, _pay_date in PAY_RUNS:
+        sealed = period == seeded
+        sub(bankfiles, "bankfile", period=period,
+            reference=f"BF-{period}-" + stable_code("bank-file:" + period, CODE_ALPHABET, 4),
+            status="sealed" if sealed else "submitted",
+            key="" if sealed else "BFK-" + stable_code("bank-file-key:" + period, CODE_ALPHABET, 12))
+    return root
+
 
 # Hard lab helpers (SOAP): crm
+SYNDICATE_BANKS = {"30418": "Northgate Commercial Bank", "30562": "Merrow Bank plc", "30977": "Eastwick Mutual Bank",
+                   "31206": "Pellow Commercial Bank", "31540": "Solent Capital Bank", "31873": "Harlow & Finch Bank"}
+# id, type, status, currency, limit, agent, arranger, signed, maturity, name, lenders (counterparty, share),
+# latest drawdown (id, amount, requested, value date, status)
+FACILITIES = (
+    ("RCF-2024-01", "revolving", "active", "GBP", "60000000", "30418", "30418", "2024-04-12", "2029-04-12",
+     "Group revolving credit facility", (("30418", "40.0"), ("30562", "35.0"), ("30977", "25.0")),
+     ("DD-2026-104", "5000000", "2026-10-14", "2026-10-16", "released")),
+    ("TLA-2025-03", "term", "active", "GBP", "25000000", "30562", "31540", "2025-03-28", "2030-03-28",
+     "Term loan A (acquisition financing)", (("30562", "50.0"), ("31540", "50.0")),
+     ("DD-2025-212", "25000000", "2025-04-01", "2025-04-03", "released")),
+    ("TLB-2026-02", "term", "committed", "GBP", "40000000", "30977", "30418", "2026-09-30", "2031-09-30",
+     "Term loan B (Manchester engineering hub)", (("30977", "40.0"), ("31873", "30.0"), ("31206", "30.0")),
+     ("DD-2026-131", "12500000", "2026-11-27", "2026-12-08", "pending")),
+    ("RCF-2025-05", "revolving", "active", "EUR", "20000000", "31540", "31540", "2025-05-20", "2028-05-20",
+     "Euro revolving credit facility", (("31540", "60.0"), ("30562", "40.0")),
+     ("DD-2026-088", "3000000", "2026-08-03", "2026-08-05", "released")),
+    ("GTE-2022-01", "guarantee", "cancelled", "GBP", "5000000", "31206", "31206", "2022-02-14", "2025-02-14",
+     "Performance guarantee facility", (("31206", "100.0"),),
+     ("DD-2023-017", "750000", "2023-06-12", "2023-06-14", "released")),
+    ("LCF-2026-07", "letters-of-credit", "active", "USD", "8000000", "31873", "31873", "2026-07-01", "2027-07-01",
+     "Import letters of credit facility", (("31873", "100.0"),),
+     ("DD-2026-122", "420000", "2026-09-09", "2026-09-10", "released")),
+)
+
+
+def with_syndicated_facilities(root: ET.Element, seeded: str) -> ET.Element:
+    """Group Treasury's syndicated loan facilities: the agent and arranger banks (by counterparty number), the
+    lenders' shares and each facility's latest drawdown. A drawdown is released with a single-use code issued under
+    dual control (the scheme's characters are recorded with the facilities); codes are wiped once used, and the
+    seeded facility's pending drawdown gets its code per reset."""
+    facilities = sub(root.find("finance"), "facilities", desk="Group Treasury",
+                     agency_notices="loan.agency@nexacorp.example")
+    sub(facilities, "release-scheme", alphabet=CODE_ALPHABET, length="10", dual_control="true", expires_hours="48")
+    for (fid, kind, status, currency, limit, agent, arranger, signed, maturity, name, lenders,
+         drawdown) in FACILITIES:
+        facility = sub(facilities, "facility", id=fid, type=kind, status=status, currency=currency, limit=limit,
+                       agent=agent, arranger=arranger, signed=signed, maturity=maturity)
+        sub(facility, "name", name)
+        panel = sub(facility, "lenders")
+        for counterparty, share in lenders:
+            sub(panel, "lender", SYNDICATE_BANKS[counterparty], counterparty=counterparty, share=share)
+        did, amount, requested, value_date, state = drawdown
+        assert state == "released" or fid == seeded
+        sub(facility, "drawdown", id=did, amount=amount, currency=currency, requested=requested,
+            value_date=value_date, status=state, release_code="")
+    return root
+
+
+# Escalated accounts: collection case, opened, committee recommendation, case note
+ESCALATIONS = {
+    "C-20555": ("CC-2026-0412", "2026-10-21", "payment-plan",
+                "Repayment of the overdue balance agreed over six months; account on stop until it is cleared."),
+    "C-20602": ("CC-2026-0419", "2026-11-13", "write-off",
+                "Customer entered administration on 2026-11-12. The administrator is trading on and paying for new "
+                "supplies; the balance owed from before the administration is unlikely to be recovered."),
+}
+PAYMENT_TERMS = {"NET30": 30, "NET45": 45, "NET60": 60}
+
+
+def with_credit_control(root: ET.Element, seeded: str) -> ET.Element:
+    """Group Credit Control: every customer with overdue invoices, its collection stage and days overdue (as of the
+    export date), the collection cases of accounts escalated to the Credit Committee with their exposure, and the
+    committee's write-off authorisations (the seeded case's authorisation gets its code per reset)."""
+    from datetime import date as day, timedelta
+    as_of = day(2026, 11, 30)
+    control = sub(root, "credit-control", owner="Group Credit Control", committee="Credit Committee",
+                  as_of=as_of.isoformat())
+    accounts = sub(control, "accounts")
+    customers = {c.get("id"): c for c in root.find("customers").findall("customer")}
+    for cid, customer in customers.items():
+        billing = customer.find("billing")
+        overdue = [i for i in billing.find("invoices").findall("invoice") if i.get("status") == "overdue"]
+        if not overdue:
+            assert cid not in ESCALATIONS
+            continue
+        oldest = min(day.fromisoformat(i.get("issued")) for i in overdue)
+        due = oldest + timedelta(days=PAYMENT_TERMS[billing.findtext("terms")])
+        days = max(1, (as_of - due).days)
+        if cid in ESCALATIONS:
+            stage, case = "escalated", {"case": ESCALATIONS[cid][0]}
+        else:
+            stage, case = ("reminder" if days < 30 else "final-notice" if days < 60 else "collections"), {}
+        account = sub(accounts, "account", customer=cid, region=customer.get("region"), stage=stage,
+                      days_overdue=days, **case)
+        sub(account, "company", customer.findtext("name"))
+        total = sum(float(i.get("amount")) for i in overdue)
+        sub(account, "overdue", f"{total:.2f}", currency=billing.get("currency"))
+    cases = sub(control, "cases")
+    writeoffs = []
+    for cid, (case_id, opened, recommendation, note) in ESCALATIONS.items():
+        billing = customers[cid].find("billing")
+        case = sub(cases, "case", id=case_id, customer=cid, opened=opened, status="committee",
+                   recommendation=recommendation, currency=billing.get("currency"))
+        exposure = sub(case, "exposure")
+        total = 0.0
+        for invoice in billing.find("invoices").findall("invoice"):
+            if invoice.get("status") in ("overdue", "open"):
+                sub(exposure, "invoice", number=invoice.get("number"), issued=invoice.get("issued"),
+                    amount=invoice.get("amount"), status=invoice.get("status"))
+                total += float(invoice.get("amount"))
+        sub(case, "note", note)
+        if recommendation == "write-off":
+            writeoffs.append((case_id, f"{total:.2f}", billing.get("currency")))
+    register = sub(control, "writeoffs")
+    for case_id, amount, currency in writeoffs:
+        assert case_id == seeded
+        sub(register, "authorisation", case=case_id, amount=amount, currency=currency,
+            approved_by="Credit Committee", approved="2026-11-26", code="")
+    return root
 
 # Hard lab helpers (SOAP): intranet
+# The Records Centre's records system behind the RecordsArchive SOAP service (SOAP-VH-01, SOAP-INS-03, SOAP-INS-04):
+# its own section of the registry, <records-archive>, after <archives>. Fixed values only; the seeded values are
+# written by the intranet service on every reset.
+ARCHIVE_RETENTION = [    # reference, series, schedule, disposal date, status
+    ("RC-2018-0457", "FIN", "FIN-07", "2025-12-31", "destroyed"),
+    ("RC-2019-0142", "FIN", "FIN-07", "2026-03-31", "destroyed"),
+    ("RC-2019-0388", "HR", "HR-06", "2026-09-30", "due"),
+    ("RC-2020-0311", "HR", "HR-06", "2027-06-30", "retained"),
+    ("RC-2020-0526", "OPS", "OPS-03", "2027-01-31", "retained"),
+    ("RC-2021-0094", "LEGAL", "LEG-12", "2033-02-28", "retained"),
+    ("RC-2021-0217", "CS", "CS-05", "2026-11-30", "due"),
+    ("RC-2022-0063", "FIN", "FIN-07", "2029-04-30", "retained"),
+    ("RC-2022-0450", "PUB", "PUB-02", "2027-12-31", "retained"),
+    ("RC-2023-0129", "OPS", "OPS-03", "2030-07-31", "retained"),
+    ("RC-2023-0308", "SALES", "SAL-04", "2026-06-30", "destroyed"),
+    ("RC-2024-0016", "LEGAL", "LEG-12", "2036-01-31", "retained"),
+    ("RC-2024-0233", "HR", "HR-06", "2031-03-31", "retained"),
+    ("RC-2025-0071", "FIN", "FIN-07", "2032-05-31", "retained"),
+]
+ARCHIVE_DEPOSITS = [     # id, series, boxes, status, other attributes
+    ("ARC-2025-0907", "FIN", 6, "released", {"released_on": "2026-02-17"}),
+    ("ARC-2026-0118", "LEGAL", 14, "awaiting-release", {"requested_by": "E1015", "requested_on": "2026-11-20"}),
+    ("ARC-2026-0124", "OPS", 3, "in-store", {}),
+]
+ARCHIVE_OPEN_BOXES = [   # id, series, label
+    ("BOX-4412", "FIN", "Accounts payable 2019 to 2020"),
+    ("BOX-4415", "FIN", "Year-end audit working papers 2021"),
+    ("BOX-4520", "PUB", "Superseded group policies 2018"),
+    ("BOX-4631", "OPS", "Change advisory board minutes 2023"),
+]
+ARCHIVE_HOLDS = [        # legal hold (as on /documents/archives), matter, sealed on, boxes (id, listed, label)
+    ("LH-2025-02", "Former supplier contract dispute", "2025-05-19", [
+        ("BOX-6604", True, "Former supplier contract dispute: contracts and amendments"),
+        ("BOX-6605", True, "Former supplier contract dispute: invoices and credit notes")]),
+    ("LH-2026-01", "Employment tribunal claim 2026/014", "2026-02-03", [
+        ("BOX-5203", True, "Tribunal claim 2026/014: personnel file copies"),
+        ("BOX-5207", True, "Tribunal claim 2026/014: grievance records"),
+        ("BOX-8814", False, "Tribunal claim 2026/014: settlement correspondence")]),
+    ("LH-2026-03", "Orion Freight dispute", "2026-11-12", [
+        ("BOX-7726", True, "Orion Freight dispute: shipping contracts")]),
+]
+ARCHIVE_BOX_TYPES = {"FIN": ("report", "contract"), "PUB": ("policy",), "OPS": ("procedure", "minutes"),
+                     "LIT": ("contract", "minutes", "notice")}
+ARCHIVE_NOTICES = [      # id, hold, issued, subject
+    ("HN-2025-031", "LH-2025-02", "2025-05-19", "Preservation notice: former supplier contract dispute"),
+    ("HN-2025-044", "LH-2025-02", "2025-08-04", "Reminder: supplier contract records remain under hold"),
+    ("HN-2026-007", "LH-2026-01", "2026-02-03", "Preservation notice: employment tribunal claim 2026/014"),
+    ("HN-2026-019", "LH-2026-01", "2026-04-22", "Personnel files added to the tribunal claim hold"),
+    ("HN-2026-052", "LH-2026-03", "2026-11-12", "Preservation notice: Orion Freight dispute"),
+    ("HN-2026-055", "LH-2026-03", "2026-11-18", "Orion Freight dispute: board correspondence to be preserved"),
+    ("HN-2026-058", "LH-2025-02", "2026-11-27", "Supplier contract dispute settled: hold lift approved"),
+]
+
+
+def _records_archive(root: ET.Element) -> ET.Element:
+    return sub(root, "records-archive", operator="NexaCorp Records Centre", system="RCM 2012")
+
+
+def with_retention_register(root: ET.Element, seeded: str) -> ET.Element:
+    """SOAP-VH-01: the retention register CheckRetention reads, and the deposits ReleaseArchive releases. Only the
+    deposit awaiting release has a passphrase, written on every reset."""
+    archive = _records_archive(root)
+    retention = sub(archive, "retention")
+    for ref, series, schedule, disposal, status in ARCHIVE_RETENTION:
+        sub(retention, "record", reference=ref, series=series, schedule=schedule, disposal=disposal, status=status)
+    deposits = sub(archive, "deposits")
+    for did, series, boxes, status, extra in ARCHIVE_DEPOSITS:
+        deposit = sub(deposits, "deposit", id=did, series=series, boxes=boxes, status=status, **extra)
+        if did == seeded:
+            sub(deposit, "passphrase", "")
+    return root
+
+
+def _archive_box(parent: ET.Element, bid: str, series: str, status: str, label: str, pool: list,
+                 listed: bool | None = None) -> ET.Element:
+    attrs = {"id": bid, "number": bid[4:], "series": series, "status": status}
+    if listed is not None:
+        attrs["listed"] = "true" if listed else "false"
+    box = sub(parent, "box", **attrs)
+    sub(box, "label", label)
+    manifest = sub(box, "manifest")
+    for d in pool:
+        sub(manifest, "item", d.findtext("title"), doc=d.get("id"))
+    return box
+
+
+def with_sealed_boxes(root: ET.Element, seeded: str) -> ET.Element:
+    """SOAP-INS-03: open boxes and the boxes sealed under each legal hold. Each sealed box carries its seal; the
+    seeded box (withheld from the sealed index) gets its seal code on every reset."""
+    docs = [d for d in sorted(root.iter("document"), key=lambda d: d.get("id")) if d.get("classification") != "restricted"]
+    archive = _records_archive(root)
+    used = 0
+
+    def pool(series: str) -> list:
+        nonlocal used
+        found = [d for d in docs if d.findtext("type") in ARCHIVE_BOX_TYPES[series]][used * 3 + 1: used * 3 + 4]
+        used += 1
+        return found
+
+    for bid, series, label in ARCHIVE_OPEN_BOXES:
+        _archive_box(archive, bid, series, "open", label, pool(series))
+    for ref, matter, sealed_on, boxes in ARCHIVE_HOLDS:
+        hold = sub(archive, "hold", ref=ref, matter=matter, custodian="E1015")
+        for bid, listed, label in boxes:
+            box = _archive_box(hold, bid, "LIT", "sealed", label, pool("LIT"), listed)
+            code = "" if bid == seeded else "SC-" + stable_code("archive-seal:" + bid, CODE_ALPHABET, 10)
+            sub(box, "seal", sealed_on="2026-11-30" if bid == seeded else sealed_on, sealed_by="E1015", code=code)
+    return root
+
+
+def with_hold_notices(root: ET.Element, seeded: str) -> ET.Element:
+    """SOAP-INS-04: the legal hold notices record alerts are matched against, and the holds. The seeded hold has an
+    approved lift whose override code and release reference are written on every reset."""
+    archive = _records_archive(root)
+    notices = sub(archive, "notices")
+    for nid, hold, issued, subject in ARCHIVE_NOTICES:
+        notice = sub(notices, "notice", id=nid, hold=hold, issued=issued)
+        sub(notice, "subject", subject)
+    holds = sub(archive, "holds")
+    for ref, matter, created, _ in ARCHIVE_HOLDS:
+        hold = sub(holds, "hold", ref=ref, matter=matter, created=created, custodian="E1015", status="active")
+        if ref == seeded:
+            sub(hold, "lift", approved_by="E1005", approved_on="2026-11-27", override="", reference="")
+    return root
+
 
 # Hard lab helpers (GraphQL): people
 

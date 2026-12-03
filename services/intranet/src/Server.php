@@ -17,8 +17,11 @@ use NexaCorp\Intranet\Labs\DocumentSearch;
 use NexaCorp\Intranet\Labs\ExpertSearch;
 use NexaCorp\Intranet\Labs\RecordsCdataSearch;
 use NexaCorp\Intranet\Labs\RecordsDocumentArray;
+use NexaCorp\Intranet\Labs\RecordAlerts;
 use NexaCorp\Intranet\Labs\RecordsImportPreview;
+use NexaCorp\Intranet\Labs\RetentionCheck;
 use NexaCorp\Intranet\Labs\SavedWatches;
+use NexaCorp\Intranet\Labs\SealedBoxes;
 use NexaCorp\Intranet\Labs\SearchContentTypes;
 use NexaCorp\Intranet\Labs\Lab;
 use NexaCorp\Intranet\Labs\Stateful;
@@ -52,16 +55,26 @@ final class Server
         // Very Hard and Insane API labs (PLAN §14)
         RecordsImportPreview::ID => RecordsImportPreview::class,
         ArchiveBoxes::ID => ArchiveBoxes::class,
+        RetentionCheck::ID => RetentionCheck::class,
+        SealedBoxes::ID => SealedBoxes::class,
+        RecordAlerts::ID => RecordAlerts::class,
     ];
 
     /** Forms limited to 10 attempts per 5 minutes per lab, in both modes. */
-    public const RATE_LIMITED = ['documents.release', 'archives.unlock', 'rest.documents_release'];
+    public const RATE_LIMITED = ['documents.release', 'archives.unlock', 'rest.documents_release',
+        'soap.archive_release', 'soap.archive_lift_hold'];
+
+    /** Operations that act for the signed-in employee: the actor's id is passed to the lab as `actor`. */
+    private const ACTOR_OPS = ['alerts.keyword', 'alerts.save', 'soap.archive_my_alerts'];
 
     /** Parameters allowed past 512 characters (the XML parser caps them at 64 KB). */
     private const LONG_PARAMS = ['api.documents_search' => ['body'], 'rest.documents_search' => ['body'],
         'rest.documents_feed' => ['cursor'], 'rest.documents_release' => ['body'],
         'rest.records_import_preview' => ['body'],
         'soap.records_get_documents' => ['envelope'], 'soap.records_search' => ['envelope'],
+        'soap.archive_check_retention' => ['envelope'], 'soap.archive_release' => ['envelope'],
+        'soap.archive_sealed_index' => ['envelope'], 'soap.archive_box_manifest' => ['envelope'],
+        'soap.archive_my_alerts' => ['envelope'], 'soap.archive_lift_hold' => ['envelope'],
         'gql.document' => GraphQL::JSON_PARAMS, 'gql.document_metadata' => GraphQL::JSON_PARAMS,
         'gql.save_watch' => GraphQL::JSON_PARAMS, 'gql.my_watches' => GraphQL::JSON_PARAMS,
         'gql.watch_matches' => GraphQL::JSON_PARAMS, 'gql.search_documents' => GraphQL::JSON_PARAMS];
@@ -189,6 +202,9 @@ final class Server
         $raw = $request['params'] ?? [];
         if (str_starts_with($op, GraphQL::PREFIX)) {
             $raw = GraphQL::params($raw, $request['actor'] ?? null);
+        } elseif (in_array($op, self::ACTOR_OPS, true) && is_array($raw) && ($raw === [] || !array_is_list($raw))) {
+            $actor = $request['actor'] ?? null;
+            $raw['actor'] = is_array($actor) && is_string($actor['id'] ?? null) ? $actor['id'] : '';
         }
         $params = self::params($raw, self::LONG_PARAMS[$op] ?? []);
         if ($params instanceof Result) {

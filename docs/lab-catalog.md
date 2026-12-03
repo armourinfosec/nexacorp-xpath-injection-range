@@ -2,7 +2,7 @@
 
 Generated from `labs/*/lab-manifest.yaml` by `tools/generate_lab_catalog.py`. Do not edit by hand.
 
-50 labs. Every lab uses **CWE-643** (Improper Neutralization of Data within XPath Expressions) and runs on an XPath **1.0** engine. Completion is observed from NexaCorp Portal's behaviour, never from the text you typed.
+58 labs. Every lab uses **CWE-643** (Improper Neutralization of Data within XPath Expressions) and runs on an XPath **1.0** engine. Completion is observed from NexaCorp Portal's behaviour, never from the text you typed.
 
 | # | Code · lab id | Title | Category | Difficulty | Route | Vulnerable parameter | XML data source | XPath engine | Completion |
 |---|---|---|---|---|---|---|---|---|---|
@@ -56,6 +56,14 @@ Generated from `labs/*/lab-manifest.yaml` by `tools/generate_lab_catalog.py`. Do
 | 48 | REST-INS-02 · `rest-ins-digest-forecast` | Analytics digests to the board forecast | REST API · Second-order injection (14.1) | Insane | `/analytics/digests` | found as part of the lab | `labs/rest-ins-digest-forecast/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | The per-reset board pack reference appears in a vulnerable-mode unlock response. |
 | 49 | REST-INS-03 · `rest-ins-archive-hypermedia` | Archive index from a hypermedia link to a sealed box | REST API · Basic injection (14.1) | Insane | `/api/v2/archives` | found as part of the lab | `labs/rest-ins-archive-hypermedia/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | The per-reset seal code of sealed box BOX-7731 appears in a vulnerable-mode box section response. |
 | 50 | REST-INS-04 · `rest-ins-payroll-export-batch` | Team exports to a payroll batch download key | REST API · Data extraction (14.1) | Insane | `/api/v2` | found as part of the lab | `labs/rest-ins-payroll-export-batch/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | The per-reset download key of the queued payroll batch appears in a vulnerable-mode release response. |
+| 51 | SOAP-VH-01 · `soap-vh-retention-encoding` | Retention check: one bit through SOAP encodings | SOAP API · Blind injection (14.1) | Very Hard | `/soap/RecordsArchive` | found as part of the lab | `labs/soap-vh-retention-encoding/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | Deposit ARC-2026-0118 is released through RecordsArchive ReleaseArchive with its per-reset passphrase, after vulnerable-mode retention checks. |
+| 52 | SOAP-VH-02 · `soap-vh-payrun-diagnostics` | Pay-run totals: a SOAP header that turns on fault detail | SOAP API · Error-based injection (14.1) | Very Hard | `/soap/PayrollGateway` | found as part of the lab | `labs/soap-vh-payrun-diagnostics/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | The per-reset BACS submission key appears in a vulnerable-mode GetPayRunTotal response. |
+| 53 | SOAP-VH-03 · `soap-vh-starter-import-file` | Starter import: an XML file inside the envelope | SOAP API · XML API injection (14.1) | Very Hard | `/soap/PayrollGateway` | found as part of the lab | `labs/soap-vh-starter-import-file/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | The unlisted contractor E1195 (Mei Takahashi) is returned as a match by the vulnerable-mode starter import. |
+| 54 | SOAP-VH-04 · `soap-vh-facility-finder-limits` | Facility finder: no quotes and JAXP's expression limits | SOAP API · XPath 1.0 techniques (14.1) | Very Hard | `/soap/TreasuryServices` | found as part of the lab | `labs/soap-vh-facility-finder-limits/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | The pending drawdown on facility TLB-2026-02 is released through ReleaseFacility with its per-reset code, after vulnerable-mode FindFacility requests. |
+| 55 | SOAP-INS-01 · `soap-ins-payroll-supervisor` | Payroll supervisor session to the bank file key | SOAP API · Authentication bypass (14.1) | Insane | `/soap/PayrollGateway` | found as part of the lab | `labs/soap-ins-payroll-supervisor/data/directory.xml` | libxml2 2.14.6 via lxml · XPath 1.0 | The per-reset key of the sealed December bank file appears in a vulnerable-mode Payroll Gateway response. |
+| 56 | SOAP-INS-02 · `soap-ins-credit-escalation` | Credit control escalation to a write-off authorisation | SOAP API · Basic injection (14.1) | Insane | `/soap/` | found as part of the lab | `labs/soap-ins-credit-escalation/data/crm.xml` | JDK JAXP 21.0.13 via javax.xml.xpath (com.sun.org.apache.xpath.internal) · XPath 1.0 | The per-reset write-off authorisation appears in a vulnerable-mode escalation summary response (the fault detail). |
+| 57 | SOAP-INS-03 · `soap-ins-sealed-records-index` | Sealed records index to a box seal code | SOAP API · Data extraction (14.1) | Insane | `/soap/RecordsArchive` | found as part of the lab | `labs/soap-ins-sealed-records-index/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | The per-reset seal code of box BOX-8814 appears in a vulnerable-mode GetBoxManifest response. |
+| 58 | SOAP-INS-04 · `soap-ins-records-alerts` | Record alerts: a stored keyword to a lifted hold | SOAP API · Second-order injection (14.1) | Insane | `/soap/RecordsArchive` | found as part of the lab | `labs/soap-ins-records-alerts/data/registry.xml` | libxml2 2.9.14 via PHP DOMXPath · XPath 1.0 | The per-reset release reference of legal hold LH-2025-02 appears in a vulnerable-mode LiftHold response. |
 
 ## AUTH-01 · Employee sign-in: bypassing an XPath credential check
 
@@ -3247,3 +3255,538 @@ secure:     string(<listed column path>) for each team member; then /directory/a
 4. The lab's observations and solved state are cleared (academy progress is kept).
 
 Walkthrough: [`labs/rest-ins-payroll-export-batch/walkthrough.md`](../labs/rest-ins-payroll-export-batch/walkthrough.md)
+
+## SOAP-VH-01 · Retention check: one bit through SOAP encodings
+
+*SOAP API · Blind injection · Very Hard · CWE-643 · lab id `soap-vh-retention-encoding`*
+
+Scanning stations at the NexaCorp Records Centre call CheckRetention on the RecordsArchive SOAP service before a record is boxed: the answer is true while the record must be kept. The interface dates from the 2012 records system. Its messages pass an input screen first, and its faults say little. Deposits held off site are released with ReleaseArchive and the passphrase Legal and Compliance issued for them.
+
+**Objective.** Release the Records Centre deposit ARC-2026-0118 with its passphrase (new after every reset).
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/RecordsArchive` (SOAP 1.1; WSDL at /soap/RecordsArchive?wsdl); documentation `/developers/soap` |
+| Technique | Blind injection |
+| Feature | Records Centre RecordsArchive SOAP service: retention checks and deposit releases |
+| Route | `/soap/RecordsArchive` (POST (SOAPAction urn:nexacorp:records-centre:2012#CheckRetention)) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/soap-vh-retention-encoding/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | Deposit ARC-2026-0118 is released through RecordsArchive ReleaseArchive with its per-reset passphrase, after vulnerable-mode retention checks. |
+| Evidence | ReleaseArchive allows 10 attempts per 5 minutes; the 8-character passphrase has 32^8 (about 10^12) values. |
+| Secure implementation | `services/intranet/src/Labs/RetentionCheck.php#secure`: The decoded reference must be a retention reference (RC-yyyy-nnnn) whatever its encoding; it reaches the query only as a DOMXPath::quote() literal, and only retained records count in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-vh-retention-encoding]` |
+
+**Learning objectives**
+
+- Read an RPC/encoded WSDL and find which SOAP encoding types a service decodes
+- Carry a payload past a raw-message screen in an accessor decoded after it (xsd:base64Binary)
+- Read a value one bit at a time through a true/false answer, in 48 characters per request
+
+**Prerequisites**
+
+- BLIND-01
+- SOAP-06
+
+**XPath built**
+
+```text
+vulnerable: /registry/records-archive/retention/record[@reference='{reference}' and @status='retained']
+secure:     the same predicate with a DOMXPath::quote() literal, after ^RC-\d{4}-\d{4}$ on the decoded reference
+```
+
+**Source to sink**
+
+1. reference accessor of CheckRetention (POST /soap/RecordsArchive, RPC/encoded, xsi:type per part)
+2. portal → intranet `soap.archive_check_retention {envelope, soap_version, action}` (the envelope is relayed as text)
+3. the retention screen reads the raw message (quotes, character references, CDATA, or/and/contains); the hardened parser reads it; xsd:base64Binary values are decoded after the screen and only length-checked (48 characters)
+4. sink: the reference is concatenated into @reference='…'; the reply is only <retained>true|false</retained>
+
+**Root cause.** The screen inspects the raw message, but SOAP-encoded values are decoded after it, and the decoded reference reaches the query unvalidated; a true/false answer is enough to read any node.
+
+**Remediation**
+
+- Validate values after every decoding step (the parser, the SOAP encoding), against what they must be.
+- Do not filter raw markup for dangerous characters; quote values with DOMXPath::quote().
+- Keep release passphrases out of the document retention checks query, and compare them in code.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/soap-vh-retention-encoding/data/registry.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-vh-retention-encoding/walkthrough.md`](../labs/soap-vh-retention-encoding/walkthrough.md)
+
+## SOAP-VH-02 · Pay-run totals: a SOAP header that turns on fault detail
+
+*SOAP API · Error-based injection · Very Hard · CWE-643 · lab id `soap-vh-payrun-diagnostics`*
+
+Before NexaCorp's payroll bureau, Bankline Direct, submits a month's bank file, it asks the Payroll Gateway for that pay run's gross total and reconciles it with its own figures. The gateway is a SOAP 1.2 service listed on the developer page, and its answers are deliberately plain: when something goes wrong the fault says that the total could not be calculated, and nothing more. The bureau's BACS submission profile, with its submission key, is kept in the same payroll document. The key changes whenever the lab is reset.
+
+**Objective.** Obtain the payroll bureau's per-reset BACS submission key.
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/PayrollGateway` (SOAP 1.2; WSDL at /soap/PayrollGateway?wsdl); documentation `/developers/soap` |
+| Technique | Error-based injection |
+| Feature | Payroll Gateway SOAP service: pay-run totals for the payroll bureau |
+| Route | `/soap/PayrollGateway` (POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/soap-vh-payrun-diagnostics/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset BACS submission key appears in a vulnerable-mode GetPayRunTotal response. |
+| Evidence | The value appears in the envelope the portal returned and in none of the request inputs. |
+| Secure implementation | `services/people/directory_service/labs/soap_payrun_total.py#secure`: The period must be exactly YYYY-MM and reaches a compiled expression only as $period, so the selection is always the run's own amounts. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-vh-payrun-diagnostics]` |
+
+**Learning objectives**
+
+- Read a WSDL binding as well as its portType: find a SOAP header that only the binding declares
+- Tell an engine's terse error messages from an application error that echoes data
+- Turn a conversion error into a reading channel inside a 60-character limit
+
+**Prerequisites**
+
+- ERR-01
+- SOAP-05
+
+**XPath built**
+
+```text
+vulnerable: /directory/payruns/run[@period='{period}']/line/gross
+secure:     /directory/payruns/run[@period=$period]/line/gross
+```
+
+**Source to sink**
+
+1. SOAP 1.2 POST /soap/PayrollGateway with action urn:nexacorp:payroll:2024#GetPayRunTotal
+2. the portal checks the API token, maps the action to `soap.payroll_payrun_total` and relays the envelope as text
+3. the people service parses the envelope (hardened parser), reads the Diagnostics header's level and the period, checks that the period begins with YYYY-MM and is at most 60 characters
+4. sink: the period is concatenated into the selection of the run's gross amounts; each selected node is converted with Decimal, and with level full a failed conversion is reported with the node's name and text
+
+**Root cause.** The period was validated with a prefix match, so anything after YYYY-MM was accepted and pasted into the query; and a diagnostics mode meant for the bureau's developers echoes the text of whatever the query selected.
+
+**Remediation**
+
+- Bind the period as an XPath variable and validate it with a full match.
+- Keep diagnostics out of production responses, or report stage and error codes, never data values.
+- Do not treat a short field limit as a defence: 60 characters are enough for a union.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/soap-vh-payrun-diagnostics/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-vh-payrun-diagnostics/walkthrough.md`](../labs/soap-vh-payrun-diagnostics/walkthrough.md)
+
+## SOAP-VH-03 · Starter import: an XML file inside the envelope
+
+*SOAP API · XML API injection · Very Hard · CWE-643 · lab id `soap-vh-starter-import-file`*
+
+When a batch of new starters is ready, NexaCorp's onboarding system sends the starter file to the Payroll Gateway, a SOAP 1.2 service on the developer page. Before the first pay run each starter is checked against the employee directory: a new starter is reported as new, and a starter who already works here (a rehire or a duplicate) as existing, with the matching employee. Only listed employees are ever matched. The gateway screens what it is sent, and so does the import. Corporate Development's contractors are in the directory but never listed.
+
+**Objective.** Make the starter import report the unlisted contractor Mei Takahashi (E1195) as an existing employee.
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/PayrollGateway` (SOAP 1.2; WSDL at /soap/PayrollGateway?wsdl); documentation `/developers/soap` |
+| Technique | XML API injection |
+| Feature | Payroll Gateway SOAP service: starter import for the onboarding system |
+| Route | `/soap/PayrollGateway` (POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/soap-vh-starter-import-file/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The unlisted contractor E1195 (Mei Takahashi) is returned as a match by the vulnerable-mode starter import. |
+| Evidence | The people service reports the employee ids it returned; the portal relays them to the validator. |
+| Secure implementation | `services/people/directory_service/labs/soap_starter_import.py#secure`: Names may hold only letters, spaces, hyphens, dots and apostrophes, and reach a compiled expression only as $surname and $forename. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-vh-starter-import-file]` |
+
+**Learning objectives**
+
+- Find the input that sits inside another document: an XML file carried base64-encoded in a SOAP body
+- Map three layers (a policy on the envelope, a screen on the file, a length limit) and the order in which they run
+- Use XML character references, decoded after the screen, to write a character the screen refuses
+
+**Prerequisites**
+
+- SOAP-06
+- REST-08
+
+**XPath built**
+
+```text
+vulnerable: /directory/employee[@listed='true' and name/last='{surname}' and name/first='{forename}']
+secure:     /directory/employee[@listed='true' and name/last=$surname and name/first=$forename]
+```
+
+**Source to sink**
+
+1. SOAP 1.2 POST /soap/PayrollGateway with action urn:nexacorp:payroll:2024#ImportStarters
+2. the portal checks the API token, maps the action to `soap.payroll_import_starters` and relays the envelope as text
+3. the people service screens the envelope's text (input policy), decodes the base64 file, screens its raw text for apostrophes and &apos;, then parses it with the hardened parser (character references decoded) and caps each field at 48 characters
+4. sink: each starter's surname and forename are concatenated into the duplicate check, which selects listed employees with the same name; the matches are returned
+
+**Root cause.** The import screened the file's raw text for apostrophes and then trusted the parsed names, but an XML parser decodes character references (&#39;) after any screen on the raw text. The names were then pasted into the query.
+
+**Remediation**
+
+- Bind the names as XPath variables; then an apostrophe (O'Connell) is just a character.
+- Validate values after parsing and decoding, never on the raw text of a document.
+- Screens on an outer envelope cannot see inside encoded payloads; do not count on them.
+
+**Reset**
+
+1. The validator clears the lab's observations (this lab has no per-reset values).
+2. The people service drops the lab's journal, reloads labs/soap-vh-starter-import-file/data/directory.xml from its image and keeps no per-reset values (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-vh-starter-import-file/walkthrough.md`](../labs/soap-vh-starter-import-file/walkthrough.md)
+
+## SOAP-VH-04 · Facility finder: no quotes and JAXP's expression limits
+
+*SOAP API · XPath 1.0 techniques · Very Hard · CWE-643 · lab id `soap-vh-facility-finder-limits`*
+
+Group Treasury's TreasuryServices SOAP service tells the payments hub how many active or committed syndicated loan facilities a bank takes part in, and releases drawdowns to the payments hub with single-use release codes that Treasury issues under dual control. Every request is checked against the service's schema first: text fields may not contain quotation marks and are limited to 64 characters. Faults do not say what went wrong.
+
+**Objective.** Release the pending drawdown on term loan facility TLB-2026-02 with its per-reset release code.
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/TreasuryServices` (SOAP 1.1; WSDL at /soap/TreasuryServices?wsdl; bearer token); documentation `/developers/soap` |
+| Technique | XPath 1.0 techniques |
+| Feature | Facility finder and drawdown release (TreasuryServices SOAP service) |
+| Route | `/soap/TreasuryServices` (POST (SOAPAction urn:nexacorp:treasury:2025#FindFacility, then #ReleaseFacility)) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/soap-vh-facility-finder-limits/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The pending drawdown on facility TLB-2026-02 is released through ReleaseFacility with its per-reset code, after vulnerable-mode FindFacility requests. |
+| Evidence | ReleaseFacility allows 10 attempts per 5 minutes; the 10-character code has about 10^15 values. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/FacilityFinder.java#secure`: lender must be a counterparty number of five digits and is bound as $lender in the three places it is used. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-vh-facility-finder-limits]` |
+
+**Learning objectives**
+
+- Recognise a value pasted into a numeric position when quotation marks are refused
+- Fingerprint JAXP's expression limits from where valid payloads start to fault
+- Map a document by position with count(), string-length(), *[n] and @*[n] when names do not fit
+- Build character literals from node values and read a value through a count
+
+**Prerequisites**
+
+- XP-01
+- BLIND-01
+- SOAP-07
+
+**XPath built**
+
+```text
+vulnerable: /crm/finance/facilities/facility[(@status='active' or @status='committed') and (@agent={lender} or @arranger={lender} or lenders/lender/@counterparty={lender})] (count only; lender is an xsd:token without quotation marks, at most 64 characters)
+secure:     /crm/finance/facilities/facility[(@status='active' or @status='committed') and (@agent=$lender or @arranger=$lender or lenders/lender/@counterparty=$lender)] (lender ^\d{5}$)
+```
+
+**Source to sink**
+
+1. SOAP element trs:lender of FindFacility (POST /soap/TreasuryServices, bearer token)
+2. portal → crm `soap.treasury_find_facility {envelope, soap_version, action}` (the envelope as text)
+3. the hardened parser reads the envelope; the SafeToken checks (whitespace collapsed, no quotation marks, 64 characters) run in both builds
+4. lender is concatenated, unquoted, into three comparisons of the facilities' predicate
+5. sink: JAXP evaluates the expression under its 10-group / 100-operator limits; only the count of facilities is returned, errors are one generic fault
+
+**Root cause.** The counterparty number is concatenated into the expression in a numeric position. Refusing quotation marks only stops a value from leaving a string literal; outside one, any XPath that fits is evaluated, and literals can be taken from the document's own values.
+
+**Remediation**
+
+- Bind the counterparty number as an XPath variable and validate it as five digits.
+- Do not rely on schema facets or character blacklists to make a value safe for an expression.
+- Keep secrets such as release codes out of documents that request-driven queries can reach.
+- Limit and monitor repeated FindFacility calls from one token.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/soap-vh-facility-finder-limits/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-vh-facility-finder-limits/walkthrough.md`](../labs/soap-vh-facility-finder-limits/walkthrough.md)
+
+## SOAP-INS-01 · Payroll supervisor session to the bank file key
+
+*SOAP API · Authentication bypass · Insane · CWE-643 · lab id `soap-ins-payroll-supervisor`*
+
+Each month's pay run is checked by NexaCorp's payroll supervisor before Bankline Direct, the payroll bureau, submits the bank file. The supervisor works through the Payroll Gateway, a SOAP 1.2 service on the developer page, with a passcode from a hardware token. The December run is open and its bank file is sealed until pay day; the sealed file's key changes whenever the lab is reset.
+
+**Objective.** Obtain the per-reset key of December's sealed payroll bank file.
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/PayrollGateway` (SOAP 1.2; WSDL at /soap/PayrollGateway?wsdl. The rest is found on the way.); documentation `/developers/soap` |
+| Technique | Authentication bypass |
+| Feature | Payroll Gateway SOAP service: supervisor sessions and pay-run exports |
+| Route | `/soap/PayrollGateway` (POST) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/soap-ins-payroll-supervisor/data/directory.xml` (root `/directory`) |
+| XPath engine | libxml2 2.14.6, lxml 6.2.1, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset key of the sealed December bank file appears in a vulnerable-mode Payroll Gateway response. |
+| Evidence | The value appears in the envelope the portal returned and in none of the request inputs. |
+| Secure implementation | `services/people/directory_service/labs/soap_payroll_supervisor.py#secure`: The passcode must be six digits and is bound as $passcode; the cost centre must be CC and three digits and is bound as $cc. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-ins-payroll-supervisor]` |
+
+**Learning objectives**
+
+- Find operations that only a WSDL declares, and the header they need
+- Use the application's pages to learn who a privileged account belongs to
+- Bypass a credential check whose second value is placed in the query, then extract data with a union in a different operation
+
+**Prerequisites**
+
+- AUTH-01
+- EXT-02
+- SOAP-02
+
+**XPath built**
+
+```text
+vulnerable: boolean(/directory/gateway/supervisor[@username='{supervisor}' and @passcode='{passcode}' and @status='active']); then /directory/payruns/run[@period='{period}']/line[@cost-centre='{costCentre}']
+secure:     boolean(/directory/gateway/supervisor[@username=$username and @passcode=$passcode and @status='active']); then /directory/payruns/run[@period=$period]/line[$cc='' or @cost-centre=$cc]
+```
+
+**Source to sink**
+
+1. SOAP 1.2 POST /soap/PayrollGateway with action urn:nexacorp:payroll:2024#OpenSupervisorSession (declared in the WSDL only)
+2. the portal checks the API token and relays the envelope to `soap.payroll_open_session`
+3. the people service looks the supervisor's sign-in name up exactly among the active supervisors
+4. sink 1: the passcode is concatenated into the boolean check; when it is true the service returns a ticket for that supervisor
+5. ExportPayRun (`soap.payroll_export_payrun`) checks the ticket in the SupervisorSession header and the period (YYYY-MM, an existing run)
+6. sink 2: costCentre is concatenated into the predicate on the run's lines; every selected element is exported with its attributes and child values
+
+**Root cause.** The supervisor's name was checked exactly, so the passcode beside it was assumed safe and pasted into the query; and the export copies whatever its query selects, so a union reaches every part of the payroll document.
+
+**Remediation**
+
+- Bind every value as an XPath variable, credentials above all, and compare secrets in code.
+- Validate the cost centre against its format before it is used.
+- Export a fixed set of fields from the run's lines, and keep secrets such as bank file keys out of documents that client-influenced queries can reach.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The people service drops the lab's journal, reloads labs/soap-ins-payroll-supervisor/data/directory.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-ins-payroll-supervisor/walkthrough.md`](../labs/soap-ins-payroll-supervisor/walkthrough.md)
+
+## SOAP-INS-02 · Credit control escalation to a write-off authorisation
+
+*SOAP API · Basic injection · Insane · CWE-643 · lab id `soap-ins-credit-escalation`*
+
+Group Credit Control chases overdue invoices and escalates accounts that stop paying to the Credit Committee. The committee reviews each escalated case together with the account's credit review, and can authorise a write-off; Group Treasury books it with the committee's authorisation code. The analytics team follows credit control in the portal, and the collections system works with the CRM over SOAP.
+
+**Objective.** Read the per-reset code of the Credit Committee's write-off authorisation (/crm/credit-control/writeoffs/authorisation/@code).
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/` (NexaCorp SOAP web services (SOAP 1.1, bearer token). The service this lab needs is found on the way.); documentation `/developers/soap` |
+| Technique | Basic injection |
+| Feature | Credit control and the collections system's SOAP service |
+| Route | `/soap/` (GET, then POST (SOAP 1.1)) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/soap-ins-credit-escalation/data/crm.xml` (root `/crm`) |
+| XPath engine | JDK JAXP 21.0.13, javax.xml.xpath (com.sun.org.apache.xpath.internal) Eclipse Temurin 21.0.13, XPath 1.0 |
+| Variable binding | supported (used by the secure version) |
+| Completion | The per-reset write-off authorisation appears in a vulnerable-mode escalation summary response (the fault detail). |
+| Evidence | The value appears in the SOAP response the portal returned and in none of the request inputs. |
+| Secure implementation | `services/crm/src/main/java/com/nexacorp/crm/labs/CreditEscalation.java#secure`: region must be UKI, EMEA, NA or APAC and is bound as $region; caseId must be a case number and nothing else and is bound as $id; faults carry no detail. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-ins-credit-escalation]` |
+
+**Learning objectives**
+
+- Find a SOAP service through a page that only one role sees
+- Widen a filter with basic injection to list records the service leaves out
+- Combine values from a page and a SOAP response to pass a second check
+- Read a value through a SOAP fault detail when only the start of a field is validated
+
+**Prerequisites**
+
+- INJ-03
+- ERR-01
+- SOAP-05
+
+**XPath built**
+
+```text
+vulnerable: /crm/credit-control/accounts/account[@region='{region}' and @stage!='escalated']; then /crm/credit-control/cases/case[@id='{caseId}']/exposure/invoice/@amount (after a lookingAt() check of the case number and the credit review reference; the amounts are parsed with BigDecimal)
+secure:     /crm/credit-control/accounts/account[@region=$region and @stage!='escalated'] (region in UKI, EMEA, NA, APAC); /crm/credit-control/cases/case[@id=$id]/exposure/invoice/@amount (caseId ^CC-\d{4}-\d{4}$)
+```
+
+**Source to sink**
+
+1. page /customers/credit-control (analytics) → link to /soap/CreditControl?wsdl
+2. SOAP element cc:region of ListOverdueAccounts (bearer token of an analyst)
+3. portal → crm `soap.credit_list_overdue`: region is concatenated into the accounts' predicate; sink 1: the selected accounts are returned with their case numbers
+4. page /customers/credit-control/{customer}: the credit review reference
+5. SOAP elements cc:caseId and cc:creditRef of GetEscalationSummary → crm `soap.credit_escalation_summary`
+6. the case number at the start of caseId and the credit reference are checked (bound, limited to ten wrong references per five minutes); the whole caseId is concatenated into the exposure query
+7. sink 2: each selected node is parsed with BigDecimal; the fault detail quotes the JAXP message or the value that is not an amount
+
+**Root cause.** Both requests build XPath by concatenating request values into quoted literals. The overdue list relies on that predicate to hide escalated accounts, and the summary validates only the start of the case id (lookingAt instead of matches) before pasting all of it into the exposure query, whose fault handler sends exception details to the caller.
+
+**Remediation**
+
+- Bind region and caseId as XPath variables; validate region as an enumeration and caseId with a full match.
+- Return generic faults; log exception details on the server.
+- Filter records by the caller's rights in code, not only in a query predicate.
+- Keep authorisation codes out of documents that request-driven queries can reach.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The crm service drops the lab's journal, reloads labs/soap-ins-credit-escalation/data/crm.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-ins-credit-escalation/walkthrough.md`](../labs/soap-ins-credit-escalation/walkthrough.md)
+
+## SOAP-INS-03 · Sealed records index to a box seal code
+
+*SOAP API · Data extraction · Insane · CWE-643 · lab id `soap-ins-sealed-records-index`*
+
+Paper records held off site at the NexaCorp Records Centre are reached through its RecordsArchive SOAP service: GetBoxManifest lists the documents in an open box. Boxes under a legal hold are sealed. Their manifests are withheld, and counsel can keep a box off every list. Each sealed box carries its seal: the date, the officer and the seal code.
+
+**Objective.** Read the seal code of the box of settlement correspondence held under the legal hold for employment tribunal claim 2026/014 (new after every reset).
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/RecordsArchive` (SOAP 1.1, listed on /developers/soap; WSDL at /soap/RecordsArchive?wsdl. The rest is found on the way.); documentation `/developers/soap` |
+| Technique | Data extraction |
+| Feature | Records Centre RecordsArchive SOAP service: box manifests |
+| Route | `/soap/RecordsArchive` (POST (SOAPAction urn:nexacorp:records-centre:2012#GetBoxManifest)) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/soap-ins-sealed-records-index/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | The per-reset seal code of box BOX-8814 appears in a vulnerable-mode GetBoxManifest response. |
+| Evidence | The value appears in the SOAP response the portal returned and in none of the request inputs. |
+| Secure implementation | `services/intranet/src/Labs/SealedBoxes.php#secure`: The hold must be a legal hold reference and reaches the query as a DOMXPath::quote() literal; the box must be a number and enters as an integer; withheld and sealed boxes are filtered in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-ins-sealed-records-index]` |
+
+**Learning objectives**
+
+- Find an operation a WSDL declares that the developer documentation leaves out
+- Combine a SOAP service with an application page (a matter → its legal hold reference)
+- Use a union to list records an index withholds (data extraction)
+- Break out of a numeric predicate without quote characters and reach an attribute
+
+**Prerequisites**
+
+- EXT-02
+- SOAP-03
+
+**XPath built**
+
+```text
+vulnerable: /registry/records-archive/hold[@ref='{hold}']/box[@listed='true'] and /registry/records-archive//box[@number={box} and @status='open']/manifest/item
+secure:     hold[@ref=<quoted hold>]/box[@listed='true'] (hold ^LH-\d{4}-\d{2}$); //box[@number=<integer> and @status='open']/manifest/item (box ^\d{1,6}$)
+```
+
+**Source to sink**
+
+1. hold accessor of GetSealedIndex (declared in the RecordsArchive WSDL only)
+2. portal → intranet `soap.archive_sealed_index {envelope, soap_version, action}`: concatenated into @ref='…' (at most 32 characters)
+3. box accessor of GetBoxManifest → `soap.archive_box_manifest`: pasted into @number=… without quotes, behind a check for quote characters; only nodes inside the box named first are written
+4. sink: the box value continues the location path; the reply writes each selected node's text
+
+**Root cause.** Two values reach the queries unchecked: the hold inside a string literal, and the box number as bare expression text, guarded only against quote characters, which a numeric context does not need.
+
+**Remediation**
+
+- Validate references and numbers against their format before building any query.
+- Quote strings with DOMXPath::quote() and cast numbers to integers.
+- Keep seal codes out of the documents a manifest service queries, or behind their own authorisation.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/soap-ins-sealed-records-index/data/registry.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-ins-sealed-records-index/walkthrough.md`](../labs/soap-ins-sealed-records-index/walkthrough.md)
+
+## SOAP-INS-04 · Record alerts: a stored keyword to a lifted hold
+
+*SOAP API · Second-order injection · Insane · CWE-643 · lab id `soap-ins-records-alerts`*
+
+Legal and Compliance issue a notice whenever records are placed under, or released from, a legal hold, and employees can be e-mailed about the notices that concern them. Holds are lifted through the Records Centre's RecordsArchive SOAP service with the override code issued when a lift is approved; lifting a hold returns the release reference for the custodian's file.
+
+**Objective.** Lift the legal hold on the former supplier contract dispute and read the release reference it returns (new after every reset).
+
+| Fact | Value |
+|---|---|
+| API | SOAP · `/soap/RecordsArchive` (SOAP 1.1, listed on /developers/soap; WSDL at /soap/RecordsArchive?wsdl. The rest is found on the way.); documentation `/developers/soap` |
+| Technique | Second-order injection |
+| Feature | Record alerts and the Records Centre RecordsArchive SOAP service |
+| Route | `/soap/RecordsArchive` (POST (SOAP 1.1)) |
+| Vulnerable parameter | found as part of the lab |
+| XML data source | `labs/soap-ins-records-alerts/data/registry.xml` (root `/registry`) |
+| XPath engine | libxml2 2.9.14, PHP DOMXPath 8.4.27, XPath 1.0 |
+| Variable binding | not supported by this engine |
+| Completion | The per-reset release reference of legal hold LH-2025-02 appears in a vulnerable-mode LiftHold response. |
+| Evidence | The value appears in the SOAP response the portal returned and in none of the request inputs; LiftHold needs the per-reset override code (10 attempts per 5 minutes). |
+| Secure implementation | `services/intranet/src/Labs/RecordAlerts.php#secure`: The page validates keywords (letters, digits, spaces and . / _ -), and GetMyAlerts puts the stored keyword into the expression only as a DOMXPath::quote() literal; LiftHold compares the code in code. |
+| Regression test | `tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-ins-records-alerts]` |
+
+**Learning objectives**
+
+- Find an operation a WSDL declares that the developer documentation leaves out
+- Store a payload through one interface (a portal page) that another (a SOAP operation) evaluates later
+- Read a value through a count, one stored question at a time
+- Chain the extracted value into a second operation
+
+**Prerequisites**
+
+- SO-01
+- BLIND-01
+
+**XPath built**
+
+```text
+vulnerable: /registry/records-archive/notices/notice[contains(subject,'{stored keyword}')] (GetMyAlerts returns the count)
+secure:     notice[contains(subject,<quoted keyword>)], after ^[A-Za-z0-9 ./_-]{1,60}$ when the keyword is saved
+```
+
+**Source to sink**
+
+1. keyword field of /settings/alerts (POST) → intranet `alerts.save {keyword, actor}`: length-checked and stored as typed, one per employee
+2. GetMyAlerts (declared in the RecordsArchive WSDL only) → `soap.archive_my_alerts {envelope, actor}`: the caller's stored keyword is read back
+3. sink: the keyword is concatenated into contains(subject,'…'); the reply is only the number of matching notices (an evaluation error counts as 0)
+4. LiftHold(hold, overrideCode) → `soap.archive_lift_hold`: the release reference when the code matches
+
+**Root cause.** A keyword saved through the portal is trusted when GetMyAlerts reads it back and is concatenated into a literal; the count of matching notices answers any yes/no question about the document.
+
+**Remediation**
+
+- Treat stored values as untrusted wherever they are used: validate when saving, quote when using.
+- Quote values with DOMXPath::quote().
+- Keep override codes out of the document that user-defined alerts are matched against.
+
+**Reset**
+
+1. The validator generates new per-reset values for this lab.
+2. The intranet service drops the lab's journal, reloads labs/soap-ins-records-alerts/data/registry.xml from its image and writes the new values through DOM calls (the mode is kept).
+3. Portal sessions of the lab's target accounts are revoked.
+4. The lab's observations and solved state are cleared (academy progress is kept).
+
+Walkthrough: [`labs/soap-ins-records-alerts/walkthrough.md`](../labs/soap-ins-records-alerts/walkthrough.md)

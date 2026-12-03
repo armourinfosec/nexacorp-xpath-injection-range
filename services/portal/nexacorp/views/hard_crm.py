@@ -4,7 +4,9 @@ SOAP endpoints. One module per data service, so each service's labs are added wi
 - `bp`: the routes (REST routes reuse the helpers in `api_v2`: `_authenticate`, `_op`, `json_error`).
 - `OPENAPI_PATHS`: documented REST paths, merged into /api/v2/openapi.json. Undocumented routes stay out.
 - `NAV_ITEMS`: (section title, (label, path, permission or None, icon)) entries for the sidebar.
-- `SOAP_SERVICES`: name -> soap.Endpoint for new SOAP services (SOAP phase).
+- `SOAP_SERVICES`: name -> soap.Endpoint for new SOAP services (SOAP phase); their WSDLs go in
+  nexacorp/wsdl/<name>.wsdl.
+- `SOAP_DOCS`: rows (name, purpose, authentication, versions) for /developers/soap, only for services that are documented there.
 
 Routes here:
 - GET /api/v2/customers/<id>/statements: invoices from a year or a month on. Clients released before app 5.0 still
@@ -15,6 +17,12 @@ Routes here:
 - /analytics/digests and /analytics/digests/<id>: e-mail digests (analytics team). The page's script saves digests
   through POST /api/v1/digests[/<id>]; GET and POST /api/v2/digests are the current API.
 - POST /api/v2/forecasts/<id>/unlock: a board forecast's pack for its unlock code.
+- /customers/credit-control and /customers/credit-control/<id>: Credit control (analytics team): the overdue
+  accounts still with Credit Control, and an account's credit file.
+
+SOAP services here: TreasuryServices (FindFacility, ReleaseFacility; documented on /developers/soap) and
+CreditControl (ListOverdueAccounts, GetEscalationSummary; used by the collections system, linked from the Credit
+control page).
 """
 from __future__ import annotations
 
@@ -27,6 +35,7 @@ from flask import Blueprint, Response, abort, render_template, request
 
 from .. import auth, services
 from . import api_v2, dicts
+from .soap import Endpoint
 from .api_v2 import ApiError, JSON_TYPE, _authenticate, _failed, _json_body, json_error
 
 bp = Blueprint("hard_crm", __name__)
@@ -35,11 +44,29 @@ V1_TYPE = "application/vnd.nexacorp.v1+json"
 FORM_TYPE = "application/x-www-form-urlencoded"
 TOKEN_LIFETIME = 3600
 
+TREASURY = "urn:nexacorp:treasury:2025#"
+CREDIT = "urn:nexacorp:creditcontrol:2024#"
+REGIONS = ("UKI", "EMEA", "NA", "APAC")
+
 NAV_ITEMS: list = [
     ("Analytics", ("Email digests", "/analytics/digests", "analytics", "mail")),
     ("Admin", ("Integrations", "/admin/integrations", "reports", "key")),
+    ("Customers", ("Credit control", "/customers/credit-control", "analytics", "clock")),
 ]
-SOAP_SERVICES: dict = {}
+SOAP_SERVICES: dict = {
+    "TreasuryServices": Endpoint("crm", True, {
+        TREASURY + "FindFacility": "soap.treasury_find_facility",
+        TREASURY + "ReleaseFacility": "soap.treasury_release_facility",
+    }),
+    "CreditControl": Endpoint("crm", True, {
+        CREDIT + "ListOverdueAccounts": "soap.credit_list_overdue",
+        CREDIT + "GetEscalationSummary": "soap.credit_escalation_summary",
+    }),
+}
+SOAP_DOCS: list = [
+    ("TreasuryServices", "Syndicated loan facilities and drawdown release for the payments hub", "API token",
+     "SOAP 1.1"),
+]
 
 
 @bp.before_request
@@ -202,6 +229,40 @@ def digest(digest_id: str):
     return render_template("hard/crm/digest.html", digest=item,
                            matches=matches if isinstance(matches, int) and not isinstance(matches, bool) else None,
                            segments=["Standard", "Silver", "Gold", "Strategic"])
+
+
+# ------------------------------------------------------------------------------------------ credit control
+@bp.get("/customers/credit-control")
+@auth.gate_required("analytics")
+def credit_control():
+    region = request.args.get("region", "")
+    region = region if region in REGIONS else ""
+    res = services.op("crm", "credit.overview", {"region": region})
+    error = None if res.ok else "Credit control is not available right now."
+    regions = res.result.get("regions") if isinstance(res.result.get("regions"), dict) else {}
+    escalated = res.result.get("escalated")
+    return render_template("hard/crm/credit_control.html", accounts=dicts(res.result.get("accounts")),
+                           region=region, regions=[(r, regions.get(r)) for r in REGIONS],
+                           escalated=escalated if isinstance(escalated, int) else None,
+                           as_of=str(res.result.get("as_of") or ""), error=error)
+
+
+@bp.get('/customers/credit-control/<re("C-[0-9]{5}"):customer_id>')
+@auth.gate_required("analytics")
+def credit_file(customer_id: str):
+    res = services.op("crm", "credit.file", {"id": customer_id})
+    if not res.ok:
+        if res.kind in ("not_found", "validation"):
+            abort(404)
+        if res.kind == "forbidden":
+            abort(403)
+        abort(503)
+    collection = res.result.get("collection")
+    review = res.result.get("credit_review")
+    return render_template("hard/crm/credit_file.html", account=res.result,
+                           collection=collection if isinstance(collection, dict) else None,
+                           review=review if isinstance(review, dict) else None,
+                           invoices=dicts(res.result.get("overdue_invoices")))
 
 
 # ------------------------------------------------------------------------------------------ OpenAPI

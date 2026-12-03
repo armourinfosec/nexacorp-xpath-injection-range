@@ -42,6 +42,9 @@ COPY labs/graphql-xml-criteria-scalar/data /opt/nexacorp/labs/graphql-xml-criter
 # Very Hard and Insane API labs (PLAN §14)
 COPY labs/rest-vh-records-import-xml/data /opt/nexacorp/labs/rest-vh-records-import-xml/data
 COPY labs/rest-ins-archive-hypermedia/data /opt/nexacorp/labs/rest-ins-archive-hypermedia/data
+COPY labs/soap-vh-retention-encoding/data /opt/nexacorp/labs/soap-vh-retention-encoding/data
+COPY labs/soap-ins-sealed-records-index/data /opt/nexacorp/labs/soap-ins-sealed-records-index/data
+COPY labs/soap-ins-records-alerts/data /opt/nexacorp/labs/soap-ins-records-alerts/data
 
 RUN set -eux; \
     rm -rf /var/www/html; \

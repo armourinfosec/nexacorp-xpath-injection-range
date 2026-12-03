@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="CreditControl"
+    targetNamespace="urn:nexacorp:creditcontrol:2024"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:cc="urn:nexacorp:creditcontrol:2024">
+
+  <wsdl:documentation>
+    NexaCorp CreditControl 2024, used by the collections system of Group Credit Control and by the Credit Committee's
+    case pack. Authenticate with an API token of an analyst (Authorization: Bearer). Transport: SOAP 1.1.
+  </wsdl:documentation>
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:nexacorp:creditcontrol:2024" elementFormDefault="qualified">
+      <xsd:simpleType name="Region">
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="UKI"/>
+          <xsd:enumeration value="EMEA"/>
+          <xsd:enumeration value="NA"/>
+          <xsd:enumeration value="APAC"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+      <xsd:complexType name="Money">
+        <xsd:simpleContent>
+          <xsd:extension base="xsd:decimal">
+            <xsd:attribute name="currency" type="xsd:string"/>
+          </xsd:extension>
+        </xsd:simpleContent>
+      </xsd:complexType>
+      <xsd:element name="ListOverdueAccounts">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="region" type="cc:Region"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:complexType name="OverdueAccount">
+        <xsd:sequence>
+          <xsd:element name="company" type="xsd:string"/>
+          <xsd:element name="region" type="cc:Region"/>
+          <xsd:element name="stage" type="xsd:string">
+            <xsd:annotation><xsd:documentation>reminder, final-notice or collections; escalated for accounts with the Credit Committee.</xsd:documentation></xsd:annotation>
+          </xsd:element>
+          <xsd:element name="daysOverdue" type="xsd:int"/>
+          <xsd:element name="overdue" type="cc:Money"/>
+          <xsd:element name="caseId" type="xsd:string" minOccurs="0">
+            <xsd:annotation><xsd:documentation>The collection case, for accounts escalated to the Credit Committee.</xsd:documentation></xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+        <xsd:attribute name="customerId" type="xsd:string"/>
+      </xsd:complexType>
+      <xsd:element name="ListOverdueAccountsResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="region" type="xsd:string"/>
+            <xsd:element name="count" type="xsd:int"/>
+            <xsd:element name="accounts">
+              <xsd:complexType>
+                <xsd:sequence>
+                  <xsd:element name="account" type="cc:OverdueAccount" minOccurs="0" maxOccurs="unbounded"/>
+                </xsd:sequence>
+              </xsd:complexType>
+            </xsd:element>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetEscalationSummary">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="caseId" type="xsd:string">
+              <xsd:annotation><xsd:documentation>Collection case number, for example CC-2026-0007.</xsd:documentation></xsd:annotation>
+            </xsd:element>
+            <xsd:element name="creditRef" type="xsd:string">
+              <xsd:annotation><xsd:documentation>The credit review reference of the customer account on the case, as shown in its credit file.</xsd:documentation></xsd:annotation>
+            </xsd:element>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetEscalationSummaryResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="caseId" type="xsd:string"/>
+            <xsd:element name="customerId" type="xsd:string"/>
+            <xsd:element name="company" type="xsd:string"/>
+            <xsd:element name="opened" type="xsd:date"/>
+            <xsd:element name="status" type="xsd:string"/>
+            <xsd:element name="recommendation" type="xsd:string"/>
+            <xsd:element name="invoiceCount" type="xsd:int"/>
+            <xsd:element name="exposure" type="cc:Money"/>
+            <xsd:element name="note" type="xsd:string"/>
+            <xsd:element name="writeOff">
+              <xsd:complexType>
+                <xsd:attribute name="status" type="xsd:string"/>
+                <xsd:attribute name="approvedBy" type="xsd:string"/>
+                <xsd:attribute name="approved" type="xsd:date"/>
+              </xsd:complexType>
+            </xsd:element>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="ListOverdueAccountsRequest"><wsdl:part name="parameters" element="cc:ListOverdueAccounts"/></wsdl:message>
+  <wsdl:message name="ListOverdueAccountsResponse"><wsdl:part name="parameters" element="cc:ListOverdueAccountsResponse"/></wsdl:message>
+  <wsdl:message name="GetEscalationSummaryRequest"><wsdl:part name="parameters" element="cc:GetEscalationSummary"/></wsdl:message>
+  <wsdl:message name="GetEscalationSummaryResponse"><wsdl:part name="parameters" element="cc:GetEscalationSummaryResponse"/></wsdl:message>
+
+  <wsdl:portType name="CreditControlPortType">
+    <wsdl:operation name="ListOverdueAccounts">
+      <wsdl:documentation>The overdue customer accounts of a region that Credit Control is chasing. Accounts escalated to the Credit Committee are left out.</wsdl:documentation>
+      <wsdl:input message="cc:ListOverdueAccountsRequest"/>
+      <wsdl:output message="cc:ListOverdueAccountsResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetEscalationSummary">
+      <wsdl:documentation>The Credit Committee's summary of a collection case: the exposure, the recommendation and the committee's decision.</wsdl:documentation>
+      <wsdl:input message="cc:GetEscalationSummaryRequest"/>
+      <wsdl:output message="cc:GetEscalationSummaryResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="CreditControlSoap11" type="cc:CreditControlPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="ListOverdueAccounts">
+      <soap:operation soapAction="urn:nexacorp:creditcontrol:2024#ListOverdueAccounts" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetEscalationSummary">
+      <soap:operation soapAction="urn:nexacorp:creditcontrol:2024#GetEscalationSummary" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="CreditControl">
+    <wsdl:port name="CreditControlSoap11" binding="cc:CreditControlSoap11">
+      <soap:address location="{{ADDRESS}}"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

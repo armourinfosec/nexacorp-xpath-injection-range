@@ -1,0 +1,138 @@
+# SOAP-VH-04 · Facility finder: no quotes and JAXP's expression limits
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: soap-vh-facility-finder-limits
+number: 54
+code: SOAP-VH-04
+title: 'Facility finder: no quotes and JAXP''s expression limits'
+category: SOAP API
+category_section: '14.1'
+technique: XPath 1.0 techniques
+api: soap
+api_entry:
+  endpoint: /soap/TreasuryServices
+  docs: /developers/soap
+  description: SOAP 1.1; WSDL at /soap/TreasuryServices?wsdl; bearer token
+difficulty: Very Hard
+summary: The payments hub asks Treasury how many loan facilities a bank takes part in; the answer is a number and nothing
+  else.
+scenario: 'Group Treasury''s TreasuryServices SOAP service tells the payments hub how many active or committed syndicated
+  loan facilities a bank takes part in, and releases drawdowns to the payments hub with single-use release codes that Treasury
+  issues under dual control. Every request is checked against the service''s schema first: text fields may not contain quotation
+  marks and are limited to 64 characters. Faults do not say what went wrong.'
+objective: Release the pending drawdown on term loan facility TLB-2026-02 with its per-reset release code.
+application:
+  product: NexaCorp Portal
+  feature: Facility finder and drawdown release (TreasuryServices SOAP service)
+  route: /soap/TreasuryServices
+  method: 'POST (SOAPAction urn:nexacorp:treasury:2025#FindFacility, then #ReleaseFacility)'
+  operations:
+  - soap.treasury_find_facility
+  - soap.treasury_release_facility
+  vulnerable_parameter: lender (FindFacility; pasted into the expression without quotes, three times)
+  other_parameters:
+  - facilityId
+  - releaseCode
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/soap-vh-facility-finder-limits/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/finance/facilities/facility[@id='TLB-2026-02']/drawdown/@release-code
+  - /crm/finance/facilities/release-scheme/@alphabet
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Recognise a value pasted into a numeric position when quotation marks are refused
+- Fingerprint JAXP's expression limits from where valid payloads start to fault
+- Map a document by position with count(), string-length(), *[n] and @*[n] when names do not fit
+- Build character literals from node values and read a value through a count
+prerequisites:
+- XP-01
+- BLIND-01
+- SOAP-07
+secrets:
+- name: release_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: ''
+completion:
+  type: blind-use
+  event: document.released
+  object: TLB-2026-02
+  oracle_ops:
+  - soap.treasury_find_facility
+  require_error: false
+  condition: The pending drawdown on facility TLB-2026-02 is released through ReleaseFacility with its per-reset code, after
+    vulnerable-mode FindFacility requests.
+  evidence: ReleaseFacility allows 10 attempts per 5 minutes; the 10-character code has about 10^15 values.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/soap-vh-facility-finder-limits/data/crm.xml from its image and writes
+    the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/FacilityFinder.java#secure
+  summary: lender must be a counterparty number of five digits and is bound as $lender in the three places it is used.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/FacilityFinder.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/FacilityFinder.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/finance/facilities/facility[(@status='active' or @status='committed') and (@agent={lender} or
+    @arranger={lender} or lenders/lender/@counterparty={lender})] (count only; lender is an xsd:token without quotation marks,
+    at most 64 characters)
+  secure_template: /crm/finance/facilities/facility[(@status='active' or @status='committed') and (@agent=$lender or @arranger=$lender
+    or lenders/lender/@counterparty=$lender)] (lender ^\d{5}$)
+source_to_sink:
+- SOAP element trs:lender of FindFacility (POST /soap/TreasuryServices, bearer token)
+- portal → crm `soap.treasury_find_facility {envelope, soap_version, action}` (the envelope as text)
+- the hardened parser reads the envelope; the SafeToken checks (whitespace collapsed, no quotation marks, 64 characters) run
+  in both builds
+- lender is concatenated, unquoted, into three comparisons of the facilities' predicate
+- 'sink: JAXP evaluates the expression under its 10-group / 100-operator limits; only the count of facilities is returned,
+  errors are one generic fault'
+root_cause: The counterparty number is concatenated into the expression in a numeric position. Refusing quotation marks only
+  stops a value from leaving a string literal; outside one, any XPath that fits is evaluated, and literals can be taken from
+  the document's own values.
+remediation:
+- Bind the counterparty number as an XPath variable and validate it as five digits.
+- Do not rely on schema facets or character blacklists to make a value safe for an expression.
+- Keep secrets such as release codes out of documents that request-driven queries can reach.
+- Limit and monitor repeated FindFacility calls from one token.
+hints:
+- The WSDL says what the lender is. If quotation marks are refused, where in the expression can the value be?
+- Compare `0 or 1=1` with `0 or 1=2`. Then find out why `0 or (((1=1)))` faults when `0 or ((1=1))` does not.
+- 'The value is used three times in an expression under JAXP''s limits, and 64 characters leave no room for names. Map a facility
+  by position: count(*), string-length(*[3]/@*[4]) and so on.'
+- Literals can come from node values. The element next to the facilities has an attribute of 32 characters that ends in 23456789.
+- '`0 or substring(*[3]/@*[4],i,1)=substring(../*[1]/@*[1],k,1)` gives 1 when character i of the pending code is character
+  k of the alphabet.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-vh-facility-finder-limits]
+walkthrough: walkthrough.md
+very_hard_rules:
+- 'Layered defences: the schema type refuses quotation marks and caps the value at 64 characters, and the value is pasted
+  three times into an expression that already uses 2 of JAXP''s 10 groups and 23 of its 100 operators, so a payload has 2
+  groups and 25 operators to spend, and no room for names.'
+- 'Weak oracle: the answer is only the number of matching facilities, and every evaluation error is the same generic fault
+  without detail.'
+- 'Quirk to identify first: valid payloads fault once they use a third group or a 26th operator (JAXP''s secure-processing
+  limits, which count steps, predicates and function calls, over the three copies), and JAXP''s DOM orders attributes by name,
+  so positional @*[n] steps have to be mapped on the engine itself.'

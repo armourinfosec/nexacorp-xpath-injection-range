@@ -1,0 +1,129 @@
+# SOAP-VH-01 · Retention check: one bit through SOAP encodings
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: soap-vh-retention-encoding
+number: 51
+code: SOAP-VH-01
+title: 'Retention check: one bit through SOAP encodings'
+category: SOAP API
+category_section: '14.1'
+technique: Blind injection
+api: soap
+api_entry:
+  endpoint: /soap/RecordsArchive
+  docs: /developers/soap
+  description: SOAP 1.1; WSDL at /soap/RecordsArchive?wsdl
+difficulty: Very Hard
+summary: The Records Centre's retention check answers only true or false, behind a screen on the raw message and a length
+  limit; deposits held off site are released with a passphrase.
+scenario: 'Scanning stations at the NexaCorp Records Centre call CheckRetention on the RecordsArchive SOAP service before
+  a record is boxed: the answer is true while the record must be kept. The interface dates from the 2012 records system. Its
+  messages pass an input screen first, and its faults say little. Deposits held off site are released with ReleaseArchive
+  and the passphrase Legal and Compliance issued for them.'
+objective: Release the Records Centre deposit ARC-2026-0118 with its passphrase (new after every reset).
+application:
+  product: NexaCorp Portal
+  feature: 'Records Centre RecordsArchive SOAP service: retention checks and deposit releases'
+  route: /soap/RecordsArchive
+  method: POST (SOAPAction urn:nexacorp:records-centre:2012#CheckRetention)
+  operations:
+  - soap.archive_check_retention
+  - soap.archive_release
+  vulnerable_parameter: reference (CheckRetention)
+  other_parameters:
+  - archive
+  - passphrase
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/soap-vh-retention-encoding/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/records-archive/retention/record
+  - /registry/records-archive/deposits/deposit[@id='ARC-2026-0118']/passphrase
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Read an RPC/encoded WSDL and find which SOAP encoding types a service decodes
+- Carry a payload past a raw-message screen in an accessor decoded after it (xsd:base64Binary)
+- Read a value one bit at a time through a true/false answer, in 48 characters per request
+prerequisites:
+- BLIND-01
+- SOAP-06
+secrets:
+- name: passphrase
+  alphabet: abcdefghijkmnpqrstuvwxyz23456789
+  length: 8
+  prefix: ''
+completion:
+  type: blind-use
+  event: archive.unlocked
+  object: ARC-2026-0118
+  oracle_ops:
+  - soap.archive_check_retention
+  require_error: false
+  condition: Deposit ARC-2026-0118 is released through RecordsArchive ReleaseArchive with its per-reset passphrase, after
+    vulnerable-mode retention checks.
+  evidence: ReleaseArchive allows 10 attempts per 5 minutes; the 8-character passphrase has 32^8 (about 10^12) values.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/soap-vh-retention-encoding/data/registry.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/RetentionCheck.php#secure
+  summary: The decoded reference must be a retention reference (RC-yyyy-nnnn) whatever its encoding; it reaches the query
+    only as a DOMXPath::quote() literal, and only retained records count in code.
+implementation:
+  vulnerable: services/intranet/src/Labs/RetentionCheck.php#vulnerable
+  secure: services/intranet/src/Labs/RetentionCheck.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/records-archive/retention/record[@reference='{reference}' and @status='retained']
+  secure_template: the same predicate with a DOMXPath::quote() literal, after ^RC-\d{4}-\d{4}$ on the decoded reference
+source_to_sink:
+- reference accessor of CheckRetention (POST /soap/RecordsArchive, RPC/encoded, xsi:type per part)
+- portal → intranet `soap.archive_check_retention {envelope, soap_version, action}` (the envelope is relayed as text)
+- the retention screen reads the raw message (quotes, character references, CDATA, or/and/contains); the hardened parser reads
+  it; xsd:base64Binary values are decoded after the screen and only length-checked (48 characters)
+- 'sink: the reference is concatenated into @reference=''…''; the reply is only <retained>true|false</retained>'
+root_cause: The screen inspects the raw message, but SOAP-encoded values are decoded after it, and the decoded reference reaches
+  the query unvalidated; a true/false answer is enough to read any node.
+remediation:
+- Validate values after every decoding step (the parser, the SOAP encoding), against what they must be.
+- Do not filter raw markup for dangerous characters; quote values with DOMXPath::quote().
+- Keep release passphrases out of the document retention checks query, and compare them in code.
+hints:
+- CheckRetention says only true or false, and a quote in the reference is refused before the service reads it. The WSDL's
+  binding says how this interface encodes its values.
+- 'Send the reference with a type the service does not know (xsi:type="xsd:date"): the fault lists the types it decodes. Which
+  of them would a screen on the raw text not understand?'
+- 'In base64 the screen sees no quote. The reference sits in [@reference=''…'' and @status=''retained'']: x''or 1=1 and''a
+  answers true, x''or 1=2 and''a false.'
+- ReleaseArchive takes a passphrase. Is there a passphrase node? count(//passphrase)=1, then string-length(//passphrase)=…
+- 'One character per check, base64-encoded and under 48 characters: x''or substring(//passphrase,1,1)=''k'' and''a. Then ReleaseArchive(ARC-2026-0118,
+  passphrase).'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-vh-retention-encoding]
+walkthrough: walkthrough.md
+very_hard_rules:
+- 'Layered defences: a screen on the raw message (quotes, character references, CDATA sections and the words or, and, contains),
+  SOAP-encoded values decoded only after it, and a 48-character limit on the decoded reference stand between the reference
+  and the query.'
+- 'Weak oracle: CheckRetention answers only <retained>true|false</retained> and generic faults, so the passphrase is read
+  one bit per request.'

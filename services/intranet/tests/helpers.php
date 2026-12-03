@@ -16,8 +16,11 @@ use NexaCorp\Intranet\Labs\ExpertSearch;
 use NexaCorp\Intranet\Labs\Lab;
 use NexaCorp\Intranet\Labs\RecordsCdataSearch;
 use NexaCorp\Intranet\Labs\RecordsDocumentArray;
+use NexaCorp\Intranet\Labs\RecordAlerts;
 use NexaCorp\Intranet\Labs\RecordsImportPreview;
+use NexaCorp\Intranet\Labs\RetentionCheck;
 use NexaCorp\Intranet\Labs\SavedWatches;
+use NexaCorp\Intranet\Labs\SealedBoxes;
 use NexaCorp\Intranet\Labs\SearchContentTypes;
 use NexaCorp\Intranet\Parser;
 use NexaCorp\Intranet\Server;
@@ -89,6 +92,10 @@ const FEED_RELEASE_CODE = 'R7KQ2MXP';
 const LEGAL_HOLD_REF = 'LHR-T4QK7MZ2XA';  // SOAP labs (PLAN §13)
 const METADATA_RELEASE_CODE = 'M4QX7KPZ';  // GraphQL labs (PLAN §13)
 const SEAL_CODE = 'SC-T7QK2MXP4R';  // Very Hard and Insane labs (PLAN §14)
+const DEPOSIT_PASSPHRASE = 'm7kq2xpa';   // SOAP Very Hard and Insane labs (PLAN §14)
+const BOX_SEAL_CODE = 'SC-K4QM7XT2PZ';
+const HOLD_OVERRIDE_CODE = 'Q7MK2XPT';
+const HOLD_RELEASE_REFERENCE = 'RR-T2XQ7KM4PA';
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PASS_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
 
@@ -194,6 +201,10 @@ function seeded(string $mode): Server
     reset_lab($server, CriteriaSearch::ID);
     reset_lab($server, RecordsImportPreview::ID);
     reset_lab($server, ArchiveBoxes::ID, ['seal_code' => SEAL_CODE]);
+    reset_lab($server, RetentionCheck::ID, ['passphrase' => DEPOSIT_PASSPHRASE]);
+    reset_lab($server, SealedBoxes::ID, ['seal_code' => BOX_SEAL_CODE]);
+    reset_lab($server, RecordAlerts::ID, ['override_code' => HOLD_OVERRIDE_CODE,
+        'release_reference' => HOLD_RELEASE_REFERENCE]);
     foreach (array_keys(Server::LABS) as $lab) {
         mode($server, $lab, $mode);
     }

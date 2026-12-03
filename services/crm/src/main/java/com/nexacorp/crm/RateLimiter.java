@@ -37,6 +37,19 @@ public final class RateLimiter {
         return true;
     }
 
+    /** True when the key has used up its attempts in the current window (records nothing). */
+    public synchronized boolean exhausted(String key) {
+        long now = clock.getAsLong();
+        Deque<Long> q = attempts.get(key);
+        if (q == null) {
+            return false;
+        }
+        while (!q.isEmpty() && now - q.peekFirst() >= windowMillis) {
+            q.pollFirst();
+        }
+        return q.size() >= maxAttempts;
+    }
+
     public synchronized void clear() {
         attempts.clear();
     }

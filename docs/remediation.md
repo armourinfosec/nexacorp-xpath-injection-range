@@ -1176,3 +1176,163 @@ string(<listed column path>) for each team member; then /directory/approvals/app
 **Root cause:** A custom column was meant to be a schema path, so whatever was sent was used as one; and the approver of a status check was taken to be a plain employee id. Both went into expressions as text.
 
 **Remediation:** map columns to server-owned expressions; never evaluate a column name sent by the client; bind values as XPath variables (the approver as $approver) and validate ids against their format; keep secrets out of the documents that client-influenced expressions can reach.
+
+### SOAP-VH-01 · Records Centre RecordsArchive SOAP service: retention checks and deposit releases (DOMXPath)
+
+**Why it is Very Hard:** Layered defences: a screen on the raw message (quotes, character references, CDATA sections and the words or, and, contains), SOAP-encoded values decoded only after it, and a 48-character limit on the decoded reference stand between the reference and the query; Weak oracle: CheckRetention answers only <retained>true|false</retained> and generic faults, so the passphrase is read one bit per request.
+
+**Vulnerable:**
+
+```text
+/registry/records-archive/retention/record[@reference='{reference}' and @status='retained']
+```
+
+**Secure:** The decoded reference must be a retention reference (RC-yyyy-nnnn) whatever its encoding; it reaches the query only as a DOMXPath::quote() literal, and only retained records count in code.
+
+```text
+the same predicate with a DOMXPath::quote() literal, after ^RC-\d{4}-\d{4}$ on the decoded reference
+```
+
+**Root cause:** The screen inspects the raw message, but SOAP-encoded values are decoded after it, and the decoded reference reaches the query unvalidated; a true/false answer is enough to read any node.
+
+**Remediation:** validate values after every decoding step (the parser, the SOAP encoding), against what they must be; do not filter raw markup for dangerous characters; quote values with DOMXPath::quote(); keep release passphrases out of the document retention checks query, and compare them in code.
+
+### SOAP-VH-02 · Payroll Gateway SOAP service: pay-run totals for the payroll bureau (lxml)
+
+**Why it is Very Hard:** Unusual way in: fault detail is returned only to callers that send the Diagnostics SOAP header, which the WSDL declares in the SOAP 1.2 binding of GetPayRunTotal and nowhere else; without it every failure is the same Receiver fault; Quirk to identify first: the engine's own errors are terse ("Invalid predicate", nothing of the data), so the useful error is the service's: the Decimal conversion of each selected amount reports the node and its text; Layered defences: the period only has to begin with YYYY-MM, but every value is capped at 60 characters and only the first node that fails to convert is reported, so the payload reads one value per request.
+
+**Vulnerable:**
+
+```text
+/directory/payruns/run[@period='{period}']/line/gross
+```
+
+**Secure:** The period must be exactly YYYY-MM and reaches a compiled expression only as $period, so the selection is always the run's own amounts.
+
+```text
+/directory/payruns/run[@period=$period]/line/gross
+```
+
+**Root cause:** The period was validated with a prefix match, so anything after YYYY-MM was accepted and pasted into the query; and a diagnostics mode meant for the bureau's developers echoes the text of whatever the query selected.
+
+**Remediation:** bind the period as an XPath variable and validate it with a full match; keep diagnostics out of production responses, or report stage and error codes, never data values; do not treat a short field limit as a defence: 60 characters are enough for a union.
+
+### SOAP-VH-03 · Payroll Gateway SOAP service: starter import for the onboarding system (lxml)
+
+**Why it is Very Hard:** Unusual way in: the injectable value is inside an import file, an XML starter file carried base64-encoded in the SOAP body of ImportStarters; Layered defences: the gateway's input policy screens the envelope's text (quotes, their character references, or/and between spaces), the import's own screen refuses apostrophes and &apos; in the file's raw text, and each field is capped at 48 characters once parsed; character references are decoded by the parser after both screens.
+
+**Vulnerable:**
+
+```text
+/directory/employee[@listed='true' and name/last='{surname}' and name/first='{forename}']
+```
+
+**Secure:** Names may hold only letters, spaces, hyphens, dots and apostrophes, and reach a compiled expression only as $surname and $forename.
+
+```text
+/directory/employee[@listed='true' and name/last=$surname and name/first=$forename]
+```
+
+**Root cause:** The import screened the file's raw text for apostrophes and then trusted the parsed names, but an XML parser decodes character references (&#39;) after any screen on the raw text. The names were then pasted into the query.
+
+**Remediation:** bind the names as XPath variables; then an apostrophe (O'Connell) is just a character; validate values after parsing and decoding, never on the raw text of a document; screens on an outer envelope cannot see inside encoded payloads; do not count on them.
+
+### SOAP-VH-04 · Facility finder and drawdown release (TreasuryServices SOAP service) (JAXP)
+
+**Why it is Very Hard:** Layered defences: the schema type refuses quotation marks and caps the value at 64 characters, and the value is pasted three times into an expression that already uses 2 of JAXP's 10 groups and 23 of its 100 operators, so a payload has 2 groups and 25 operators to spend, and no room for names; Weak oracle: the answer is only the number of matching facilities, and every evaluation error is the same generic fault without detail; Quirk to identify first: valid payloads fault once they use a third group or a 26th operator (JAXP's secure-processing limits, which count steps, predicates and function calls, over the three copies), and JAXP's DOM orders attributes by name, so positional @*[n] steps have to be mapped on the engine itself.
+
+**Vulnerable:**
+
+```text
+/crm/finance/facilities/facility[(@status='active' or @status='committed') and (@agent={lender} or @arranger={lender} or lenders/lender/@counterparty={lender})] (count only; lender is an xsd:token without quotation marks, at most 64 characters)
+```
+
+**Secure:** lender must be a counterparty number of five digits and is bound as $lender in the three places it is used.
+
+```text
+/crm/finance/facilities/facility[(@status='active' or @status='committed') and (@agent=$lender or @arranger=$lender or lenders/lender/@counterparty=$lender)] (lender ^\d{5}$)
+```
+
+**Root cause:** The counterparty number is concatenated into the expression in a numeric position. Refusing quotation marks only stops a value from leaving a string literal; outside one, any XPath that fits is evaluated, and literals can be taken from the document's own values.
+
+**Remediation:** bind the counterparty number as an XPath variable and validate it as five digits; do not rely on schema facets or character blacklists to make a value safe for an expression; keep secrets such as release codes out of documents that request-driven queries can reach; limit and monitor repeated FindFacility calls from one token.
+
+### SOAP-INS-01 · Payroll Gateway SOAP service: supervisor sessions and pay-run exports (lxml)
+
+**Chain:** SOAP: GET /soap/PayrollGateway?wsdl declares OpenSupervisorSession (sign-in name and token passcode, returns a ticket) and ExportPayRun (with the ticket in the SupervisorSession header); pay runs are supervised by the head of the Finance department → page: /organization?unit=FIN names the head of Finance, Priya Natarajan; her profile (/employees/E1003) gives the e-mail address, whose local part is the sign-in name priya.natarajan → SOAP: OpenSupervisorSession looks the sign-in name up exactly but places the passcode in the check as text: x' or '1'='1 opens priya.natarajan's supervisor session and returns its ticket → SOAP: ExportPayRun, with the ticket, places costCentre in the predicate as text and exports every selected element as stored: a union with the document's last section returns the bank files, and the sealed December file's key.
+
+**Vulnerable:**
+
+```text
+boolean(/directory/gateway/supervisor[@username='{supervisor}' and @passcode='{passcode}' and @status='active']); then /directory/payruns/run[@period='{period}']/line[@cost-centre='{costCentre}']
+```
+
+**Secure:** The passcode must be six digits and is bound as $passcode; the cost centre must be CC and three digits and is bound as $cc.
+
+```text
+boolean(/directory/gateway/supervisor[@username=$username and @passcode=$passcode and @status='active']); then /directory/payruns/run[@period=$period]/line[$cc='' or @cost-centre=$cc]
+```
+
+**Root cause:** The supervisor's name was checked exactly, so the passcode beside it was assumed safe and pasted into the query; and the export copies whatever its query selects, so a union reaches every part of the payroll document.
+
+**Remediation:** bind every value as an XPath variable, credentials above all, and compare secrets in code; validate the cost centre against its format before it is used; export a fixed set of fields from the run's lines, and keep secrets such as bank file keys out of documents that client-influenced queries can reach.
+
+### SOAP-INS-02 · Credit control and the collections system's SOAP service (JAXP)
+
+**Chain:** page: Customers > Credit control (leo.martins) lists the overdue accounts still with Credit Control, says two accounts are with the Credit Committee, and links /soap/CreditControl?wsdl: ListOverdueAccounts(region) and GetEscalationSummary(caseId, creditRef) → SOAP: ListOverdueAccounts with region x' or 'a'='a' or 'a'=' lists every overdue account, the two escalated ones too, with their case numbers (CC-2026-0412 and CC-2026-0419) → page: /customers/credit-control/C-20602, the escalated account's credit file, gives its credit review reference (CR-2026-048), which the summary requires with the case number → SOAP: GetEscalationSummary only checks that caseId starts with a case number; the rest reaches the exposure query, and caseId CC-2026-0419' and 1=0] | /crm/credit-control/writeoffs/authorisation/@code | /x[@y=' makes the AmountConversionFault detail quote the per-reset authorisation code.
+
+**Vulnerable:**
+
+```text
+/crm/credit-control/accounts/account[@region='{region}' and @stage!='escalated']; then /crm/credit-control/cases/case[@id='{caseId}']/exposure/invoice/@amount (after a lookingAt() check of the case number and the credit review reference; the amounts are parsed with BigDecimal)
+```
+
+**Secure:** region must be UKI, EMEA, NA or APAC and is bound as $region; caseId must be a case number and nothing else and is bound as $id; faults carry no detail.
+
+```text
+/crm/credit-control/accounts/account[@region=$region and @stage!='escalated'] (region in UKI, EMEA, NA, APAC); /crm/credit-control/cases/case[@id=$id]/exposure/invoice/@amount (caseId ^CC-\d{4}-\d{4}$)
+```
+
+**Root cause:** Both requests build XPath by concatenating request values into quoted literals. The overdue list relies on that predicate to hide escalated accounts, and the summary validates only the start of the case id (lookingAt instead of matches) before pasting all of it into the exposure query, whose fault handler sends exception details to the caller.
+
+**Remediation:** bind region and caseId as XPath variables; validate region as an enumeration and caseId with a full match; return generic faults; log exception details on the server; filter records by the caller's rights in code, not only in a query predicate; keep authorisation codes out of documents that request-driven queries can reach.
+
+### SOAP-INS-03 · Records Centre RecordsArchive SOAP service: box manifests (DOMXPath)
+
+**Chain:** SOAP: GET /soap/RecordsArchive?wsdl declares GetSealedIndex(hold): the boxes sealed under a legal hold, for counsel; boxes withheld by counsel are not listed → page: /documents/archives lists the legal holds by matter: employment tribunal claim 2026/014 is LH-2026-01 → SOAP: GetSealedIndex(LH-2026-01']/box|/x[@y=') lists every box of the hold, including BOX-8814 (settlement correspondence), withheld from the index, with its number and seal → SOAP: GetBoxManifest(8814]/seal/@*|/x[0): the number is pasted in without quotes, so ] and | reshape the path to the box's seal; the reply lists its attributes and the per-reset seal code.
+
+**Vulnerable:**
+
+```text
+/registry/records-archive/hold[@ref='{hold}']/box[@listed='true'] and /registry/records-archive//box[@number={box} and @status='open']/manifest/item
+```
+
+**Secure:** The hold must be a legal hold reference and reaches the query as a DOMXPath::quote() literal; the box must be a number and enters as an integer; withheld and sealed boxes are filtered in code.
+
+```text
+hold[@ref=<quoted hold>]/box[@listed='true'] (hold ^LH-\d{4}-\d{2}$); //box[@number=<integer> and @status='open']/manifest/item (box ^\d{1,6}$)
+```
+
+**Root cause:** Two values reach the queries unchecked: the hold inside a string literal, and the box number as bare expression text, guarded only against quote characters, which a numeric context does not need.
+
+**Remediation:** validate references and numbers against their format before building any query; quote strings with DOMXPath::quote() and cast numbers to integers; keep seal codes out of the documents a manifest service queries, or behind their own authorisation.
+
+### SOAP-INS-04 · Record alerts and the Records Centre RecordsArchive SOAP service (DOMXPath)
+
+**Chain:** SOAP: GET /soap/RecordsArchive?wsdl declares GetMyAlerts (your alert keyword and how many legal hold notices mention it; the keyword is set in the portal under Record alerts) and LiftHold(hold, overrideCode) → page: /settings/alerts stores the record alert keyword with only a length check: ~') or 1=1 or (' is saved as typed → SOAP: GetMyAlerts pastes the stored keyword into contains(subject,'…') and returns only the count (7 or 0); one stored keyword per question reads the 8-character override code of the approved lift (//@override) → SOAP: LiftHold(LH-2025-02, override code), the former supplier contract dispute's hold on /documents/archives, returns the per-reset release reference.
+
+**Vulnerable:**
+
+```text
+/registry/records-archive/notices/notice[contains(subject,'{stored keyword}')] (GetMyAlerts returns the count)
+```
+
+**Secure:** The page validates keywords (letters, digits, spaces and . / _ -), and GetMyAlerts puts the stored keyword into the expression only as a DOMXPath::quote() literal; LiftHold compares the code in code.
+
+```text
+notice[contains(subject,<quoted keyword>)], after ^[A-Za-z0-9 ./_-]{1,60}$ when the keyword is saved
+```
+
+**Root cause:** A keyword saved through the portal is trusted when GetMyAlerts reads it back and is concatenated into a literal; the count of matching notices answers any yes/no question about the document.
+
+**Remediation:** treat stored values as untrusted wherever they are used: validate when saving, quote when using; quote values with DOMXPath::quote(); keep override codes out of the document that user-defined alerts are matched against.

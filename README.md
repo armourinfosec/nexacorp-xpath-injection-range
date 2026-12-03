@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src=".github/banner.png" alt="NexaCorp XPath Injection Range — 50 hands-on XPath injection labs in a realistic enterprise portal, on three real XPath 1.0 engines" width="100%">
+  <img src=".github/banner.png" alt="NexaCorp XPath Injection Range — 58 hands-on XPath injection labs in a realistic enterprise portal, on three real XPath 1.0 engines" width="100%">
 </p>
 
 # NexaCorp XPath Injection Range
@@ -119,11 +119,20 @@ Accounts (synthetic; password `NexaCorp!2026`, set as `LAB_ACCOUNT_PASSWORD` in 
 | REST-INS-02 | Analytics digests to the board forecast | REST API · Second-order injection | Insane | Email digests (Analytics) and the forecast unlock API (`/analytics/digests`) | JDK JAXP |
 | REST-INS-03 | Archive index from a hypermedia link to a sealed box | REST API · Basic injection | Insane | Records Centre boxes (Workplace API v2) (`/api/v2/archives`) | PHP DOMXPath |
 | REST-INS-04 | Team exports to a payroll batch download key | REST API · Data extraction | Insane | Payroll export batches (Workplace REST API v2) (`/api/v2`) | libxml2 (lxml) |
+| SOAP-VH-01 | Retention check: one bit through SOAP encodings | SOAP API · Blind injection | Very Hard | Records Centre RecordsArchive SOAP service: retention checks and deposit releases (`/soap/RecordsArchive`) | PHP DOMXPath |
+| SOAP-VH-02 | Pay-run totals: a SOAP header that turns on fault detail | SOAP API · Error-based injection | Very Hard | Payroll Gateway SOAP service: pay-run totals for the payroll bureau (`/soap/PayrollGateway`) | libxml2 (lxml) |
+| SOAP-VH-03 | Starter import: an XML file inside the envelope | SOAP API · XML API injection | Very Hard | Payroll Gateway SOAP service: starter import for the onboarding system (`/soap/PayrollGateway`) | libxml2 (lxml) |
+| SOAP-VH-04 | Facility finder: no quotes and JAXP's expression limits | SOAP API · XPath 1.0 techniques | Very Hard | Facility finder and drawdown release (TreasuryServices SOAP service) (`/soap/TreasuryServices`) | JDK JAXP |
+| SOAP-INS-01 | Payroll supervisor session to the bank file key | SOAP API · Authentication bypass | Insane | Payroll Gateway SOAP service: supervisor sessions and pay-run exports (`/soap/PayrollGateway`) | libxml2 (lxml) |
+| SOAP-INS-02 | Credit control escalation to a write-off authorisation | SOAP API · Basic injection | Insane | Credit control and the collections system's SOAP service (`/soap/`) | JDK JAXP |
+| SOAP-INS-03 | Sealed records index to a box seal code | SOAP API · Data extraction | Insane | Records Centre RecordsArchive SOAP service: box manifests (`/soap/RecordsArchive`) | PHP DOMXPath |
+| SOAP-INS-04 | Record alerts: a stored keyword to a lifted hold | SOAP API · Second-order injection | Insane | Record alerts and the Records Centre RecordsArchive SOAP service (`/soap/RecordsArchive`) | PHP DOMXPath |
 <!-- lab-table:end -->
 
-50 labs: 17 on the portal's pages and its XML API, 17 on the Workplace REST API (8 of them Very Hard or Insane),
-8 on the SOAP services and 8 on the GraphQL API (categories `REST API`, `SOAP API` and `GraphQL API`; the technique
-each one teaches follows it). Levels: 12 Beginner · 15 Intermediate · 15 Advanced · 4 Very Hard · 4 Insane. Full catalogue:
+58 labs: 17 on the portal's pages and its XML API, 17 on the Workplace REST API and 16 on the SOAP services (8
+of each Very Hard or Insane), and 8 on the GraphQL API (categories `REST API`, `SOAP API` and `GraphQL API`; the
+technique each one teaches follows it). Levels: 12 Beginner · 15 Intermediate · 15 Advanced · 8 Very Hard · 8 Insane.
+Full catalogue:
 [docs/lab-catalog.md](docs/lab-catalog.md).
 
 ### API labs
@@ -138,6 +147,10 @@ gateway, like the mobile app and the integrations would call them:
 | SOAP `PartnerBilling` (WS-Security) | `http://127.0.0.1:8780/soap/PartnerBilling` | WSDL at `/soap/PartnerBilling?wsdl` | SOAP-02 |
 | SOAP `CustomerAccounts` | `http://127.0.0.1:8780/soap/CustomerAccounts` | WSDL at `/soap/CustomerAccounts?wsdl` | SOAP-05, SOAP-07 |
 | SOAP `RecordsRegistry` | `http://127.0.0.1:8780/soap/RecordsRegistry` | WSDL at `/soap/RecordsRegistry?wsdl` | SOAP-03, SOAP-06 |
+| SOAP `PayrollGateway` (1.2) | `http://127.0.0.1:8780/soap/PayrollGateway` | WSDL at `/soap/PayrollGateway?wsdl` | SOAP-VH-02, SOAP-VH-03, SOAP-INS-01 |
+| SOAP `TreasuryServices` | `http://127.0.0.1:8780/soap/TreasuryServices` | WSDL at `/soap/TreasuryServices?wsdl` | SOAP-VH-04 |
+| SOAP `RecordsArchive` (1.1 RPC/encoded) | `http://127.0.0.1:8780/soap/RecordsArchive` | WSDL at `/soap/RecordsArchive?wsdl` | SOAP-VH-01, SOAP-INS-03, SOAP-INS-04 |
+| SOAP, a service not on the developer page | `http://127.0.0.1:8780/soap/` | Found on the way | SOAP-INS-02 |
 | GraphQL, Workplace (introspection on) | `http://127.0.0.1:8780/graphql` | Introspection; guide at `/developers/graphql` | GQL-01, GQL-02, GQL-04, GQL-06, GQL-07, GQL-08 |
 | GraphQL, partners (introspection off) | `http://127.0.0.1:8780/partners/graphql` | No published schema: field suggestions in error messages | GQL-03, GQL-05 |
 
@@ -145,14 +158,14 @@ Get a bearer token with `POST /api/auth/token` (XML, as for the XML API) or on *
 `Authorization: Bearer <token>` (REST, SOAP and GraphQL alike). Partners start a REST session with
 `POST /api/v2/partner/sessions` or a GraphQL one with the `partnerLogin` mutation on `/partners/graphql`, and
 PartnerBilling takes a WS-Security `UsernameToken` instead of a token.
-SOAP 1.1 requests are `text/xml` with a `SOAPAction` header; SOAP 1.2 (HRDirectory) is `application/soap+xml`
+SOAP 1.1 requests are `text/xml` with a `SOAPAction` header; SOAP 1.2 (HRDirectory, PayrollGateway) is `application/soap+xml`
 with an `action` parameter. The REST API edge forwards only GET and POST; clients send PUT as POST with
 `X-HTTP-Method-Override: PUT`. GraphQL requests are `POST` `application/json` with `query`, `variables` and
 `operationName` (or a JSON array of up to 10 of them); `GET ?query=` runs queries only.
 
 ### Very Hard and Insane
 
-Two levels above Advanced, all of them API labs (4 Very Hard and 4 Insane for each of REST, SOAP and GraphQL), for
+Two levels above Advanced, all of them API labs (4 Very Hard and 4 Insane for each of REST and SOAP), for
 learners who have finished the Advanced labs:
 
 - **Very Hard**: one injection, but at least two of: layered defences (filters, normalisation, length or character
@@ -215,14 +228,14 @@ More: [architecture](docs/architecture.md) · [security model](docs/security-mod
 ```
 
 This runs every suite against a separate, throwaway copy of the range and removes it afterwards:
-- the regression suites of the three data services: 276 Python (lxml), 130 Java (JAXP) and 65 PHP (DOMXPath, 9,510
+- the regression suites of the three data services: 300 Python (lxml), 138 Java (JAXP) and 81 PHP (DOMXPath, 13,201
   assertions) tests. They prove each exploit works on the vulnerable implementation and fails on the secure one,
   that every XXE probe is rejected in both builds, and that the engines are the versions the manifests name;
-- the NexaCorp Portal (297), validator (52) and dashboard (77) suites, the launcher's tests (10 for the start
+- the NexaCorp Portal (299), validator (52) and dashboard (77) suites, the launcher's tests (10 for the start
   address: refused addresses start nothing and leave `.env` untouched, no address means `127.0.0.1`; 19 for the test
   summary), and a check that the XML datasets are regenerated byte for byte;
 - a host-side isolation inspection (120 checks across 7 containers) and in-container egress probes;
-- 103 end-to-end tests. They exploit every lab through the real NexaCorp Portal routes, its REST API, its SOAP
+- 111 end-to-end tests. They exploit every lab through the real NexaCorp Portal routes, its REST API, its SOAP
   services and its GraphQL endpoints (blind labs run a real extractor; the Very Hard and Insane labs run their own
   `solution.py`), confirm the validator marks it solved, then replay the same exploit against the patched build
   (blocked, lab unsolved, feature still working). They also send the XXE probes through the XML API in both builds
@@ -231,7 +244,7 @@ This runs every suite against a separate, throwaway copy of the range and remove
   profile: the portal's solve pill shows on every page of the first tab only, a later tab still gets the toast and
   the banner, and picking On or Off in the pill sets the switch and removes the pill for good in that tab.
 
-The run ends with one line across every suite, for example `TOTAL: 1160 passed, 0 failed, 0 skipped`, and reports
+The run ends with one line across every suite, for example `TOTAL: 1218 passed, 0 failed, 0 skipped`, and reports
 success (exit code 0) only when nothing failed and nothing was skipped. A suite that crashes counts as a failure.
 Tests that compare code with the manifests or read the lab sources get them mounted read-only from this checkout.
 

@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/"
+                  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                  xmlns:tns="urn:nexacorp:records-centre:2012"
+                  targetNamespace="urn:nexacorp:records-centre:2012"
+                  name="RecordsArchive">
+  <wsdl:documentation>
+    NexaCorp Records Centre, RecordsArchive service, version 2012.9. The interface of the Records Centre's records
+    system (RCM 2012) for the scanning stations and the records-management integration: retention checks, box
+    manifests, and releases of deposits held off site. The interface is RPC/encoded (SOAP 1.1, section 5 encoding).
+    Authenticate with an API token (Authorization: Bearer, or X-NexaCorp-Token).
+  </wsdl:documentation>
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:nexacorp:records-centre:2012">
+      <xsd:import namespace="http://schemas.xmlsoap.org/soap/encoding/"/>
+
+      <xsd:complexType name="Deposit">
+        <xsd:attribute name="id" type="xsd:string"/>
+        <xsd:attribute name="series" type="xsd:string"/>
+        <xsd:attribute name="boxes" type="xsd:int"/>
+      </xsd:complexType>
+
+      <xsd:complexType name="BoxRef">
+        <xsd:attribute name="id" type="xsd:string"/>
+        <xsd:attribute name="number" type="xsd:int"/>
+      </xsd:complexType>
+
+      <xsd:complexType name="ManifestItem">
+        <xsd:simpleContent>
+          <xsd:extension base="xsd:string">
+            <xsd:attribute name="doc" type="xsd:string"/>
+          </xsd:extension>
+        </xsd:simpleContent>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfManifestItem">
+        <xsd:complexContent>
+          <xsd:restriction base="soapenc:Array">
+            <xsd:sequence>
+              <xsd:element name="item" type="tns:ManifestItem" minOccurs="0" maxOccurs="unbounded"/>
+            </xsd:sequence>
+          </xsd:restriction>
+        </xsd:complexContent>
+      </xsd:complexType>
+
+      <xsd:complexType name="Seal">
+        <xsd:attribute name="on" type="xsd:date"/>
+        <xsd:attribute name="by" type="xsd:string"/>
+      </xsd:complexType>
+      <xsd:complexType name="SealedBox">
+        <xsd:sequence>
+          <xsd:element name="label" type="xsd:string"/>
+          <xsd:element name="series" type="xsd:string"/>
+          <xsd:element name="status" type="xsd:string"/>
+          <xsd:element name="sealed" type="tns:Seal"/>
+        </xsd:sequence>
+        <xsd:attribute name="id" type="xsd:string"/>
+        <xsd:attribute name="number" type="xsd:int"/>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfSealedBox">
+        <xsd:complexContent>
+          <xsd:restriction base="soapenc:Array">
+            <xsd:sequence>
+              <xsd:element name="box" type="tns:SealedBox" minOccurs="0" maxOccurs="unbounded"/>
+            </xsd:sequence>
+          </xsd:restriction>
+        </xsd:complexContent>
+      </xsd:complexType>
+
+      <xsd:complexType name="RecordAlert">
+        <xsd:sequence>
+          <xsd:element name="keyword" type="xsd:string"/>
+          <xsd:element name="notices" type="xsd:int"/>
+          <xsd:element name="saved" type="xsd:dateTime"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfRecordAlert">
+        <xsd:complexContent>
+          <xsd:restriction base="soapenc:Array">
+            <xsd:sequence>
+              <xsd:element name="alert" type="tns:RecordAlert" minOccurs="0" maxOccurs="unbounded"/>
+            </xsd:sequence>
+          </xsd:restriction>
+        </xsd:complexContent>
+      </xsd:complexType>
+
+      <xsd:complexType name="HoldRef">
+        <xsd:attribute name="ref" type="xsd:string"/>
+        <xsd:attribute name="matter" type="xsd:string"/>
+      </xsd:complexType>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="CheckRetentionRequest">
+    <wsdl:part name="reference" type="xsd:string"/>
+  </wsdl:message>
+  <wsdl:message name="CheckRetentionResponse">
+    <wsdl:part name="retained" type="xsd:boolean"/>
+  </wsdl:message>
+  <wsdl:message name="ReleaseArchiveRequest">
+    <wsdl:part name="archive" type="xsd:string"/>
+    <wsdl:part name="passphrase" type="xsd:string"/>
+  </wsdl:message>
+  <wsdl:message name="ReleaseArchiveResponse">
+    <wsdl:part name="released" type="xsd:boolean"/>
+    <wsdl:part name="deposit" type="tns:Deposit"/>
+    <wsdl:part name="collection" type="xsd:string"/>
+  </wsdl:message>
+  <wsdl:message name="GetBoxManifestRequest">
+    <wsdl:part name="box" type="xsd:int"/>
+  </wsdl:message>
+  <wsdl:message name="GetBoxManifestResponse">
+    <wsdl:part name="box" type="tns:BoxRef"/>
+    <wsdl:part name="label" type="xsd:string"/>
+    <wsdl:part name="items" type="tns:ArrayOfManifestItem"/>
+  </wsdl:message>
+  <wsdl:message name="GetSealedIndexRequest">
+    <wsdl:part name="hold" type="xsd:string"/>
+  </wsdl:message>
+  <wsdl:message name="GetSealedIndexResponse">
+    <wsdl:part name="hold" type="xsd:string"/>
+    <wsdl:part name="count" type="xsd:int"/>
+    <wsdl:part name="boxes" type="tns:ArrayOfSealedBox"/>
+  </wsdl:message>
+  <wsdl:message name="GetMyAlertsRequest"/>
+  <wsdl:message name="GetMyAlertsResponse">
+    <wsdl:part name="alerts" type="tns:ArrayOfRecordAlert"/>
+  </wsdl:message>
+  <wsdl:message name="LiftHoldRequest">
+    <wsdl:part name="hold" type="xsd:string"/>
+    <wsdl:part name="overrideCode" type="xsd:string"/>
+  </wsdl:message>
+  <wsdl:message name="LiftHoldResponse">
+    <wsdl:part name="hold" type="tns:HoldRef"/>
+    <wsdl:part name="status" type="xsd:string"/>
+    <wsdl:part name="approvedBy" type="xsd:string"/>
+    <wsdl:part name="releaseReference" type="xsd:string"/>
+  </wsdl:message>
+
+  <wsdl:portType name="RecordsArchivePortType">
+    <wsdl:operation name="CheckRetention">
+      <wsdl:documentation>Whether a record is still retained: true until it has been destroyed or its disposal date has
+        passed. reference: the retention reference on the record's barcode, for example RC-2022-0063.</wsdl:documentation>
+      <wsdl:input message="tns:CheckRetentionRequest"/>
+      <wsdl:output message="tns:CheckRetentionResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="ReleaseArchive">
+      <wsdl:documentation>Releases a deposit that is awaiting release, with the passphrase Legal and Compliance issued for
+        it. archive: deposit number, for example ARC-2026-0124. 10 attempts per 5 minutes.</wsdl:documentation>
+      <wsdl:input message="tns:ReleaseArchiveRequest"/>
+      <wsdl:output message="tns:ReleaseArchiveResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetBoxManifest">
+      <wsdl:documentation>The documents in an open box. box: box number, for example 4412. Boxes under a legal hold are
+        sealed and their manifests are not available.</wsdl:documentation>
+      <wsdl:input message="tns:GetBoxManifestRequest"/>
+      <wsdl:output message="tns:GetBoxManifestResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetSealedIndex">
+      <wsdl:documentation>For counsel: the boxes sealed under a legal hold, with their seals. hold: legal hold reference,
+        for example LH-2025-02. Boxes withheld by counsel are not listed.</wsdl:documentation>
+      <wsdl:input message="tns:GetSealedIndexRequest"/>
+      <wsdl:output message="tns:GetSealedIndexResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetMyAlerts">
+      <wsdl:documentation>Your record alerts: your alert keyword and how many legal hold notices mention it. The keyword
+        is set in the portal, under Record alerts.</wsdl:documentation>
+      <wsdl:input message="tns:GetMyAlertsRequest"/>
+      <wsdl:output message="tns:GetMyAlertsResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="LiftHold">
+      <wsdl:documentation>Lifts a legal hold whose lift has been approved, with the override code Legal and Compliance
+        issued, and returns the release reference for the custodian's file. 10 attempts per 5 minutes.</wsdl:documentation>
+      <wsdl:input message="tns:LiftHoldRequest"/>
+      <wsdl:output message="tns:LiftHoldResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="RecordsArchiveSoap" type="tns:RecordsArchivePortType">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="CheckRetention">
+      <soap:operation soapAction="urn:nexacorp:records-centre:2012#CheckRetention" style="rpc"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:nexacorp:records-centre:2012" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:input>
+      <wsdl:output><soap:body use="encoded" namespace="urn:nexacorp:records-centre:2012" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ReleaseArchive">
+      <soap:operation soapAction="urn:nexacorp:records-centre:2012#ReleaseArchive" style="rpc"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:nexacorp:records-centre:2012" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:input>
+      <wsdl:output><soap:body use="encoded" namespace="urn:nexacorp:records-centre:2012" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetBoxManifest">
+      <soap:operation soapAction="urn:nexacorp:records-centre:2012#GetBoxManifest" style="rpc"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:nexacorp:records-centre:2012" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:input>
+      <wsdl:output><soap:body use="encoded" namespace="urn:nexacorp:records-centre:2012" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetSealedIndex">
+      <soap:operation soapAction="urn:nexacorp:records-centre:2012#GetSealedIndex" style="rpc"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:nexacorp:records-centre:2012" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:input>
+      <wsdl:output><soap:body use="encoded" namespace="urn:nexacorp:records-centre:2012" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetMyAlerts">
+      <soap:operation soapAction="urn:nexacorp:records-centre:2012#GetMyAlerts" style="rpc"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:nexacorp:records-centre:2012" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:input>
+      <wsdl:output><soap:body use="encoded" namespace="urn:nexacorp:records-centre:2012" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="LiftHold">
+      <soap:operation soapAction="urn:nexacorp:records-centre:2012#LiftHold" style="rpc"/>
+      <wsdl:input><soap:body use="encoded" namespace="urn:nexacorp:records-centre:2012" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:input>
+      <wsdl:output><soap:body use="encoded" namespace="urn:nexacorp:records-centre:2012" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="RecordsArchive">
+    <wsdl:port name="RecordsArchiveSoap" binding="tns:RecordsArchiveSoap">
+      <soap:address location="{{ADDRESS}}"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

@@ -4,13 +4,19 @@ SOAP endpoints. One module per data service, so each service's labs are added wi
 - `bp`: the routes (REST routes reuse the helpers in `api_v2`: `_authenticate`, `_op`, `json_error`).
 - `OPENAPI_PATHS`: documented REST paths, merged into /api/v2/openapi.json. Undocumented routes stay out.
 - `NAV_ITEMS`: (section title, (label, path, permission or None, icon)) entries for the sidebar.
-- `SOAP_SERVICES`: name -> soap.Endpoint for new SOAP services (SOAP phase).
+- `SOAP_SERVICES`: name -> soap.Endpoint for new SOAP services (SOAP phase); their WSDLs go in
+  nexacorp/wsdl/<name>.wsdl.
+- `SOAP_DOCS`: rows (name, purpose, authentication, versions) for /developers/soap, only for services that are documented there.
 
 Routes here:
 - Facilities (door controllers and the facilities desk): /api/v2/facilities/...
 - Skills matrix and learning vouchers: /api/v2/skills/matrix, /api/v2/learning/vouchers...
 - Team exports for people managers: the /team/exports page and /api/v2/exports/... (not in the published
   OpenAPI document; the page documents them).
+
+SOAP services here:
+- PayrollGateway (SOAP 1.2, API token): pay-run totals, starter imports, supervisor sessions and pay-run exports
+  (nexacorp/wsdl/PayrollGateway.wsdl).
 """
 from __future__ import annotations
 
@@ -21,12 +27,25 @@ from flask import Blueprint, render_template, request
 from .. import auth, services
 from ..openapi import _errors, _json, _path_param, _query
 from .api_v2 import ApiError, _api_error, _authenticate, _edge, _json_body, _op
+from .soap import Endpoint
 
 bp = Blueprint("hard_people", __name__)
 bp.before_request(_edge)
 bp.errorhandler(ApiError)(_api_error)
 
-SOAP_SERVICES: dict = {}
+PAYROLL = "urn:nexacorp:payroll:2024#"
+SOAP_SERVICES: dict = {
+    "PayrollGateway": Endpoint("people", True, {
+        PAYROLL + "GetPayRunTotal": "soap.payroll_payrun_total",
+        PAYROLL + "ImportStarters": "soap.payroll_import_starters",
+        PAYROLL + "OpenSupervisorSession": "soap.payroll_open_session",
+        PAYROLL + "ExportPayRun": "soap.payroll_export_payrun",
+    }),
+}
+SOAP_DOCS: list = [
+    ("PayrollGateway", "Pay-run totals, starter imports and pay-run exports for the payroll bureau", "API token",
+     "SOAP 1.2"),
+]
 NAV_ITEMS: list = [("People", ("Team exports", "/team/exports", "onboarding", "file"))]
 
 EXPORT_COLUMNS = (("name", "Full name"), ("title", "Job title"), ("department", "Department"),

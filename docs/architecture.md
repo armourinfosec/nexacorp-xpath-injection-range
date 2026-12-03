@@ -40,11 +40,11 @@ What each one does:
   each lab operation it reports what it showed the learner to the validator (an *observation*). Its internal
   endpoint, `/internal/sessions/revoke` on port 9000, is never proxied by the gateway.
 * **`people`** (*NexaCorp Directory Service*) holds employees, sign-in accounts, roles, the organisation chart,
-  onboarding requests and saved searches. 19 labs (7 on pages and the XML API, 12 on the REST, SOAP and GraphQL APIs).
+  onboarding requests and saved searches. 22 labs (7 on pages and the XML API, 15 on the REST, SOAP and GraphQL APIs).
 * **`crm`** (*NexaCorp CRM Service*) holds customers, customer portal accounts, projects, analytics and report
-  definitions, and runs a scheduler thread for queued report runs. 17 labs (6 on pages, 11 on the APIs).
+  definitions, and runs a scheduler thread for queued report runs. 19 labs (6 on pages, 13 on the APIs).
 * **`intranet`** (*NexaCorp Intranet and Document Registry*) holds department pages, announcements, documents,
-  legal-hold archives and the documents XML API. 14 labs (4 on pages and the XML API, 10 on the APIs).
+  legal-hold archives and the documents XML API. 17 labs (4 on pages and the XML API, 13 on the APIs).
 * **`validator`** is the one authority on lab state. It generates the per-reset values, seeds the data services,
   switches lab modes, receives observations from the portal, evaluates each lab's completion rule and runs
   resets.
@@ -57,9 +57,9 @@ What each one does:
 
 | Engine | Service | Labs | Variable binding | How errors reach the application |
 |---|---|---|---|---|
-| libxml2 2.14.6 through lxml 6.2.1 | `people` | AUTH-01, INJ-01, EXT-01, BLIND-02, XP-01, SO-01, API-01, REST-01, REST-06, REST-09, SOAP-01, SOAP-04, SOAP-08, GQL-01, GQL-04, GQL-08, REST-VH-01, REST-VH-04, REST-INS-04 | yes (`$name` keyword arguments) | `XPathEvalError` with terse messages |
-| JDK 21.0.13 JAXP (`com.sun.org.apache.xpath.internal`, a fork of Apache Xalan's XPath) | `crm` | AUTH-02, INJ-03, EXT-02, ERR-01, ERR-02, SO-02, REST-02, REST-04, REST-07, SOAP-02, SOAP-05, SOAP-07, GQL-03, GQL-05, REST-VH-02, REST-INS-01, REST-INS-02 | yes (`XPathVariableResolver`) | `XPathExpressionException` with descriptive messages |
-| PHP 8.4.27 `DOMXPath` on libxml2 2.9.14 | `intranet` | INJ-02, BLIND-01, XP-02, API-02, REST-03, REST-05, REST-08, SOAP-03, SOAP-06, GQL-02, GQL-06, GQL-07, REST-VH-03, REST-INS-03 | **no** | libxml2 errors, which the intranet never shows |
+| libxml2 2.14.6 through lxml 6.2.1 | `people` | AUTH-01, INJ-01, EXT-01, BLIND-02, XP-01, SO-01, API-01, REST-01, REST-06, REST-09, SOAP-01, SOAP-04, SOAP-08, GQL-01, GQL-04, GQL-08, REST-VH-01, REST-VH-04, REST-INS-04, SOAP-VH-02, SOAP-VH-03, SOAP-INS-01 | yes (`$name` keyword arguments) | `XPathEvalError` with terse messages |
+| JDK 21.0.13 JAXP (`com.sun.org.apache.xpath.internal`, a fork of Apache Xalan's XPath) | `crm` | AUTH-02, INJ-03, EXT-02, ERR-01, ERR-02, SO-02, REST-02, REST-04, REST-07, SOAP-02, SOAP-05, SOAP-07, GQL-03, GQL-05, REST-VH-02, REST-INS-01, REST-INS-02, SOAP-VH-04, SOAP-INS-02 | yes (`XPathVariableResolver`) | `XPathExpressionException` with descriptive messages |
+| PHP 8.4.27 `DOMXPath` on libxml2 2.9.14 | `intranet` | INJ-02, BLIND-01, XP-02, API-02, REST-03, REST-05, REST-08, SOAP-03, SOAP-06, GQL-02, GQL-06, GQL-07, REST-VH-03, REST-INS-03, SOAP-VH-01, SOAP-INS-03, SOAP-INS-04 | **no** | libxml2 errors, which the intranet never shows |
 
 All three implement **XPath 1.0 only**. The details, including what each engine reports and the JAXP
 expression limits, are in [xpath-1.0-reference.md](xpath-1.0-reference.md).
@@ -149,7 +149,7 @@ The employee directory search (INJ-01) as an example:
   * `NEXACORP_DEFAULT_MODE=secure` in `.env` starts every lab patched.
 * NexaCorp Portal is identical in both modes. Only the data service's implementation of that one operation
   changes, so you can replay the same request against the fix on the same URL.
-* Each feature belongs to exactly one lab, so all 50 labs are live at once and switching one does not affect the
+* Each feature belongs to exactly one lab, so all 58 labs are live at once and switching one does not affect the
   others. A reset keeps the lab's mode.
 * Secure-mode observations are recorded and shown as *blocked* activity, but never solve a lab.
 * Some operations are marked *always safe* in the contract: they run on the lab's dataset but have no vulnerable
@@ -234,10 +234,10 @@ observations from that lab's own operation since the lab's last reset.
 | Type | Labs | Rule |
 |---|---|---|
 | `session-as` | AUTH-01, AUTH-02, REST-02, SOAP-02, GQL-03 | The sign-in operation issued a session (`session.issued`) for the designated account, whose password is random per reset and published nowhere. |
-| `record-exposure` | INJ-01, INJ-02, INJ-03, API-02, REST-01, REST-07, REST-08, SOAP-01, SOAP-06, SOAP-08, GQL-01, GQL-06, GQL-07, REST-VH-03 | The designated record's id is in `selected` and was rendered. |
+| `record-exposure` | INJ-01, INJ-02, INJ-03, API-02, REST-01, REST-07, REST-08, SOAP-01, SOAP-06, SOAP-08, GQL-01, GQL-06, GQL-07, REST-VH-03, SOAP-VH-03 | The designated record's id is in `selected` and was rendered. |
 | `record-exposure` with a trigger | SO-01, SO-02 | As above, but only from the later operation: the dashboard widget run (`dashboard`) for SO-01, a scheduler run viewed by the learner (`scheduled-view`) for SO-02. |
-| `value-disclosure` | EXT-01, EXT-02, ERR-01, API-01, REST-03, REST-04, REST-06, SOAP-03, SOAP-05, GQL-02, GQL-05, REST-VH-02, REST-INS-01, REST-INS-02, REST-INS-03, REST-INS-04 | The per-reset value appears in `output_text` and in none of the inputs (each field, and all fields joined). |
-| `blind-use` | BLIND-01, BLIND-02, ERR-02, XP-01, XP-02, REST-05, REST-09, SOAP-04, SOAP-07, GQL-04, GQL-08, REST-VH-01, REST-VH-04 | The business event succeeded with the per-reset value (`document.released`, `account.activated`, `recovery.completed`, `briefing.opened`, `archive.unlocked`), **and** at least one vulnerable-mode oracle request was observed since the reset. For ERR-02, at least one of those requests must have raised an evaluation error. |
+| `value-disclosure` | EXT-01, EXT-02, ERR-01, API-01, REST-03, REST-04, REST-06, SOAP-03, SOAP-05, GQL-02, GQL-05, REST-VH-02, REST-INS-01, REST-INS-02, REST-INS-03, REST-INS-04, SOAP-VH-02, SOAP-INS-01, SOAP-INS-02, SOAP-INS-03, SOAP-INS-04 | The per-reset value appears in `output_text` and in none of the inputs (each field, and all fields joined). |
+| `blind-use` | BLIND-01, BLIND-02, ERR-02, XP-01, XP-02, REST-05, REST-09, SOAP-04, SOAP-07, GQL-04, GQL-08, REST-VH-01, REST-VH-04, SOAP-VH-01, SOAP-VH-04 | The business event succeeded with the per-reset value (`document.released`, `account.activated`, `recovery.completed`, `briefing.opened`, `archive.unlocked`), **and** at least one vulnerable-mode oracle request was observed since the reset. For ERR-02, at least one of those requests must have raised an evaluation error. |
 
 Nothing is judged from the text of a payload. The validator stores the solve time and a readable evidence line.
 

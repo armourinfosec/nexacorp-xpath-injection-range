@@ -1,0 +1,5410 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<directory source="hris-export" exported="2026-11-30T02:00:00Z" schema="4.2">
+  <employee id="E1001" status="active" listed="true" type="permanent">
+    <name>
+      <first>Victoria</first>
+      <last>Ashdown</last>
+      <display>Victoria Ashdown</display>
+    </name>
+    <title>Chief Executive Officer</title>
+    <department ref="EXEC">Executive Office</department>
+    <manager ref="" />
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>victoria.ashdown@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0001</phone>
+      <extension>4001</extension>
+    </contact>
+    <employment>
+      <start-date>2014-01-06</start-date>
+      <grade>X1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Strategic planning</skill>
+      <skill level="advanced">Stakeholder management</skill>
+      <skill level="working">Board reporting</skill>
+    </skills>
+    <compensation currency="GBP" band="X1">
+      <base>246000</base>
+      <bonus-target>60%</bonus-target>
+      <equity grant-ref="EQ-2018-8007" vesting="4y-1y-cliff" />
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71001" clearance="board" provisioning-code="" />
+  </employee>
+  <employee id="E1002" status="active" listed="true" type="permanent">
+    <name>
+      <first>Marcus</first>
+      <last>Oyelaran</last>
+      <display>Marcus Oyelaran</display>
+    </name>
+    <title>Chief Operating Officer</title>
+    <department ref="EXEC">Executive Office</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>marcus.oyelaran@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0002</phone>
+      <extension>4002</extension>
+    </contact>
+    <employment>
+      <start-date>2015-04-13</start-date>
+      <grade>X1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Stakeholder management</skill>
+      <skill level="advanced">Board reporting</skill>
+      <skill level="working">Strategic planning</skill>
+    </skills>
+    <compensation currency="GBP" band="X1">
+      <base>232500</base>
+      <bonus-target>60%</bonus-target>
+      <equity grant-ref="EQ-2019-8014" vesting="4y-1y-cliff" />
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71002" clearance="board" provisioning-code="" />
+  </employee>
+  <employee id="E1003" status="active" listed="true" type="permanent">
+    <name>
+      <first>Priya</first>
+      <last>Natarajan</last>
+      <display>Priya Natarajan</display>
+    </name>
+    <title>Chief Financial Officer</title>
+    <department ref="FIN">Finance</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>priya.natarajan@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0003</phone>
+      <extension>4003</extension>
+    </contact>
+    <employment>
+      <start-date>2019-02-04</start-date>
+      <grade>X1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">SAP S/4HANA</skill>
+      <skill level="advanced">IFRS reporting</skill>
+      <skill level="working">Forecasting</skill>
+    </skills>
+    <compensation currency="GBP" band="X1">
+      <base>229500</base>
+      <bonus-target>60%</bonus-target>
+      <equity grant-ref="" vesting="4y-1y-cliff" />
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71003" clearance="board" provisioning-code="" />
+  </employee>
+  <employee id="E1004" status="active" listed="true" type="permanent">
+    <name>
+      <first>Daniel</first>
+      <last>Whitcombe</last>
+      <display>Daniel Whitcombe</display>
+    </name>
+    <title>Chief Technology Officer</title>
+    <department ref="TECH">Technology</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>daniel.whitcombe@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0004</phone>
+      <extension>4004</extension>
+    </contact>
+    <employment>
+      <start-date>2016-09-05</start-date>
+      <grade>X1</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Roadmapping</skill>
+      <skill level="advanced">Cloud platforms</skill>
+      <skill level="working">Solution architecture</skill>
+    </skills>
+    <compensation currency="GBP" band="X1">
+      <base>227000</base>
+      <bonus-target>60%</bonus-target>
+      <equity grant-ref="EQ-2021-8028" vesting="4y-1y-cliff" />
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71004" clearance="board" provisioning-code="" />
+  </employee>
+  <employee id="E1005" status="active" listed="true" type="permanent">
+    <name>
+      <first>Helena</first>
+      <last>Sorensen</last>
+      <display>Helena Sorensen</display>
+    </name>
+    <title>General Counsel</title>
+    <department ref="LEGAL">Legal and Compliance</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>helena.sorensen@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0005</phone>
+      <extension>4005</extension>
+    </contact>
+    <employment>
+      <start-date>2018-06-11</start-date>
+      <grade>X2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Contract law</skill>
+      <skill level="advanced">Litigation support</skill>
+      <skill level="working">GDPR</skill>
+    </skills>
+    <compensation currency="GBP" band="X2">
+      <base>170500</base>
+      <bonus-target>40%</bonus-target>
+      <equity grant-ref="EQ-2022-8035" vesting="4y-1y-cliff" />
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71005" clearance="board" provisioning-code="" />
+  </employee>
+  <employee id="E1006" status="active" listed="true" type="permanent">
+    <name>
+      <first>Rafael</first>
+      <last>Ortega</last>
+      <display>Rafael Ortega</display>
+    </name>
+    <title>Chief Commercial Officer</title>
+    <department ref="SALES">Sales and Accounts</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>rafael.ortega@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0106</phone>
+      <extension>7006</extension>
+    </contact>
+    <employment>
+      <start-date>2017-03-20</start-date>
+      <grade>X1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Negotiation</skill>
+      <skill level="advanced">Salesforce</skill>
+      <skill level="working">Bid management</skill>
+    </skills>
+    <compensation currency="CAD" band="X1">
+      <base>213000</base>
+      <bonus-target>60%</bonus-target>
+      <equity grant-ref="EQ-2023-8042" vesting="4y-1y-cliff" />
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71006" clearance="board" provisioning-code="" />
+  </employee>
+  <employee id="E1007" status="active" listed="true" type="permanent">
+    <name>
+      <first>Imogen</first>
+      <last>Clarke</last>
+      <display>Imogen Clarke</display>
+    </name>
+    <title>Director of Marketing</title>
+    <department ref="MKT">Marketing</department>
+    <manager ref="E1006">Rafael Ortega</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>imogen.clarke@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0007</phone>
+      <extension>4007</extension>
+    </contact>
+    <employment>
+      <start-date>2020-01-13</start-date>
+      <grade>D2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Copywriting</skill>
+      <skill level="advanced">Events</skill>
+      <skill level="working">Campaign planning</skill>
+    </skills>
+    <compensation currency="GBP" band="D2">
+      <base>132000</base>
+      <bonus-target>25%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71007" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1020" status="active" listed="true" type="permanent">
+    <name>
+      <first>Gareth</first>
+      <last>Lloyd</last>
+      <display>Gareth Lloyd</display>
+    </name>
+    <title>Head of Operations</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1002">Marcus Oyelaran</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>gareth.lloyd@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0020</phone>
+      <extension>4020</extension>
+    </contact>
+    <employment>
+      <start-date>2016-05-16</start-date>
+      <grade>D2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Vendor management</skill>
+      <skill level="advanced">Process design</skill>
+      <skill level="working">ITIL 4</skill>
+    </skills>
+    <compensation currency="GBP" band="D2">
+      <base>130500</base>
+      <bonus-target>25%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71020" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1021" status="active" listed="true" type="permanent">
+    <name>
+      <first>Aisling</first>
+      <last>Murphy</last>
+      <display>Aisling Murphy</display>
+    </name>
+    <title>Head of Business Intelligence</title>
+    <department ref="BI">Business Intelligence</department>
+    <manager ref="E1003">Priya Natarajan</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>aisling.murphy@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0021</phone>
+      <extension>4021</extension>
+    </contact>
+    <employment>
+      <start-date>2019-10-07</start-date>
+      <grade>D1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Data modelling</skill>
+      <skill level="advanced">Forecasting</skill>
+      <skill level="working">SQL</skill>
+    </skills>
+    <compensation currency="GBP" band="D1">
+      <base>119000</base>
+      <bonus-target>20%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71021" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1022" status="active" listed="true" type="permanent">
+    <name>
+      <first>Kwame</first>
+      <last>Asante</last>
+      <display>Kwame Asante</display>
+    </name>
+    <title>NOC Manager</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>kwame.asante@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0022</phone>
+      <extension>4022</extension>
+    </contact>
+    <employment>
+      <start-date>2017-08-14</start-date>
+      <grade>M2</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Incident response</skill>
+      <skill level="advanced">Network monitoring</skill>
+      <skill level="working">Linux</skill>
+    </skills>
+    <compensation currency="GBP" band="M2">
+      <base>97500</base>
+      <bonus-target>15%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71022" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1023" status="active" listed="true" type="permanent">
+    <name>
+      <first>Sophie</first>
+      <last>Lambert</last>
+      <display>Sophie Lambert</display>
+    </name>
+    <title>Engineering Manager</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1004">Daniel Whitcombe</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>sophie.lambert@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0023</phone>
+      <extension>4023</extension>
+    </contact>
+    <employment>
+      <start-date>2018-02-26</start-date>
+      <grade>M2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">PostgreSQL</skill>
+      <skill level="advanced">Kubernetes</skill>
+      <skill level="working">Java</skill>
+    </skills>
+    <compensation currency="GBP" band="M2">
+      <base>83000</base>
+      <bonus-target>15%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71023" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1024" status="active" listed="true" type="permanent">
+    <name>
+      <first>Ravi</first>
+      <last>Menon</last>
+      <display>Ravi Menon</display>
+    </name>
+    <title>Head of Information Security</title>
+    <department ref="SEC">Information Security</department>
+    <manager ref="E1004">Daniel Whitcombe</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>ravi.menon@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0024</phone>
+      <extension>4024</extension>
+    </contact>
+    <employment>
+      <start-date>2019-06-03</start-date>
+      <grade>D1</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ISO 27001</skill>
+      <skill level="advanced">SIEM</skill>
+      <skill level="working">Patch management</skill>
+    </skills>
+    <compensation currency="GBP" band="D1">
+      <base>110000</base>
+      <bonus-target>20%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71024" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1025" status="active" listed="true" type="permanent">
+    <name>
+      <first>Grace</first>
+      <last>Okafor</last>
+      <display>Grace Okafor</display>
+    </name>
+    <title>Customer Success Manager</title>
+    <department ref="CS">Customer Success</department>
+    <manager ref="E1006">Rafael Ortega</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>grace.okafor@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0125</phone>
+      <extension>7025</extension>
+    </contact>
+    <employment>
+      <start-date>2021-04-19</start-date>
+      <grade>M2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Adoption planning</skill>
+      <skill level="advanced">Customer onboarding</skill>
+      <skill level="working">Enablement workshops</skill>
+    </skills>
+    <compensation currency="CAD" band="M2">
+      <base>88500</base>
+      <bonus-target>15%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71025" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1042" status="active" listed="true" type="permanent">
+    <name>
+      <first>Amelia</first>
+      <last>Hart</last>
+      <display>Amelia Hart</display>
+    </name>
+    <title>Director of People Operations</title>
+    <department ref="HR">People</department>
+    <manager ref="E1002">Marcus Oyelaran</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>amelia.hart@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0042</phone>
+      <extension>4042</extension>
+    </contact>
+    <employment>
+      <start-date>2016-03-14</start-date>
+      <grade>D2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Workday</skill>
+      <skill level="advanced">Reward</skill>
+      <skill level="working">Recruitment</skill>
+    </skills>
+    <compensation currency="GBP" band="D2">
+      <base>128000</base>
+      <bonus-target>25%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71042" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1077" status="active" listed="true" type="permanent">
+    <name>
+      <first>Nina</first>
+      <last>Patel</last>
+      <display>Nina Patel</display>
+    </name>
+    <title>Service Delivery Manager</title>
+    <department ref="SDM">Service Delivery</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>nina.patel@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0077</phone>
+      <extension>4077</extension>
+    </contact>
+    <employment>
+      <start-date>2018-11-05</start-date>
+      <grade>M1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ITIL 4</skill>
+      <skill level="advanced">Service reviews</skill>
+      <skill level="working">Problem management</skill>
+    </skills>
+    <compensation currency="GBP" band="M1">
+      <base>80000</base>
+      <bonus-target>12%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71077" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1088" status="active" listed="true" type="permanent">
+    <name>
+      <first>Tomas</first>
+      <last>Brennan</last>
+      <display>Tomas Brennan</display>
+    </name>
+    <title>Senior Account Manager</title>
+    <department ref="SALES">Sales and Accounts</department>
+    <manager ref="E1006">Rafael Ortega</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>tomas.brennan@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0088</phone>
+      <extension>4088</extension>
+    </contact>
+    <employment>
+      <start-date>2017-07-24</start-date>
+      <grade>M1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Negotiation</skill>
+      <skill level="advanced">Salesforce</skill>
+      <skill level="working">Bid management</skill>
+    </skills>
+    <compensation currency="GBP" band="M1">
+      <base>80500</base>
+      <bonus-target>12%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71088" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1104" status="active" listed="true" type="permanent">
+    <name>
+      <first>Jordan</first>
+      <last>Reyes</last>
+      <display>Jordan Reyes</display>
+    </name>
+    <title>Operations Analyst</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1077">Nina Patel</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>jordan.reyes@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0104</phone>
+      <extension>4104</extension>
+    </contact>
+    <employment>
+      <start-date>2022-09-12</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Vendor management</skill>
+      <skill level="advanced">Process design</skill>
+      <skill level="working">ITIL 4</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>55000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71104" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1120" status="active" listed="true" type="permanent">
+    <name>
+      <first>Leo</first>
+      <last>Martins</last>
+      <display>Leo Martins</display>
+    </name>
+    <title>Reporting Analyst</title>
+    <department ref="BI">Business Intelligence</department>
+    <manager ref="E1021">Aisling Murphy</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>leo.martins@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0120</phone>
+      <extension>4120</extension>
+    </contact>
+    <employment>
+      <start-date>2021-01-18</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Data modelling</skill>
+      <skill level="advanced">Forecasting</skill>
+      <skill level="working">Power BI</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>57500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71120" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1008" status="active" listed="true" type="permanent">
+    <name>
+      <first>Dev</first>
+      <last>Hughes</last>
+      <display>Dev Hughes</display>
+    </name>
+    <title>Operations Analyst</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>dev.hughes@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0008</phone>
+      <extension>4008</extension>
+    </contact>
+    <employment>
+      <start-date>2026-02-08</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Process design</skill>
+      <skill level="advanced">Capacity planning</skill>
+      <skill level="working">ITIL 4</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>43000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71008" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1009" status="active" listed="true" type="permanent">
+    <name>
+      <first>Amara</first>
+      <last>Novak</last>
+      <display>Amara Novak</display>
+    </name>
+    <title>Operations Analyst</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>amara.novak@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0009</phone>
+      <extension>4009</extension>
+    </contact>
+    <employment>
+      <start-date>2024-03-28</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Process design</skill>
+      <skill level="advanced">Vendor management</skill>
+      <skill level="working">ITIL 4</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>50000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71009" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1010" status="active" listed="true" type="permanent">
+    <name>
+      <first>Ryan</first>
+      <last>Vance</last>
+      <display>Ryan Vance</display>
+    </name>
+    <title>Incident Manager</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>ryan.vance@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0010</phone>
+      <extension>4010</extension>
+    </contact>
+    <employment>
+      <start-date>2018-08-20</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Incident response</skill>
+      <skill level="advanced">Cisco IOS</skill>
+      <skill level="working">Linux</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>53500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71010" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1011" status="active" listed="true" type="permanent">
+    <name>
+      <first>Chen</first>
+      <last>Perera</last>
+      <display>Chen Perera</display>
+    </name>
+    <title>NOC Engineer</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>chen.perera@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0011</phone>
+      <extension>4011</extension>
+    </contact>
+    <employment>
+      <start-date>2016-03-14</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Incident response</skill>
+      <skill level="advanced">Linux</skill>
+      <skill level="working">Cisco IOS</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>46000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71011" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1012" status="active" listed="true" type="fixed-term">
+    <name>
+      <first>Theo</first>
+      <last>Lewis</last>
+      <display>Theo Lewis</display>
+    </name>
+    <title>Operations Analyst</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>theo.lewis@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0012</phone>
+      <extension>4012</extension>
+    </contact>
+    <employment>
+      <start-date>2020-07-21</start-date>
+      <grade>A2</grade>
+      <contract>fixed-term</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ITIL 4</skill>
+      <skill level="advanced">Process design</skill>
+      <skill level="working">Vendor management</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>52500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71012" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1013" status="active" listed="true" type="permanent">
+    <name>
+      <first>Yusuf</first>
+      <last>Walsh</last>
+      <display>Yusuf Walsh</display>
+    </name>
+    <title>Solutions Architect</title>
+    <department ref="TECH">Technology</department>
+    <manager ref="E1004">Daniel Whitcombe</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>yusuf.walsh@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0013</phone>
+      <extension>4013</extension>
+    </contact>
+    <employment>
+      <start-date>2022-07-28</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Roadmapping</skill>
+      <skill level="advanced">Cloud platforms</skill>
+      <skill level="working">Solution architecture</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>46000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71013" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1014" status="active" listed="true" type="permanent">
+    <name>
+      <first>Harriet</first>
+      <last>Rossi</last>
+      <display>Harriet Rossi</display>
+    </name>
+    <title>Talent Acquisition Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>harriet.rossi@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0014</phone>
+      <extension>4014</extension>
+    </contact>
+    <employment>
+      <start-date>2012-04-11</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Reward</skill>
+      <skill level="advanced">Recruitment</skill>
+      <skill level="working">Employment law</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>67500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71014" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1015" status="active" listed="true" type="permanent">
+    <name>
+      <first>Caleb</first>
+      <last>Rahman</last>
+      <display>Caleb Rahman</display>
+    </name>
+    <title>Records Manager</title>
+    <department ref="LEGAL">Legal and Compliance</department>
+    <manager ref="E1005">Helena Sorensen</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>caleb.rahman@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0115</phone>
+      <extension>7015</extension>
+    </contact>
+    <employment>
+      <start-date>2020-04-11</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Litigation support</skill>
+      <skill level="advanced">Records retention</skill>
+      <skill level="working">GDPR</skill>
+    </skills>
+    <compensation currency="CAD" band="A2">
+      <base>50500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71015" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1016" status="active" listed="true" type="permanent">
+    <name>
+      <first>Cormac</first>
+      <last>Oliveira</last>
+      <display>Cormac Oliveira</display>
+    </name>
+    <title>HR Business Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>cormac.oliveira@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0016</phone>
+      <extension>4016</extension>
+    </contact>
+    <employment>
+      <start-date>2020-10-15</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Recruitment</skill>
+      <skill level="advanced">Reward</skill>
+      <skill level="working">Workday</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>52000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71016" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1017" status="active" listed="true" type="permanent">
+    <name>
+      <first>Cormac</first>
+      <last>Wilde</last>
+      <display>Cormac Wilde</display>
+    </name>
+    <title>Software Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>cormac.wilde@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0017</phone>
+      <extension>4017</extension>
+    </contact>
+    <employment>
+      <start-date>2021-04-04</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Java</skill>
+      <skill level="advanced">Kubernetes</skill>
+      <skill level="working">Python</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>53000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71017" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1018" status="active" listed="true" type="permanent">
+    <name>
+      <first>Alexei</first>
+      <last>Walsh</last>
+      <display>Alexei Walsh</display>
+    </name>
+    <title>Operations Analyst</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>alexei.walsh@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0018</phone>
+      <extension>4018</extension>
+    </contact>
+    <employment>
+      <start-date>2025-06-23</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Capacity planning</skill>
+      <skill level="advanced">ITIL 4</skill>
+      <skill level="working">Vendor management</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>34000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71018" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1019" status="active" listed="true" type="permanent">
+    <name>
+      <first>Nora</first>
+      <last>Shah</last>
+      <display>Nora Shah</display>
+    </name>
+    <title>Senior Software Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>nora.shah@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0019</phone>
+      <extension>4019</extension>
+    </contact>
+    <employment>
+      <start-date>2021-03-08</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">XML integrations</skill>
+      <skill level="advanced">Kubernetes</skill>
+      <skill level="working">PostgreSQL</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>58000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71019" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1026" status="active" listed="true" type="fixed-term">
+    <name>
+      <first>Camila</first>
+      <last>Jones</last>
+      <display>Camila Jones</display>
+    </name>
+    <title>Accounts Payable Officer</title>
+    <department ref="FIN">Finance</department>
+    <manager ref="E1003">Priya Natarajan</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>camila.jones@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0026</phone>
+      <extension>4026</extension>
+    </contact>
+    <employment>
+      <start-date>2019-12-18</start-date>
+      <grade>A1</grade>
+      <contract>fixed-term</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Treasury</skill>
+      <skill level="advanced">Forecasting</skill>
+      <skill level="working">Accounts payable</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>39000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71026" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1027" status="active" listed="true" type="permanent">
+    <name>
+      <first>Nadia</first>
+      <last>Reid</last>
+      <display>Nadia Reid</display>
+    </name>
+    <title>GRC Analyst</title>
+    <department ref="SEC">Information Security</department>
+    <manager ref="E1024">Ravi Menon</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>nadia.reid@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0027</phone>
+      <extension>4027</extension>
+    </contact>
+    <employment>
+      <start-date>2018-04-08</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Threat modelling</skill>
+      <skill level="advanced">SIEM</skill>
+      <skill level="working">ISO 27001</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>47500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71027" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1028" status="active" listed="true" type="permanent">
+    <name>
+      <first>Yusuf</first>
+      <last>Maddox</last>
+      <display>Yusuf Maddox</display>
+    </name>
+    <title>Service Delivery Lead</title>
+    <department ref="SDM">Service Delivery</department>
+    <manager ref="E1077">Nina Patel</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>yusuf.maddox@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0028</phone>
+      <extension>4028</extension>
+    </contact>
+    <employment>
+      <start-date>2017-05-03</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ITIL 4</skill>
+      <skill level="advanced">Problem management</skill>
+      <skill level="working">ServiceNow</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>63000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71028" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1029" status="active" listed="true" type="permanent">
+    <name>
+      <first>Amara</first>
+      <last>Iqbal</last>
+      <display>Amara Iqbal</display>
+    </name>
+    <title>Strategy Analyst</title>
+    <department ref="EXEC">Executive Office</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>amara.iqbal@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0029</phone>
+      <extension>4029</extension>
+    </contact>
+    <employment>
+      <start-date>2017-07-05</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Strategic planning</skill>
+      <skill level="advanced">Board reporting</skill>
+      <skill level="working">Stakeholder management</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>48500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71029" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1030" status="active" listed="true" type="fixed-term">
+    <name>
+      <first>Yara</first>
+      <last>Iqbal</last>
+      <display>Yara Iqbal</display>
+    </name>
+    <title>Software Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>yara.iqbal@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0030</phone>
+      <extension>4030</extension>
+    </contact>
+    <employment>
+      <start-date>2023-07-04</start-date>
+      <grade>A2</grade>
+      <contract>fixed-term</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Python</skill>
+      <skill level="advanced">Kubernetes</skill>
+      <skill level="working">Java</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>56500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71030" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1031" status="active" listed="true" type="permanent">
+    <name>
+      <first>Kate</first>
+      <last>Rossi</last>
+      <display>Kate Rossi</display>
+    </name>
+    <title>Incident Manager</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>kate.rossi@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0031</phone>
+      <extension>4031</extension>
+    </contact>
+    <employment>
+      <start-date>2021-05-14</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Network monitoring</skill>
+      <skill level="advanced">Linux</skill>
+      <skill level="working">Incident response</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>62500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71031" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1032" status="active" listed="true" type="permanent">
+    <name>
+      <first>Sofia</first>
+      <last>Rossi</last>
+      <display>Sofia Rossi</display>
+    </name>
+    <title>Talent Acquisition Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>sofia.rossi@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0032</phone>
+      <extension>4032</extension>
+    </contact>
+    <employment>
+      <start-date>2013-01-04</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Reward</skill>
+      <skill level="advanced">Workday</skill>
+      <skill level="working">Employment law</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>56500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71032" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1033" status="active" listed="true" type="permanent">
+    <name>
+      <first>Laura</first>
+      <last>Palmer</last>
+      <display>Laura Palmer</display>
+    </name>
+    <title>Sales Operations Analyst</title>
+    <department ref="SALES">Sales and Accounts</department>
+    <manager ref="E1006">Rafael Ortega</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>laura.palmer@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0133</phone>
+      <extension>7033</extension>
+    </contact>
+    <employment>
+      <start-date>2020-03-27</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Salesforce</skill>
+      <skill level="advanced">Account planning</skill>
+      <skill level="working">Negotiation</skill>
+    </skills>
+    <compensation currency="CAD" band="A1">
+      <base>41500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71033" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1034" status="active" listed="true" type="fixed-term">
+    <name>
+      <first>Maya</first>
+      <last>Obi</last>
+      <display>Maya Obi</display>
+    </name>
+    <title>Incident Manager</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>maya.obi@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0034</phone>
+      <extension>4034</extension>
+    </contact>
+    <employment>
+      <start-date>2015-06-06</start-date>
+      <grade>A3</grade>
+      <contract>fixed-term</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Cisco IOS</skill>
+      <skill level="advanced">Network monitoring</skill>
+      <skill level="working">Incident response</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>66000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71034" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1035" status="active" listed="true" type="permanent">
+    <name>
+      <first>Chiara</first>
+      <last>Das</last>
+      <display>Chiara Das</display>
+    </name>
+    <title>Accounts Payable Officer</title>
+    <department ref="FIN">Finance</department>
+    <manager ref="E1003">Priya Natarajan</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>chiara.das@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0035</phone>
+      <extension>4035</extension>
+    </contact>
+    <employment>
+      <start-date>2021-07-16</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Treasury</skill>
+      <skill level="advanced">Accounts payable</skill>
+      <skill level="working">IFRS reporting</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>66500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71035" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1036" status="active" listed="true" type="permanent">
+    <name>
+      <first>Rhys</first>
+      <last>Garcia</last>
+      <display>Rhys Garcia</display>
+    </name>
+    <title>Security Analyst</title>
+    <department ref="SEC">Information Security</department>
+    <manager ref="E1024">Ravi Menon</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>rhys.garcia@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0036</phone>
+      <extension>4036</extension>
+    </contact>
+    <employment>
+      <start-date>2020-06-12</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Patch management</skill>
+      <skill level="advanced">ISO 27001</skill>
+      <skill level="working">Threat modelling</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>51000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71036" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1037" status="active" listed="true" type="permanent">
+    <name>
+      <first>Aisha</first>
+      <last>Barlow</last>
+      <display>Aisha Barlow</display>
+    </name>
+    <title>NOC Engineer</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>aisha.barlow@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0037</phone>
+      <extension>4037</extension>
+    </contact>
+    <employment>
+      <start-date>2014-07-26</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Linux</skill>
+      <skill level="advanced">Network monitoring</skill>
+      <skill level="working">Cisco IOS</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>43000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71037" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1038" status="active" listed="true" type="permanent">
+    <name>
+      <first>Bianca</first>
+      <last>Gordon</last>
+      <display>Bianca Gordon</display>
+    </name>
+    <title>Senior NOC Engineer</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>bianca.gordon@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0038</phone>
+      <extension>4038</extension>
+    </contact>
+    <employment>
+      <start-date>2023-02-27</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Cisco IOS</skill>
+      <skill level="advanced">Incident response</skill>
+      <skill level="working">Linux</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>66500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71038" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1039" status="active" listed="true" type="permanent">
+    <name>
+      <first>Ryan</first>
+      <last>Varga</last>
+      <display>Ryan Varga</display>
+    </name>
+    <title>HR Business Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>ryan.varga@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0039</phone>
+      <extension>4039</extension>
+    </contact>
+    <employment>
+      <start-date>2016-01-20</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Recruitment</skill>
+      <skill level="advanced">Workday</skill>
+      <skill level="working">Employment law</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>59500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71039" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1040" status="active" listed="true" type="permanent">
+    <name>
+      <first>Ana</first>
+      <last>Blake</last>
+      <display>Ana Blake</display>
+    </name>
+    <title>Operations Analyst</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>ana.blake@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0040</phone>
+      <extension>4040</extension>
+    </contact>
+    <employment>
+      <start-date>2021-04-09</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ITIL 4</skill>
+      <skill level="advanced">Vendor management</skill>
+      <skill level="working">Process design</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>47500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71040" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1041" status="active" listed="true" type="permanent">
+    <name>
+      <first>Victor</first>
+      <last>Quinn</last>
+      <display>Victor Quinn</display>
+    </name>
+    <title>Customer Success Specialist</title>
+    <department ref="CS">Customer Success</department>
+    <manager ref="E1025">Grace Okafor</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>victor.quinn@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0141</phone>
+      <extension>7041</extension>
+    </contact>
+    <employment>
+      <start-date>2016-03-25</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Customer onboarding</skill>
+      <skill level="advanced">Enablement workshops</skill>
+      <skill level="working">Adoption planning</skill>
+    </skills>
+    <compensation currency="CAD" band="A2">
+      <base>49500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71041" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1043" status="active" listed="true" type="permanent">
+    <name>
+      <first>Kenji</first>
+      <last>Jansen</last>
+      <display>Kenji Jansen</display>
+    </name>
+    <title>HR Business Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>kenji.jansen@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0143</phone>
+      <extension>7043</extension>
+    </contact>
+    <employment>
+      <start-date>2014-11-03</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Recruitment</skill>
+      <skill level="advanced">Employment law</skill>
+      <skill level="working">Reward</skill>
+    </skills>
+    <compensation currency="CAD" band="A2">
+      <base>57500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71043" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1044" status="active" listed="true" type="permanent">
+    <name>
+      <first>Zoe</first>
+      <last>Duarte</last>
+      <display>Zoe Duarte</display>
+    </name>
+    <title>Talent Acquisition Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>zoe.duarte@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0044</phone>
+      <extension>4044</extension>
+    </contact>
+    <employment>
+      <start-date>2016-01-16</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Reward</skill>
+      <skill level="advanced">Employment law</skill>
+      <skill level="working">Workday</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>53000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71044" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1045" status="active" listed="true" type="permanent">
+    <name>
+      <first>Maria</first>
+      <last>Larsen</last>
+      <display>Maria Larsen</display>
+    </name>
+    <title>GRC Analyst</title>
+    <department ref="SEC">Information Security</department>
+    <manager ref="E1024">Ravi Menon</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>maria.larsen@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0145</phone>
+      <extension>7045</extension>
+    </contact>
+    <employment>
+      <start-date>2025-08-17</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Threat modelling</skill>
+      <skill level="advanced">ISO 27001</skill>
+      <skill level="working">SIEM</skill>
+    </skills>
+    <compensation currency="CAD" band="A3">
+      <base>66500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71045" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1046" status="active" listed="true" type="fixed-term">
+    <name>
+      <first>Cormac</first>
+      <last>Parry</last>
+      <display>Cormac Parry</display>
+    </name>
+    <title>Treasury Analyst</title>
+    <department ref="FIN">Finance</department>
+    <manager ref="E1003">Priya Natarajan</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>cormac.parry@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0046</phone>
+      <extension>4046</extension>
+    </contact>
+    <employment>
+      <start-date>2019-11-09</start-date>
+      <grade>A3</grade>
+      <contract>fixed-term</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">SAP S/4HANA</skill>
+      <skill level="advanced">IFRS reporting</skill>
+      <skill level="working">Forecasting</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>59500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71046" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1047" status="active" listed="true" type="permanent">
+    <name>
+      <first>Zoe</first>
+      <last>Bennett</last>
+      <display>Zoe Bennett</display>
+    </name>
+    <title>Platform Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>zoe.bennett@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0047</phone>
+      <extension>4047</extension>
+    </contact>
+    <employment>
+      <start-date>2026-11-25</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">XML integrations</skill>
+      <skill level="advanced">Kubernetes</skill>
+      <skill level="working">Terraform</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>57000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71047" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1048" status="active" listed="true" type="permanent">
+    <name>
+      <first>Victor</first>
+      <last>Foster</last>
+      <display>Victor Foster</display>
+    </name>
+    <title>Security Engineer</title>
+    <department ref="SEC">Information Security</department>
+    <manager ref="E1024">Ravi Menon</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>victor.foster@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0148</phone>
+      <extension>7048</extension>
+    </contact>
+    <employment>
+      <start-date>2023-07-04</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ISO 27001</skill>
+      <skill level="advanced">SIEM</skill>
+      <skill level="working">Patch management</skill>
+    </skills>
+    <compensation currency="CAD" band="A2">
+      <base>50000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71048" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1049" status="active" listed="true" type="permanent">
+    <name>
+      <first>Nora</first>
+      <last>Fleming</last>
+      <display>Nora Fleming</display>
+    </name>
+    <title>BI Developer</title>
+    <department ref="BI">Business Intelligence</department>
+    <manager ref="E1021">Aisling Murphy</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>nora.fleming@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0049</phone>
+      <extension>4049</extension>
+    </contact>
+    <employment>
+      <start-date>2017-12-26</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Data modelling</skill>
+      <skill level="advanced">Forecasting</skill>
+      <skill level="working">Python</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>50000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71049" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1050" status="active" listed="true" type="permanent">
+    <name>
+      <first>Caleb</first>
+      <last>Reid</last>
+      <display>Caleb Reid</display>
+    </name>
+    <title>QA Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>caleb.reid@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0050</phone>
+      <extension>4050</extension>
+    </contact>
+    <employment>
+      <start-date>2026-10-24</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Python</skill>
+      <skill level="advanced">Java</skill>
+      <skill level="working">PostgreSQL</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>54000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71050" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1051" status="active" listed="true" type="permanent">
+    <name>
+      <first>Delia</first>
+      <last>Ziegler</last>
+      <display>Delia Ziegler</display>
+    </name>
+    <title>Account Manager</title>
+    <department ref="SALES">Sales and Accounts</department>
+    <manager ref="E1006">Rafael Ortega</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>delia.ziegler@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0151</phone>
+      <extension>7051</extension>
+    </contact>
+    <employment>
+      <start-date>2019-11-10</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Negotiation</skill>
+      <skill level="advanced">Salesforce</skill>
+      <skill level="working">Bid management</skill>
+    </skills>
+    <compensation currency="CAD" band="A2">
+      <base>52000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71051" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1052" status="active" listed="true" type="permanent">
+    <name>
+      <first>Fatima</first>
+      <last>Ghosh</last>
+      <display>Fatima Ghosh</display>
+    </name>
+    <title>Business Development Manager</title>
+    <department ref="SALES">Sales and Accounts</department>
+    <manager ref="E1006">Rafael Ortega</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>fatima.ghosh@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0152</phone>
+      <extension>7052</extension>
+    </contact>
+    <employment>
+      <start-date>2015-11-22</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Salesforce</skill>
+      <skill level="advanced">Account planning</skill>
+      <skill level="working">Negotiation</skill>
+    </skills>
+    <compensation currency="CAD" band="A1">
+      <base>36500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71052" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1053" status="active" listed="true" type="fixed-term">
+    <name>
+      <first>Seren</first>
+      <last>Ziegler</last>
+      <display>Seren Ziegler</display>
+    </name>
+    <title>Software Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>seren.ziegler@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0053</phone>
+      <extension>4053</extension>
+    </contact>
+    <employment>
+      <start-date>2023-05-15</start-date>
+      <grade>A2</grade>
+      <contract>fixed-term</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">XML integrations</skill>
+      <skill level="advanced">Kubernetes</skill>
+      <skill level="working">PostgreSQL</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>50500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71053" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1054" status="active" listed="true" type="permanent">
+    <name>
+      <first>Will</first>
+      <last>Hughes</last>
+      <display>Will Hughes</display>
+    </name>
+    <title>Senior Software Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>will.hughes@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0054</phone>
+      <extension>4054</extension>
+    </contact>
+    <employment>
+      <start-date>2019-03-04</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">XML integrations</skill>
+      <skill level="advanced">PostgreSQL</skill>
+      <skill level="working">Kubernetes</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>65500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71054" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1055" status="active" listed="true" type="permanent">
+    <name>
+      <first>Alexei</first>
+      <last>Lucas</last>
+      <display>Alexei Lucas</display>
+    </name>
+    <title>Commercial Lawyer</title>
+    <department ref="LEGAL">Legal and Compliance</department>
+    <manager ref="E1005">Helena Sorensen</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>alexei.lucas@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0055</phone>
+      <extension>4055</extension>
+    </contact>
+    <employment>
+      <start-date>2017-05-08</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Records retention</skill>
+      <skill level="advanced">Contract law</skill>
+      <skill level="working">GDPR</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>50500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71055" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1056" status="active" listed="true" type="permanent">
+    <name>
+      <first>Maria</first>
+      <last>Costa</last>
+      <display>Maria Costa</display>
+    </name>
+    <title>HR Business Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>maria.costa@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0056</phone>
+      <extension>4056</extension>
+    </contact>
+    <employment>
+      <start-date>2019-02-23</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Recruitment</skill>
+      <skill level="advanced">Workday</skill>
+      <skill level="working">Employment law</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>62500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71056" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1057" status="active" listed="true" type="permanent">
+    <name>
+      <first>Ben</first>
+      <last>Gill</last>
+      <display>Ben Gill</display>
+    </name>
+    <title>Talent Acquisition Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>ben.gill@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0057</phone>
+      <extension>4057</extension>
+    </contact>
+    <employment>
+      <start-date>2023-07-28</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Reward</skill>
+      <skill level="advanced">Recruitment</skill>
+      <skill level="working">Workday</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>41000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71057" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1058" status="active" listed="true" type="permanent">
+    <name>
+      <first>Seren</first>
+      <last>Costa</last>
+      <display>Seren Costa</display>
+    </name>
+    <title>Problem Manager</title>
+    <department ref="SDM">Service Delivery</department>
+    <manager ref="E1077">Nina Patel</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>seren.costa@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0058</phone>
+      <extension>4058</extension>
+    </contact>
+    <employment>
+      <start-date>2015-11-13</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ITIL 4</skill>
+      <skill level="advanced">ServiceNow</skill>
+      <skill level="working">Problem management</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>48500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71058" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1059" status="active" listed="true" type="permanent">
+    <name>
+      <first>Ana</first>
+      <last>Hale</last>
+      <display>Ana Hale</display>
+    </name>
+    <title>Talent Acquisition Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>ana.hale@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0059</phone>
+      <extension>4059</extension>
+    </contact>
+    <employment>
+      <start-date>2016-12-18</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Employment law</skill>
+      <skill level="advanced">Reward</skill>
+      <skill level="working">Recruitment</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>46500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71059" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1060" status="active" listed="true" type="permanent">
+    <name>
+      <first>Simon</first>
+      <last>Blake</last>
+      <display>Simon Blake</display>
+    </name>
+    <title>Management Accountant</title>
+    <department ref="FIN">Finance</department>
+    <manager ref="E1003">Priya Natarajan</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>simon.blake@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0060</phone>
+      <extension>4060</extension>
+    </contact>
+    <employment>
+      <start-date>2019-07-13</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">IFRS reporting</skill>
+      <skill level="advanced">Treasury</skill>
+      <skill level="working">Accounts payable</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>48500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71060" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1061" status="active" listed="true" type="permanent">
+    <name>
+      <first>Leon</first>
+      <last>Aldridge</last>
+      <display>Leon Aldridge</display>
+    </name>
+    <title>Solutions Architect</title>
+    <department ref="TECH">Technology</department>
+    <manager ref="E1004">Daniel Whitcombe</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>leon.aldridge@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0061</phone>
+      <extension>4061</extension>
+    </contact>
+    <employment>
+      <start-date>2012-10-08</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Roadmapping</skill>
+      <skill level="advanced">Cloud platforms</skill>
+      <skill level="working">Solution architecture</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>67500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71061" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1062" status="active" listed="true" type="permanent">
+    <name>
+      <first>Ines</first>
+      <last>Castillo</last>
+      <display>Ines Castillo</display>
+    </name>
+    <title>Platform Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>ines.castillo@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0062</phone>
+      <extension>4062</extension>
+    </contact>
+    <employment>
+      <start-date>2025-01-27</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Python</skill>
+      <skill level="advanced">XML integrations</skill>
+      <skill level="working">PostgreSQL</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>43000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71062" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1063" status="active" listed="true" type="permanent">
+    <name>
+      <first>Ryan</first>
+      <last>Marsh</last>
+      <display>Ryan Marsh</display>
+    </name>
+    <title>Security Engineer</title>
+    <department ref="SEC">Information Security</department>
+    <manager ref="E1024">Ravi Menon</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>ryan.marsh@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0063</phone>
+      <extension>4063</extension>
+    </contact>
+    <employment>
+      <start-date>2014-12-25</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Patch management</skill>
+      <skill level="advanced">SIEM</skill>
+      <skill level="working">Threat modelling</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>63000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71063" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1064" status="active" listed="true" type="permanent">
+    <name>
+      <first>Connor</first>
+      <last>Gordon</last>
+      <display>Connor Gordon</display>
+    </name>
+    <title>Problem Manager</title>
+    <department ref="SDM">Service Delivery</department>
+    <manager ref="E1077">Nina Patel</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>connor.gordon@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0064</phone>
+      <extension>4064</extension>
+    </contact>
+    <employment>
+      <start-date>2019-08-25</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ServiceNow</skill>
+      <skill level="advanced">Problem management</skill>
+      <skill level="working">Service reviews</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>37500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71064" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1065" status="active" listed="true" type="permanent">
+    <name>
+      <first>Pia</first>
+      <last>Maddox</last>
+      <display>Pia Maddox</display>
+    </name>
+    <title>HR Business Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>pia.maddox@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0065</phone>
+      <extension>4065</extension>
+    </contact>
+    <employment>
+      <start-date>2021-08-21</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Employment law</skill>
+      <skill level="advanced">Reward</skill>
+      <skill level="working">Recruitment</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>54500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71065" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1066" status="active" listed="true" type="fixed-term">
+    <name>
+      <first>Aisha</first>
+      <last>Tan</last>
+      <display>Aisha Tan</display>
+    </name>
+    <title>QA Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>aisha.tan@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0066</phone>
+      <extension>4066</extension>
+    </contact>
+    <employment>
+      <start-date>2017-02-15</start-date>
+      <grade>A2</grade>
+      <contract>fixed-term</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Java</skill>
+      <skill level="advanced">Python</skill>
+      <skill level="working">PostgreSQL</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>48000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71066" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1067" status="active" listed="true" type="permanent">
+    <name>
+      <first>Gianni</first>
+      <last>Kowalski</last>
+      <display>Gianni Kowalski</display>
+    </name>
+    <title>Reporting Analyst</title>
+    <department ref="BI">Business Intelligence</department>
+    <manager ref="E1021">Aisling Murphy</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>gianni.kowalski@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0067</phone>
+      <extension>4067</extension>
+    </contact>
+    <employment>
+      <start-date>2014-06-21</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Forecasting</skill>
+      <skill level="advanced">Python</skill>
+      <skill level="working">Power BI</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>40000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71067" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1068" status="active" listed="true" type="permanent">
+    <name>
+      <first>Sana</first>
+      <last>Jones</last>
+      <display>Sana Jones</display>
+    </name>
+    <title>Operations Coordinator</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>sana.jones@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0068</phone>
+      <extension>4068</extension>
+    </contact>
+    <employment>
+      <start-date>2020-08-05</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ITIL 4</skill>
+      <skill level="advanced">Process design</skill>
+      <skill level="working">Capacity planning</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>59500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71068" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1069" status="active" listed="true" type="permanent">
+    <name>
+      <first>Olivia</first>
+      <last>Lucas</last>
+      <display>Olivia Lucas</display>
+    </name>
+    <title>Technical Programme Manager</title>
+    <department ref="TECH">Technology</department>
+    <manager ref="E1004">Daniel Whitcombe</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>olivia.lucas@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0169</phone>
+      <extension>7069</extension>
+    </contact>
+    <employment>
+      <start-date>2019-04-09</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Solution architecture</skill>
+      <skill level="advanced">Roadmapping</skill>
+      <skill level="working">Cloud platforms</skill>
+    </skills>
+    <compensation currency="CAD" band="A3">
+      <base>65500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71069" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1070" status="active" listed="true" type="permanent">
+    <name>
+      <first>Mateo</first>
+      <last>Lopez</last>
+      <display>Mateo Lopez</display>
+    </name>
+    <title>QA Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>mateo.lopez@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0070</phone>
+      <extension>4070</extension>
+    </contact>
+    <employment>
+      <start-date>2013-02-19</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">XML integrations</skill>
+      <skill level="advanced">Python</skill>
+      <skill level="working">Java</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>48000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71070" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1071" status="active" listed="true" type="permanent">
+    <name>
+      <first>Fatima</first>
+      <last>Dalton</last>
+      <display>Fatima Dalton</display>
+    </name>
+    <title>Sales Operations Analyst</title>
+    <department ref="SALES">Sales and Accounts</department>
+    <manager ref="E1006">Rafael Ortega</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>fatima.dalton@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0071</phone>
+      <extension>4071</extension>
+    </contact>
+    <employment>
+      <start-date>2022-04-27</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Negotiation</skill>
+      <skill level="advanced">Bid management</skill>
+      <skill level="working">Salesforce</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>35000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71071" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1072" status="active" listed="true" type="permanent">
+    <name>
+      <first>Bianca</first>
+      <last>Saunders</last>
+      <display>Bianca Saunders</display>
+    </name>
+    <title>Senior NOC Engineer</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>bianca.saunders@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0072</phone>
+      <extension>4072</extension>
+    </contact>
+    <employment>
+      <start-date>2018-07-18</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Network monitoring</skill>
+      <skill level="advanced">Cisco IOS</skill>
+      <skill level="working">Incident response</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>64000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71072" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1073" status="active" listed="true" type="permanent">
+    <name>
+      <first>Yara</first>
+      <last>Miller</last>
+      <display>Yara Miller</display>
+    </name>
+    <title>Senior Software Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>yara.miller@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0173</phone>
+      <extension>7073</extension>
+    </contact>
+    <employment>
+      <start-date>2021-11-21</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">XML integrations</skill>
+      <skill level="advanced">Java</skill>
+      <skill level="working">Kubernetes</skill>
+    </skills>
+    <compensation currency="CAD" band="A3">
+      <base>60500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71073" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1074" status="active" listed="true" type="permanent">
+    <name>
+      <first>Delia</first>
+      <last>Maddox</last>
+      <display>Delia Maddox</display>
+    </name>
+    <title>Marketing Manager</title>
+    <department ref="MKT">Marketing</department>
+    <manager ref="E1007">Imogen Clarke</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>delia.maddox@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0074</phone>
+      <extension>4074</extension>
+    </contact>
+    <employment>
+      <start-date>2023-11-04</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Campaign planning</skill>
+      <skill level="advanced">Events</skill>
+      <skill level="working">Copywriting</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>57500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71074" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1075" status="active" listed="true" type="fixed-term">
+    <name>
+      <first>Emeka</first>
+      <last>Ghosh</last>
+      <display>Emeka Ghosh</display>
+    </name>
+    <title>Talent Acquisition Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>emeka.ghosh@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0075</phone>
+      <extension>4075</extension>
+    </contact>
+    <employment>
+      <start-date>2017-09-14</start-date>
+      <grade>A1</grade>
+      <contract>fixed-term</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Reward</skill>
+      <skill level="advanced">Workday</skill>
+      <skill level="working">Employment law</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>37000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71075" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1076" status="active" listed="true" type="permanent">
+    <name>
+      <first>Simon</first>
+      <last>Cooper</last>
+      <display>Simon Cooper</display>
+    </name>
+    <title>Marketing Manager</title>
+    <department ref="MKT">Marketing</department>
+    <manager ref="E1007">Imogen Clarke</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>simon.cooper@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0076</phone>
+      <extension>4076</extension>
+    </contact>
+    <employment>
+      <start-date>2022-04-06</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Brand</skill>
+      <skill level="advanced">Events</skill>
+      <skill level="working">Copywriting</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>37500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71076" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1078" status="active" listed="true" type="permanent">
+    <name>
+      <first>Maria</first>
+      <last>Rahman</last>
+      <display>Maria Rahman</display>
+    </name>
+    <title>Problem Manager</title>
+    <department ref="SDM">Service Delivery</department>
+    <manager ref="E1077">Nina Patel</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>maria.rahman@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0078</phone>
+      <extension>4078</extension>
+    </contact>
+    <employment>
+      <start-date>2015-12-18</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ServiceNow</skill>
+      <skill level="advanced">ITIL 4</skill>
+      <skill level="working">Problem management</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>67000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71078" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1079" status="active" listed="true" type="permanent">
+    <name>
+      <first>Chen</first>
+      <last>Nolan</last>
+      <display>Chen Nolan</display>
+    </name>
+    <title>Communications Officer</title>
+    <department ref="MKT">Marketing</department>
+    <manager ref="E1007">Imogen Clarke</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>chen.nolan@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0079</phone>
+      <extension>4079</extension>
+    </contact>
+    <employment>
+      <start-date>2014-09-02</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Events</skill>
+      <skill level="advanced">Copywriting</skill>
+      <skill level="working">Campaign planning</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>37000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71079" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1080" status="active" listed="true" type="permanent">
+    <name>
+      <first>Maya</first>
+      <last>Rahman</last>
+      <display>Maya Rahman</display>
+    </name>
+    <title>Chief of Staff</title>
+    <department ref="EXEC">Executive Office</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>maya.rahman@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0080</phone>
+      <extension>4080</extension>
+    </contact>
+    <employment>
+      <start-date>2015-03-05</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Board reporting</skill>
+      <skill level="advanced">Strategic planning</skill>
+      <skill level="working">Stakeholder management</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>55000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71080" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1081" status="active" listed="true" type="permanent">
+    <name>
+      <first>Anika</first>
+      <last>Chow</last>
+      <display>Anika Chow</display>
+    </name>
+    <title>NOC Engineer</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>anika.chow@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0081</phone>
+      <extension>4081</extension>
+    </contact>
+    <employment>
+      <start-date>2022-09-19</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Linux</skill>
+      <skill level="advanced">Network monitoring</skill>
+      <skill level="working">Incident response</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>39500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71081" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1082" status="active" listed="true" type="permanent">
+    <name>
+      <first>Maria</first>
+      <last>Walsh</last>
+      <display>Maria Walsh</display>
+    </name>
+    <title>Incident Manager</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>maria.walsh@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0082</phone>
+      <extension>4082</extension>
+    </contact>
+    <employment>
+      <start-date>2022-07-28</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Network monitoring</skill>
+      <skill level="advanced">Cisco IOS</skill>
+      <skill level="working">Linux</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>48500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71082" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1083" status="active" listed="true" type="permanent">
+    <name>
+      <first>Cormac</first>
+      <last>Zhang</last>
+      <display>Cormac Zhang</display>
+    </name>
+    <title>NOC Engineer</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>cormac.zhang@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0183</phone>
+      <extension>7083</extension>
+    </contact>
+    <employment>
+      <start-date>2017-03-17</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Linux</skill>
+      <skill level="advanced">Cisco IOS</skill>
+      <skill level="working">Incident response</skill>
+    </skills>
+    <compensation currency="CAD" band="A2">
+      <base>51000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71083" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1084" status="active" listed="true" type="permanent">
+    <name>
+      <first>Hana</first>
+      <last>Moran</last>
+      <display>Hana Moran</display>
+    </name>
+    <title>Communications Officer</title>
+    <department ref="MKT">Marketing</department>
+    <manager ref="E1007">Imogen Clarke</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>hana.moran@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0184</phone>
+      <extension>7084</extension>
+    </contact>
+    <employment>
+      <start-date>2014-09-20</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Brand</skill>
+      <skill level="advanced">Campaign planning</skill>
+      <skill level="working">Events</skill>
+    </skills>
+    <compensation currency="CAD" band="A2">
+      <base>48500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71084" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1085" status="active" listed="true" type="permanent">
+    <name>
+      <first>David</first>
+      <last>Castillo</last>
+      <display>David Castillo</display>
+    </name>
+    <title>Operations Analyst</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>david.castillo@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0085</phone>
+      <extension>4085</extension>
+    </contact>
+    <employment>
+      <start-date>2025-01-13</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Vendor management</skill>
+      <skill level="advanced">ITIL 4</skill>
+      <skill level="working">Process design</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>62000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71085" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1086" status="active" listed="true" type="permanent">
+    <name>
+      <first>Maeve</first>
+      <last>Wong</last>
+      <display>Maeve Wong</display>
+    </name>
+    <title>Service Desk Analyst</title>
+    <department ref="SDM">Service Delivery</department>
+    <manager ref="E1077">Nina Patel</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>maeve.wong@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0086</phone>
+      <extension>4086</extension>
+    </contact>
+    <employment>
+      <start-date>2025-01-03</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Service reviews</skill>
+      <skill level="advanced">Problem management</skill>
+      <skill level="working">ServiceNow</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>47000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71086" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1087" status="active" listed="true" type="fixed-term">
+    <name>
+      <first>Noah</first>
+      <last>Fischer</last>
+      <display>Noah Fischer</display>
+    </name>
+    <title>Operations Analyst</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>noah.fischer@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0087</phone>
+      <extension>4087</extension>
+    </contact>
+    <employment>
+      <start-date>2013-07-02</start-date>
+      <grade>A1</grade>
+      <contract>fixed-term</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Process design</skill>
+      <skill level="advanced">ITIL 4</skill>
+      <skill level="working">Vendor management</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>34500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71087" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1089" status="active" listed="true" type="permanent">
+    <name>
+      <first>Maeve</first>
+      <last>Kaur</last>
+      <display>Maeve Kaur</display>
+    </name>
+    <title>Marketing Manager</title>
+    <department ref="MKT">Marketing</department>
+    <manager ref="E1007">Imogen Clarke</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>maeve.kaur@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0089</phone>
+      <extension>4089</extension>
+    </contact>
+    <employment>
+      <start-date>2018-09-07</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Copywriting</skill>
+      <skill level="advanced">Campaign planning</skill>
+      <skill level="working">Events</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>42500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71089" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1090" status="active" listed="true" type="permanent">
+    <name>
+      <first>Elif</first>
+      <last>Hale</last>
+      <display>Elif Hale</display>
+    </name>
+    <title>Treasury Analyst</title>
+    <department ref="FIN">Finance</department>
+    <manager ref="E1003">Priya Natarajan</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>elif.hale@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0190</phone>
+      <extension>7090</extension>
+    </contact>
+    <employment>
+      <start-date>2013-01-21</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Forecasting</skill>
+      <skill level="advanced">IFRS reporting</skill>
+      <skill level="working">Accounts payable</skill>
+    </skills>
+    <compensation currency="CAD" band="A2">
+      <base>53000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71090" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1091" status="active" listed="true" type="permanent">
+    <name>
+      <first>Camila</first>
+      <last>Amari</last>
+      <display>Camila Amari</display>
+    </name>
+    <title>Executive Assistant</title>
+    <department ref="EXEC">Executive Office</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>camila.amari@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0091</phone>
+      <extension>4091</extension>
+    </contact>
+    <employment>
+      <start-date>2026-07-11</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Stakeholder management</skill>
+      <skill level="advanced">Board reporting</skill>
+      <skill level="working">Strategic planning</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>62500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71091" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1092" status="active" listed="true" type="permanent">
+    <name>
+      <first>Dev</first>
+      <last>Gill</last>
+      <display>Dev Gill</display>
+    </name>
+    <title>Content Designer</title>
+    <department ref="MKT">Marketing</department>
+    <manager ref="E1007">Imogen Clarke</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>dev.gill@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0092</phone>
+      <extension>4092</extension>
+    </contact>
+    <employment>
+      <start-date>2017-12-08</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Campaign planning</skill>
+      <skill level="advanced">Brand</skill>
+      <skill level="working">Events</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>59500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71092" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1093" status="active" listed="true" type="permanent">
+    <name>
+      <first>Ben</first>
+      <last>Abbott</last>
+      <display>Ben Abbott</display>
+    </name>
+    <title>QA Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>ben.abbott@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0093</phone>
+      <extension>4093</extension>
+    </contact>
+    <employment>
+      <start-date>2016-05-18</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">XML integrations</skill>
+      <skill level="advanced">Kubernetes</skill>
+      <skill level="working">Java</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>47500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71093" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1094" status="active" listed="true" type="permanent">
+    <name>
+      <first>Delia</first>
+      <last>Ghosh</last>
+      <display>Delia Ghosh</display>
+    </name>
+    <title>Incident Manager</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>delia.ghosh@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0094</phone>
+      <extension>4094</extension>
+    </contact>
+    <employment>
+      <start-date>2024-04-15</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Linux</skill>
+      <skill level="advanced">Cisco IOS</skill>
+      <skill level="working">Incident response</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>35000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71094" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1095" status="active" listed="true" type="permanent">
+    <name>
+      <first>Ana</first>
+      <last>Das</last>
+      <display>Ana Das</display>
+    </name>
+    <title>Operations Coordinator</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>ana.das@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0095</phone>
+      <extension>4095</extension>
+    </contact>
+    <employment>
+      <start-date>2016-05-24</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Process design</skill>
+      <skill level="advanced">ITIL 4</skill>
+      <skill level="working">Capacity planning</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>61500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71095" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1096" status="active" listed="true" type="permanent">
+    <name>
+      <first>Nadia</first>
+      <last>Palmer</last>
+      <display>Nadia Palmer</display>
+    </name>
+    <title>Capacity Planner</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>nadia.palmer@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0096</phone>
+      <extension>4096</extension>
+    </contact>
+    <employment>
+      <start-date>2024-03-05</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Capacity planning</skill>
+      <skill level="advanced">Process design</skill>
+      <skill level="working">ITIL 4</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>42500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71096" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1097" status="active" listed="true" type="permanent">
+    <name>
+      <first>Cormac</first>
+      <last>Novak</last>
+      <display>Cormac Novak</display>
+    </name>
+    <title>QA Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>cormac.novak@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0097</phone>
+      <extension>4097</extension>
+    </contact>
+    <employment>
+      <start-date>2021-10-05</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Python</skill>
+      <skill level="advanced">Kubernetes</skill>
+      <skill level="working">XML integrations</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>50500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71097" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1098" status="active" listed="true" type="permanent">
+    <name>
+      <first>Kate</first>
+      <last>Quinn</last>
+      <display>Kate Quinn</display>
+    </name>
+    <title>Platform Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>kate.quinn@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0098</phone>
+      <extension>4098</extension>
+    </contact>
+    <employment>
+      <start-date>2023-01-11</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">PostgreSQL</skill>
+      <skill level="advanced">XML integrations</skill>
+      <skill level="working">Terraform</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>47000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71098" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1099" status="active" listed="true" type="permanent">
+    <name>
+      <first>Nora</first>
+      <last>Gordon</last>
+      <display>Nora Gordon</display>
+    </name>
+    <title>Sales Operations Analyst</title>
+    <department ref="SALES">Sales and Accounts</department>
+    <manager ref="E1006">Rafael Ortega</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>nora.gordon@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0199</phone>
+      <extension>7099</extension>
+    </contact>
+    <employment>
+      <start-date>2019-05-03</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Bid management</skill>
+      <skill level="advanced">Negotiation</skill>
+      <skill level="working">Salesforce</skill>
+    </skills>
+    <compensation currency="CAD" band="A1">
+      <base>36000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71099" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1100" status="active" listed="true" type="permanent">
+    <name>
+      <first>Rhys</first>
+      <last>Palmer</last>
+      <display>Rhys Palmer</display>
+    </name>
+    <title>Problem Manager</title>
+    <department ref="SDM">Service Delivery</department>
+    <manager ref="E1077">Nina Patel</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>rhys.palmer@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0100</phone>
+      <extension>4100</extension>
+    </contact>
+    <employment>
+      <start-date>2017-07-15</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ITIL 4</skill>
+      <skill level="advanced">ServiceNow</skill>
+      <skill level="working">Problem management</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>55500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71100" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1101" status="active" listed="true" type="permanent">
+    <name>
+      <first>Tobias</first>
+      <last>Novak</last>
+      <display>Tobias Novak</display>
+    </name>
+    <title>Service Delivery Lead</title>
+    <department ref="SDM">Service Delivery</department>
+    <manager ref="E1077">Nina Patel</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>tobias.novak@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0101</phone>
+      <extension>4101</extension>
+    </contact>
+    <employment>
+      <start-date>2012-02-03</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Problem management</skill>
+      <skill level="advanced">ITIL 4</skill>
+      <skill level="working">Service reviews</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>62500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71101" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1102" status="active" listed="true" type="permanent">
+    <name>
+      <first>Rachel</first>
+      <last>Ibrahim</last>
+      <display>Rachel Ibrahim</display>
+    </name>
+    <title>Technical Programme Manager</title>
+    <department ref="TECH">Technology</department>
+    <manager ref="E1004">Daniel Whitcombe</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>rachel.ibrahim@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0102</phone>
+      <extension>4102</extension>
+    </contact>
+    <employment>
+      <start-date>2025-02-08</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Cloud platforms</skill>
+      <skill level="advanced">Solution architecture</skill>
+      <skill level="working">Roadmapping</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>61500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71102" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1103" status="active" listed="true" type="permanent">
+    <name>
+      <first>Isaac</first>
+      <last>Reid</last>
+      <display>Isaac Reid</display>
+    </name>
+    <title>Operations Analyst</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>isaac.reid@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0103</phone>
+      <extension>4103</extension>
+    </contact>
+    <employment>
+      <start-date>2019-05-18</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Vendor management</skill>
+      <skill level="advanced">ITIL 4</skill>
+      <skill level="working">Capacity planning</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>44500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71103" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1105" status="active" listed="true" type="fixed-term">
+    <name>
+      <first>Elena</first>
+      <last>Miller</last>
+      <display>Elena Miller</display>
+    </name>
+    <title>People Operations Coordinator</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>elena.miller@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0105</phone>
+      <extension>4105</extension>
+    </contact>
+    <employment>
+      <start-date>2014-03-08</start-date>
+      <grade>A2</grade>
+      <contract>fixed-term</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Reward</skill>
+      <skill level="advanced">Recruitment</skill>
+      <skill level="working">Employment law</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>47000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71105" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1106" status="active" listed="true" type="permanent">
+    <name>
+      <first>Javier</first>
+      <last>Taylor</last>
+      <display>Javier Taylor</display>
+    </name>
+    <title>Operations Analyst</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>javier.taylor@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0106</phone>
+      <extension>4106</extension>
+    </contact>
+    <employment>
+      <start-date>2012-01-27</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Process design</skill>
+      <skill level="advanced">Vendor management</skill>
+      <skill level="working">ITIL 4</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>65500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71106" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1107" status="active" listed="true" type="permanent">
+    <name>
+      <first>Emily</first>
+      <last>Nolan</last>
+      <display>Emily Nolan</display>
+    </name>
+    <title>Account Manager</title>
+    <department ref="SALES">Sales and Accounts</department>
+    <manager ref="E1006">Rafael Ortega</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>emily.nolan@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0107</phone>
+      <extension>7107</extension>
+    </contact>
+    <employment>
+      <start-date>2022-12-28</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Bid management</skill>
+      <skill level="advanced">Salesforce</skill>
+      <skill level="working">Negotiation</skill>
+    </skills>
+    <compensation currency="CAD" band="A2">
+      <base>55000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71107" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1108" status="active" listed="true" type="permanent">
+    <name>
+      <first>Amara</first>
+      <last>Hayes</last>
+      <display>Amara Hayes</display>
+    </name>
+    <title>Business Development Manager</title>
+    <department ref="SALES">Sales and Accounts</department>
+    <manager ref="E1006">Rafael Ortega</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>amara.hayes@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0108</phone>
+      <extension>7108</extension>
+    </contact>
+    <employment>
+      <start-date>2016-09-02</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Negotiation</skill>
+      <skill level="advanced">Account planning</skill>
+      <skill level="working">Bid management</skill>
+    </skills>
+    <compensation currency="CAD" band="A1">
+      <base>39500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71108" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1109" status="active" listed="true" type="permanent">
+    <name>
+      <first>Anika</first>
+      <last>Silva</last>
+      <display>Anika Silva</display>
+    </name>
+    <title>Capacity Planner</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>anika.silva@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0109</phone>
+      <extension>4109</extension>
+    </contact>
+    <employment>
+      <start-date>2026-03-13</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ITIL 4</skill>
+      <skill level="advanced">Capacity planning</skill>
+      <skill level="working">Process design</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>43500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71109" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1110" status="active" listed="true" type="permanent">
+    <name>
+      <first>Elif</first>
+      <last>Russo</last>
+      <display>Elif Russo</display>
+    </name>
+    <title>QA Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>elif.russo@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0110</phone>
+      <extension>4110</extension>
+    </contact>
+    <employment>
+      <start-date>2026-07-10</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Terraform</skill>
+      <skill level="advanced">Python</skill>
+      <skill level="working">Java</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>56000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71110" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1111" status="active" listed="true" type="permanent">
+    <name>
+      <first>Ahmed</first>
+      <last>Bowen</last>
+      <display>Ahmed Bowen</display>
+    </name>
+    <title>Senior NOC Engineer</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>ahmed.bowen@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0111</phone>
+      <extension>4111</extension>
+    </contact>
+    <employment>
+      <start-date>2024-04-24</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Incident response</skill>
+      <skill level="advanced">Cisco IOS</skill>
+      <skill level="working">Linux</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>62500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71111" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1112" status="active" listed="true" type="permanent">
+    <name>
+      <first>Maria</first>
+      <last>Quinn</last>
+      <display>Maria Quinn</display>
+    </name>
+    <title>Communications Officer</title>
+    <department ref="MKT">Marketing</department>
+    <manager ref="E1007">Imogen Clarke</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>maria.quinn@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0112</phone>
+      <extension>4112</extension>
+    </contact>
+    <employment>
+      <start-date>2014-12-15</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Events</skill>
+      <skill level="advanced">Brand</skill>
+      <skill level="working">Campaign planning</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>53000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71112" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1113" status="active" listed="true" type="permanent">
+    <name>
+      <first>Malik</first>
+      <last>Lim</last>
+      <display>Malik Lim</display>
+    </name>
+    <title>Accounts Payable Officer</title>
+    <department ref="FIN">Finance</department>
+    <manager ref="E1003">Priya Natarajan</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>malik.lim@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0113</phone>
+      <extension>4113</extension>
+    </contact>
+    <employment>
+      <start-date>2015-07-12</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Accounts payable</skill>
+      <skill level="advanced">IFRS reporting</skill>
+      <skill level="working">Forecasting</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>48000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71113" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1114" status="active" listed="true" type="permanent">
+    <name>
+      <first>Victor</first>
+      <last>Hughes</last>
+      <display>Victor Hughes</display>
+    </name>
+    <title>Capacity Planner</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>victor.hughes@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0114</phone>
+      <extension>4114</extension>
+    </contact>
+    <employment>
+      <start-date>2015-11-04</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Process design</skill>
+      <skill level="advanced">Capacity planning</skill>
+      <skill level="working">ITIL 4</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>48500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71114" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1115" status="active" listed="true" type="permanent">
+    <name>
+      <first>Emily</first>
+      <last>Lucas</last>
+      <display>Emily Lucas</display>
+    </name>
+    <title>Platform Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>emily.lucas@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0115</phone>
+      <extension>4115</extension>
+    </contact>
+    <employment>
+      <start-date>2015-12-16</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Kubernetes</skill>
+      <skill level="advanced">Python</skill>
+      <skill level="working">Java</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>66000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71115" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1116" status="active" listed="true" type="permanent">
+    <name>
+      <first>Delia</first>
+      <last>Ellis</last>
+      <display>Delia Ellis</display>
+    </name>
+    <title>Compliance Analyst</title>
+    <department ref="LEGAL">Legal and Compliance</department>
+    <manager ref="E1005">Helena Sorensen</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>delia.ellis@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0116</phone>
+      <extension>4116</extension>
+    </contact>
+    <employment>
+      <start-date>2015-02-14</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">GDPR</skill>
+      <skill level="advanced">Records retention</skill>
+      <skill level="working">Contract law</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>63500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71116" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1117" status="active" listed="true" type="permanent">
+    <name>
+      <first>Uma</first>
+      <last>Gupta</last>
+      <display>Uma Gupta</display>
+    </name>
+    <title>Technical Programme Manager</title>
+    <department ref="TECH">Technology</department>
+    <manager ref="E1004">Daniel Whitcombe</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>uma.gupta@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0117</phone>
+      <extension>4117</extension>
+    </contact>
+    <employment>
+      <start-date>2018-08-12</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Cloud platforms</skill>
+      <skill level="advanced">Roadmapping</skill>
+      <skill level="working">Solution architecture</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>41500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71117" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1118" status="active" listed="true" type="permanent">
+    <name>
+      <first>Karin</first>
+      <last>Blake</last>
+      <display>Karin Blake</display>
+    </name>
+    <title>NOC Engineer</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>karin.blake@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0118</phone>
+      <extension>4118</extension>
+    </contact>
+    <employment>
+      <start-date>2023-01-14</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Network monitoring</skill>
+      <skill level="advanced">Cisco IOS</skill>
+      <skill level="working">Linux</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>35500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71118" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1119" status="active" listed="true" type="fixed-term">
+    <name>
+      <first>Dalia</first>
+      <last>Iqbal</last>
+      <display>Dalia Iqbal</display>
+    </name>
+    <title>Operations Coordinator</title>
+    <department ref="OPS">Operations</department>
+    <manager ref="E1020">Gareth Lloyd</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>dalia.iqbal@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0119</phone>
+      <extension>4119</extension>
+    </contact>
+    <employment>
+      <start-date>2012-10-07</start-date>
+      <grade>A1</grade>
+      <contract>fixed-term</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Vendor management</skill>
+      <skill level="advanced">Capacity planning</skill>
+      <skill level="working">ITIL 4</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>34000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71119" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1121" status="active" listed="true" type="permanent">
+    <name>
+      <first>Naomi</first>
+      <last>Lopez</last>
+      <display>Naomi Lopez</display>
+    </name>
+    <title>HR Business Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>naomi.lopez@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0121</phone>
+      <extension>4121</extension>
+    </contact>
+    <employment>
+      <start-date>2012-06-26</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Recruitment</skill>
+      <skill level="advanced">Employment law</skill>
+      <skill level="working">Workday</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>49500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71121" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E1122" status="active" listed="true" type="permanent">
+    <name>
+      <first>Maeve</first>
+      <last>Nash</last>
+      <display>Maeve Nash</display>
+    </name>
+    <title>Account Manager</title>
+    <department ref="SALES">Sales and Accounts</department>
+    <manager ref="E1006">Rafael Ortega</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>maeve.nash@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0122</phone>
+      <extension>7122</extension>
+    </contact>
+    <employment>
+      <start-date>2025-03-02</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Salesforce</skill>
+      <skill level="advanced">Account planning</skill>
+      <skill level="working">Negotiation</skill>
+    </skills>
+    <compensation currency="CAD" band="A3">
+      <base>61000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71122" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1123" status="active" listed="true" type="fixed-term">
+    <name>
+      <first>Yusuf</first>
+      <last>Quinn</last>
+      <display>Yusuf Quinn</display>
+    </name>
+    <title>Incident Manager</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>yusuf.quinn@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0123</phone>
+      <extension>4123</extension>
+    </contact>
+    <employment>
+      <start-date>2024-01-02</start-date>
+      <grade>A3</grade>
+      <contract>fixed-term</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Linux</skill>
+      <skill level="advanced">Network monitoring</skill>
+      <skill level="working">Incident response</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>63000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71123" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1124" status="active" listed="true" type="permanent">
+    <name>
+      <first>Jade</first>
+      <last>Hayes</last>
+      <display>Jade Hayes</display>
+    </name>
+    <title>Solutions Architect</title>
+    <department ref="TECH">Technology</department>
+    <manager ref="E1004">Daniel Whitcombe</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>jade.hayes@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0124</phone>
+      <extension>4124</extension>
+    </contact>
+    <employment>
+      <start-date>2026-04-13</start-date>
+      <grade>A1</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Roadmapping</skill>
+      <skill level="advanced">Cloud platforms</skill>
+      <skill level="working">Solution architecture</skill>
+    </skills>
+    <compensation currency="GBP" band="A1">
+      <base>40000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71124" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1125" status="active" listed="true" type="permanent">
+    <name>
+      <first>Elena</first>
+      <last>Larsen</last>
+      <display>Elena Larsen</display>
+    </name>
+    <title>Reporting Analyst</title>
+    <department ref="BI">Business Intelligence</department>
+    <manager ref="E1021">Aisling Murphy</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>elena.larsen@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0125</phone>
+      <extension>4125</extension>
+    </contact>
+    <employment>
+      <start-date>2025-11-14</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Python</skill>
+      <skill level="advanced">SQL</skill>
+      <skill level="working">Forecasting</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>56500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71125" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1126" status="active" listed="true" type="permanent">
+    <name>
+      <first>Connor</first>
+      <last>Keane</last>
+      <display>Connor Keane</display>
+    </name>
+    <title>Compliance Analyst</title>
+    <department ref="LEGAL">Legal and Compliance</department>
+    <manager ref="E1005">Helena Sorensen</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>connor.keane@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0126</phone>
+      <extension>4126</extension>
+    </contact>
+    <employment>
+      <start-date>2023-07-07</start-date>
+      <grade>A2</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">GDPR</skill>
+      <skill level="advanced">Records retention</skill>
+      <skill level="working">Litigation support</skill>
+    </skills>
+    <compensation currency="GBP" band="A2">
+      <base>46000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71126" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1127" status="active" listed="true" type="permanent">
+    <name>
+      <first>Paolo</first>
+      <last>Fleming</last>
+      <display>Paolo Fleming</display>
+    </name>
+    <title>QA Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>paolo.fleming@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0127</phone>
+      <extension>4127</extension>
+    </contact>
+    <employment>
+      <start-date>2021-02-10</start-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Python</skill>
+      <skill level="advanced">PostgreSQL</skill>
+      <skill level="working">XML integrations</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>66500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71127" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1194" status="active" listed="false" type="contractor">
+    <name>
+      <first>Oskar</first>
+      <last>Brandt</last>
+      <display>Oskar Brandt</display>
+    </name>
+    <title>Integration Consultant</title>
+    <department ref="CORPDEV">Corporate Development</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>oskar.brandt@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0194</phone>
+      <extension>4194</extension>
+    </contact>
+    <employment>
+      <start-date>2026-08-06</start-date>
+      <grade>C1</grade>
+      <contract>contractor</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Financial modelling</skill>
+      <skill level="advanced">Integration planning</skill>
+      <skill level="working">Due diligence</skill>
+    </skills>
+    <compensation currency="GBP" band="C1">
+      <base>88500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71194" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1195" status="active" listed="false" type="contractor">
+    <name>
+      <first>Mei</first>
+      <last>Takahashi</last>
+      <display>Mei Takahashi</display>
+    </name>
+    <title>Due Diligence Analyst</title>
+    <department ref="CORPDEV">Corporate Development</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>mei.takahashi@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0195</phone>
+      <extension>4195</extension>
+    </contact>
+    <employment>
+      <start-date>2026-02-08</start-date>
+      <grade>C1</grade>
+      <contract>contractor</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Due diligence</skill>
+      <skill level="advanced">Integration planning</skill>
+      <skill level="working">Financial modelling</skill>
+    </skills>
+    <compensation currency="GBP" band="C1">
+      <base>69000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71195" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1196" status="active" listed="false" type="contractor">
+    <name>
+      <first>Felix</first>
+      <last>Hartmann</last>
+      <display>Felix Hartmann</display>
+    </name>
+    <title>Financial Modelling Contractor</title>
+    <department ref="CORPDEV">Corporate Development</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>felix.hartmann@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0196</phone>
+      <extension>4196</extension>
+    </contact>
+    <employment>
+      <start-date>2026-02-11</start-date>
+      <grade>C1</grade>
+      <contract>contractor</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Integration planning</skill>
+      <skill level="advanced">Financial modelling</skill>
+      <skill level="working">Due diligence</skill>
+    </skills>
+    <compensation currency="GBP" band="C1">
+      <base>65500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71196" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1197" status="active" listed="false" type="contractor">
+    <name>
+      <first>Zara</first>
+      <last>Haddad</last>
+      <display>Zara Haddad</display>
+    </name>
+    <title>Contract Legal Counsel</title>
+    <department ref="CORPDEV">Corporate Development</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>zara.haddad@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0197</phone>
+      <extension>4197</extension>
+    </contact>
+    <employment>
+      <start-date>2026-06-06</start-date>
+      <grade>C1</grade>
+      <contract>contractor</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Due diligence</skill>
+      <skill level="advanced">Financial modelling</skill>
+      <skill level="working">Integration planning</skill>
+    </skills>
+    <compensation currency="GBP" band="C1">
+      <base>65000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71197" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1198" status="active" listed="false" type="contractor">
+    <name>
+      <first>Lucas</first>
+      <last>Moreau</last>
+      <display>Lucas Moreau</display>
+    </name>
+    <title>Programme Manager</title>
+    <department ref="CORPDEV">Corporate Development</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>lucas.moreau@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0198</phone>
+      <extension>4198</extension>
+    </contact>
+    <employment>
+      <start-date>2026-10-23</start-date>
+      <grade>C1</grade>
+      <contract>contractor</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Due diligence</skill>
+      <skill level="advanced">Integration planning</skill>
+      <skill level="working">Financial modelling</skill>
+    </skills>
+    <compensation currency="GBP" band="C1">
+      <base>66000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71198" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E1199" status="active" listed="false" type="contractor">
+    <name>
+      <first>Tomasz</first>
+      <last>Wierzbicki</last>
+      <display>Tomasz Wierzbicki</display>
+    </name>
+    <title>Integration Lead</title>
+    <department ref="CORPDEV">Corporate Development</department>
+    <manager ref="E1001">Victoria Ashdown</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>tomasz.wierzbicki@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0199</phone>
+      <extension>4199</extension>
+    </contact>
+    <employment>
+      <start-date>2026-02-25</start-date>
+      <grade>C1</grade>
+      <contract>contractor</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Integration planning</skill>
+      <skill level="advanced">Due diligence</skill>
+      <skill level="working">Financial modelling</skill>
+    </skills>
+    <compensation currency="GBP" band="C1">
+      <base>81000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>No open employee relations cases.</notes>
+    </hr-record>
+    <access badge="B-71199" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E0863" status="leaver" listed="false" type="permanent">
+    <name>
+      <first>Bethany</first>
+      <last>Cole</last>
+      <display>Bethany Cole</display>
+    </name>
+    <title>Payroll Specialist</title>
+    <department ref="FIN">Finance</department>
+    <manager ref="E1003">Priya Natarajan</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>bethany.cole@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0863</phone>
+      <extension>4863</extension>
+    </contact>
+    <employment>
+      <start-date>2016-11-22</start-date>
+      <end-date>2025-12-02</end-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>0.8</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Treasury</skill>
+      <skill level="advanced">SAP S/4HANA</skill>
+      <skill level="working">IFRS reporting</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>66500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true" legal-hold="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>Retained under legal hold (matter LH-2026-03).</notes>
+    </hr-record>
+    <access badge="B-70863" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E0864" status="leaver" listed="false" type="permanent">
+    <name>
+      <first>Arjun</first>
+      <last>Pillai</last>
+      <display>Arjun Pillai</display>
+    </name>
+    <title>Network Engineer</title>
+    <department ref="NOC">Network Operations Centre</department>
+    <manager ref="E1022">Kwame Asante</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>arjun.pillai@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0864</phone>
+      <extension>4864</extension>
+    </contact>
+    <employment>
+      <start-date>2017-12-22</start-date>
+      <end-date>2025-02-02</end-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Incident response</skill>
+      <skill level="advanced">Linux</skill>
+      <skill level="working">Cisco IOS</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>61000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true" legal-hold="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>Retained under legal hold (matter LH-2026-03).</notes>
+    </hr-record>
+    <access badge="B-70864" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E0865" status="leaver" listed="false" type="permanent">
+    <name>
+      <first>Chloe</first>
+      <last>Dubois</last>
+      <display>Chloe Dubois</display>
+    </name>
+    <title>Marketing Executive</title>
+    <department ref="MKT">Marketing</department>
+    <manager ref="E1007">Imogen Clarke</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>chloe.dubois@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0865</phone>
+      <extension>4865</extension>
+    </contact>
+    <employment>
+      <start-date>2013-11-07</start-date>
+      <end-date>2025-06-11</end-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Events</skill>
+      <skill level="advanced">Campaign planning</skill>
+      <skill level="working">Copywriting</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>67500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true" legal-hold="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>Retained under legal hold (matter LH-2026-03).</notes>
+    </hr-record>
+    <access badge="B-70865" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E0866" status="leaver" listed="false" type="permanent">
+    <name>
+      <first>Owen</first>
+      <last>Price</last>
+      <display>Owen Price</display>
+    </name>
+    <title>Account Executive</title>
+    <department ref="SALES">Sales and Accounts</department>
+    <manager ref="E1006">Rafael Ortega</manager>
+    <location site="TOR" country="CA">Toronto, King Street West</location>
+    <contact>
+      <email>owen.price@nexacorp.example</email>
+      <phone type="desk">+1 416 555 0166</phone>
+      <extension>7866</extension>
+    </contact>
+    <employment>
+      <start-date>2012-10-19</start-date>
+      <end-date>2025-01-01</end-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Bid management</skill>
+      <skill level="advanced">Account planning</skill>
+      <skill level="working">Negotiation</skill>
+    </skills>
+    <compensation currency="CAD" band="A3">
+      <base>62500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true" legal-hold="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>Retained under legal hold (matter LH-2026-03).</notes>
+    </hr-record>
+    <access badge="B-70866" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E0867" status="leaver" listed="false" type="permanent">
+    <name>
+      <first>Hannah</first>
+      <last>Weiss</last>
+      <display>Hannah Weiss</display>
+    </name>
+    <title>Recruitment Partner</title>
+    <department ref="HR">People</department>
+    <manager ref="E1042">Amelia Hart</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>hannah.weiss@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0867</phone>
+      <extension>4867</extension>
+    </contact>
+    <employment>
+      <start-date>2013-03-18</start-date>
+      <end-date>2025-04-22</end-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Employment law</skill>
+      <skill level="advanced">Reward</skill>
+      <skill level="working">Workday</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>59500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true" legal-hold="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>Retained under legal hold (matter LH-2026-03).</notes>
+    </hr-record>
+    <access badge="B-70867" clearance="elevated" provisioning-code="" />
+  </employee>
+  <employee id="E0868" status="leaver" listed="false" type="permanent">
+    <name>
+      <first>Samuel</first>
+      <last>Adeyemi</last>
+      <display>Samuel Adeyemi</display>
+    </name>
+    <title>Platform Engineer</title>
+    <department ref="ENG">Engineering</department>
+    <manager ref="E1023">Sophie Lambert</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>samuel.adeyemi@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0868</phone>
+      <extension>4868</extension>
+    </contact>
+    <employment>
+      <start-date>2013-02-18</start-date>
+      <end-date>2025-05-21</end-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Java</skill>
+      <skill level="advanced">Kubernetes</skill>
+      <skill level="working">Python</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>62000</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true" legal-hold="true">
+      <rating cycle="2026">Exceeds</rating>
+      <notes>Retained under legal hold (matter LH-2026-03).</notes>
+    </hr-record>
+    <access badge="B-70868" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E0869" status="leaver" listed="false" type="permanent">
+    <name>
+      <first>Lena</first>
+      <last>Novak</last>
+      <display>Lena Novak</display>
+    </name>
+    <title>Compliance Analyst</title>
+    <department ref="LEGAL">Legal and Compliance</department>
+    <manager ref="E1005">Helena Sorensen</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>lena.novak@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0869</phone>
+      <extension>4869</extension>
+    </contact>
+    <employment>
+      <start-date>2017-08-18</start-date>
+      <end-date>2025-06-13</end-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">Litigation support</skill>
+      <skill level="advanced">Records retention</skill>
+      <skill level="working">GDPR</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>62500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true" legal-hold="true">
+      <rating cycle="2026">Developing</rating>
+      <notes>Retained under legal hold (matter LH-2026-03).</notes>
+    </hr-record>
+    <access badge="B-70869" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E0870" status="leaver" listed="false" type="permanent">
+    <name>
+      <first>Diego</first>
+      <last>Ramirez</last>
+      <display>Diego Ramirez</display>
+    </name>
+    <title>Service Desk Lead</title>
+    <department ref="SDM">Service Delivery</department>
+    <manager ref="E1077">Nina Patel</manager>
+    <location site="MAN" country="GB">Manchester, Spinningfields</location>
+    <contact>
+      <email>diego.ramirez@nexacorp.example</email>
+      <phone type="desk">+44 161 496 0870</phone>
+      <extension>4870</extension>
+    </contact>
+    <employment>
+      <start-date>2013-10-15</start-date>
+      <end-date>2025-03-27</end-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">ServiceNow</skill>
+      <skill level="advanced">ITIL 4</skill>
+      <skill level="working">Service reviews</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>61500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true" legal-hold="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>Retained under legal hold (matter LH-2026-03).</notes>
+    </hr-record>
+    <access badge="B-70870" clearance="standard" provisioning-code="" />
+  </employee>
+  <employee id="E0871" status="leaver" listed="false" type="permanent">
+    <name>
+      <first>Callum</first>
+      <last>Rhodes</last>
+      <display>Callum Rhodes</display>
+    </name>
+    <title>Finance Systems Lead</title>
+    <department ref="FIN">Finance</department>
+    <manager ref="E1003">Priya Natarajan</manager>
+    <location site="LDN-CW" country="GB">London, Canary Wharf</location>
+    <contact>
+      <email>callum.rhodes@nexacorp.example</email>
+      <phone type="desk">+44 20 7946 0871</phone>
+      <extension>4871</extension>
+    </contact>
+    <employment>
+      <start-date>2018-01-21</start-date>
+      <end-date>2025-11-05</end-date>
+      <grade>A3</grade>
+      <contract>permanent</contract>
+      <fte>1.0</fte>
+    </employment>
+    <skills>
+      <skill level="expert">SAP S/4HANA</skill>
+      <skill level="advanced">Forecasting</skill>
+      <skill level="working">IFRS reporting</skill>
+    </skills>
+    <compensation currency="GBP" band="A3">
+      <base>67500</base>
+      <bonus-target>8%</bonus-target>
+    </compensation>
+    <hr-record confidential="true" legal-hold="true">
+      <rating cycle="2026">Meets</rating>
+      <notes>Retained under legal hold (matter LH-2026-03).</notes>
+    </hr-record>
+    <access badge="B-70871" clearance="elevated" provisioning-code="" />
+  </employee>
+  <payruns bureau="Bankline Direct" currency="GBP">
+    <run period="2026-09" status="paid" pay-date="2026-09-25">
+      <line cost-centre="CC-100" department="EXEC" employees="5">
+        <gross>54286.83</gross>
+        <deductions>16828.91</deductions>
+        <net>37457.92</net>
+      </line>
+      <line cost-centre="CC-200" department="FIN" employees="6">
+        <gross>42729.62</gross>
+        <deductions>13246.18</deductions>
+        <net>29483.44</net>
+      </line>
+      <line cost-centre="CC-210" department="BI" employees="5">
+        <gross>26940.01</gross>
+        <deductions>8351.40</deductions>
+        <net>18588.61</net>
+      </line>
+      <line cost-centre="CC-300" department="OPS" employees="17">
+        <gross>76785.62</gross>
+        <deductions>23803.54</deductions>
+        <net>52982.08</net>
+      </line>
+      <line cost-centre="CC-310" department="SDM" employees="8">
+        <gross>38614.90</gross>
+        <deductions>11970.61</deductions>
+        <net>26644.29</net>
+      </line>
+      <line cost-centre="CC-320" department="NOC" employees="14">
+        <gross>67822.22</gross>
+        <deductions>21024.88</deductions>
+        <net>46797.34</net>
+      </line>
+      <line cost-centre="CC-400" department="TECH" employees="6">
+        <gross>41582.68</gross>
+        <deductions>12890.63</deductions>
+        <net>28692.05</net>
+      </line>
+      <line cost-centre="CC-410" department="ENG" employees="17">
+        <gross>85691.60</gross>
+        <deductions>26564.39</deductions>
+        <net>59127.21</net>
+      </line>
+      <line cost-centre="CC-420" department="SEC" employees="4">
+        <gross>24162.96</gross>
+        <deductions>7490.51</deductions>
+        <net>16672.45</net>
+      </line>
+      <line cost-centre="CC-500" department="HR" employees="13">
+        <gross>66269.69</gross>
+        <deductions>20543.60</deductions>
+        <net>45726.09</net>
+      </line>
+      <line cost-centre="CC-600" department="SALES" employees="2">
+        <gross>10175.54</gross>
+        <deductions>3154.41</deductions>
+        <net>7021.13</net>
+      </line>
+      <line cost-centre="CC-700" department="LEGAL" employees="4">
+        <gross>27765.70</gross>
+        <deductions>8607.36</deductions>
+        <net>19158.34</net>
+      </line>
+      <line cost-centre="CC-800" department="MKT" employees="7">
+        <gross>37596.26</gross>
+        <deductions>11654.84</deductions>
+        <net>25941.42</net>
+      </line>
+    </run>
+    <run period="2026-10" status="paid" pay-date="2026-10-30">
+      <line cost-centre="CC-100" department="EXEC" employees="5">
+        <gross>54369.38</gross>
+        <deductions>16854.50</deductions>
+        <net>37514.88</net>
+      </line>
+      <line cost-centre="CC-200" department="FIN" employees="6">
+        <gross>40963.46</gross>
+        <deductions>12698.67</deductions>
+        <net>28264.79</net>
+      </line>
+      <line cost-centre="CC-210" department="BI" employees="5">
+        <gross>28064.01</gross>
+        <deductions>8699.84</deductions>
+        <net>19364.17</net>
+      </line>
+      <line cost-centre="CC-300" department="OPS" employees="17">
+        <gross>79709.79</gross>
+        <deductions>24710.03</deductions>
+        <net>54999.76</net>
+      </line>
+      <line cost-centre="CC-310" department="SDM" employees="8">
+        <gross>41606.74</gross>
+        <deductions>12898.08</deductions>
+        <net>28708.66</net>
+      </line>
+      <line cost-centre="CC-320" department="NOC" employees="14">
+        <gross>66264.30</gross>
+        <deductions>20541.93</deductions>
+        <net>45722.37</net>
+      </line>
+      <line cost-centre="CC-400" department="TECH" employees="6">
+        <gross>42033.94</gross>
+        <deductions>13030.52</deductions>
+        <net>29003.42</net>
+      </line>
+      <line cost-centre="CC-410" department="ENG" employees="17">
+        <gross>82311.66</gross>
+        <deductions>25516.61</deductions>
+        <net>56795.05</net>
+      </line>
+      <line cost-centre="CC-420" department="SEC" employees="4">
+        <gross>23765.76</gross>
+        <deductions>7367.38</deductions>
+        <net>16398.38</net>
+      </line>
+      <line cost-centre="CC-500" department="HR" employees="13">
+        <gross>66783.06</gross>
+        <deductions>20702.74</deductions>
+        <net>46080.32</net>
+      </line>
+      <line cost-centre="CC-600" department="SALES" employees="2">
+        <gross>9778.04</gross>
+        <deductions>3031.19</deductions>
+        <net>6746.85</net>
+      </line>
+      <line cost-centre="CC-700" department="LEGAL" employees="4">
+        <gross>27798.58</gross>
+        <deductions>8617.55</deductions>
+        <net>19181.03</net>
+      </line>
+      <line cost-centre="CC-800" department="MKT" employees="7">
+        <gross>35319.02</gross>
+        <deductions>10948.89</deductions>
+        <net>24370.13</net>
+      </line>
+    </run>
+    <run period="2026-11" status="paid" pay-date="2026-11-27">
+      <line cost-centre="CC-100" department="EXEC" employees="5">
+        <gross>55463.48</gross>
+        <deductions>17193.67</deductions>
+        <net>38269.81</net>
+      </line>
+      <line cost-centre="CC-200" department="FIN" employees="6">
+        <gross>41935.82</gross>
+        <deductions>13000.10</deductions>
+        <net>28935.72</net>
+      </line>
+      <line cost-centre="CC-210" department="BI" employees="5">
+        <gross>28239.01</gross>
+        <deductions>8754.09</deductions>
+        <net>19484.92</net>
+      </line>
+      <line cost-centre="CC-300" department="OPS" employees="17">
+        <gross>80776.88</gross>
+        <deductions>25040.83</deductions>
+        <net>55736.05</net>
+      </line>
+      <line cost-centre="CC-310" department="SDM" employees="8">
+        <gross>39968.50</gross>
+        <deductions>12390.23</deductions>
+        <net>27578.27</net>
+      </line>
+      <line cost-centre="CC-320" department="NOC" employees="14">
+        <gross>67397.74</gross>
+        <deductions>20893.29</deductions>
+        <net>46504.45</net>
+      </line>
+      <line cost-centre="CC-400" department="TECH" employees="6">
+        <gross>40993.66</gross>
+        <deductions>12708.03</deductions>
+        <net>28285.63</net>
+      </line>
+      <line cost-centre="CC-410" department="ENG" employees="17">
+        <gross>82579.75</gross>
+        <deductions>25599.72</deductions>
+        <net>56980.03</net>
+      </line>
+      <line cost-centre="CC-420" department="SEC" employees="4">
+        <gross>23172.00</gross>
+        <deductions>7183.32</deductions>
+        <net>15988.68</net>
+      </line>
+      <line cost-centre="CC-500" department="HR" employees="13">
+        <gross>63484.83</gross>
+        <deductions>19680.29</deductions>
+        <net>43804.54</net>
+      </line>
+      <line cost-centre="CC-600" department="SALES" employees="2">
+        <gross>9799.30</gross>
+        <deductions>3037.78</deductions>
+        <net>6761.52</net>
+      </line>
+      <line cost-centre="CC-700" department="LEGAL" employees="4">
+        <gross>27611.82</gross>
+        <deductions>8559.66</deductions>
+        <net>19052.16</net>
+      </line>
+      <line cost-centre="CC-800" department="MKT" employees="7">
+        <gross>36346.06</gross>
+        <deductions>11267.27</deductions>
+        <net>25078.79</net>
+      </line>
+    </run>
+    <run period="2026-12" status="open" pay-date="2026-12-23">
+      <line cost-centre="CC-100" department="EXEC" employees="5">
+        <gross>55619.18</gross>
+        <deductions>17241.94</deductions>
+        <net>38377.24</net>
+      </line>
+      <line cost-centre="CC-200" department="FIN" employees="6">
+        <gross>41545.40</gross>
+        <deductions>12879.07</deductions>
+        <net>28666.33</net>
+      </line>
+      <line cost-centre="CC-210" department="BI" employees="5">
+        <gross>27501.66</gross>
+        <deductions>8525.51</deductions>
+        <net>18976.15</net>
+      </line>
+      <line cost-centre="CC-300" department="OPS" employees="17">
+        <gross>81942.23</gross>
+        <deductions>25402.09</deductions>
+        <net>56540.14</net>
+      </line>
+      <line cost-centre="CC-310" department="SDM" employees="8">
+        <gross>40537.06</gross>
+        <deductions>12566.48</deductions>
+        <net>27970.58</net>
+      </line>
+      <line cost-centre="CC-320" department="NOC" employees="14">
+        <gross>69301.18</gross>
+        <deductions>21483.36</deductions>
+        <net>47817.82</net>
+      </line>
+      <line cost-centre="CC-400" department="TECH" employees="6">
+        <gross>40568.08</gross>
+        <deductions>12576.10</deductions>
+        <net>27991.98</net>
+      </line>
+      <line cost-centre="CC-410" department="ENG" employees="17">
+        <gross>81136.45</gross>
+        <deductions>25152.29</deductions>
+        <net>55984.16</net>
+      </line>
+      <line cost-centre="CC-420" department="SEC" employees="4">
+        <gross>22653.60</gross>
+        <deductions>7022.61</deductions>
+        <net>15630.99</net>
+      </line>
+      <line cost-centre="CC-500" department="HR" employees="13">
+        <gross>66189.87</gross>
+        <deductions>20518.85</deductions>
+        <net>45671.02</net>
+      </line>
+      <line cost-centre="CC-600" department="SALES" employees="2">
+        <gross>9841.26</gross>
+        <deductions>3050.79</deductions>
+        <net>6790.47</net>
+      </line>
+      <line cost-centre="CC-700" department="LEGAL" employees="4">
+        <gross>28478.46</gross>
+        <deductions>8828.32</deductions>
+        <net>19650.14</net>
+      </line>
+      <line cost-centre="CC-800" department="MKT" employees="7">
+        <gross>35722.50</gross>
+        <deductions>11073.97</deductions>
+        <net>24648.53</net>
+      </line>
+    </run>
+  </payruns>
+  <gateway system="Bankline Direct" sessions="30m">
+    <supervisor username="priya.natarajan" employee="E1003" unit="FIN" status="active" token="HID-4471-2209" passcode="" />
+    <supervisor username="bethany.cole" employee="E0863" unit="FIN" status="disabled" token="HID-4471-1187" passcode="554442" />
+  </gateway>
+  <bankfiles format="Standard 18">
+    <bankfile period="2026-09" reference="BF-2026-09-PZXR" status="submitted" key="BFK-355V4NHWZ3S8" />
+    <bankfile period="2026-10" reference="BF-2026-10-H2PZ" status="submitted" key="BFK-9HL43TDMG7ZB" />
+    <bankfile period="2026-11" reference="BF-2026-11-772M" status="submitted" key="BFK-ZGLMLRGS48KE" />
+    <bankfile period="2026-12" reference="BF-2026-12-WZRN" status="sealed" key="" />
+  </bankfiles>
+</directory>

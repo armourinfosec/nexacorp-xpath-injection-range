@@ -37,6 +37,8 @@ COPY labs/graphql-partner-suggestions/data/ /opt/nexacorp/labs/graphql-partner-s
 COPY labs/rest-vh-statements-media-type/data/ /opt/nexacorp/labs/rest-vh-statements-media-type/data/
 COPY labs/rest-ins-reseller-client-credentials/data/ /opt/nexacorp/labs/rest-ins-reseller-client-credentials/data/
 COPY labs/rest-ins-digest-forecast/data/ /opt/nexacorp/labs/rest-ins-digest-forecast/data/
+COPY labs/soap-vh-facility-finder-limits/data/ /opt/nexacorp/labs/soap-vh-facility-finder-limits/data/
+COPY labs/soap-ins-credit-escalation/data/ /opt/nexacorp/labs/soap-ins-credit-escalation/data/
 COPY labs/auth-customer-portal/lab-manifest.yaml /opt/nexacorp/labs/auth-customer-portal/
 COPY labs/basic-project-year-filter/lab-manifest.yaml /opt/nexacorp/labs/basic-project-year-filter/
 COPY labs/extract-customer-search-union/lab-manifest.yaml /opt/nexacorp/labs/extract-customer-search-union/
@@ -54,6 +56,8 @@ COPY labs/graphql-partner-suggestions/lab-manifest.yaml /opt/nexacorp/labs/graph
 COPY labs/rest-vh-statements-media-type/lab-manifest.yaml /opt/nexacorp/labs/rest-vh-statements-media-type/
 COPY labs/rest-ins-reseller-client-credentials/lab-manifest.yaml /opt/nexacorp/labs/rest-ins-reseller-client-credentials/
 COPY labs/rest-ins-digest-forecast/lab-manifest.yaml /opt/nexacorp/labs/rest-ins-digest-forecast/
+COPY labs/soap-vh-facility-finder-limits/lab-manifest.yaml /opt/nexacorp/labs/soap-vh-facility-finder-limits/
+COPY labs/soap-ins-credit-escalation/lab-manifest.yaml /opt/nexacorp/labs/soap-ins-credit-escalation/
 RUN chmod 0755 /opt/crm/run-tests \
     && chmod -R a+rX /opt/crm /opt/nexacorp \
     && mkdir -p /var/lib/nexacorp/state \

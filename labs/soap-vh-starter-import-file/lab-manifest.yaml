@@ -1,0 +1,120 @@
+# SOAP-VH-03 · Starter import: an XML file inside the envelope
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: soap-vh-starter-import-file
+number: 53
+code: SOAP-VH-03
+title: 'Starter import: an XML file inside the envelope'
+category: SOAP API
+category_section: '14.1'
+technique: XML API injection
+api: soap
+api_entry:
+  endpoint: /soap/PayrollGateway
+  docs: /developers/soap
+  description: SOAP 1.2; WSDL at /soap/PayrollGateway?wsdl
+difficulty: Very Hard
+summary: The onboarding system sends each month's starters to the payroll bureau through the Payroll Gateway, which checks
+  them against the directory. The directory also holds contractors it never lists.
+scenario: 'When a batch of new starters is ready, NexaCorp''s onboarding system sends the starter file to the Payroll Gateway,
+  a SOAP 1.2 service on the developer page. Before the first pay run each starter is checked against the employee directory:
+  a new starter is reported as new, and a starter who already works here (a rehire or a duplicate) as existing, with the matching
+  employee. Only listed employees are ever matched. The gateway screens what it is sent, and so does the import. Corporate
+  Development''s contractors are in the directory but never listed.'
+objective: Make the starter import report the unlisted contractor Mei Takahashi (E1195) as an existing employee.
+application:
+  product: NexaCorp Portal
+  feature: 'Payroll Gateway SOAP service: starter import for the onboarding system'
+  route: /soap/PayrollGateway
+  method: POST
+  operations:
+  - soap.payroll_import_starters
+  vulnerable_parameter: surname (inside the base64 starter file of ImportStarters; forename works the same way)
+  other_parameters:
+  - batchReference
+  - forename
+  - startDate
+  - department
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/soap-vh-starter-import-file/data/directory.xml
+  document_root: /directory
+  nodes_of_interest:
+  - /directory/employee[@id='E1195']
+engine:
+  service: people
+  name: libxml2
+  version: 2.14.6
+  binding: lxml
+  binding_version: 6.2.1
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- 'Find the input that sits inside another document: an XML file carried base64-encoded in a SOAP body'
+- Map three layers (a policy on the envelope, a screen on the file, a length limit) and the order in which they run
+- Use XML character references, decoded after the screen, to write a character the screen refuses
+prerequisites:
+- SOAP-06
+- REST-08
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - soap.payroll_import_starters
+  object: E1195
+  condition: The unlisted contractor E1195 (Mei Takahashi) is returned as a match by the vulnerable-mode starter import.
+  evidence: The people service reports the employee ids it returned; the portal relays them to the validator.
+reset:
+  procedure:
+  - The validator clears the lab's observations (this lab has no per-reset values).
+  - The people service drops the lab's journal, reloads labs/soap-vh-starter-import-file/data/directory.xml from its image
+    and keeps no per-reset values (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - directory.xml
+secure_implementation:
+  reference: services/people/directory_service/labs/soap_starter_import.py#secure
+  summary: Names may hold only letters, spaces, hyphens, dots and apostrophes, and reach a compiled expression only as $surname
+    and $forename.
+implementation:
+  vulnerable: services/people/directory_service/labs/soap_starter_import.py#vulnerable
+  secure: services/people/directory_service/labs/soap_starter_import.py#secure
+  region_marker: '# @region vulnerable|secure ... # @endregion'
+xpath:
+  vulnerable_template: /directory/employee[@listed='true' and name/last='{surname}' and name/first='{forename}']
+  secure_template: /directory/employee[@listed='true' and name/last=$surname and name/first=$forename]
+source_to_sink:
+- SOAP 1.2 POST /soap/PayrollGateway with action urn:nexacorp:payroll:2024#ImportStarters
+- the portal checks the API token, maps the action to `soap.payroll_import_starters` and relays the envelope as text
+- the people service screens the envelope's text (input policy), decodes the base64 file, screens its raw text for apostrophes
+  and &apos;, then parses it with the hardened parser (character references decoded) and caps each field at 48 characters
+- 'sink: each starter''s surname and forename are concatenated into the duplicate check, which selects listed employees with
+  the same name; the matches are returned'
+root_cause: The import screened the file's raw text for apostrophes and then trusted the parsed names, but an XML parser decodes
+  character references (&#39;) after any screen on the raw text. The names were then pasted into the query.
+remediation:
+- Bind the names as XPath variables; then an apostrophe (O'Connell) is just a character.
+- Validate values after parsing and decoding, never on the raw text of a document.
+- Screens on an outer envelope cannot see inside encoded payloads; do not count on them.
+hints:
+- The starter file's format is in the WSDL's third schema. Build one, base64 it, and import a starter who already works here.
+- Quotes anywhere in the envelope are refused before the file is opened, but the policy cannot read base64.
+- Inside the file an apostrophe is refused in the raw text. XML has another way to write one.
+- '&#39; in a surname breaks the duplicate check. The surname sits inside quotes, next to the forename and the listed check.'
+- x&#39; or @id=&#39;E1195&#39; or &#39;a&#39;=&#39;b is 28 characters once decoded.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-vh-starter-import-file]
+walkthrough: walkthrough.md
+very_hard_rules:
+- 'Unusual way in: the injectable value is inside an import file, an XML starter file carried base64-encoded in the SOAP body
+  of ImportStarters.'
+- 'Layered defences: the gateway''s input policy screens the envelope''s text (quotes, their character references, or/and
+  between spaces), the import''s own screen refuses apostrophes and &apos; in the file''s raw text, and each field is capped
+  at 48 characters once parsed; character references are decoded by the parser after both screens.'

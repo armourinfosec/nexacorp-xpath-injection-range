@@ -4,7 +4,9 @@ SOAP endpoints. One module per data service, so each service's labs are added wi
 - `bp`: the routes (REST routes reuse the helpers in `api_v2`: `_authenticate`, `_op`, `json_error`).
 - `OPENAPI_PATHS`: documented REST paths, merged into /api/v2/openapi.json. Undocumented routes stay out.
 - `NAV_ITEMS`: (section title, (label, path, permission or None, icon)) entries for the sidebar.
-- `SOAP_SERVICES`: name -> soap.Endpoint for new SOAP services (SOAP phase).
+- `SOAP_SERVICES`: name -> soap.Endpoint for new SOAP services (SOAP phase); their WSDLs go in
+  nexacorp/wsdl/<name>.wsdl.
+- `SOAP_DOCS`: rows (name, purpose, authentication, versions) for /developers/soap, only for services that are documented there.
 
 REST routes (Workplace API v2, relayed to the intranet service as text, answered with its JSON unchanged):
 
@@ -12,13 +14,20 @@ REST routes (Workplace API v2, relayed to the intranet service as text, answered
   (``application/vnd.nexacorp.records+xml``); the body is relayed as text with its media type.
 - GET /api/v2/archives, /api/v2/archives/index?series=, /api/v2/archives/boxes/<box>/<section>?desk=: the
   Records Centre. Only /archives is in the OpenAPI document; its replies link to the others (``_links``).
+
+SOAP (/soap/RecordsArchive, the Records Centre's RPC/encoded interface; the envelope is relayed as text and the
+intranet service writes the reply): CheckRetention, ReleaseArchive, GetBoxManifest, GetSealedIndex, GetMyAlerts and
+LiftHold. /developers/soap lists the service; its operations are described in the WSDL.
+
+Pages: /settings/alerts, the signed-in employee's record alert keyword (read back by GetMyAlerts).
 """
 from __future__ import annotations
 
-from flask import Blueprint, request
+from flask import Blueprint, redirect, render_template, request
 
-from .. import openapi
-from . import api_v2
+from .. import auth, openapi, services
+from . import api_v2, error_text
+from .soap import Endpoint
 
 bp = Blueprint("hard_intranet", __name__)
 bp.register_error_handler(api_v2.ApiError, api_v2._api_error)
@@ -96,5 +105,39 @@ OPENAPI_PATHS: dict = {
             "_links": {"type": "object", "additionalProperties": _LINK}}}),
             **openapi._errors(401)}}},
 }
-NAV_ITEMS: list = []
-SOAP_SERVICES: dict = {}
+NAV_ITEMS: list = [("Documents", ("Record alerts", "/settings/alerts", None, "mail"))]
+
+# ------------------------------------------------------------------------------------------ RecordsArchive (SOAP)
+ARCHIVE = "urn:nexacorp:records-centre:2012#"
+SOAP_SERVICES: dict = {
+    "RecordsArchive": Endpoint("intranet", True, {
+        ARCHIVE + "CheckRetention": "soap.archive_check_retention",
+        ARCHIVE + "ReleaseArchive": "soap.archive_release",
+        ARCHIVE + "GetBoxManifest": "soap.archive_box_manifest",
+        ARCHIVE + "GetSealedIndex": "soap.archive_sealed_index",
+        ARCHIVE + "GetMyAlerts": "soap.archive_my_alerts",
+        ARCHIVE + "LiftHold": "soap.archive_lift_hold",
+    }),
+}
+SOAP_DOCS: list = [
+    ("RecordsArchive", "Records Centre retention checks, box manifests and deposit releases for the scanning "
+                       "stations and the records-management integration", "API token", "SOAP 1.1"),
+]
+
+
+# ------------------------------------------------------------------------------------------ record alerts page
+@bp.route("/settings/alerts", methods=["GET", "POST"])
+@auth.employee_required
+def record_alerts():
+    keyword, error = "", None
+    if request.method == "POST":
+        keyword = request.form.get("keyword", "")
+        res = services.op("intranet", "alerts.save", {"keyword": keyword})
+        if res.ok:
+            auth.flash("Your record alert is saved. You'll be e-mailed when a legal hold notice mentions it.")
+            return redirect("/settings/alerts")
+        error = error_text(res, "That keyword can't be saved. Try again in a moment.")
+    res = services.op("intranet", "alerts.keyword", {})
+    alert = res.result.get("alert") if res.ok and isinstance(res.result.get("alert"), dict) else None
+    return render_template("hard/intranet/alerts.html", alert=alert, keyword=keyword, error=error,
+                           unavailable=not res.ok)

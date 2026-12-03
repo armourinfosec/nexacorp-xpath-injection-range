@@ -149,6 +149,13 @@ LAB_SPECS: dict[str, LabSpec] = {spec.lab_id: spec for spec in (
     LabSpec("rest-ins-payroll-export-batch", "directory.xml", seeds=(
         SeedTarget("approval_pin", "approvals/approval[@batch='PB-2026-12-JT6']", "pin"),
         SeedTarget("download_key", "vault/key[@batch='PB-2026-12-JT6']", "value"))),
+    # Very Hard and Insane SOAP labs (PLAN §14): the PayrollGateway service
+    LabSpec("soap-vh-payrun-diagnostics", "directory.xml", seeds=(
+        SeedTarget("submission_key", "bureau/submission", "key"),)),
+    LabSpec("soap-vh-starter-import-file", "directory.xml"),
+    LabSpec("soap-ins-payroll-supervisor", "directory.xml", seeds=(
+        SeedTarget("supervisor_passcode", "gateway/supervisor[@username='priya.natarajan']", "passcode"),
+        SeedTarget("bank_file_key", "bankfiles/bankfile[@period='2026-12']", "key"))),
 )}
 
 

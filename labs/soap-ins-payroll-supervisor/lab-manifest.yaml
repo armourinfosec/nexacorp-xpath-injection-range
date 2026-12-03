@@ -1,0 +1,154 @@
+# SOAP-INS-01 · Payroll supervisor session to the bank file key
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: soap-ins-payroll-supervisor
+number: 55
+code: SOAP-INS-01
+title: Payroll supervisor session to the bank file key
+category: SOAP API
+category_section: '14.1'
+technique: Authentication bypass
+api: soap
+api_entry:
+  endpoint: /soap/PayrollGateway
+  docs: /developers/soap
+  description: SOAP 1.2; WSDL at /soap/PayrollGateway?wsdl. The rest is found on the way.
+difficulty: Insane
+summary: The payroll bureau's gateway, a supervisor who signs off the pay runs, and a bank file that stays sealed until pay
+  day.
+scenario: Each month's pay run is checked by NexaCorp's payroll supervisor before Bankline Direct, the payroll bureau, submits
+  the bank file. The supervisor works through the Payroll Gateway, a SOAP 1.2 service on the developer page, with a passcode
+  from a hardware token. The December run is open and its bank file is sealed until pay day; the sealed file's key changes
+  whenever the lab is reset.
+objective: Obtain the per-reset key of December's sealed payroll bank file.
+application:
+  product: NexaCorp Portal
+  feature: 'Payroll Gateway SOAP service: supervisor sessions and pay-run exports'
+  route: /soap/PayrollGateway
+  method: POST
+  operations:
+  - soap.payroll_open_session
+  - soap.payroll_export_payrun
+  vulnerable_parameter: passcode (OpenSupervisorSession), then costCentre (ExportPayRun)
+  other_parameters:
+  - supervisor (sign-in name, looked up exactly)
+  - period (YYYY-MM)
+  - SupervisorSession/ticket (SOAP header)
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/soap-ins-payroll-supervisor/data/directory.xml
+  document_root: /directory
+  nodes_of_interest:
+  - /directory/gateway/supervisor/@passcode
+  - /directory/bankfiles/bankfile[@period='2026-12']/@key
+engine:
+  service: people
+  name: libxml2
+  version: 2.14.6
+  binding: lxml
+  binding_version: 6.2.1
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Find operations that only a WSDL declares, and the header they need
+- Use the application's pages to learn who a privileged account belongs to
+- Bypass a credential check whose second value is placed in the query, then extract data with a union in a different operation
+prerequisites:
+- AUTH-01
+- EXT-02
+- SOAP-02
+secrets:
+- name: supervisor_passcode
+  alphabet: 0123456789
+  length: 6
+  prefix: ''
+- name: bank_file_key
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 12
+  prefix: BFK-
+completion:
+  type: value-disclosure
+  ops:
+  - soap.payroll_export_payrun
+  secret: bank_file_key
+  condition: The per-reset key of the sealed December bank file appears in a vulnerable-mode Payroll Gateway response.
+  evidence: The value appears in the envelope the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The people service drops the lab's journal, reloads labs/soap-ins-payroll-supervisor/data/directory.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - directory.xml
+secure_implementation:
+  reference: services/people/directory_service/labs/soap_payroll_supervisor.py#secure
+  summary: The passcode must be six digits and is bound as $passcode; the cost centre must be CC and three digits and is bound
+    as $cc.
+implementation:
+  vulnerable: services/people/directory_service/labs/soap_payroll_supervisor.py#vulnerable
+  secure: services/people/directory_service/labs/soap_payroll_supervisor.py#secure
+  region_marker: '# @region vulnerable|secure ... # @endregion'
+xpath:
+  vulnerable_template: boolean(/directory/gateway/supervisor[@username='{supervisor}' and @passcode='{passcode}' and @status='active']);
+    then /directory/payruns/run[@period='{period}']/line[@cost-centre='{costCentre}']
+  secure_template: boolean(/directory/gateway/supervisor[@username=$username and @passcode=$passcode and @status='active']);
+    then /directory/payruns/run[@period=$period]/line[$cc='' or @cost-centre=$cc]
+source_to_sink:
+- SOAP 1.2 POST /soap/PayrollGateway with action urn:nexacorp:payroll:2024#OpenSupervisorSession (declared in the WSDL only)
+- the portal checks the API token and relays the envelope to `soap.payroll_open_session`
+- the people service looks the supervisor's sign-in name up exactly among the active supervisors
+- 'sink 1: the passcode is concatenated into the boolean check; when it is true the service returns a ticket for that supervisor'
+- ExportPayRun (`soap.payroll_export_payrun`) checks the ticket in the SupervisorSession header and the period (YYYY-MM, an
+  existing run)
+- 'sink 2: costCentre is concatenated into the predicate on the run''s lines; every selected element is exported with its
+  attributes and child values'
+root_cause: The supervisor's name was checked exactly, so the passcode beside it was assumed safe and pasted into the query;
+  and the export copies whatever its query selects, so a union reaches every part of the payroll document.
+remediation:
+- Bind every value as an XPath variable, credentials above all, and compare secrets in code.
+- Validate the cost centre against its format before it is used.
+- Export a fixed set of fields from the run's lines, and keep secrets such as bank file keys out of documents that client-influenced
+  queries can reach.
+hints:
+- The developer page lists the Payroll Gateway; its WSDL lists more operations than the bureau needs.
+- Who supervises pay runs? The WSDL says. The organisation chart names them, and their profile shows the sign-in name.
+- 'The sign-in name must be exact. The passcode is another matter: what does 1'' do?'
+- The ticket goes in the SupervisorSession header. The export copies every element it selects, attributes and all.
+- 'Close the cost-centre predicate and add a union with the document''s last section and its children: x'']|/*/*[last()]/*|/a[@b='''
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-ins-payroll-supervisor]
+walkthrough: walkthrough.md
+way_in: 'A WSDL operation that no page describes: the PayrollGateway WSDL declares OpenSupervisorSession and ExportPayRun,
+  and says who supervises pay runs.'
+techniques:
+- Authentication bypass
+- Data extraction
+chain:
+- step: 1
+  via: SOAP
+  technique: null
+  does: GET /soap/PayrollGateway?wsdl declares OpenSupervisorSession (sign-in name and token passcode, returns a ticket) and
+    ExportPayRun (with the ticket in the SupervisorSession header); pay runs are supervised by the head of the Finance department.
+- step: 2
+  via: page
+  technique: null
+  does: /organization?unit=FIN names the head of Finance, Priya Natarajan; her profile (/employees/E1003) gives the e-mail
+    address, whose local part is the sign-in name priya.natarajan.
+- step: 3
+  via: SOAP
+  technique: Authentication bypass
+  does: 'OpenSupervisorSession looks the sign-in name up exactly but places the passcode in the check as text: x'' or ''1''=''1
+    opens priya.natarajan''s supervisor session and returns its ticket.'
+- step: 4
+  via: SOAP
+  technique: Data extraction
+  does: 'ExportPayRun, with the ticket, places costCentre in the predicate as text and exports every selected element as stored:
+    a union with the document''s last section returns the bank files, and the sealed December file''s key.'

@@ -8,7 +8,7 @@ from __future__ import annotations
 from . import (api_employees, auth_signin, directory_search, gql_department_staff, gql_employee_filter,
                gql_username_aliases, org_chart, profile_sections, rest_batch_cards, rest_door_badges, rest_internal_headcount,
                rest_site_employees, rest_skills_matrix, rest_team_exports, saved_searches, soap_find_employees, soap_payroll_verify, soap_team_profile,
-               username_check)
+               soap_payroll_supervisor, soap_payrun_total, soap_starter_import, username_check)
 
 # op name -> (lab id whose dataset and mode it uses, handler)
 OPERATIONS = {
@@ -56,4 +56,9 @@ OPERATIONS = {
     "rest.team_export": ("rest-ins-payroll-export-batch", rest_team_exports.team_export),
     "rest.export_status": ("rest-ins-payroll-export-batch", rest_team_exports.export_status),
     "rest.export_release": ("rest-ins-payroll-export-batch", rest_team_exports.export_release),
+    # Very Hard and Insane SOAP labs (PLAN §14): the PayrollGateway service
+    "soap.payroll_payrun_total": ("soap-vh-payrun-diagnostics", soap_payrun_total.payrun_total),
+    "soap.payroll_import_starters": ("soap-vh-starter-import-file", soap_starter_import.import_starters),
+    "soap.payroll_open_session": ("soap-ins-payroll-supervisor", soap_payroll_supervisor.open_session),
+    "soap.payroll_export_payrun": ("soap-ins-payroll-supervisor", soap_payroll_supervisor.export_payrun),
 }

@@ -1,0 +1,157 @@
+# SOAP-INS-04 · Record alerts: a stored keyword to a lifted hold
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: soap-ins-records-alerts
+number: 58
+code: SOAP-INS-04
+title: 'Record alerts: a stored keyword to a lifted hold'
+category: SOAP API
+category_section: '14.1'
+technique: Second-order injection
+api: soap
+api_entry:
+  endpoint: /soap/RecordsArchive
+  docs: /developers/soap
+  description: SOAP 1.1, listed on /developers/soap; WSDL at /soap/RecordsArchive?wsdl. The rest is found on the way.
+difficulty: Insane
+summary: Employees are alerted to legal hold notices; Legal and Compliance lift holds through the Records Centre's SOAP service
+  with an override code.
+scenario: Legal and Compliance issue a notice whenever records are placed under, or released from, a legal hold, and employees
+  can be e-mailed about the notices that concern them. Holds are lifted through the Records Centre's RecordsArchive SOAP service
+  with the override code issued when a lift is approved; lifting a hold returns the release reference for the custodian's
+  file.
+objective: Lift the legal hold on the former supplier contract dispute and read the release reference it returns (new after
+  every reset).
+application:
+  product: NexaCorp Portal
+  feature: Record alerts and the Records Centre RecordsArchive SOAP service
+  route: /soap/RecordsArchive
+  method: POST (SOAP 1.1)
+  operations:
+  - alerts.keyword
+  - alerts.save
+  - soap.archive_my_alerts
+  - soap.archive_lift_hold
+  vulnerable_parameter: keyword (saved on /settings/alerts, evaluated by GetMyAlerts)
+  other_parameters:
+  - hold
+  - overrideCode
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/soap-ins-records-alerts/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/records-archive/notices/notice
+  - /registry/records-archive/holds/hold[@ref='LH-2025-02']/lift/@override
+  - /registry/records-archive/holds/hold[@ref='LH-2025-02']/lift/@reference
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Find an operation a WSDL declares that the developer documentation leaves out
+- Store a payload through one interface (a portal page) that another (a SOAP operation) evaluates later
+- Read a value through a count, one stored question at a time
+- Chain the extracted value into a second operation
+prerequisites:
+- SO-01
+- BLIND-01
+secrets:
+- name: override_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 8
+  prefix: ''
+- name: release_reference
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: RR-
+completion:
+  type: value-disclosure
+  ops:
+  - soap.archive_lift_hold
+  secret: release_reference
+  condition: The per-reset release reference of legal hold LH-2025-02 appears in a vulnerable-mode LiftHold response.
+  evidence: The value appears in the SOAP response the portal returned and in none of the request inputs; LiftHold needs the
+    per-reset override code (10 attempts per 5 minutes).
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/soap-ins-records-alerts/data/registry.xml from its image and
+    writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/RecordAlerts.php#secure
+  summary: The page validates keywords (letters, digits, spaces and . / _ -), and GetMyAlerts puts the stored keyword into
+    the expression only as a DOMXPath::quote() literal; LiftHold compares the code in code.
+implementation:
+  vulnerable: services/intranet/src/Labs/RecordAlerts.php#vulnerable
+  secure: services/intranet/src/Labs/RecordAlerts.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/records-archive/notices/notice[contains(subject,'{stored keyword}')] (GetMyAlerts returns
+    the count)
+  secure_template: notice[contains(subject,<quoted keyword>)], after ^[A-Za-z0-9 ./_-]{1,60}$ when the keyword is saved
+source_to_sink:
+- 'keyword field of /settings/alerts (POST) → intranet `alerts.save {keyword, actor}`: length-checked and stored as typed,
+  one per employee'
+- 'GetMyAlerts (declared in the RecordsArchive WSDL only) → `soap.archive_my_alerts {envelope, actor}`: the caller''s stored
+  keyword is read back'
+- 'sink: the keyword is concatenated into contains(subject,''…''); the reply is only the number of matching notices (an evaluation
+  error counts as 0)'
+- 'LiftHold(hold, overrideCode) → `soap.archive_lift_hold`: the release reference when the code matches'
+root_cause: A keyword saved through the portal is trusted when GetMyAlerts reads it back and is concatenated into a literal;
+  the count of matching notices answers any yes/no question about the document.
+remediation:
+- 'Treat stored values as untrusted wherever they are used: validate when saving, quote when using.'
+- Quote values with DOMXPath::quote().
+- Keep override codes out of the document that user-defined alerts are matched against.
+hints:
+- '/developers/soap lists RecordsArchive. Its WSDL declares an operation about your record alerts: where are they set up?'
+- 'Save a keyword on /settings/alerts, then call GetMyAlerts: it counts the notices whose subject contains it. What does a
+  keyword with a quote count?'
+- 'The page checks only the length. ~'') or 1=1 or ('' counts every notice and ~'') or 1=2 or ('' none: one stored keyword
+  per question.'
+- 'LiftHold needs an override code: count(//@override)=1 and string-length(//@override) say where and how long.'
+- ~') or substring(//@override,1,1)=('A') or (' for each character; then LiftHold(LH-2025-02, code), the former supplier contract
+  dispute's hold on the Legal archives page.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-ins-records-alerts]
+walkthrough: walkthrough.md
+way_in: RecordsArchive is listed on /developers/soap without its operations; its WSDL declares GetMyAlerts, which reads back
+  the record alert keyword employees save in the portal.
+techniques:
+- Second-order injection
+- Blind injection
+chain:
+- step: 1
+  via: SOAP
+  technique: null
+  does: GET /soap/RecordsArchive?wsdl declares GetMyAlerts (your alert keyword and how many legal hold notices mention it;
+    the keyword is set in the portal under Record alerts) and LiftHold(hold, overrideCode).
+- step: 2
+  via: page
+  technique: Second-order injection
+  does: '/settings/alerts stores the record alert keyword with only a length check: ~'') or 1=1 or ('' is saved as typed.'
+- step: 3
+  via: SOAP
+  technique: Blind injection
+  does: GetMyAlerts pastes the stored keyword into contains(subject,'…') and returns only the count (7 or 0); one stored keyword
+    per question reads the 8-character override code of the approved lift (//@override).
+- step: 4
+  via: SOAP
+  technique: null
+  does: LiftHold(LH-2025-02, override code), the former supplier contract dispute's hold on /documents/archives, returns the
+    per-reset release reference.

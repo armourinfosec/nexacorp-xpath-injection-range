@@ -86,5 +86,13 @@ test('operation map matches the lab manifests', function (): void {
         'rest.archives_series' => 'rest-ins-archive-hypermedia',
         'rest.archives_index' => 'rest-ins-archive-hypermedia',
         'rest.archive_box_section' => 'rest-ins-archive-hypermedia',
+        'soap.archive_check_retention' => 'soap-vh-retention-encoding',
+        'soap.archive_release' => 'soap-vh-retention-encoding',
+        'soap.archive_sealed_index' => 'soap-ins-sealed-records-index',
+        'soap.archive_box_manifest' => 'soap-ins-sealed-records-index',
+        'alerts.keyword' => 'soap-ins-records-alerts',
+        'alerts.save' => 'soap-ins-records-alerts',
+        'soap.archive_my_alerts' => 'soap-ins-records-alerts',
+        'soap.archive_lift_hold' => 'soap-ins-records-alerts',
     ], Server::operations(), 'op to lab');
 });

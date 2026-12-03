@@ -96,7 +96,16 @@ def soap_error(status: int, message: str) -> Response:
 
 
 # ------------------------------------------------------------------------------------------ helpers
-@lru_cache(maxsize=8)
+def _endpoints() -> dict:
+    """SERVICES plus the services of the Very Hard and Insane labs (views/hard_*.py, SOAP_SERVICES)."""
+    from . import hard_crm, hard_intranet, hard_people
+    merged = dict(SERVICES)
+    for module in (hard_people, hard_crm, hard_intranet):
+        merged.update(module.SOAP_SERVICES)
+    return merged
+
+
+@lru_cache(maxsize=16)
 def _description(name: str) -> str | None:
     path = DESCRIPTIONS / f"{name}.wsdl"
     return path.read_text(encoding="utf-8") if path.is_file() else None
@@ -125,7 +134,7 @@ def _version_and_action() -> tuple[str | None, str]:
 # ------------------------------------------------------------------------------------------ routes
 @bp.get("/<service>")
 def description(service: str):
-    if service not in SERVICES:
+    if service not in _endpoints():
         return fault("1.1", True, "There is no service at this address.", 404)
     if "wsdl" not in {key.lower() for key in request.args}:
         return fault("1.1", True, "Send SOAP requests with POST. The service description is at ?wsdl.", 405)
@@ -138,7 +147,7 @@ def description(service: str):
 
 @bp.post("/<service>")
 def call(service: str):
-    endpoint = SERVICES.get(service)
+    endpoint = _endpoints().get(service)
     version, action = _version_and_action()
     if endpoint is None:
         return fault(version or "1.1", True, "There is no service at this address.", 404)

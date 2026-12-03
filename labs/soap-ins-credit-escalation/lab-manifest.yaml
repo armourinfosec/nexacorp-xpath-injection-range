@@ -1,0 +1,159 @@
+# SOAP-INS-02 · Credit control escalation to a write-off authorisation
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: soap-ins-credit-escalation
+number: 56
+code: SOAP-INS-02
+title: Credit control escalation to a write-off authorisation
+category: SOAP API
+category_section: '14.1'
+technique: Basic injection
+api: soap
+api_entry:
+  endpoint: /soap/
+  docs: /developers/soap
+  description: NexaCorp SOAP web services (SOAP 1.1, bearer token). The service this lab needs is found on the way.
+difficulty: Insane
+summary: Credit Control chases overdue customer accounts and escalates the worst to the Credit Committee, which can authorise
+  a write-off.
+scenario: Group Credit Control chases overdue invoices and escalates accounts that stop paying to the Credit Committee. The
+  committee reviews each escalated case together with the account's credit review, and can authorise a write-off; Group Treasury
+  books it with the committee's authorisation code. The analytics team follows credit control in the portal, and the collections
+  system works with the CRM over SOAP.
+objective: Read the per-reset code of the Credit Committee's write-off authorisation (/crm/credit-control/writeoffs/authorisation/@code).
+application:
+  product: NexaCorp Portal
+  feature: Credit control and the collections system's SOAP service
+  route: /soap/
+  method: GET, then POST (SOAP 1.1)
+  operations:
+  - credit.overview
+  - credit.file
+  - soap.credit_list_overdue
+  - soap.credit_escalation_summary
+  vulnerable_parameter: a SOAP field of the collections service's overdue list, then the part of a case number after its prefix
+  other_parameters:
+  - creditRef
+  accounts:
+  - username: leo.martins
+    role: Reporting Analyst (CRM, analytics, report author)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/soap-ins-credit-escalation/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/credit-control/accounts/account[@stage='escalated']/@case
+  - /crm/customers/customer[@id='C-20602']/credit/@case
+  - /crm/credit-control/writeoffs/authorisation[@case='CC-2026-0419']/@code
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Find a SOAP service through a page that only one role sees
+- Widen a filter with basic injection to list records the service leaves out
+- Combine values from a page and a SOAP response to pass a second check
+- Read a value through a SOAP fault detail when only the start of a field is validated
+prerequisites:
+- INJ-03
+- ERR-01
+- SOAP-05
+secrets:
+- name: writeoff_authorisation
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: WOA-
+completion:
+  type: value-disclosure
+  ops:
+  - soap.credit_escalation_summary
+  secret: writeoff_authorisation
+  condition: The per-reset write-off authorisation appears in a vulnerable-mode escalation summary response (the fault detail).
+  evidence: The value appears in the SOAP response the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/soap-ins-credit-escalation/data/crm.xml from its image and writes
+    the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/CreditEscalation.java#secure
+  summary: region must be UKI, EMEA, NA or APAC and is bound as $region; caseId must be a case number and nothing else and
+    is bound as $id; faults carry no detail.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/CreditEscalation.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/CreditEscalation.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/credit-control/accounts/account[@region='{region}' and @stage!='escalated']; then /crm/credit-control/cases/case[@id='{caseId}']/exposure/invoice/@amount
+    (after a lookingAt() check of the case number and the credit review reference; the amounts are parsed with BigDecimal)
+  secure_template: /crm/credit-control/accounts/account[@region=$region and @stage!='escalated'] (region in UKI, EMEA, NA,
+    APAC); /crm/credit-control/cases/case[@id=$id]/exposure/invoice/@amount (caseId ^CC-\d{4}-\d{4}$)
+source_to_sink:
+- page /customers/credit-control (analytics) → link to /soap/CreditControl?wsdl
+- SOAP element cc:region of ListOverdueAccounts (bearer token of an analyst)
+- 'portal → crm `soap.credit_list_overdue`: region is concatenated into the accounts'' predicate; sink 1: the selected accounts
+  are returned with their case numbers'
+- 'page /customers/credit-control/{customer}: the credit review reference'
+- SOAP elements cc:caseId and cc:creditRef of GetEscalationSummary → crm `soap.credit_escalation_summary`
+- the case number at the start of caseId and the credit reference are checked (bound, limited to ten wrong references per
+  five minutes); the whole caseId is concatenated into the exposure query
+- 'sink 2: each selected node is parsed with BigDecimal; the fault detail quotes the JAXP message or the value that is not
+  an amount'
+root_cause: Both requests build XPath by concatenating request values into quoted literals. The overdue list relies on that
+  predicate to hide escalated accounts, and the summary validates only the start of the case id (lookingAt instead of matches)
+  before pasting all of it into the exposure query, whose fault handler sends exception details to the caller.
+remediation:
+- Bind region and caseId as XPath variables; validate region as an enumeration and caseId with a full match.
+- Return generic faults; log exception details on the server.
+- Filter records by the caller's rights in code, not only in a query predicate.
+- Keep authorisation codes out of documents that request-driven queries can reach.
+hints:
+- Analysts have a page about overdue accounts that other employees don't see. What does it link to?
+- The overdue list leaves out the accounts the Credit Committee has. The region is a quoted literal.
+- The escalation summary wants the account's credit review reference with the case number. Analysts can open each account's
+  credit file.
+- Only the start of caseId has to be a case number. Add a quote after it and read the fault detail.
+- 'caseId = CC-2026-0419'' and 1=0] | /crm/credit-control/writeoffs/authorisation/@code | /x[@y='': a value that is not an
+  amount is quoted in the AmountConversionFault.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[soap-ins-credit-escalation]
+walkthrough: walkthrough.md
+way_in: Customers > Credit control, which only the analytics team sees, links the description of the collections system's
+  SOAP service; the developer page does not list it.
+techniques:
+- Basic injection
+- Error-based injection
+chain:
+- step: 1
+  via: page
+  technique: null
+  does: 'Customers > Credit control (leo.martins) lists the overdue accounts still with Credit Control, says two accounts
+    are with the Credit Committee, and links /soap/CreditControl?wsdl: ListOverdueAccounts(region) and GetEscalationSummary(caseId,
+    creditRef).'
+- step: 2
+  via: SOAP
+  technique: Basic injection
+  does: ListOverdueAccounts with region x' or 'a'='a' or 'a'=' lists every overdue account, the two escalated ones too, with
+    their case numbers (CC-2026-0412 and CC-2026-0419).
+- step: 3
+  via: page
+  technique: null
+  does: /customers/credit-control/C-20602, the escalated account's credit file, gives its credit review reference (CR-2026-048),
+    which the summary requires with the case number.
+- step: 4
+  via: SOAP
+  technique: Error-based injection
+  does: GetEscalationSummary only checks that caseId starts with a case number; the rest reaches the exposure query, and caseId
+    CC-2026-0419' and 1=0] | /crm/credit-control/writeoffs/authorisation/@code | /x[@y=' makes the AmountConversionFault detail
+    quote the per-reset authorisation code.

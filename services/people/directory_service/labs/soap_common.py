@@ -26,6 +26,9 @@ NOT_PARSED = "The message could not be parsed."
 class SoapFault(Exception):
     """A fault returned to the caller. ``code`` is Client, Server or VersionMismatch (SOAP 1.1 names)."""
 
+    namespace = HR_NS          # of the detail's elements
+    prefix: str | None = None
+
     def __init__(self, code: str, message: str, kind: str = "bad_request", detail: dict | None = None):
         super().__init__(message)
         self.code, self.message, self.kind, self.detail = code, message, kind, detail
@@ -101,13 +104,17 @@ def _serialize(env: etree._Element) -> str:
     return etree.tostring(env, encoding="UTF-8", xml_declaration=True).decode("utf-8")
 
 
-def response(req: Request, values: dict, namespace: str | None = None) -> dict:
+def response(req: Request, values: dict, namespace: str | None = None, prefix: str = "hr") -> dict:
     """``<{Operation}Response>`` in the request's namespace (or ``namespace``), with ``values`` as children."""
     ns = namespace or req.namespace or HR_NS
     env, body = _envelope(req.version)
-    out = etree.SubElement(body, f"{{{ns}}}{req.name}Response", nsmap={"hr": ns})
+    out = etree.SubElement(body, f"{{{ns}}}{req.name}Response", nsmap={prefix: ns})
     _fill(out, ns, values)
     return {"status": 200, "content_type": CONTENT_TYPE[req.version], "body": _serialize(env)}
+
+
+def _detail_nsmap(fault_: SoapFault) -> dict | None:
+    return {fault_.prefix: fault_.namespace} if fault_.prefix else None
 
 
 def fault(ctx: OpContext, fault_: SoapFault, version: str | None = None) -> dict:
@@ -122,14 +129,15 @@ def fault(ctx: OpContext, fault_: SoapFault, version: str | None = None) -> dict
         etree.SubElement(node, "faultcode").text = f"soap:{code}"
         etree.SubElement(node, "faultstring").text = fault_.message
         if fault_.detail:
-            _fill(etree.SubElement(node, "detail"), HR_NS, fault_.detail)
+            _fill(etree.SubElement(node, "detail", nsmap=_detail_nsmap(fault_)), fault_.namespace, fault_.detail)
         status = 500
     else:
         etree.SubElement(etree.SubElement(node, f"{{{ns}}}Code"), f"{{{ns}}}Value").text = f"soap:{code}"
         etree.SubElement(etree.SubElement(node, f"{{{ns}}}Reason"), f"{{{ns}}}Text",
                          {XML_LANG: "en"}).text = fault_.message
         if fault_.detail:
-            _fill(etree.SubElement(node, f"{{{ns}}}Detail"), HR_NS, fault_.detail)
+            _fill(etree.SubElement(node, f"{{{ns}}}Detail", nsmap=_detail_nsmap(fault_)), fault_.namespace,
+                  fault_.detail)
         status = 400 if code == "Sender" else 500
     return {"status": status, "content_type": CONTENT_TYPE[version], "body": _serialize(env)}
 

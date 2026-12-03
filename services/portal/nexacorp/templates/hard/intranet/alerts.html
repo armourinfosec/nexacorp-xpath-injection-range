@@ -1,0 +1,39 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, icon %}
+{% block title %}Record alerts{% endblock %}
+{% block crumbs %}{{ crumbs([("Documents", "/documents"), ("Record alerts", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Record alerts</h1><p class="subtitle">Hear about legal hold notices that concern your records. Each morning the Records Centre checks new notices against your alert keyword and e-mails you when any mention it.</p></div>
+</div>
+<div class="split">
+  <section class="card">
+    <h2>{{ icon("mail") }}Your alert keyword</h2>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="post" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="keyword">Keyword</label>
+        <input id="keyword" name="keyword" value="{{ keyword or (alert.keyword if alert else '') }}" maxlength="60" placeholder="For example: Orion Freight" required>
+        <p class="help">A word or phrase as it appears in notice subjects, such as a matter, a supplier or a claim number. Up to 60 characters; matching is case-sensitive. Saving replaces your current keyword.</p>
+      </div>
+      <button class="btn btn-primary" type="submit">{{ icon("check") }}Save alert</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>{{ icon("archive") }}Current alert</h2>
+    {% if unavailable %}
+      {{ empty("Your alert can't be shown right now.", "Try again in a few minutes.") }}
+    {% elif not alert %}
+      {{ empty("You have no record alert yet.", "Save a keyword to start receiving alerts.") }}
+    {% else %}
+      <dl class="facts">
+        <dt>Keyword</dt><dd class="mono">{{ alert.keyword }}</dd>
+        <dt>Saved</dt><dd>{{ alert.saved|date }}</dd>
+        <dt>Delivery</dt><dd>E-mail, each morning at 07:00</dd>
+      </dl>
+    {% endif %}
+    <p class="muted">Notices are issued by Legal and Compliance when records are placed under, or released from, a legal hold. The held records themselves are listed under <a href="/documents/archives">Legal archives</a>.</p>
+  </section>
+</div>
+{% endblock %}

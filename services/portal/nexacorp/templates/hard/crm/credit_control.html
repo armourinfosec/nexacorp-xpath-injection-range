@@ -1,0 +1,64 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, empty, badge %}
+{% block title %}Credit control{% endblock %}
+{% block crumbs %}{{ crumbs([("Customers", "/customers"), ("Credit control", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Credit control</h1><p class="subtitle">Overdue customer accounts that Group Credit Control is chasing{% if as_of %}, as of {{ as_of|date }}{% endif %}.</p></div>
+</div>
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<div class="grid grid-4 stat-grid">
+  {% for code, count in regions %}
+  <div class="kpi"><span class="kpi-label">{{ code|region_name }}</span><span class="kpi-value">{{ count if count is not none else "–" }}</span></div>
+  {% endfor %}
+</div>
+{% if escalated %}
+<div class="alert alert-info" role="note"><strong>With the Credit Committee:</strong> {{ escalated }} account{{ "s" if escalated != 1 }}. Escalated accounts are managed by the committee and are not listed here.</div>
+{% endif %}
+<form class="filters" method="get" action="/customers/credit-control">
+  <div class="field">
+    <label for="region">Region</label>
+    <select id="region" name="region">
+      <option value="">All regions</option>
+      {% for code, count in regions %}<option value="{{ code }}"{% if region == code %} selected{% endif %}>{{ code|region_name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button class="btn btn-primary" type="submit">Show accounts</button>
+    {% if region %}<a class="btn" href="/customers/credit-control">Clear</a>{% endif %}
+  </div>
+</form>
+<section class="card">
+  <h2>Overdue accounts</h2>
+  {% if not accounts %}
+    {{ empty("No overdue accounts in this region.") }}
+  {% else %}
+  <div class="table-wrap table-flat">
+  <table class="table">
+    <thead><tr><th>Customer</th><th>Region</th><th>Stage</th><th class="num">Days overdue</th><th class="num">Overdue</th></tr></thead>
+    <tbody>
+    {% for a in accounts %}
+      <tr>
+        <td><a href="/customers/credit-control/{{ a.customer }}">{{ a.company }}</a><span class="cell-sub mono">{{ a.customer }}</span></td>
+        <td>{{ a.region }}</td>
+        <td>{{ badge(a.stage) }}</td>
+        <td class="num">{{ a.days_overdue }}</td>
+        <td class="num">{{ a.overdue|money(a.currency) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+<section class="card card-narrow">
+  <h2>Collections system</h2>
+  <p>The collections system reads overdue accounts and prepares the Credit Committee's case summaries through the <strong>CreditControl</strong> web service (SOAP 1.1, your API token).</p>
+  <dl class="facts">
+    <dt>Service address</dt><dd><code>/soap/CreditControl</code></dd>
+    <dt>Service description</dt><dd><a href="/soap/CreditControl?wsdl">/soap/CreditControl?wsdl</a></dd>
+    <dt>Owner</dt><dd>Group Credit Control</dd>
+  </dl>
+  <p class="muted">API tokens are issued on the <a href="/settings/api-tokens">API tokens</a> page.</p>
+</section>
+{% endblock %}

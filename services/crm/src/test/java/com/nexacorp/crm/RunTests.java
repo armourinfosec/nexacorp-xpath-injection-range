@@ -139,6 +139,8 @@ public final class RunTests {
         graphqlTests();
         section("Hard labs: REST-VH-02, REST-INS-01, REST-INS-02 (PLAN §14)");
         hardRestTests();
+        section("Hard labs: SOAP-VH-04, SOAP-INS-02 (PLAN §14)");
+        hardSoapTests();
         section("State, seeds and snapshots");
         stateTests();
         section("Baseline data queries");
@@ -1145,6 +1147,216 @@ public final class RunTests {
             eq(429L, httpStatus(ok(op("rest.forecast_unlock", p("id", "FY2027", "body", wrong), LEO))), "limited");
             reset(digLab, digSeed);
         });
+    }
+
+    // ============================================================================================ Hard labs (SOAP)
+
+    static final String TRS = "urn:nexacorp:treasury:2025";
+    static final String CCS = "urn:nexacorp:creditcontrol:2024";
+
+    Map<String, Object> findFacility(String lender) throws Exception {
+        return soap("soap.treasury_find_facility", "", "<trs:FindFacility xmlns:trs=\"" + TRS + "\"><trs:lender>"
+                + xmlText(lender) + "</trs:lender></trs:FindFacility>", JORDAN);
+    }
+
+    /** The FindFacility answer: the number of matches, or -1 for a fault. */
+    int matches(String lender) throws Exception {
+        String text = body(ok(findFacility(lender)));
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<trs:matches>(\\d+)</trs:matches>").matcher(text);
+        return m.find() ? Integer.parseInt(m.group(1)) : -1;
+    }
+
+    Map<String, Object> releaseFacility(String facility, String code) throws Exception {
+        return soap("soap.treasury_release_facility", "", "<trs:ReleaseFacility xmlns:trs=\"" + TRS + "\">"
+                + "<trs:facilityId>" + facility + "</trs:facilityId><trs:releaseCode>" + xmlText(code)
+                + "</trs:releaseCode></trs:ReleaseFacility>", JORDAN);
+    }
+
+    Map<String, Object> overdue(String region, Map<String, Object> actor) throws Exception {
+        return soap("soap.credit_list_overdue", "", "<cc:ListOverdueAccounts xmlns:cc=\"" + CCS + "\"><cc:region>"
+                + xmlText(region) + "</cc:region></cc:ListOverdueAccounts>", actor);
+    }
+
+    Map<String, Object> summary(String caseId, String creditRef) throws Exception {
+        return soap("soap.credit_escalation_summary", "", "<cc:GetEscalationSummary xmlns:cc=\"" + CCS + "\">"
+                + "<cc:caseId>" + xmlText(caseId) + "</cc:caseId><cc:creditRef>" + xmlText(creditRef)
+                + "</cc:creditRef></cc:GetEscalationSummary>", LEO);
+    }
+
+    void hardSoapTests() throws Exception {
+        // SOAP-VH-04: TreasuryServices FindFacility (count only, no quotes, 64 characters, JAXP limits)
+        String facLab = LabStore.SOAP_VH_FACILITY;
+        String code = random(Util.CODE_ALPHABET, 10);
+        reset(facLab, Map.of("release_code", code));
+        test("SOAP-VH-04 parity: counts by counterparty, the schema's faults and ReleaseFacility in both modes", () -> {
+            for (String m : MODES) {
+                mode(facLab, m);
+                eq(2, matches("30418"), m + " Northgate");
+                eq(3, matches("30562"), m + " Merrow");
+                eq(1, matches("31206"), m + " Pellow (one facility is cancelled)");
+                eq(0, matches("99999"), m + " unknown bank");
+                eq(List.of("RCF-2024-01", "TLB-2026-02"), selected(findFacility("30418")), m + " selected");
+                fault11(ok(findFacility("30418'")), "Client", "cvc-pattern-valid: Value '30418'' is not "
+                        + "facet-valid with respect to pattern '[^'\"]+' for type 'SafeToken'.");
+                fault11(ok(findFacility("1".repeat(65))), "Client", "with length = '65' is not facet-valid with "
+                        + "respect to maxLength '64'");
+                fault11(ok(soap("soap.treasury_find_facility", "", "<trs:FindFacility xmlns:trs=\"" + TRS
+                        + "\"/>", JORDAN)), "Client", "cvc-complex-type.2.4.b");
+                Map<String, Object> wrong = releaseFacility("TLB-2026-02", "AAAAAAAAAA");
+                fault11(ok(wrong), "Client", "The release code is not valid for this drawdown.");
+                eq(null, meta(wrong).get("event"), m + " no event");
+                fault11(ok(releaseFacility("RCF-2024-01", "AAAAAAAAAA")), "Client", "no drawdown waiting");
+                fault11(ok(releaseFacility("TLB-2026-02", "aaaa")), "Client", "for type 'ReleaseCode'");
+                Map<String, Object> released = releaseFacility("TLB-2026-02", code);
+                has(body(ok(released)), "<trs:status>released</trs:status>", m + " released");
+                has(body(ok(released)), "<trs:drawdownId>DD-2026-131</trs:drawdownId>", m + " drawdown");
+                eq(Map.of("type", "document.released", "object", "TLB-2026-02"), meta(released).get("event"), m);
+                reset(facLab, Map.of("release_code", code));
+            }
+        });
+        mode(facLab, VULN);
+        test("SOAP-VH-04 vulnerable: a numeric splice, three copies under JAXP's limits; positional steps and "
+                + "node-value literals read the release code, which releases the drawdown", () -> {
+            eq(5, matches("0 or 1=1"), "always true: every active or committed facility");
+            eq(0, matches("0 or 1=2"), "always false");
+            eq(5, matches("0 or ((1=1))"), "two groups");
+            String three = body(ok(findFacility("0 or (((1=1)))")));
+            fault11(ok(findFacility("0 or (((1=1)))")), "Server", "The facility search could not be completed.");
+            lacks(three, "detail", "generic fault without detail");
+            lacks(three, "JAXP", "no engine message");
+            eq(0, matches(String.join("+", java.util.Collections.nCopies(26, "0"))), "25 operators");
+            eq(-1, matches(String.join("+", java.util.Collections.nCopies(27, "0"))), "26 operators fault");
+            eq(1, matches("0 or string-length(*[3]/@*[4])=10"), "the pending drawdown's code");
+            eq(5, matches("0 or string-length(*[3]/@*[5])=10"), "requested dates");
+            eq(5, matches("0 or string-length(../*[1]/@*[1])=32"), "the scheme's alphabet");
+            eq(5, matches("0 or substring(../*[1]/@*[1],25,1)=2"), "digits 2..9 at the end");
+            StringBuilder read = new StringBuilder();
+            for (int i = 1; i <= 10; i++) {
+                for (int k = 1; k <= 32; k++) {
+                    String payload = "0 or substring(*[3]/@*[4]," + i + ",1)=substring(../*[1]/@*[1]," + k + ",1)";
+                    check(payload.length() <= 64, "fits: " + payload);
+                    if (matches(payload) == 1) {
+                        read.append(Util.CODE_ALPHABET.charAt(k - 1));
+                        break;
+                    }
+                }
+            }
+            eq(code, read.toString(), "release code read through the count");
+            Map<String, Object> r = releaseFacility("TLB-2026-02", read.toString());
+            eq(Map.of("type", "document.released", "object", "TLB-2026-02"), meta(r).get("event"), "event");
+            has((String) meta(findFacility("30418")).get("expression"), "@agent=30418 or @arranger=30418 or "
+                    + "lenders/lender/@counterparty=30418", "spliced three times");
+        });
+        reset(facLab, Map.of("release_code", code));
+        mode(facLab, SECURE);
+        test("SOAP-VH-04 secure: the counterparty number must be five digits and is bound", () -> {
+            for (String payload : List.of("0 or 1=1", "0 or substring(*[3]/@*[4],1,1)=substring(../*[1]/@*[1],1,1)",
+                    "30418 ")) {
+                Map<String, Object> r = findFacility(payload);
+                if (payload.equals("30418 ")) {
+                    eq(2, matches(payload), "token whitespace collapsed");
+                    continue;
+                }
+                fault11(ok(r), "Client", "lender is a counterparty number of five digits");
+                eq(List.of(), selected(r), "nothing selected");
+            }
+            has((String) meta(findFacility("30418")).get("expression"), "@agent=$lender", "bound");
+        });
+        test("SOAP-VH-04 ReleaseFacility allows ten attempts per five minutes; a reset clears the limit", () -> {
+            reset(facLab, Map.of("release_code", code));
+            for (int i = 0; i < 10; i++) {
+                fault11(ok(releaseFacility("TLB-2026-02", "AAAAAAAAAA")), "Client", "not valid");
+            }
+            fault11(ok(releaseFacility("TLB-2026-02", code)), "Client", "Too many release attempts");
+            reset(facLab, Map.of("release_code", code));
+            has(body(ok(releaseFacility("TLB-2026-02", code))), "released", "after reset");
+        });
+        mode(facLab, VULN);
+
+        // SOAP-INS-02: Credit control page, ListOverdueAccounts (basic), credit file, GetEscalationSummary (error)
+        String ccLab = LabStore.SOAP_INS_CREDIT;
+        String authorisation = "WOA-" + random(Util.CODE_ALPHABET, 10);
+        reset(ccLab, Map.of("writeoff_authorisation", authorisation));
+        String listAll = "x' or 'a'='a' or 'a'='";
+        String union = "CC-2026-0419' and 1=0] | /crm/credit-control/writeoffs/authorisation/@code | /x[@y='";
+        test("SOAP-INS-02 parity: the Credit control pages, the region list and a case summary in both modes", () -> {
+            for (String m : MODES) {
+                reset(ccLab, Map.of("writeoff_authorisation", authorisation));
+                mode(ccLab, m);
+                Map<String, Object> page = ok(op("credit.overview", p(), LEO));
+                eq(40, list(page.get("accounts")).size(), m + " accounts still with Credit Control");
+                eq(2L, page.get("escalated"), m + " escalated");
+                lacks(Json.write(page), "CC-2026", m + " no case numbers on the page");
+                eq(11, list(ok(op("credit.overview", p("region", "UKI"), LEO)).get("accounts")).size(), m + " UKI");
+                err(op("credit.overview", p(), JORDAN), "forbidden");
+                err(op("credit.overview", p("region", "UKI' or 'a'='a"), LEO), "validation");
+                Map<String, Object> file = ok(op("credit.file", p("id", "C-20602"), LEO));
+                eq("CR-2026-048", map(file.get("credit_review")).get("reference"), m + " credit review reference");
+                eq("escalated", map(file.get("collection")).get("stage"), m + " stage");
+                lacks(Json.write(file), "CC-2026", m + " no case number in the credit file");
+                eq(null, ok(op("credit.file", p("id", "C-20402"), LEO)).get("credit_review"), m + " no review");
+                err(op("credit.file", p("id", "C-99999"), LEO), "not_found");
+                String uki = body(ok(overdue("UKI", LEO)));
+                has(uki, "<cc:count>11</cc:count>", m + " UKI count");
+                lacks(uki, "caseId", m + " no escalated accounts");
+                fault11(ok(overdue("UKI", JORDAN)), "Client", "can't use the credit control service");
+                String s = body(ok(summary("CC-2026-0412", "CR-2026-098")));
+                has(s, "<cc:recommendation>payment-plan</cc:recommendation>", m + " recommendation");
+                has(s, "<cc:exposure currency=\"CAD\">8808.89</cc:exposure>", m + " exposure");
+                has(s, "<cc:writeOff status=\"none\"/>", m + " no write-off");
+                String w = body(ok(summary("CC-2026-0419", "CR-2026-048")));
+                has(w, "<cc:writeOff approved=\"2026-11-26\" approvedBy=\"Credit Committee\" status=\"authorised\"/>",
+                        m + " write-off authorised");
+                lacks(w, authorisation, m + " no code in the summary");
+                fault11(ok(summary("CC-2026-0419", "CR-2026-098")), "Client", "does not match the account");
+                fault11(ok(summary("CC-2026-0001", "CR-2026-048")), "Client", "No escalated case has that number");
+                fault11(ok(summary("0419", "CR-2026-048")), "Client", "collection case number");
+            }
+        });
+        reset(ccLab, Map.of("writeoff_authorisation", authorisation));
+        mode(ccLab, VULN);
+        test("SOAP-INS-02 vulnerable: the region lists the escalated cases; with the credit review reference, the "
+                + "case id's tail puts the write-off authorisation in the fault detail", () -> {
+            String all = body(ok(overdue(listAll, LEO)));
+            has(all, "<cc:count>42</cc:count>", "every account");
+            has(all, "<cc:account customerId=\"C-20602\">", "escalated account listed");
+            has(all, "<cc:caseId>CC-2026-0419</cc:caseId>", "case id");
+            has(all, "<cc:caseId>CC-2026-0412</cc:caseId>", "other case id");
+            String quote = fault11(ok(summary("CC-2026-0419'", "CR-2026-048")), "Server", "could not be prepared");
+            has(quote, "<cc:QueryFault xmlns:cc=", "query fault detail");
+            has(quote, "javax.xml.transform.TransformerException", "JAXP exception");
+            Map<String, Object> r = summary(union, "CR-2026-048");
+            String leaked = fault11(ok(r), "Server", "could not be prepared");
+            has(leaked, "<cc:value>" + authorisation + "</cc:value>", "authorisation in the detail");
+            eq(List.of(), selected(r), "nothing selected");
+            lacks(fault11(ok(summary(union, "CR-2026-098")), "Client", "does not match"), authorisation,
+                    "the credit reference is still needed");
+        });
+        reset(ccLab, Map.of("writeoff_authorisation", authorisation));
+        mode(ccLab, SECURE);
+        test("SOAP-INS-02 secure: the region is one of four and bound; the case id must be a case number and is "
+                + "bound; faults carry no detail", () -> {
+            fault11(ok(overdue(listAll, LEO)), "Client", "region is UKI, EMEA, NA or APAC");
+            has((String) meta(overdue("EMEA", LEO)).get("expression"), "$region", "bound region");
+            lacks(body(ok(overdue("EMEA", LEO))), "caseId", "escalated accounts stay out");
+            for (String caseId : List.of(union, "CC-2026-0419'")) {
+                String text = fault11(ok(summary(caseId, "CR-2026-048")), "Client", "collection case number");
+                lacks(text, authorisation, "no authorisation");
+                lacks(text, "detail", "no detail");
+            }
+            has((String) meta(summary("CC-2026-0419", "CR-2026-048")).get("expression"), "$id", "bound case");
+        });
+        test("SOAP-INS-02 wrong credit references are limited to ten per five minutes; a reset clears the limit",
+                () -> {
+                    reset(ccLab, Map.of("writeoff_authorisation", authorisation));
+                    for (int i = 0; i < 10; i++) {
+                        fault11(ok(summary("CC-2026-0419", "CR-2026-" + (100 + i))), "Client", "does not match");
+                    }
+                    fault11(ok(summary("CC-2026-0419", "CR-2026-048")), "Client", "Too many attempts");
+                    reset(ccLab, Map.of("writeoff_authorisation", authorisation));
+                    has(body(ok(summary("CC-2026-0419", "CR-2026-048"))), "authorised", "after reset");
+                });
+        mode(ccLab, VULN);
     }
 
     // ============================================================================================ AUTH-02
@@ -2181,7 +2393,7 @@ public final class RunTests {
             for (String name : List.of("CustomerSignIn", "ProjectFilter", "CustomerSearch", "RevenueAnalytics",
                     "PasswordRecovery", "ReportBuilder", "PartnerPinSignIn", "LegacyBalance", "TerritoryPipeline",
                     "BillingStatement", "InvoiceTotal", "AccountSearch", "PartnerLogin", "InvoiceSummary",
-                    "Statements", "ResellerClients", "ForecastDigests")) {
+                    "Statements", "ResellerClients", "ForecastDigests", "FacilityFinder", "CreditEscalation")) {
                 List<String> markers = new ArrayList<>();
                 for (String line : Files.readAllLines(sources.resolve(name + ".java"))) {
                     if (line.contains("// @region") || line.contains("// @endregion")) {

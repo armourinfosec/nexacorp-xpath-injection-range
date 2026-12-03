@@ -8,14 +8,16 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from conftest import CONTROL_KEY, JORDAN, LABS_DIR, NINA, SERVICE_KEY, SEEDS, hr_call
+from conftest import (CONTROL_KEY, JORDAN, LABS_DIR, NINA, SERVICE_KEY, SEEDS, hr_call, payroll_call,
+                      session_header, starter_file, supervisor_ticket)
 from directory_service import server
 from directory_service.labs import OPERATIONS
 
 PACKAGE = Path(server.__file__).resolve().parent
 LAB_MODULES = ("auth_signin", "directory_search", "profile_sections", "username_check", "org_chart",
                "saved_searches", "api_employees", "soap_find_employees", "soap_payroll_verify", "soap_team_profile",
-               "rest_door_badges", "rest_skills_matrix", "rest_team_exports")
+               "rest_door_badges", "rest_skills_matrix", "rest_team_exports", "soap_payrun_total",
+               "soap_starter_import", "soap_payroll_supervisor")
 
 
 def test_healthz(svc):
@@ -167,6 +169,13 @@ LEGIT_CALLS = [
     ("rest.export_status", NINA, {"batch": "PB-2026-11-C4T", "approver": "E1003"}),
     ("rest.export_release", NINA, {"batch": "PB-2026-12-JT6", "body": '{"approver": "E1003", "pin": "%s"}'
                                    % SEEDS["rest-ins-payroll-export-batch"]["approval_pin"]}),
+    ("soap.payroll_payrun_total", JORDAN, payroll_call("GetPayRunTotal", {"period": "2026-11"})),
+    ("soap.payroll_import_starters", JORDAN, payroll_call("ImportStarters", {
+        "batchReference": "ONB-2026-12", "file": starter_file([("Aisha", "Khan", "2027-01-04", "FIN")])})),
+    ("soap.payroll_open_session", JORDAN, payroll_call("OpenSupervisorSession", {
+        "supervisor": "priya.natarajan", "passcode": SEEDS["soap-ins-payroll-supervisor"]["supervisor_passcode"]})),
+    ("soap.payroll_export_payrun", JORDAN, payroll_call("ExportPayRun", {"period": "2026-11"},
+                                                        header=session_header(supervisor_ticket()))),
 ]
 
 
@@ -194,7 +203,9 @@ def test_meta_fields(svc, mode, name, actor, params):
                                      "soap.hr_get_my_team", "gql.department", "gql.department_staff",
                                      "gql.username_available", "gql.activate_account", "gql.employees",
                                      "rest.badge_check", "rest.skills_matrix", "rest.team_export",
-                                     "rest.export_status"):
+                                     "rest.export_status", "soap.payroll_payrun_total",
+                                     "soap.payroll_import_starters", "soap.payroll_open_session",
+                                     "soap.payroll_export_payrun"):
         assert "$" in meta["expression"]
 
 

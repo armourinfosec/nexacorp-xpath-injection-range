@@ -1,0 +1,3125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<crm tenant="NexaCorp Group plc" exported="2026-11-30T02:00:00Z" schema="7.1">
+  <customers>
+    <customer id="C-20402" segment="Standard" region="UKI" status="active" watchlist="false">
+      <name>Fennwick Bakeries Ltd</name>
+      <industry>Food and drink</industry>
+      <account-manager ref="E1107">Emily Nolan</account-manager>
+      <website>https://www.fennwick-bakeries.example</website>
+      <address>Belfast</address>
+      <since>2023-03-18</since>
+      <contacts>
+        <contact primary="true">
+          <name>Sam Fennwick</name>
+          <title>Head of IT</title>
+          <email>sam.fennwick@fennwick-bakeries.example</email>
+          <phone>+44 20 7946 0605</phone>
+        </contact>
+        <contact primary="false">
+          <name>Beatrice Abbott</name>
+          <title>IT Manager</title>
+          <email>beatrice.abbott@fennwick-bakeries.example</email>
+          <phone>+44 20 7946 0167</phone>
+        </contact>
+        <contact primary="false">
+          <name>Javier Ibrahim</name>
+          <title>Office Manager</title>
+          <email>javier.ibrahim@fennwick-bakeries.example</email>
+          <phone>+44 20 7946 0514</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET30</terms>
+        <annual-value>26500</annual-value>
+        <credit-limit>195000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-6988" issued="2026-02-10" amount="1955.52" status="overdue" />
+          <invoice number="INV-26-8484" issued="2026-03-16" amount="2045.48" status="paid" />
+          <invoice number="INV-26-1813" issued="2026-07-01" amount="2572.29" status="open" />
+          <invoice number="INV-26-2454" issued="2026-08-04" amount="2290.88" status="paid" />
+          <invoice number="INV-26-5987" issued="2026-10-05" amount="2138.67" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20406" segment="Standard" region="APAC" status="active" watchlist="false">
+      <name>Riverside Energy Ltd</name>
+      <industry>Energy</industry>
+      <account-manager ref="E1025">Grace Okafor</account-manager>
+      <website>https://www.riverside-energy.example</website>
+      <address>Singapore</address>
+      <since>2022-05-21</since>
+      <contacts>
+        <contact primary="true">
+          <name>Dev Rahman</name>
+          <title>Office Manager</title>
+          <email>dev.rahman@riverside-energy.example</email>
+          <phone>+1 416 555 0121</phone>
+        </contact>
+        <contact primary="false">
+          <name>Ben Wong</name>
+          <title>Finance Director</title>
+          <email>ben.wong@riverside-energy.example</email>
+          <phone>+1 416 555 0107</phone>
+        </contact>
+        <contact primary="false">
+          <name>Adam Hayes</name>
+          <title>Finance Director</title>
+          <email>adam.hayes@riverside-energy.example</email>
+          <phone>+1 416 555 0142</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET45</terms>
+        <annual-value>50500</annual-value>
+        <credit-limit>265000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-8687" issued="2026-02-03" amount="3954.04" status="open" />
+          <invoice number="INV-26-6317" issued="2026-03-12" amount="3906.71" status="paid" />
+          <invoice number="INV-26-5961" issued="2026-03-28" amount="3881.90" status="paid" />
+          <invoice number="INV-26-2534" issued="2026-07-27" amount="4340.45" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20408" segment="Standard" region="APAC" status="active" watchlist="false">
+      <name>Stonebridge Energy Ltd</name>
+      <industry>Energy</industry>
+      <account-manager ref="E1107">Emily Nolan</account-manager>
+      <website>https://www.stonebridge-energy.example</website>
+      <address>Singapore</address>
+      <since>2025-03-10</since>
+      <contacts>
+        <contact primary="true">
+          <name>Ethan Lim</name>
+          <title>IT Manager</title>
+          <email>ethan.lim@stonebridge-energy.example</email>
+          <phone>+1 416 555 0183</phone>
+        </contact>
+        <contact primary="false">
+          <name>Nathan Farrell</name>
+          <title>IT Manager</title>
+          <email>nathan.farrell@stonebridge-energy.example</email>
+          <phone>+1 416 555 0150</phone>
+        </contact>
+        <contact primary="false">
+          <name>Jonah Fleming</name>
+          <title>IT Manager</title>
+          <email>jonah.fleming@stonebridge-energy.example</email>
+          <phone>+1 416 555 0159</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET45</terms>
+        <annual-value>56000</annual-value>
+        <credit-limit>35000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-2688" issued="2026-03-14" amount="5195.30" status="open" />
+          <invoice number="INV-26-7661" issued="2026-05-06" amount="5133.06" status="paid" />
+          <invoice number="INV-26-9542" issued="2026-07-04" amount="3802.28" status="paid" />
+          <invoice number="INV-26-3948" issued="2026-07-07" amount="5297.37" status="paid" />
+          <invoice number="INV-26-6256" issued="2026-09-19" amount="4739.73" status="overdue" />
+          <invoice number="INV-26-1633" issued="2026-10-26" amount="4137.69" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20418" segment="Strategic" region="EMEA" status="active" watchlist="false">
+      <name>Halvorsen Maritime AS</name>
+      <industry>Logistics</industry>
+      <account-manager ref="E1088">Tomas Brennan</account-manager>
+      <website>https://www.halvorsen-maritime.example</website>
+      <address>Hamburg</address>
+      <since>2022-04-06</since>
+      <contacts>
+        <contact primary="true">
+          <name>Ingrid Solberg</name>
+          <title>Finance Director</title>
+          <email>ingrid.solberg@halvorsen-maritime.example</email>
+          <phone>+44 20 7946 0782</phone>
+        </contact>
+        <contact primary="false">
+          <name>Hugo Marsh</name>
+          <title>Head of IT</title>
+          <email>hugo.marsh@halvorsen-maritime.example</email>
+          <phone>+44 20 7946 0720</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>574000</annual-value>
+        <credit-limit>205000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-2889" issued="2026-01-02" amount="45389.97" status="paid" />
+          <invoice number="INV-26-3791" issued="2026-04-16" amount="53937.65" status="paid" />
+          <invoice number="INV-26-1835" issued="2026-06-12" amount="54597.17" status="open" />
+          <invoice number="INV-26-4831" issued="2026-10-11" amount="46371.98" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20419" segment="Silver" region="UKI" status="active" watchlist="false">
+      <name>Quayside Health Group</name>
+      <industry>Healthcare</industry>
+      <account-manager ref="E1107">Emily Nolan</account-manager>
+      <website>https://www.quayside-health.example</website>
+      <address>Glasgow</address>
+      <since>2021-04-15</since>
+      <contacts>
+        <contact primary="true">
+          <name>Dalia Yates</name>
+          <title>Procurement Lead</title>
+          <email>dalia.yates@quayside-health.example</email>
+          <phone>+44 20 7946 0956</phone>
+        </contact>
+        <contact primary="false">
+          <name>Tara Bennett</name>
+          <title>Finance Director</title>
+          <email>tara.bennett@quayside-health.example</email>
+          <phone>+44 20 7946 0344</phone>
+        </contact>
+        <contact primary="false">
+          <name>Caleb Ghosh</name>
+          <title>Head of IT</title>
+          <email>caleb.ghosh@quayside-health.example</email>
+          <phone>+44 20 7946 0152</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET60</terms>
+        <annual-value>100500</annual-value>
+        <credit-limit>55000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-7053" issued="2026-01-20" amount="8650.44" status="paid" />
+          <invoice number="INV-26-3465" issued="2026-01-28" amount="7950.91" status="overdue" />
+          <invoice number="INV-26-9156" issued="2026-04-22" amount="9259.77" status="paid" />
+          <invoice number="INV-26-5316" issued="2026-06-20" amount="9399.30" status="paid" />
+          <invoice number="INV-26-7193" issued="2026-07-28" amount="9918.68" status="overdue" />
+          <invoice number="INV-26-8173" issued="2026-09-06" amount="9725.03" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20423" segment="Standard" region="APAC" status="active" watchlist="false">
+      <name>Darrow Engineering Ltd</name>
+      <industry>Manufacturing</industry>
+      <account-manager ref="E1052">Fatima Ghosh</account-manager>
+      <website>https://www.darrow-engineering.example</website>
+      <address>Singapore</address>
+      <since>2019-04-26</since>
+      <contacts>
+        <contact primary="true">
+          <name>Isaac Bakshi</name>
+          <title>IT Manager</title>
+          <email>isaac.bakshi@darrow-engineering.example</email>
+          <phone>+1 416 555 0176</phone>
+        </contact>
+        <contact primary="false">
+          <name>Ivy Bennett</name>
+          <title>Head of IT</title>
+          <email>ivy.bennett@darrow-engineering.example</email>
+          <phone>+1 416 555 0188</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET60</terms>
+        <annual-value>51500</annual-value>
+        <credit-limit>270000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-5614" issued="2026-07-01" amount="4928.99" status="paid" />
+          <invoice number="INV-26-5369" issued="2026-08-19" amount="3905.44" status="paid" />
+          <invoice number="INV-26-8370" issued="2026-10-12" amount="4834.49" status="paid" />
+          <invoice number="INV-26-1146" issued="2026-11-22" amount="3649.60" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20428" segment="Standard" region="APAC" status="active" watchlist="false">
+      <name>Summit Logistics Ltd</name>
+      <industry>Logistics</industry>
+      <account-manager ref="E1107">Emily Nolan</account-manager>
+      <website>https://www.summit-logistics.example</website>
+      <address>Auckland</address>
+      <since>2015-10-17</since>
+      <contacts>
+        <contact primary="true">
+          <name>Esther Khan</name>
+          <title>Head of IT</title>
+          <email>esther.khan@summit-logistics.example</email>
+          <phone>+1 416 555 0181</phone>
+        </contact>
+        <contact primary="false">
+          <name>Aisha Saunders</name>
+          <title>Head of IT</title>
+          <email>aisha.saunders@summit-logistics.example</email>
+          <phone>+1 416 555 0151</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET60</terms>
+        <annual-value>28000</annual-value>
+        <credit-limit>85000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-9386" issued="2026-01-04" amount="2113.42" status="paid" />
+          <invoice number="INV-26-1675" issued="2026-01-18" amount="2653.49" status="open" />
+          <invoice number="INV-26-2827" issued="2026-08-21" amount="2297.03" status="paid" />
+          <invoice number="INV-26-7028" issued="2026-11-04" amount="2052.08" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20429" segment="Standard" region="APAC" status="active" watchlist="false">
+      <name>Juniper Engineering Ltd</name>
+      <industry>Manufacturing</industry>
+      <account-manager ref="E1033">Laura Palmer</account-manager>
+      <website>https://www.juniper-engineering.example</website>
+      <address>Auckland</address>
+      <since>2017-11-03</since>
+      <contacts>
+        <contact primary="true">
+          <name>Joel Rossi</name>
+          <title>Procurement Lead</title>
+          <email>joel.rossi@juniper-engineering.example</email>
+          <phone>+1 416 555 0168</phone>
+        </contact>
+        <contact primary="false">
+          <name>Elena Shah</name>
+          <title>Operations Director</title>
+          <email>elena.shah@juniper-engineering.example</email>
+          <phone>+1 416 555 0192</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET45</terms>
+        <annual-value>54000</annual-value>
+        <credit-limit>155000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-7377" issued="2026-05-11" amount="4830.85" status="open" />
+          <invoice number="INV-26-2410" issued="2026-05-22" amount="4517.01" status="paid" />
+          <invoice number="INV-26-9854" issued="2026-07-06" amount="3920.38" status="paid" />
+          <invoice number="INV-26-9869" issued="2026-11-25" amount="4915.18" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20437" segment="Gold" region="UKI" status="active" watchlist="false">
+      <name>Brightwater Clinics Ltd</name>
+      <industry>Healthcare</industry>
+      <account-manager ref="E1122">Maeve Nash</account-manager>
+      <website>https://www.brightwater-clinics.example</website>
+      <address>Leeds</address>
+      <since>2021-12-04</since>
+      <contacts>
+        <contact primary="true">
+          <name>Eleanor Marsh</name>
+          <title>Operations Director</title>
+          <email>eleanor.marsh@brightwater-clinics.example</email>
+          <phone>+44 20 7946 0320</phone>
+        </contact>
+        <contact primary="false">
+          <name>Julia Nakamura</name>
+          <title>Operations Director</title>
+          <email>julia.nakamura@brightwater-clinics.example</email>
+          <phone>+44 20 7946 0942</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET45</terms>
+        <annual-value>190000</annual-value>
+        <credit-limit>210000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-9818" issued="2026-01-19" amount="17526.33" status="paid" />
+          <invoice number="INV-26-1481" issued="2026-03-01" amount="17553.51" status="open" />
+          <invoice number="INV-26-5985" issued="2026-03-03" amount="13232.81" status="paid" />
+          <invoice number="INV-26-3382" issued="2026-04-01" amount="16056.59" status="open" />
+          <invoice number="INV-26-7356" issued="2026-05-12" amount="18719.55" status="paid" />
+          <invoice number="INV-26-6705" issued="2026-10-08" amount="13722.48" status="open" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20440" segment="Standard" region="UKI" status="active" watchlist="false">
+      <name>Quayside Logistics Ltd</name>
+      <industry>Logistics</industry>
+      <account-manager ref="E1025">Grace Okafor</account-manager>
+      <website>https://www.quayside-logistics.example</website>
+      <address>Bristol</address>
+      <since>2021-09-22</since>
+      <contacts>
+        <contact primary="true">
+          <name>Simon Bakshi</name>
+          <title>IT Manager</title>
+          <email>simon.bakshi@quayside-logistics.example</email>
+          <phone>+44 20 7946 0288</phone>
+        </contact>
+        <contact primary="false">
+          <name>Quentin Aldridge</name>
+          <title>Office Manager</title>
+          <email>quentin.aldridge@quayside-logistics.example</email>
+          <phone>+44 20 7946 0155</phone>
+        </contact>
+        <contact primary="false">
+          <name>Nadia Nguyen</name>
+          <title>Head of IT</title>
+          <email>nadia.nguyen@quayside-logistics.example</email>
+          <phone>+44 20 7946 0680</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET45</terms>
+        <annual-value>51500</annual-value>
+        <credit-limit>110000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-7994" issued="2026-01-28" amount="4416.56" status="overdue" />
+          <invoice number="INV-26-7177" issued="2026-02-06" amount="5085.78" status="overdue" />
+          <invoice number="INV-26-9288" issued="2026-03-07" amount="3851.81" status="open" />
+          <invoice number="INV-26-3960" issued="2026-03-23" amount="4585.42" status="paid" />
+          <invoice number="INV-26-4935" issued="2026-07-16" amount="3665.98" status="paid" />
+          <invoice number="INV-26-7917" issued="2026-11-09" amount="5133.16" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20443" segment="Standard" region="APAC" status="active" watchlist="false">
+      <name>Alder Engineering Ltd</name>
+      <industry>Manufacturing</industry>
+      <account-manager ref="E1051">Delia Ziegler</account-manager>
+      <website>https://www.alder-engineering.example</website>
+      <address>Singapore</address>
+      <since>2018-03-15</since>
+      <contacts>
+        <contact primary="true">
+          <name>Adam Silva</name>
+          <title>IT Manager</title>
+          <email>adam.silva@alder-engineering.example</email>
+          <phone>+1 416 555 0162</phone>
+        </contact>
+        <contact primary="false">
+          <name>Finn Perera</name>
+          <title>Office Manager</title>
+          <email>finn.perera@alder-engineering.example</email>
+          <phone>+1 416 555 0128</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET30</terms>
+        <annual-value>53000</annual-value>
+        <credit-limit>165000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-6157" issued="2026-09-20" amount="3739.27" status="open" />
+          <invoice number="INV-26-6719" issued="2026-11-02" amount="4203.43" status="overdue" />
+          <invoice number="INV-26-9475" issued="2026-11-10" amount="4171.08" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20444" segment="Silver" region="EMEA" status="active" watchlist="false">
+      <name>Kingsmere Media Group</name>
+      <industry>Media</industry>
+      <account-manager ref="E1122">Maeve Nash</account-manager>
+      <website>https://www.kingsmere-media.example</website>
+      <address>Oslo</address>
+      <since>2019-03-13</since>
+      <contacts>
+        <contact primary="true">
+          <name>Andre Ward</name>
+          <title>IT Manager</title>
+          <email>andre.ward@kingsmere-media.example</email>
+          <phone>+44 20 7946 0198</phone>
+        </contact>
+        <contact primary="false">
+          <name>Leon Saunders</name>
+          <title>Procurement Lead</title>
+          <email>leon.saunders@kingsmere-media.example</email>
+          <phone>+44 20 7946 0569</phone>
+        </contact>
+        <contact primary="false">
+          <name>Olivia Kowalski</name>
+          <title>Procurement Lead</title>
+          <email>olivia.kowalski@kingsmere-media.example</email>
+          <phone>+44 20 7946 0764</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET60</terms>
+        <annual-value>71500</annual-value>
+        <credit-limit>35000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-3461" issued="2026-02-18" amount="5783.09" status="overdue" />
+          <invoice number="INV-26-9889" issued="2026-02-22" amount="5093.09" status="overdue" />
+          <invoice number="INV-26-8334" issued="2026-04-06" amount="6051.09" status="paid" />
+          <invoice number="INV-26-7104" issued="2026-04-13" amount="6089.81" status="paid" />
+          <invoice number="INV-26-6142" issued="2026-05-07" amount="6840.77" status="overdue" />
+          <invoice number="INV-26-5004" issued="2026-10-16" amount="5516.34" status="open" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20447" segment="Standard" region="NA" status="active" watchlist="false">
+      <name>Rowan Energy Ltd</name>
+      <industry>Energy</industry>
+      <account-manager ref="E1107">Emily Nolan</account-manager>
+      <website>https://www.rowan-energy.example</website>
+      <address>Boston</address>
+      <since>2018-12-06</since>
+      <contacts>
+        <contact primary="true">
+          <name>Omar Webb</name>
+          <title>Finance Director</title>
+          <email>omar.webb@rowan-energy.example</email>
+          <phone>+1 416 555 0178</phone>
+        </contact>
+        <contact primary="false">
+          <name>Hugo Khan</name>
+          <title>Office Manager</title>
+          <email>hugo.khan@rowan-energy.example</email>
+          <phone>+1 416 555 0107</phone>
+        </contact>
+        <contact primary="false">
+          <name>Isaac Lucas</name>
+          <title>Finance Director</title>
+          <email>isaac.lucas@rowan-energy.example</email>
+          <phone>+1 416 555 0134</phone>
+        </contact>
+      </contacts>
+      <billing currency="CAD">
+        <terms>NET30</terms>
+        <annual-value>35500</annual-value>
+        <credit-limit>200000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-6996" issued="2026-02-26" amount="2646.57" status="overdue" />
+          <invoice number="INV-26-8527" issued="2026-04-15" amount="3217.21" status="open" />
+          <invoice number="INV-26-7920" issued="2026-05-25" amount="3010.85" status="open" />
+          <invoice number="INV-26-6723" issued="2026-07-25" amount="3489.30" status="open" />
+          <invoice number="INV-26-4135" issued="2026-11-19" amount="3151.64" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20449" segment="Silver" region="EMEA" status="active" watchlist="false">
+      <name>Highfield Hotels Ltd</name>
+      <industry>Hospitality</industry>
+      <account-manager ref="E1088">Tomas Brennan</account-manager>
+      <website>https://www.highfield-hotels.example</website>
+      <address>Gothenburg</address>
+      <since>2023-06-04</since>
+      <contacts>
+        <contact primary="true">
+          <name>Paolo Walsh</name>
+          <title>IT Manager</title>
+          <email>paolo.walsh@highfield-hotels.example</email>
+          <phone>+44 20 7946 0379</phone>
+        </contact>
+        <contact primary="false">
+          <name>Alice Rossi</name>
+          <title>Operations Director</title>
+          <email>alice.rossi@highfield-hotels.example</email>
+          <phone>+44 20 7946 0441</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET60</terms>
+        <annual-value>60500</annual-value>
+        <credit-limit>215000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-4419" issued="2026-03-17" amount="5855.36" status="open" />
+          <invoice number="INV-26-5833" issued="2026-09-16" amount="4934.09" status="open" />
+          <invoice number="INV-26-7941" issued="2026-10-21" amount="4716.17" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20450" segment="Gold" region="UKI" status="active" watchlist="false">
+      <name>Highfield Media Group</name>
+      <industry>Media</industry>
+      <account-manager ref="E1108">Amara Hayes</account-manager>
+      <website>https://www.highfield-media.example</website>
+      <address>Leeds</address>
+      <since>2017-04-04</since>
+      <contacts>
+        <contact primary="true">
+          <name>Paolo Rahman</name>
+          <title>Finance Director</title>
+          <email>paolo.rahman@highfield-media.example</email>
+          <phone>+44 20 7946 0871</phone>
+        </contact>
+        <contact primary="false">
+          <name>Elif Hughes</name>
+          <title>Head of IT</title>
+          <email>elif.hughes@highfield-media.example</email>
+          <phone>+44 20 7946 0959</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET45</terms>
+        <annual-value>184500</annual-value>
+        <credit-limit>40000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-6638" issued="2026-01-20" amount="15902.81" status="overdue" />
+          <invoice number="INV-26-5327" issued="2026-02-16" amount="16697.12" status="open" />
+          <invoice number="INV-26-5172" issued="2026-03-04" amount="13153.11" status="open" />
+          <invoice number="INV-26-6765" issued="2026-04-01" amount="17840.42" status="paid" />
+          <invoice number="INV-26-4784" issued="2026-04-01" amount="16345.02" status="paid" />
+          <invoice number="INV-26-4288" issued="2026-05-18" amount="18291.30" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20452" segment="Standard" region="NA" status="active" watchlist="false">
+      <name>Juniper Energy Ltd</name>
+      <industry>Energy</industry>
+      <account-manager ref="E1122">Maeve Nash</account-manager>
+      <website>https://www.juniper-energy.example</website>
+      <address>Boston</address>
+      <since>2017-09-24</since>
+      <contacts>
+        <contact primary="true">
+          <name>Finn Rossi</name>
+          <title>Office Manager</title>
+          <email>finn.rossi@juniper-energy.example</email>
+          <phone>+1 416 555 0111</phone>
+        </contact>
+        <contact primary="false">
+          <name>Andre Khan</name>
+          <title>Head of IT</title>
+          <email>andre.khan@juniper-energy.example</email>
+          <phone>+1 416 555 0141</phone>
+        </contact>
+        <contact primary="false">
+          <name>Rhys Gupta</name>
+          <title>Head of IT</title>
+          <email>rhys.gupta@juniper-energy.example</email>
+          <phone>+1 416 555 0148</phone>
+        </contact>
+      </contacts>
+      <billing currency="CAD">
+        <terms>NET30</terms>
+        <annual-value>51500</annual-value>
+        <credit-limit>200000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-1675" issued="2026-06-14" amount="4757.42" status="paid" />
+          <invoice number="INV-26-4343" issued="2026-08-19" amount="4421.90" status="overdue" />
+          <invoice number="INV-26-6008" issued="2026-09-08" amount="3618.54" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20454" segment="Silver" region="NA" status="active" watchlist="false">
+      <name>Rowan Schools Trust</name>
+      <industry>Education</industry>
+      <account-manager ref="E1071">Fatima Dalton</account-manager>
+      <website>https://www.rowan-schools.example</website>
+      <address>Boston</address>
+      <since>2020-08-28</since>
+      <contacts>
+        <contact primary="true">
+          <name>Maya Moran</name>
+          <title>Operations Director</title>
+          <email>maya.moran@rowan-schools.example</email>
+          <phone>+1 416 555 0168</phone>
+        </contact>
+        <contact primary="false">
+          <name>Quentin Rahman</name>
+          <title>Operations Director</title>
+          <email>quentin.rahman@rowan-schools.example</email>
+          <phone>+1 416 555 0171</phone>
+        </contact>
+      </contacts>
+      <billing currency="CAD">
+        <terms>NET45</terms>
+        <annual-value>124000</annual-value>
+        <credit-limit>265000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-1136" issued="2026-01-14" amount="10799.26" status="open" />
+          <invoice number="INV-26-9651" issued="2026-01-22" amount="11722.10" status="paid" />
+          <invoice number="INV-26-5484" issued="2026-04-13" amount="8457.52" status="overdue" />
+          <invoice number="INV-26-5979" issued="2026-06-20" amount="11668.88" status="open" />
+          <invoice number="INV-26-2367" issued="2026-07-11" amount="9639.41" status="paid" />
+          <invoice number="INV-26-3931" issued="2026-07-19" amount="9029.49" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20456" segment="Gold" region="APAC" status="active" watchlist="false">
+      <name>Beacon Construction Ltd</name>
+      <industry>Construction</industry>
+      <account-manager ref="E1025">Grace Okafor</account-manager>
+      <website>https://www.beacon-construction.example</website>
+      <address>Sydney</address>
+      <since>2025-03-15</since>
+      <contacts>
+        <contact primary="true">
+          <name>Ben Costa</name>
+          <title>Office Manager</title>
+          <email>ben.costa@beacon-construction.example</email>
+          <phone>+1 416 555 0110</phone>
+        </contact>
+        <contact primary="false">
+          <name>Maria Perera</name>
+          <title>Finance Director</title>
+          <email>maria.perera@beacon-construction.example</email>
+          <phone>+1 416 555 0144</phone>
+        </contact>
+        <contact primary="false">
+          <name>Omar Kowalski</name>
+          <title>Operations Director</title>
+          <email>omar.kowalski@beacon-construction.example</email>
+          <phone>+1 416 555 0184</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET30</terms>
+        <annual-value>294500</annual-value>
+        <credit-limit>130000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-2303" issued="2026-06-18" amount="23654.23" status="paid" />
+          <invoice number="INV-26-9623" issued="2026-06-21" amount="25593.72" status="overdue" />
+          <invoice number="INV-26-6158" issued="2026-07-04" amount="25141.64" status="overdue" />
+          <invoice number="INV-26-2797" issued="2026-09-01" amount="27621.25" status="paid" />
+          <invoice number="INV-26-2529" issued="2026-09-20" amount="29369.24" status="paid" />
+          <invoice number="INV-26-5739" issued="2026-11-15" amount="24572.62" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20457" segment="Strategic" region="APAC" status="active" watchlist="false">
+      <name>Stonebridge Hotels Ltd</name>
+      <industry>Hospitality</industry>
+      <account-manager ref="E1006">Rafael Ortega</account-manager>
+      <website>https://www.stonebridge-hotels.example</website>
+      <address>Singapore</address>
+      <since>2016-02-14</since>
+      <contacts>
+        <contact primary="true">
+          <name>Elena Novak</name>
+          <title>IT Manager</title>
+          <email>elena.novak@stonebridge-hotels.example</email>
+          <phone>+1 416 555 0147</phone>
+        </contact>
+        <contact primary="false">
+          <name>Harriet Stewart</name>
+          <title>Office Manager</title>
+          <email>harriet.stewart@stonebridge-hotels.example</email>
+          <phone>+1 416 555 0197</phone>
+        </contact>
+        <contact primary="false">
+          <name>Adam Perera</name>
+          <title>IT Manager</title>
+          <email>adam.perera@stonebridge-hotels.example</email>
+          <phone>+1 416 555 0148</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET30</terms>
+        <annual-value>572500</annual-value>
+        <credit-limit>190000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-8559" issued="2026-04-09" amount="47578.93" status="open" />
+          <invoice number="INV-26-1081" issued="2026-06-01" amount="52248.16" status="paid" />
+          <invoice number="INV-26-6831" issued="2026-08-08" amount="48311.03" status="paid" />
+          <invoice number="INV-26-7140" issued="2026-08-09" amount="52927.89" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20463" segment="Silver" region="APAC" status="active" watchlist="false">
+      <name>Saltmarsh Engineering Ltd</name>
+      <industry>Manufacturing</industry>
+      <account-manager ref="E1006">Rafael Ortega</account-manager>
+      <website>https://www.saltmarsh-engineering.example</website>
+      <address>Auckland</address>
+      <since>2015-09-05</since>
+      <contacts>
+        <contact primary="true">
+          <name>Delia Mistry</name>
+          <title>Head of IT</title>
+          <email>delia.mistry@saltmarsh-engineering.example</email>
+          <phone>+1 416 555 0142</phone>
+        </contact>
+        <contact primary="false">
+          <name>Mohammed Bakshi</name>
+          <title>IT Manager</title>
+          <email>mohammed.bakshi@saltmarsh-engineering.example</email>
+          <phone>+1 416 555 0150</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET30</terms>
+        <annual-value>69000</annual-value>
+        <credit-limit>35000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-5597" issued="2026-02-14" amount="5560.80" status="overdue" />
+          <invoice number="INV-26-9572" issued="2026-03-12" amount="6502.59" status="open" />
+          <invoice number="INV-26-3856" issued="2026-06-05" amount="5347.78" status="paid" />
+          <invoice number="INV-26-3970" issued="2026-08-20" amount="5064.14" status="open" />
+          <invoice number="INV-26-4115" issued="2026-09-01" amount="5579.32" status="paid" />
+          <invoice number="INV-26-6378" issued="2026-09-23" amount="5256.96" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20464" segment="Strategic" region="NA" status="active" watchlist="false">
+      <name>Oakridge Media Group</name>
+      <industry>Media</industry>
+      <account-manager ref="E1025">Grace Okafor</account-manager>
+      <website>https://www.oakridge-media.example</website>
+      <address>Toronto</address>
+      <since>2023-10-26</since>
+      <contacts>
+        <contact primary="true">
+          <name>Chen Oliveira</name>
+          <title>Head of IT</title>
+          <email>chen.oliveira@oakridge-media.example</email>
+          <phone>+1 416 555 0197</phone>
+        </contact>
+        <contact primary="false">
+          <name>Beatrice Jansen</name>
+          <title>Head of IT</title>
+          <email>beatrice.jansen@oakridge-media.example</email>
+          <phone>+1 416 555 0109</phone>
+        </contact>
+      </contacts>
+      <billing currency="CAD">
+        <terms>NET60</terms>
+        <annual-value>326000</annual-value>
+        <credit-limit>65000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-2823" issued="2026-01-03" amount="27267.17" status="paid" />
+          <invoice number="INV-26-4517" issued="2026-06-02" amount="29777.83" status="paid" />
+          <invoice number="INV-26-3234" issued="2026-06-11" amount="24857.98" status="paid" />
+          <invoice number="INV-26-3038" issued="2026-07-04" amount="28555.17" status="paid" />
+          <invoice number="INV-26-8744" issued="2026-08-16" amount="26138.42" status="paid" />
+          <invoice number="INV-26-1843" issued="2026-11-10" amount="24598.43" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20468" segment="Gold" region="APAC" status="active" watchlist="false">
+      <name>Summit Engineering Ltd</name>
+      <industry>Manufacturing</industry>
+      <account-manager ref="E1071">Fatima Dalton</account-manager>
+      <website>https://www.summit-engineering.example</website>
+      <address>Singapore</address>
+      <since>2019-11-24</since>
+      <contacts>
+        <contact primary="true">
+          <name>Joel Sullivan</name>
+          <title>IT Manager</title>
+          <email>joel.sullivan@summit-engineering.example</email>
+          <phone>+1 416 555 0199</phone>
+        </contact>
+        <contact primary="false">
+          <name>Wei Parry</name>
+          <title>IT Manager</title>
+          <email>wei.parry@summit-engineering.example</email>
+          <phone>+1 416 555 0150</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET45</terms>
+        <annual-value>146500</annual-value>
+        <credit-limit>280000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-2445" issued="2026-01-23" amount="11172.51" status="paid" />
+          <invoice number="INV-26-5853" issued="2026-03-26" amount="10782.98" status="open" />
+          <invoice number="INV-26-4749" issued="2026-04-20" amount="10404.83" status="paid" />
+          <invoice number="INV-26-6604" issued="2026-11-24" amount="14597.27" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20470" segment="Standard" region="UKI" status="active" watchlist="false">
+      <name>Atlas Borough Council</name>
+      <industry>Public sector</industry>
+      <account-manager ref="E1051">Delia Ziegler</account-manager>
+      <website>https://www.atlas-borough.example</website>
+      <address>London</address>
+      <since>2015-09-25</since>
+      <contacts>
+        <contact primary="true">
+          <name>Emily Miller</name>
+          <title>Finance Director</title>
+          <email>emily.miller@atlas-borough.example</email>
+          <phone>+44 20 7946 0694</phone>
+        </contact>
+        <contact primary="false">
+          <name>Dalia Ellis</name>
+          <title>Operations Director</title>
+          <email>dalia.ellis@atlas-borough.example</email>
+          <phone>+44 20 7946 0524</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET30</terms>
+        <annual-value>31000</annual-value>
+        <credit-limit>290000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-7883" issued="2026-03-10" amount="2191.22" status="paid" />
+          <invoice number="INV-26-4332" issued="2026-04-10" amount="2886.91" status="paid" />
+          <invoice number="INV-26-6541" issued="2026-08-17" amount="2628.83" status="open" />
+          <invoice number="INV-26-6652" issued="2026-09-27" amount="2585.64" status="paid" />
+          <invoice number="INV-26-9101" issued="2026-10-17" amount="2960.56" status="open" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20487" segment="Standard" region="UKI" status="active" watchlist="false">
+      <name>Heron Borough Council</name>
+      <industry>Public sector</industry>
+      <account-manager ref="E1033">Laura Palmer</account-manager>
+      <website>https://www.heron-borough.example</website>
+      <address>Leeds</address>
+      <since>2017-02-25</since>
+      <contacts>
+        <contact primary="true">
+          <name>Rachel Barlow</name>
+          <title>Operations Director</title>
+          <email>rachel.barlow@heron-borough.example</email>
+          <phone>+44 20 7946 0336</phone>
+        </contact>
+        <contact primary="false">
+          <name>Pia Hughes</name>
+          <title>Operations Director</title>
+          <email>pia.hughes@heron-borough.example</email>
+          <phone>+44 20 7946 0653</phone>
+        </contact>
+        <contact primary="false">
+          <name>Lily Vance</name>
+          <title>Head of IT</title>
+          <email>lily.vance@heron-borough.example</email>
+          <phone>+44 20 7946 0327</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET30</terms>
+        <annual-value>24500</annual-value>
+        <credit-limit>265000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-4931" issued="2026-01-17" amount="1736.06" status="paid" />
+          <invoice number="INV-26-2782" issued="2026-04-12" amount="1798.77" status="open" />
+          <invoice number="INV-26-6726" issued="2026-07-23" amount="2259.78" status="paid" />
+          <invoice number="INV-26-7134" issued="2026-07-27" amount="1690.33" status="paid" />
+          <invoice number="INV-26-6270" issued="2026-09-02" amount="2373.03" status="paid" />
+          <invoice number="INV-26-8965" issued="2026-09-22" amount="2043.45" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20489" segment="Standard" region="NA" status="active" watchlist="false">
+      <name>Willow Retail plc</name>
+      <industry>Retail</industry>
+      <account-manager ref="E1099">Nora Gordon</account-manager>
+      <website>https://www.willow-retail.example</website>
+      <address>Boston</address>
+      <since>2024-06-23</since>
+      <contacts>
+        <contact primary="true">
+          <name>Sana Abbott</name>
+          <title>Procurement Lead</title>
+          <email>sana.abbott@willow-retail.example</email>
+          <phone>+1 416 555 0122</phone>
+        </contact>
+        <contact primary="false">
+          <name>Maeve Gordon</name>
+          <title>Operations Director</title>
+          <email>maeve.gordon@willow-retail.example</email>
+          <phone>+1 416 555 0188</phone>
+        </contact>
+      </contacts>
+      <billing currency="CAD">
+        <terms>NET60</terms>
+        <annual-value>49000</annual-value>
+        <credit-limit>275000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-7691" issued="2026-02-03" amount="3669.18" status="paid" />
+          <invoice number="INV-26-2050" issued="2026-04-25" amount="4885.54" status="overdue" />
+          <invoice number="INV-26-2349" issued="2026-07-05" amount="3671.64" status="paid" />
+          <invoice number="INV-26-8486" issued="2026-07-28" amount="3684.12" status="overdue" />
+          <invoice number="INV-26-5892" issued="2026-08-11" amount="3840.11" status="overdue" />
+          <invoice number="INV-26-5787" issued="2026-11-15" amount="4346.41" status="open" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20490" segment="Silver" region="APAC" status="active" watchlist="false">
+      <name>Maple Energy Ltd</name>
+      <industry>Energy</industry>
+      <account-manager ref="E1006">Rafael Ortega</account-manager>
+      <website>https://www.maple-energy.example</website>
+      <address>Singapore</address>
+      <since>2017-10-16</since>
+      <contacts>
+        <contact primary="true">
+          <name>Malik Quinn</name>
+          <title>Procurement Lead</title>
+          <email>malik.quinn@maple-energy.example</email>
+          <phone>+1 416 555 0113</phone>
+        </contact>
+        <contact primary="false">
+          <name>Rhys Bakshi</name>
+          <title>Finance Director</title>
+          <email>rhys.bakshi@maple-energy.example</email>
+          <phone>+1 416 555 0128</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET45</terms>
+        <annual-value>139500</annual-value>
+        <credit-limit>250000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-5539" issued="2026-01-22" amount="13248.47" status="overdue" />
+          <invoice number="INV-26-2252" issued="2026-03-16" amount="13947.81" status="paid" />
+          <invoice number="INV-26-9007" issued="2026-05-11" amount="10370.43" status="open" />
+          <invoice number="INV-26-5502" issued="2026-05-23" amount="9822.97" status="open" />
+          <invoice number="INV-26-7418" issued="2026-10-01" amount="13572.10" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20493" segment="Gold" region="APAC" status="active" watchlist="false">
+      <name>Northfield Retail plc</name>
+      <industry>Retail</industry>
+      <account-manager ref="E1025">Grace Okafor</account-manager>
+      <website>https://www.northfield-retail.example</website>
+      <address>Auckland</address>
+      <since>2016-09-11</since>
+      <contacts>
+        <contact primary="true">
+          <name>Jonah Jones</name>
+          <title>IT Manager</title>
+          <email>jonah.jones@northfield-retail.example</email>
+          <phone>+1 416 555 0145</phone>
+        </contact>
+        <contact primary="false">
+          <name>Ben Leclerc</name>
+          <title>Office Manager</title>
+          <email>ben.leclerc@northfield-retail.example</email>
+          <phone>+1 416 555 0176</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET30</terms>
+        <annual-value>270000</annual-value>
+        <credit-limit>195000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-9339" issued="2026-01-19" amount="19487.53" status="paid" />
+          <invoice number="INV-26-3228" issued="2026-08-19" amount="19204.17" status="open" />
+          <invoice number="INV-26-8236" issued="2026-09-17" amount="20744.17" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20494" segment="Standard" region="EMEA" status="active" watchlist="false">
+      <name>Riverside Foods Ltd</name>
+      <industry>Food and drink</industry>
+      <account-manager ref="E1033">Laura Palmer</account-manager>
+      <website>https://www.riverside-foods.example</website>
+      <address>Rotterdam</address>
+      <since>2023-08-12</since>
+      <contacts>
+        <contact primary="true">
+          <name>Ethan Mahmood</name>
+          <title>IT Manager</title>
+          <email>ethan.mahmood@riverside-foods.example</email>
+          <phone>+44 20 7946 0359</phone>
+        </contact>
+        <contact primary="false">
+          <name>Fatima Chow</name>
+          <title>Office Manager</title>
+          <email>fatima.chow@riverside-foods.example</email>
+          <phone>+44 20 7946 0273</phone>
+        </contact>
+        <contact primary="false">
+          <name>Camila Ellis</name>
+          <title>Head of IT</title>
+          <email>camila.ellis@riverside-foods.example</email>
+          <phone>+44 20 7946 0359</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>18000</annual-value>
+        <credit-limit>200000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-8024" issued="2026-01-27" amount="1783.38" status="paid" />
+          <invoice number="INV-26-1248" issued="2026-06-12" amount="1223.97" status="overdue" />
+          <invoice number="INV-26-6280" issued="2026-09-20" amount="1388.25" status="paid" />
+          <invoice number="INV-26-9478" issued="2026-10-26" amount="1522.02" status="open" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20495" segment="Standard" region="APAC" status="active" watchlist="false">
+      <name>Brightmoor Energy Ltd</name>
+      <industry>Energy</industry>
+      <account-manager ref="E1088">Tomas Brennan</account-manager>
+      <website>https://www.brightmoor-energy.example</website>
+      <address>Singapore</address>
+      <since>2021-09-03</since>
+      <contacts>
+        <contact primary="true">
+          <name>Esther Parry</name>
+          <title>IT Manager</title>
+          <email>esther.parry@brightmoor-energy.example</email>
+          <phone>+1 416 555 0100</phone>
+        </contact>
+        <contact primary="false">
+          <name>Emily Thornton</name>
+          <title>Procurement Lead</title>
+          <email>emily.thornton@brightmoor-energy.example</email>
+          <phone>+1 416 555 0113</phone>
+        </contact>
+        <contact primary="false">
+          <name>Sofia Gupta</name>
+          <title>Head of IT</title>
+          <email>sofia.gupta@brightmoor-energy.example</email>
+          <phone>+1 416 555 0193</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET30</terms>
+        <annual-value>47000</annual-value>
+        <credit-limit>70000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-5919" issued="2026-03-18" amount="3860.60" status="overdue" />
+          <invoice number="INV-26-3907" issued="2026-08-06" amount="4352.09" status="paid" />
+          <invoice number="INV-26-5540" issued="2026-08-17" amount="4214.61" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20500" segment="Silver" region="EMEA" status="active" watchlist="false">
+      <name>Ashbury Construction Ltd</name>
+      <industry>Construction</industry>
+      <account-manager ref="E1088">Tomas Brennan</account-manager>
+      <website>https://www.ashbury-construction.example</website>
+      <address>Lyon</address>
+      <since>2015-01-21</since>
+      <contacts>
+        <contact primary="true">
+          <name>David Fleming</name>
+          <title>Operations Director</title>
+          <email>david.fleming@ashbury-construction.example</email>
+          <phone>+44 20 7946 0499</phone>
+        </contact>
+        <contact primary="false">
+          <name>Hugo Amari</name>
+          <title>Head of IT</title>
+          <email>hugo.amari@ashbury-construction.example</email>
+          <phone>+44 20 7946 0925</phone>
+        </contact>
+        <contact primary="false">
+          <name>Quentin Gordon</name>
+          <title>IT Manager</title>
+          <email>quentin.gordon@ashbury-construction.example</email>
+          <phone>+44 20 7946 0860</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>71500</annual-value>
+        <credit-limit>245000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-7591" issued="2026-01-24" amount="4869.78" status="paid" />
+          <invoice number="INV-26-8646" issued="2026-04-02" amount="6578.03" status="paid" />
+          <invoice number="INV-26-2533" issued="2026-10-10" amount="6622.39" status="paid" />
+          <invoice number="INV-26-8032" issued="2026-10-11" amount="6645.96" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20502" segment="Silver" region="UKI" status="active" watchlist="false">
+      <name>Anchor Energy Ltd</name>
+      <industry>Energy</industry>
+      <account-manager ref="E1071">Fatima Dalton</account-manager>
+      <website>https://www.anchor-energy.example</website>
+      <address>Glasgow</address>
+      <since>2019-01-06</since>
+      <contacts>
+        <contact primary="true">
+          <name>Harriet Ward</name>
+          <title>IT Manager</title>
+          <email>harriet.ward@anchor-energy.example</email>
+          <phone>+44 20 7946 0110</phone>
+        </contact>
+        <contact primary="false">
+          <name>Paolo Barlow</name>
+          <title>Procurement Lead</title>
+          <email>paolo.barlow@anchor-energy.example</email>
+          <phone>+44 20 7946 0842</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET60</terms>
+        <annual-value>137500</annual-value>
+        <credit-limit>105000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-7701" issued="2026-03-03" amount="9368.84" status="open" />
+          <invoice number="INV-26-4013" issued="2026-03-23" amount="12936.24" status="paid" />
+          <invoice number="INV-26-8472" issued="2026-05-24" amount="10458.83" status="open" />
+          <invoice number="INV-26-6765" issued="2026-09-23" amount="11918.99" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20507" segment="Standard" region="NA" status="active" watchlist="false">
+      <name>Pemberton Media Group</name>
+      <industry>Media</industry>
+      <account-manager ref="E1122">Maeve Nash</account-manager>
+      <website>https://www.pemberton-media.example</website>
+      <address>Toronto</address>
+      <since>2021-07-06</since>
+      <contacts>
+        <contact primary="true">
+          <name>Andre Hughes</name>
+          <title>Head of IT</title>
+          <email>andre.hughes@pemberton-media.example</email>
+          <phone>+1 416 555 0181</phone>
+        </contact>
+        <contact primary="false">
+          <name>Javier Varga</name>
+          <title>Operations Director</title>
+          <email>javier.varga@pemberton-media.example</email>
+          <phone>+1 416 555 0148</phone>
+        </contact>
+        <contact primary="false">
+          <name>Leon Larsen</name>
+          <title>Operations Director</title>
+          <email>leon.larsen@pemberton-media.example</email>
+          <phone>+1 416 555 0124</phone>
+        </contact>
+      </contacts>
+      <billing currency="CAD">
+        <terms>NET45</terms>
+        <annual-value>36000</annual-value>
+        <credit-limit>185000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-6071" issued="2026-06-01" amount="3210.60" status="paid" />
+          <invoice number="INV-26-3842" issued="2026-09-05" amount="3292.63" status="open" />
+          <invoice number="INV-26-9713" issued="2026-09-18" amount="2657.30" status="paid" />
+          <invoice number="INV-26-8485" issued="2026-10-28" amount="3528.39" status="open" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20508" segment="Standard" region="APAC" status="dormant" watchlist="false">
+      <name>Calloway Engineering Ltd</name>
+      <industry>Manufacturing</industry>
+      <account-manager ref="E1052">Fatima Ghosh</account-manager>
+      <website>https://www.calloway-engineering.example</website>
+      <address>Auckland</address>
+      <since>2022-11-19</since>
+      <contacts>
+        <contact primary="true">
+          <name>Gianni Leclerc</name>
+          <title>Procurement Lead</title>
+          <email>gianni.leclerc@calloway-engineering.example</email>
+          <phone>+1 416 555 0166</phone>
+        </contact>
+        <contact primary="false">
+          <name>Fatima Jansen</name>
+          <title>Procurement Lead</title>
+          <email>fatima.jansen@calloway-engineering.example</email>
+          <phone>+1 416 555 0139</phone>
+        </contact>
+        <contact primary="false">
+          <name>Karin Ziegler</name>
+          <title>Procurement Lead</title>
+          <email>karin.ziegler@calloway-engineering.example</email>
+          <phone>+1 416 555 0113</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET30</terms>
+        <annual-value>33500</annual-value>
+        <credit-limit>275000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-8441" issued="2026-02-05" amount="3037.87" status="paid" />
+          <invoice number="INV-26-7544" issued="2026-03-19" amount="2370.26" status="overdue" />
+          <invoice number="INV-26-2759" issued="2026-06-09" amount="3324.49" status="paid" />
+          <invoice number="INV-26-6482" issued="2026-10-16" amount="2328.40" status="paid" />
+          <invoice number="INV-26-7737" issued="2026-10-22" amount="2250.24" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20511" segment="Gold" region="EMEA" status="active" watchlist="false">
+      <name>Westbrook Logistics Ltd</name>
+      <industry>Logistics</industry>
+      <account-manager ref="E1099">Nora Gordon</account-manager>
+      <website>https://www.westbrook-logistics.example</website>
+      <address>Hamburg</address>
+      <since>2019-12-11</since>
+      <contacts>
+        <contact primary="true">
+          <name>Wei Shah</name>
+          <title>Finance Director</title>
+          <email>wei.shah@westbrook-logistics.example</email>
+          <phone>+44 20 7946 0397</phone>
+        </contact>
+        <contact primary="false">
+          <name>Omar Taylor</name>
+          <title>Head of IT</title>
+          <email>omar.taylor@westbrook-logistics.example</email>
+          <phone>+44 20 7946 0810</phone>
+        </contact>
+        <contact primary="false">
+          <name>Lily Keane</name>
+          <title>Finance Director</title>
+          <email>lily.keane@westbrook-logistics.example</email>
+          <phone>+44 20 7946 0324</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>264000</annual-value>
+        <credit-limit>250000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-4294" issued="2026-01-22" amount="23180.97" status="paid" />
+          <invoice number="INV-26-9883" issued="2026-05-27" amount="22346.01" status="paid" />
+          <invoice number="INV-26-7167" issued="2026-06-14" amount="25474.47" status="paid" />
+          <invoice number="INV-26-5218" issued="2026-08-11" amount="25699.13" status="paid" />
+          <invoice number="INV-26-1840" issued="2026-10-05" amount="25805.30" status="paid" />
+          <invoice number="INV-26-2190" issued="2026-10-23" amount="22939.19" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20514" segment="Standard" region="NA" status="active" watchlist="false">
+      <name>Thornbury Foods Ltd</name>
+      <industry>Food and drink</industry>
+      <account-manager ref="E1099">Nora Gordon</account-manager>
+      <website>https://www.thornbury-foods.example</website>
+      <address>Montreal</address>
+      <since>2017-09-08</since>
+      <contacts>
+        <contact primary="true">
+          <name>Ivy Larsen</name>
+          <title>Finance Director</title>
+          <email>ivy.larsen@thornbury-foods.example</email>
+          <phone>+1 416 555 0182</phone>
+        </contact>
+        <contact primary="false">
+          <name>Noah Singh</name>
+          <title>Office Manager</title>
+          <email>noah.singh@thornbury-foods.example</email>
+          <phone>+1 416 555 0184</phone>
+        </contact>
+        <contact primary="false">
+          <name>Kenji Achebe</name>
+          <title>Head of IT</title>
+          <email>kenji.achebe@thornbury-foods.example</email>
+          <phone>+1 416 555 0166</phone>
+        </contact>
+      </contacts>
+      <billing currency="CAD">
+        <terms>NET45</terms>
+        <annual-value>28000</annual-value>
+        <credit-limit>215000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-5945" issued="2026-01-01" amount="1938.53" status="paid" />
+          <invoice number="INV-26-4924" issued="2026-02-02" amount="2257.30" status="paid" />
+          <invoice number="INV-26-8684" issued="2026-03-12" amount="2372.25" status="overdue" />
+          <invoice number="INV-26-6873" issued="2026-03-27" amount="1922.99" status="paid" />
+          <invoice number="INV-26-2269" issued="2026-08-26" amount="2029.84" status="paid" />
+          <invoice number="INV-26-9232" issued="2026-09-20" amount="1938.65" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20516" segment="Gold" region="NA" status="active" watchlist="false">
+      <name>Willow Logistics Ltd</name>
+      <industry>Logistics</industry>
+      <account-manager ref="E1041">Victor Quinn</account-manager>
+      <website>https://www.willow-logistics.example</website>
+      <address>Toronto</address>
+      <since>2018-06-19</since>
+      <contacts>
+        <contact primary="true">
+          <name>Anika Doherty</name>
+          <title>Operations Director</title>
+          <email>anika.doherty@willow-logistics.example</email>
+          <phone>+1 416 555 0137</phone>
+        </contact>
+        <contact primary="false">
+          <name>Ana Dalton</name>
+          <title>Procurement Lead</title>
+          <email>ana.dalton@willow-logistics.example</email>
+          <phone>+1 416 555 0120</phone>
+        </contact>
+        <contact primary="false">
+          <name>Rhys Abbott</name>
+          <title>Head of IT</title>
+          <email>rhys.abbott@willow-logistics.example</email>
+          <phone>+1 416 555 0125</phone>
+        </contact>
+      </contacts>
+      <billing currency="CAD">
+        <terms>NET45</terms>
+        <annual-value>239500</annual-value>
+        <credit-limit>175000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-5449" issued="2026-02-26" amount="23701.31" status="open" />
+          <invoice number="INV-26-3892" issued="2026-03-11" amount="23765.73" status="paid" />
+          <invoice number="INV-26-7998" issued="2026-06-07" amount="19785.80" status="paid" />
+          <invoice number="INV-26-6491" issued="2026-06-16" amount="23896.41" status="open" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20519" segment="Standard" region="EMEA" status="dormant" watchlist="false">
+      <name>Redwood Health Group</name>
+      <industry>Healthcare</industry>
+      <account-manager ref="E1107">Emily Nolan</account-manager>
+      <website>https://www.redwood-health.example</website>
+      <address>Oslo</address>
+      <since>2022-07-20</since>
+      <contacts>
+        <contact primary="true">
+          <name>Mohammed Varga</name>
+          <title>Procurement Lead</title>
+          <email>mohammed.varga@redwood-health.example</email>
+          <phone>+44 20 7946 0141</phone>
+        </contact>
+        <contact primary="false">
+          <name>Elena Moran</name>
+          <title>Head of IT</title>
+          <email>elena.moran@redwood-health.example</email>
+          <phone>+44 20 7946 0752</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>25500</annual-value>
+        <credit-limit>295000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-1032" issued="2026-05-11" amount="2447.42" status="paid" />
+          <invoice number="INV-26-3403" issued="2026-06-14" amount="2345.36" status="open" />
+          <invoice number="INV-26-6815" issued="2026-07-08" amount="2239.89" status="paid" />
+          <invoice number="INV-26-6946" issued="2026-07-09" amount="2340.57" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20521" segment="Standard" region="EMEA" status="active" watchlist="false">
+      <name>Meridian Hotels Ltd</name>
+      <industry>Hospitality</industry>
+      <account-manager ref="E1071">Fatima Dalton</account-manager>
+      <website>https://www.meridian-hotels.example</website>
+      <address>Hamburg</address>
+      <since>2024-10-05</since>
+      <contacts>
+        <contact primary="true">
+          <name>Adam Hughes</name>
+          <title>Operations Director</title>
+          <email>adam.hughes@meridian-hotels.example</email>
+          <phone>+44 20 7946 0502</phone>
+        </contact>
+        <contact primary="false">
+          <name>Ruby Saunders</name>
+          <title>Head of IT</title>
+          <email>ruby.saunders@meridian-hotels.example</email>
+          <phone>+44 20 7946 0677</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>55500</annual-value>
+        <credit-limit>145000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-6899" issued="2026-01-01" amount="3933.64" status="open" />
+          <invoice number="INV-26-9802" issued="2026-05-01" amount="4013.37" status="paid" />
+          <invoice number="INV-26-5266" issued="2026-07-02" amount="5184.84" status="paid" />
+          <invoice number="INV-26-8868" issued="2026-07-12" amount="5164.29" status="paid" />
+          <invoice number="INV-26-4179" issued="2026-09-07" amount="4512.72" status="paid" />
+          <invoice number="INV-26-7102" issued="2026-11-07" amount="5512.85" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20528" segment="Standard" region="EMEA" status="active" watchlist="false">
+      <name>Willow Engineering Ltd</name>
+      <industry>Manufacturing</industry>
+      <account-manager ref="E1033">Laura Palmer</account-manager>
+      <website>https://www.willow-engineering.example</website>
+      <address>Hamburg</address>
+      <since>2019-06-15</since>
+      <contacts>
+        <contact primary="true">
+          <name>Anika Kowalski</name>
+          <title>Operations Director</title>
+          <email>anika.kowalski@willow-engineering.example</email>
+          <phone>+44 20 7946 0856</phone>
+        </contact>
+        <contact primary="false">
+          <name>Hugo Park</name>
+          <title>Head of IT</title>
+          <email>hugo.park@willow-engineering.example</email>
+          <phone>+44 20 7946 0135</phone>
+        </contact>
+        <contact primary="false">
+          <name>Nora Osei</name>
+          <title>IT Manager</title>
+          <email>nora.osei@willow-engineering.example</email>
+          <phone>+44 20 7946 0842</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET60</terms>
+        <annual-value>37500</annual-value>
+        <credit-limit>40000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-5438" issued="2026-02-01" amount="2915.81" status="paid" />
+          <invoice number="INV-26-6088" issued="2026-05-23" amount="2746.38" status="overdue" />
+          <invoice number="INV-26-4801" issued="2026-08-17" amount="2774.34" status="paid" />
+          <invoice number="INV-26-1432" issued="2026-10-16" amount="2970.17" status="paid" />
+          <invoice number="INV-26-1362" issued="2026-10-24" amount="3185.57" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20530" segment="Standard" region="UKI" status="active" watchlist="false">
+      <name>Willow Foods Ltd</name>
+      <industry>Food and drink</industry>
+      <account-manager ref="E1052">Fatima Ghosh</account-manager>
+      <website>https://www.willow-foods.example</website>
+      <address>London</address>
+      <since>2022-08-20</since>
+      <contacts>
+        <contact primary="true">
+          <name>Stefan Fischer</name>
+          <title>IT Manager</title>
+          <email>stefan.fischer@willow-foods.example</email>
+          <phone>+44 20 7946 0411</phone>
+        </contact>
+        <contact primary="false">
+          <name>Rhys Barlow</name>
+          <title>IT Manager</title>
+          <email>rhys.barlow@willow-foods.example</email>
+          <phone>+44 20 7946 0252</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET30</terms>
+        <annual-value>22500</annual-value>
+        <credit-limit>65000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-5616" issued="2026-02-22" amount="1718.80" status="overdue" />
+          <invoice number="INV-26-9345" issued="2026-04-16" amount="1674.03" status="overdue" />
+          <invoice number="INV-26-8339" issued="2026-05-04" amount="1683.28" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20531" segment="Standard" region="EMEA" status="active" watchlist="false">
+      <name>Arden Construction Ltd</name>
+      <industry>Construction</industry>
+      <account-manager ref="E1051">Delia Ziegler</account-manager>
+      <website>https://www.arden-construction.example</website>
+      <address>Gothenburg</address>
+      <since>2025-11-15</since>
+      <contacts>
+        <contact primary="true">
+          <name>Alice Oliveira</name>
+          <title>Office Manager</title>
+          <email>alice.oliveira@arden-construction.example</email>
+          <phone>+44 20 7946 0493</phone>
+        </contact>
+        <contact primary="false">
+          <name>Maria Watts</name>
+          <title>Head of IT</title>
+          <email>maria.watts@arden-construction.example</email>
+          <phone>+44 20 7946 0818</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>44000</annual-value>
+        <credit-limit>40000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-8049" issued="2026-05-10" amount="3215.40" status="paid" />
+          <invoice number="INV-26-7283" issued="2026-07-23" amount="3249.39" status="paid" />
+          <invoice number="INV-26-6580" issued="2026-08-05" amount="3690.37" status="open" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20537" segment="Silver" region="APAC" status="active" watchlist="false">
+      <name>Lakeside Foods Ltd</name>
+      <industry>Food and drink</industry>
+      <account-manager ref="E1025">Grace Okafor</account-manager>
+      <website>https://www.lakeside-foods.example</website>
+      <address>Singapore</address>
+      <since>2021-07-25</since>
+      <contacts>
+        <contact primary="true">
+          <name>Ryan Zhang</name>
+          <title>Operations Director</title>
+          <email>ryan.zhang@lakeside-foods.example</email>
+          <phone>+1 416 555 0184</phone>
+        </contact>
+        <contact primary="false">
+          <name>Zoe Aldridge</name>
+          <title>Procurement Lead</title>
+          <email>zoe.aldridge@lakeside-foods.example</email>
+          <phone>+1 416 555 0195</phone>
+        </contact>
+        <contact primary="false">
+          <name>Olivia Abbott</name>
+          <title>Office Manager</title>
+          <email>olivia.abbott@lakeside-foods.example</email>
+          <phone>+1 416 555 0173</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET45</terms>
+        <annual-value>66000</annual-value>
+        <credit-limit>65000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-4757" issued="2026-04-04" amount="5282.03" status="paid" />
+          <invoice number="INV-26-9207" issued="2026-04-10" amount="4676.86" status="paid" />
+          <invoice number="INV-26-4600" issued="2026-05-27" amount="5987.42" status="paid" />
+          <invoice number="INV-26-9153" issued="2026-08-22" amount="4785.50" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20538" segment="Gold" region="EMEA" status="active" watchlist="false">
+      <name>Juniper Media Group</name>
+      <industry>Media</industry>
+      <account-manager ref="E1051">Delia Ziegler</account-manager>
+      <website>https://www.juniper-media.example</website>
+      <address>Rotterdam</address>
+      <since>2019-11-20</since>
+      <contacts>
+        <contact primary="true">
+          <name>Omar Bennett</name>
+          <title>Procurement Lead</title>
+          <email>omar.bennett@juniper-media.example</email>
+          <phone>+44 20 7946 0526</phone>
+        </contact>
+        <contact primary="false">
+          <name>Beatrice Amari</name>
+          <title>Office Manager</title>
+          <email>beatrice.amari@juniper-media.example</email>
+          <phone>+44 20 7946 0204</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>237500</annual-value>
+        <credit-limit>160000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-1512" issued="2026-02-17" amount="21213.73" status="paid" />
+          <invoice number="INV-26-4879" issued="2026-02-25" amount="19369.48" status="overdue" />
+          <invoice number="INV-26-1243" issued="2026-03-01" amount="16577.90" status="paid" />
+          <invoice number="INV-26-7656" issued="2026-09-07" amount="17089.48" status="overdue" />
+          <invoice number="INV-26-5980" issued="2026-10-19" amount="18618.01" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20539" segment="Standard" region="EMEA" status="active" watchlist="false">
+      <name>Valemont Foods Ltd</name>
+      <industry>Food and drink</industry>
+      <account-manager ref="E1041">Victor Quinn</account-manager>
+      <website>https://www.valemont-foods.example</website>
+      <address>Lyon</address>
+      <since>2022-11-12</since>
+      <contacts>
+        <contact primary="true">
+          <name>Caleb Iqbal</name>
+          <title>Procurement Lead</title>
+          <email>caleb.iqbal@valemont-foods.example</email>
+          <phone>+44 20 7946 0314</phone>
+        </contact>
+        <contact primary="false">
+          <name>Fatima Russo</name>
+          <title>Head of IT</title>
+          <email>fatima.russo@valemont-foods.example</email>
+          <phone>+44 20 7946 0582</phone>
+        </contact>
+        <contact primary="false">
+          <name>Laura Bowen</name>
+          <title>Operations Director</title>
+          <email>laura.bowen@valemont-foods.example</email>
+          <phone>+44 20 7946 0908</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>48500</annual-value>
+        <credit-limit>295000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-8963" issued="2026-03-09" amount="4106.21" status="paid" />
+          <invoice number="INV-26-3243" issued="2026-03-22" amount="3885.40" status="paid" />
+          <invoice number="INV-26-1651" issued="2026-07-16" amount="4293.74" status="overdue" />
+          <invoice number="INV-26-9334" issued="2026-07-17" amount="4713.54" status="overdue" />
+          <invoice number="INV-26-6763" issued="2026-09-18" amount="3556.62" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20540" segment="Gold" region="UKI" status="active" watchlist="false">
+      <name>Pemberton Energy Ltd</name>
+      <industry>Energy</industry>
+      <account-manager ref="E1052">Fatima Ghosh</account-manager>
+      <website>https://www.pemberton-energy.example</website>
+      <address>Leeds</address>
+      <since>2021-12-20</since>
+      <contacts>
+        <contact primary="true">
+          <name>Aisha Marsh</name>
+          <title>Office Manager</title>
+          <email>aisha.marsh@pemberton-energy.example</email>
+          <phone>+44 20 7946 0145</phone>
+        </contact>
+        <contact primary="false">
+          <name>Hugo Quinn</name>
+          <title>Finance Director</title>
+          <email>hugo.quinn@pemberton-energy.example</email>
+          <phone>+44 20 7946 0720</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET60</terms>
+        <annual-value>176000</annual-value>
+        <credit-limit>40000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-4421" issued="2026-01-14" amount="12962.59" status="overdue" />
+          <invoice number="INV-26-4976" issued="2026-01-24" amount="12357.58" status="overdue" />
+          <invoice number="INV-26-3746" issued="2026-02-20" amount="13192.45" status="open" />
+          <invoice number="INV-26-7158" issued="2026-02-28" amount="15876.31" status="paid" />
+          <invoice number="INV-26-2175" issued="2026-09-17" amount="17111.24" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20543" segment="Silver" region="NA" status="active" watchlist="false">
+      <name>Kingsmere Retail plc</name>
+      <industry>Retail</industry>
+      <account-manager ref="E1107">Emily Nolan</account-manager>
+      <website>https://www.kingsmere-retail.example</website>
+      <address>Chicago</address>
+      <since>2015-08-16</since>
+      <contacts>
+        <contact primary="true">
+          <name>Jamal Larsen</name>
+          <title>IT Manager</title>
+          <email>jamal.larsen@kingsmere-retail.example</email>
+          <phone>+1 416 555 0195</phone>
+        </contact>
+        <contact primary="false">
+          <name>Caleb Quinn</name>
+          <title>Head of IT</title>
+          <email>caleb.quinn@kingsmere-retail.example</email>
+          <phone>+1 416 555 0163</phone>
+        </contact>
+      </contacts>
+      <billing currency="CAD">
+        <terms>NET45</terms>
+        <annual-value>122000</annual-value>
+        <credit-limit>190000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-4973" issued="2026-02-10" amount="10651.74" status="open" />
+          <invoice number="INV-26-1680" issued="2026-02-20" amount="10504.65" status="overdue" />
+          <invoice number="INV-26-3883" issued="2026-07-17" amount="8914.67" status="overdue" />
+          <invoice number="INV-26-7127" issued="2026-08-09" amount="12057.83" status="paid" />
+          <invoice number="INV-26-1409" issued="2026-09-28" amount="9167.44" status="open" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20544" segment="Standard" region="UKI" status="active" watchlist="false">
+      <name>Northfield Engineering Ltd</name>
+      <industry>Manufacturing</industry>
+      <account-manager ref="E1051">Delia Ziegler</account-manager>
+      <website>https://www.northfield-engineering.example</website>
+      <address>Belfast</address>
+      <since>2017-07-28</since>
+      <contacts>
+        <contact primary="true">
+          <name>Niamh Hayes</name>
+          <title>Procurement Lead</title>
+          <email>niamh.hayes@northfield-engineering.example</email>
+          <phone>+44 20 7946 0209</phone>
+        </contact>
+        <contact primary="false">
+          <name>Hugo Dalton</name>
+          <title>Finance Director</title>
+          <email>hugo.dalton@northfield-engineering.example</email>
+          <phone>+44 20 7946 0711</phone>
+        </contact>
+        <contact primary="false">
+          <name>Naomi Chandra</name>
+          <title>Operations Director</title>
+          <email>naomi.chandra@northfield-engineering.example</email>
+          <phone>+44 20 7946 0346</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET60</terms>
+        <annual-value>38000</annual-value>
+        <credit-limit>220000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-7817" issued="2026-02-22" amount="3128.97" status="overdue" />
+          <invoice number="INV-26-9069" issued="2026-03-01" amount="2990.35" status="open" />
+          <invoice number="INV-26-6538" issued="2026-03-11" amount="2757.32" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20545" segment="Silver" region="NA" status="active" watchlist="false">
+      <name>Highfield Logistics Ltd</name>
+      <industry>Logistics</industry>
+      <account-manager ref="E1108">Amara Hayes</account-manager>
+      <website>https://www.highfield-logistics.example</website>
+      <address>Boston</address>
+      <since>2020-09-20</since>
+      <contacts>
+        <contact primary="true">
+          <name>Olivia Nolan</name>
+          <title>Procurement Lead</title>
+          <email>olivia.nolan@highfield-logistics.example</email>
+          <phone>+1 416 555 0155</phone>
+        </contact>
+        <contact primary="false">
+          <name>Jade Reid</name>
+          <title>IT Manager</title>
+          <email>jade.reid@highfield-logistics.example</email>
+          <phone>+1 416 555 0101</phone>
+        </contact>
+        <contact primary="false">
+          <name>Emily Bakshi</name>
+          <title>Finance Director</title>
+          <email>emily.bakshi@highfield-logistics.example</email>
+          <phone>+1 416 555 0101</phone>
+        </contact>
+      </contacts>
+      <billing currency="CAD">
+        <terms>NET30</terms>
+        <annual-value>66000</annual-value>
+        <credit-limit>195000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-7984" issued="2026-01-11" amount="4972.64" status="paid" />
+          <invoice number="INV-26-4349" issued="2026-08-08" amount="6131.83" status="paid" />
+          <invoice number="INV-26-3765" issued="2026-10-04" amount="5994.54" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20546" segment="Gold" region="UKI" status="active" watchlist="false">
+      <name>Juniper Logistics Ltd</name>
+      <industry>Logistics</industry>
+      <account-manager ref="E1041">Victor Quinn</account-manager>
+      <website>https://www.juniper-logistics.example</website>
+      <address>Glasgow</address>
+      <since>2021-09-24</since>
+      <contacts>
+        <contact primary="true">
+          <name>Tara Osei</name>
+          <title>IT Manager</title>
+          <email>tara.osei@juniper-logistics.example</email>
+          <phone>+44 20 7946 0290</phone>
+        </contact>
+        <contact primary="false">
+          <name>Dev Park</name>
+          <title>Procurement Lead</title>
+          <email>dev.park@juniper-logistics.example</email>
+          <phone>+44 20 7946 0746</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET45</terms>
+        <annual-value>170000</annual-value>
+        <credit-limit>140000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-6892" issued="2026-01-06" amount="13899.21" status="paid" />
+          <invoice number="INV-26-6692" issued="2026-02-27" amount="11867.19" status="paid" />
+          <invoice number="INV-26-1298" issued="2026-08-27" amount="12456.86" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20551" segment="Standard" region="EMEA" status="active" watchlist="false">
+      <name>Stonebridge Foods Ltd</name>
+      <industry>Food and drink</industry>
+      <account-manager ref="E1107">Emily Nolan</account-manager>
+      <website>https://www.stonebridge-foods.example</website>
+      <address>Hamburg</address>
+      <since>2024-06-13</since>
+      <contacts>
+        <contact primary="true">
+          <name>Jasmine Bowen</name>
+          <title>Finance Director</title>
+          <email>jasmine.bowen@stonebridge-foods.example</email>
+          <phone>+44 20 7946 0165</phone>
+        </contact>
+        <contact primary="false">
+          <name>Mia Perera</name>
+          <title>Procurement Lead</title>
+          <email>mia.perera@stonebridge-foods.example</email>
+          <phone>+44 20 7946 0306</phone>
+        </contact>
+        <contact primary="false">
+          <name>Freya Doherty</name>
+          <title>IT Manager</title>
+          <email>freya.doherty@stonebridge-foods.example</email>
+          <phone>+44 20 7946 0326</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET45</terms>
+        <annual-value>48000</annual-value>
+        <credit-limit>95000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-7029" issued="2026-03-08" amount="3787.49" status="open" />
+          <invoice number="INV-26-2155" issued="2026-06-26" amount="3521.16" status="open" />
+          <invoice number="INV-26-3326" issued="2026-07-08" amount="3335.75" status="paid" />
+          <invoice number="INV-26-7990" issued="2026-10-21" amount="4529.30" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20552" segment="Silver" region="EMEA" status="active" watchlist="false">
+      <name>Hartwell Logistics Ltd</name>
+      <industry>Logistics</industry>
+      <account-manager ref="E1033">Laura Palmer</account-manager>
+      <website>https://www.hartwell-logistics.example</website>
+      <address>Rotterdam</address>
+      <since>2022-10-16</since>
+      <contacts>
+        <contact primary="true">
+          <name>Omar Sullivan</name>
+          <title>Operations Director</title>
+          <email>omar.sullivan@hartwell-logistics.example</email>
+          <phone>+44 20 7946 0376</phone>
+        </contact>
+        <contact primary="false">
+          <name>Kai Nakamura</name>
+          <title>Finance Director</title>
+          <email>kai.nakamura@hartwell-logistics.example</email>
+          <phone>+44 20 7946 0325</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>95000</annual-value>
+        <credit-limit>260000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-5603" issued="2026-01-19" amount="9118.78" status="paid" />
+          <invoice number="INV-26-8775" issued="2026-02-16" amount="6369.29" status="overdue" />
+          <invoice number="INV-26-5547" issued="2026-04-16" amount="6741.52" status="paid" />
+          <invoice number="INV-26-4877" issued="2026-11-02" amount="7661.59" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20555" segment="Standard" region="NA" status="active" watchlist="true">
+      <name>Marlowe Trading Co</name>
+      <industry>Retail</industry>
+      <account-manager ref="E1006">Rafael Ortega</account-manager>
+      <website>https://www.marlowe-trading.example</website>
+      <address>Chicago</address>
+      <since>2020-07-17</since>
+      <contacts>
+        <contact primary="true">
+          <name>Ivy Thornton</name>
+          <title>Procurement Lead</title>
+          <email>ivy.thornton@marlowe-trading.example</email>
+          <phone>+1 416 555 0179</phone>
+        </contact>
+        <contact primary="false">
+          <name>Uma Singh</name>
+          <title>IT Manager</title>
+          <email>uma.singh@marlowe-trading.example</email>
+          <phone>+1 416 555 0154</phone>
+        </contact>
+      </contacts>
+      <billing currency="CAD">
+        <terms>NET45</terms>
+        <annual-value>54000</annual-value>
+        <credit-limit>190000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-9261" issued="2026-07-05" amount="4578.12" status="paid" />
+          <invoice number="INV-26-7067" issued="2026-07-08" amount="3829.70" status="paid" />
+          <invoice number="INV-26-8791" issued="2026-08-23" amount="4633.84" status="overdue" />
+          <invoice number="INV-26-6241" issued="2026-10-15" amount="4175.05" status="open" />
+        </invoices>
+      </billing>
+      <credit status="under-review" case="CR-2026-098">Payment behaviour under review by Finance. Do not extend credit.</credit>
+    </customer>
+    <customer id="C-20557" segment="Gold" region="UKI" status="active" watchlist="false">
+      <name>Foxglove Foods Ltd</name>
+      <industry>Food and drink</industry>
+      <account-manager ref="E1122">Maeve Nash</account-manager>
+      <website>https://www.foxglove-foods.example</website>
+      <address>Leeds</address>
+      <since>2017-04-12</since>
+      <contacts>
+        <contact primary="true">
+          <name>Connor Duarte</name>
+          <title>Head of IT</title>
+          <email>connor.duarte@foxglove-foods.example</email>
+          <phone>+44 20 7946 0128</phone>
+        </contact>
+        <contact primary="false">
+          <name>Yara Wong</name>
+          <title>Finance Director</title>
+          <email>yara.wong@foxglove-foods.example</email>
+          <phone>+44 20 7946 0554</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET60</terms>
+        <annual-value>214000</annual-value>
+        <credit-limit>85000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-2843" issued="2026-01-08" amount="17450.41" status="paid" />
+          <invoice number="INV-26-5853" issued="2026-02-09" amount="15252.35" status="paid" />
+          <invoice number="INV-26-5714" issued="2026-04-23" amount="16672.04" status="paid" />
+          <invoice number="INV-26-4066" issued="2026-07-11" amount="18312.48" status="open" />
+          <invoice number="INV-26-2190" issued="2026-10-17" amount="20109.39" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20558" segment="Silver" region="APAC" status="active" watchlist="false">
+      <name>Brightmoor Hotels Ltd</name>
+      <industry>Hospitality</industry>
+      <account-manager ref="E1108">Amara Hayes</account-manager>
+      <website>https://www.brightmoor-hotels.example</website>
+      <address>Auckland</address>
+      <since>2016-05-12</since>
+      <contacts>
+        <contact primary="true">
+          <name>Amara Dalton</name>
+          <title>IT Manager</title>
+          <email>amara.dalton@brightmoor-hotels.example</email>
+          <phone>+1 416 555 0150</phone>
+        </contact>
+        <contact primary="false">
+          <name>Harriet Lewis</name>
+          <title>Head of IT</title>
+          <email>harriet.lewis@brightmoor-hotels.example</email>
+          <phone>+1 416 555 0131</phone>
+        </contact>
+        <contact primary="false">
+          <name>James Gordon</name>
+          <title>Operations Director</title>
+          <email>james.gordon@brightmoor-hotels.example</email>
+          <phone>+1 416 555 0164</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET30</terms>
+        <annual-value>122000</annual-value>
+        <credit-limit>275000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-1742" issued="2026-04-07" amount="11339.40" status="paid" />
+          <invoice number="INV-26-8068" issued="2026-05-07" amount="11196.53" status="overdue" />
+          <invoice number="INV-26-4479" issued="2026-05-20" amount="9595.09" status="paid" />
+          <invoice number="INV-26-5651" issued="2026-06-11" amount="10763.37" status="overdue" />
+          <invoice number="INV-26-9043" issued="2026-07-15" amount="11694.55" status="open" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20562" segment="Silver" region="EMEA" status="active" watchlist="false">
+      <name>Beacon Borough Council</name>
+      <industry>Public sector</industry>
+      <account-manager ref="E1052">Fatima Ghosh</account-manager>
+      <website>https://www.beacon-borough.example</website>
+      <address>Oslo</address>
+      <since>2017-02-01</since>
+      <contacts>
+        <contact primary="true">
+          <name>Alice Singh</name>
+          <title>Operations Director</title>
+          <email>alice.singh@beacon-borough.example</email>
+          <phone>+44 20 7946 0663</phone>
+        </contact>
+        <contact primary="false">
+          <name>Quentin Aldridge</name>
+          <title>Finance Director</title>
+          <email>quentin.aldridge@beacon-borough.example</email>
+          <phone>+44 20 7946 0182</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>136000</annual-value>
+        <credit-limit>210000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-9761" issued="2026-01-23" amount="12483.93" status="paid" />
+          <invoice number="INV-26-4089" issued="2026-07-14" amount="10607.72" status="overdue" />
+          <invoice number="INV-26-8962" issued="2026-08-04" amount="11117.07" status="paid" />
+          <invoice number="INV-26-6597" issued="2026-10-14" amount="13135.83" status="paid" />
+          <invoice number="INV-26-6092" issued="2026-11-04" amount="13329.48" status="open" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20563" segment="Silver" region="UKI" status="active" watchlist="false">
+      <name>Riverside Retail plc</name>
+      <industry>Retail</industry>
+      <account-manager ref="E1052">Fatima Ghosh</account-manager>
+      <website>https://www.riverside-retail.example</website>
+      <address>Glasgow</address>
+      <since>2021-04-14</since>
+      <contacts>
+        <contact primary="true">
+          <name>Ana Novak</name>
+          <title>IT Manager</title>
+          <email>ana.novak@riverside-retail.example</email>
+          <phone>+44 20 7946 0783</phone>
+        </contact>
+        <contact primary="false">
+          <name>Julia Jones</name>
+          <title>Finance Director</title>
+          <email>julia.jones@riverside-retail.example</email>
+          <phone>+44 20 7946 0411</phone>
+        </contact>
+        <contact primary="false">
+          <name>Hugo Hughes</name>
+          <title>IT Manager</title>
+          <email>hugo.hughes@riverside-retail.example</email>
+          <phone>+44 20 7946 0807</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET60</terms>
+        <annual-value>71500</annual-value>
+        <credit-limit>140000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-7546" issued="2026-03-23" amount="5306.45" status="overdue" />
+          <invoice number="INV-26-4362" issued="2026-05-25" amount="5433.88" status="paid" />
+          <invoice number="INV-26-3619" issued="2026-08-08" amount="6378.39" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20565" segment="Strategic" region="EMEA" status="active" watchlist="false">
+      <name>Cobalt Engineering Ltd</name>
+      <industry>Manufacturing</industry>
+      <account-manager ref="E1107">Emily Nolan</account-manager>
+      <website>https://www.cobalt-engineering.example</website>
+      <address>Lyon</address>
+      <since>2024-05-19</since>
+      <contacts>
+        <contact primary="true">
+          <name>Jonah Novak</name>
+          <title>Office Manager</title>
+          <email>jonah.novak@cobalt-engineering.example</email>
+          <phone>+44 20 7946 0775</phone>
+        </contact>
+        <contact primary="false">
+          <name>Elif Farrell</name>
+          <title>Operations Director</title>
+          <email>elif.farrell@cobalt-engineering.example</email>
+          <phone>+44 20 7946 0721</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>610000</annual-value>
+        <credit-limit>70000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-3646" issued="2026-03-15" amount="54843.46" status="paid" />
+          <invoice number="INV-26-1153" issued="2026-03-28" amount="51763.29" status="open" />
+          <invoice number="INV-26-4910" issued="2026-09-07" amount="47175.51" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20571" segment="Standard" region="UKI" status="active" watchlist="false">
+      <name>Whitmore Hotels Ltd</name>
+      <industry>Hospitality</industry>
+      <account-manager ref="E1071">Fatima Dalton</account-manager>
+      <website>https://www.whitmore-hotels.example</website>
+      <address>Leeds</address>
+      <since>2018-01-28</since>
+      <contacts>
+        <contact primary="true">
+          <name>Jonah Maddox</name>
+          <title>IT Manager</title>
+          <email>jonah.maddox@whitmore-hotels.example</email>
+          <phone>+44 20 7946 0718</phone>
+        </contact>
+        <contact primary="false">
+          <name>Dev Keane</name>
+          <title>Finance Director</title>
+          <email>dev.keane@whitmore-hotels.example</email>
+          <phone>+44 20 7946 0707</phone>
+        </contact>
+        <contact primary="false">
+          <name>Maria Obi</name>
+          <title>Procurement Lead</title>
+          <email>maria.obi@whitmore-hotels.example</email>
+          <phone>+44 20 7946 0895</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET30</terms>
+        <annual-value>55500</annual-value>
+        <credit-limit>150000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-8820" issued="2026-05-02" amount="3870.13" status="paid" />
+          <invoice number="INV-26-4045" issued="2026-09-11" amount="4708.51" status="paid" />
+          <invoice number="INV-26-8268" issued="2026-10-03" amount="3730.51" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20572" segment="Standard" region="EMEA" status="active" watchlist="false">
+      <name>Caldera Health Group</name>
+      <industry>Healthcare</industry>
+      <account-manager ref="E1107">Emily Nolan</account-manager>
+      <website>https://www.caldera-health.example</website>
+      <address>Gothenburg</address>
+      <since>2020-08-16</since>
+      <contacts>
+        <contact primary="true">
+          <name>Yara Shah</name>
+          <title>Finance Director</title>
+          <email>yara.shah@caldera-health.example</email>
+          <phone>+44 20 7946 0935</phone>
+        </contact>
+        <contact primary="false">
+          <name>Mia Turner</name>
+          <title>Office Manager</title>
+          <email>mia.turner@caldera-health.example</email>
+          <phone>+44 20 7946 0353</phone>
+        </contact>
+        <contact primary="false">
+          <name>Chiara Moran</name>
+          <title>Procurement Lead</title>
+          <email>chiara.moran@caldera-health.example</email>
+          <phone>+44 20 7946 0619</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>56500</annual-value>
+        <credit-limit>70000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-4925" issued="2026-04-05" amount="4754.84" status="overdue" />
+          <invoice number="INV-26-6034" issued="2026-05-21" amount="5509.08" status="overdue" />
+          <invoice number="INV-26-7875" issued="2026-05-26" amount="5067.38" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20574" segment="Gold" region="APAC" status="active" watchlist="false">
+      <name>Copperleaf Retail plc</name>
+      <industry>Retail</industry>
+      <account-manager ref="E1099">Nora Gordon</account-manager>
+      <website>https://www.copperleaf-retail.example</website>
+      <address>Auckland</address>
+      <since>2017-04-11</since>
+      <contacts>
+        <contact primary="true">
+          <name>Maria Nakamura</name>
+          <title>Finance Director</title>
+          <email>maria.nakamura@copperleaf-retail.example</email>
+          <phone>+1 416 555 0143</phone>
+        </contact>
+        <contact primary="false">
+          <name>Nathan Thornton</name>
+          <title>Operations Director</title>
+          <email>nathan.thornton@copperleaf-retail.example</email>
+          <phone>+1 416 555 0153</phone>
+        </contact>
+        <contact primary="false">
+          <name>Lily Kowalski</name>
+          <title>IT Manager</title>
+          <email>lily.kowalski@copperleaf-retail.example</email>
+          <phone>+1 416 555 0110</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET30</terms>
+        <annual-value>297500</annual-value>
+        <credit-limit>155000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-6544" issued="2026-02-04" amount="21641.98" status="overdue" />
+          <invoice number="INV-26-3145" issued="2026-05-05" amount="21642.07" status="paid" />
+          <invoice number="INV-26-1924" issued="2026-06-22" amount="27497.98" status="open" />
+          <invoice number="INV-26-8067" issued="2026-07-22" amount="20385.83" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20579" segment="Standard" region="UKI" status="active" watchlist="false">
+      <name>Redwood Construction Ltd</name>
+      <industry>Construction</industry>
+      <account-manager ref="E1006">Rafael Ortega</account-manager>
+      <website>https://www.redwood-construction.example</website>
+      <address>Bristol</address>
+      <since>2020-12-24</since>
+      <contacts>
+        <contact primary="true">
+          <name>Sana Maddox</name>
+          <title>Finance Director</title>
+          <email>sana.maddox@redwood-construction.example</email>
+          <phone>+44 20 7946 0163</phone>
+        </contact>
+        <contact primary="false">
+          <name>Sara Kaur</name>
+          <title>Procurement Lead</title>
+          <email>sara.kaur@redwood-construction.example</email>
+          <phone>+44 20 7946 0405</phone>
+        </contact>
+        <contact primary="false">
+          <name>Ruby Vance</name>
+          <title>Head of IT</title>
+          <email>ruby.vance@redwood-construction.example</email>
+          <phone>+44 20 7946 0189</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET30</terms>
+        <annual-value>19500</annual-value>
+        <credit-limit>155000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-7021" issued="2026-01-18" amount="1786.30" status="open" />
+          <invoice number="INV-26-1234" issued="2026-03-27" amount="1749.68" status="overdue" />
+          <invoice number="INV-26-7942" issued="2026-08-08" amount="1549.72" status="paid" />
+          <invoice number="INV-26-7862" issued="2026-09-19" amount="1861.92" status="paid" />
+          <invoice number="INV-26-9429" issued="2026-10-09" amount="1604.77" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20580" segment="Standard" region="UKI" status="active" watchlist="false">
+      <name>Fernhill Foods Ltd</name>
+      <industry>Food and drink</industry>
+      <account-manager ref="E1088">Tomas Brennan</account-manager>
+      <website>https://www.fernhill-foods.example</website>
+      <address>London</address>
+      <since>2025-12-01</since>
+      <contacts>
+        <contact primary="true">
+          <name>Ruby Nguyen</name>
+          <title>Finance Director</title>
+          <email>ruby.nguyen@fernhill-foods.example</email>
+          <phone>+44 20 7946 0621</phone>
+        </contact>
+        <contact primary="false">
+          <name>Andre Mahmood</name>
+          <title>Head of IT</title>
+          <email>andre.mahmood@fernhill-foods.example</email>
+          <phone>+44 20 7946 0958</phone>
+        </contact>
+        <contact primary="false">
+          <name>Rachel Rahman</name>
+          <title>Operations Director</title>
+          <email>rachel.rahman@fernhill-foods.example</email>
+          <phone>+44 20 7946 0546</phone>
+        </contact>
+      </contacts>
+      <billing currency="GBP">
+        <terms>NET30</terms>
+        <annual-value>57500</annual-value>
+        <credit-limit>205000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-3297" issued="2026-01-04" amount="4515.76" status="paid" />
+          <invoice number="INV-26-6549" issued="2026-02-04" amount="4346.28" status="overdue" />
+          <invoice number="INV-26-2285" issued="2026-05-20" amount="5584.00" status="paid" />
+          <invoice number="INV-26-6147" issued="2026-09-19" amount="5172.32" status="open" />
+          <invoice number="INV-26-8894" issued="2026-10-03" amount="5199.53" status="overdue" />
+          <invoice number="INV-26-6864" issued="2026-10-18" amount="3836.64" status="overdue" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20581" segment="Silver" region="APAC" status="active" watchlist="false">
+      <name>Sandstone Foods Ltd</name>
+      <industry>Food and drink</industry>
+      <account-manager ref="E1052">Fatima Ghosh</account-manager>
+      <website>https://www.sandstone-foods.example</website>
+      <address>Singapore</address>
+      <since>2020-02-21</since>
+      <contacts>
+        <contact primary="true">
+          <name>Caleb Turner</name>
+          <title>Office Manager</title>
+          <email>caleb.turner@sandstone-foods.example</email>
+          <phone>+1 416 555 0183</phone>
+        </contact>
+        <contact primary="false">
+          <name>Ben Larsen</name>
+          <title>Office Manager</title>
+          <email>ben.larsen@sandstone-foods.example</email>
+          <phone>+1 416 555 0126</phone>
+        </contact>
+      </contacts>
+      <billing currency="USD">
+        <terms>NET30</terms>
+        <annual-value>111500</annual-value>
+        <credit-limit>265000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-4247" issued="2026-02-07" amount="7902.04" status="paid" />
+          <invoice number="INV-26-1980" issued="2026-03-22" amount="8681.77" status="open" />
+          <invoice number="INV-26-9361" issued="2026-06-11" amount="7897.64" status="open" />
+          <invoice number="INV-26-9494" issued="2026-07-19" amount="8730.68" status="paid" />
+        </invoices>
+      </billing>
+    </customer>
+    <customer id="C-20602" segment="Silver" region="EMEA" status="active" watchlist="true">
+      <name>Orion Freight Brokers Ltd</name>
+      <industry>Logistics</industry>
+      <account-manager ref="E1071">Fatima Dalton</account-manager>
+      <website>https://www.orion-freight.example</website>
+      <address>Hamburg</address>
+      <since>2016-05-18</since>
+      <contacts>
+        <contact primary="true">
+          <name>Elif Russo</name>
+          <title>Finance Director</title>
+          <email>elif.russo@orion-freight.example</email>
+          <phone>+44 20 7946 0507</phone>
+        </contact>
+        <contact primary="false">
+          <name>Sofia Lewis</name>
+          <title>Finance Director</title>
+          <email>sofia.lewis@orion-freight.example</email>
+          <phone>+44 20 7946 0422</phone>
+        </contact>
+        <contact primary="false">
+          <name>Ruby Mendes</name>
+          <title>Operations Director</title>
+          <email>ruby.mendes@orion-freight.example</email>
+          <phone>+44 20 7946 0871</phone>
+        </contact>
+      </contacts>
+      <billing currency="EUR">
+        <terms>NET30</terms>
+        <annual-value>114000</annual-value>
+        <credit-limit>180000</credit-limit>
+        <invoices>
+          <invoice number="INV-26-3889" issued="2026-01-11" amount="10402.02" status="paid" />
+          <invoice number="INV-26-9847" issued="2026-10-24" amount="7959.43" status="overdue" />
+          <invoice number="INV-26-7591" issued="2026-11-21" amount="8527.53" status="paid" />
+        </invoices>
+      </billing>
+      <credit status="under-review" case="CR-2026-048">Payment behaviour under review by Finance. Do not extend credit.</credit>
+    </customer>
+  </customers>
+  <portfolio>
+    <project id="PRJ-2025-001" fiscal-year="2025" status="closed" classification="internal">
+      <name>Service Desk Modernisation</name>
+      <description>Service Desk Modernisation for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1056">Maria Costa</manager>
+      <budget currency="GBP">420000</budget>
+      <spent currency="GBP">419549</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-003" fiscal-year="2025" status="closed" classification="internal">
+      <name>SD-WAN Rollout</name>
+      <description>SD-WAN Rollout for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1025">Grace Okafor</manager>
+      <customer ref="C-20418">Halvorsen Maritime AS</customer>
+      <budget currency="GBP">635000</budget>
+      <spent currency="GBP">648829</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-004" fiscal-year="2025" status="closed" classification="internal">
+      <name>Self-Service Analytics</name>
+      <description>Self-Service Analytics for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1069">Olivia Lucas</manager>
+      <customer ref="C-20555">Marlowe Trading Co</customer>
+      <budget currency="GBP">425000</budget>
+      <spent currency="GBP">406972</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-007" fiscal-year="2025" status="closed" classification="internal">
+      <name>Field Engineer App</name>
+      <description>Field Engineer App for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1031">Kate Rossi</manager>
+      <budget currency="GBP">370000</budget>
+      <spent currency="GBP">315132</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-009" fiscal-year="2025" status="closed" classification="internal">
+      <name>Managed SOC Launch</name>
+      <description>Managed SOC Launch for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1073">Yara Miller</manager>
+      <budget currency="GBP">565000</budget>
+      <spent currency="GBP">532379</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-010" fiscal-year="2025" status="closed" classification="internal">
+      <name>Customer Health Scoring</name>
+      <description>Customer Health Scoring for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1085">David Castillo</manager>
+      <customer ref="C-20563">Riverside Retail plc</customer>
+      <budget currency="GBP">510000</budget>
+      <spent currency="GBP">467104</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-012" fiscal-year="2025" status="closed" classification="internal">
+      <name>Incident Postmortem Tooling</name>
+      <description>Incident Postmortem Tooling for NexaCorp Group plc.</description>
+      <sponsor ref="E1006">Rafael Ortega</sponsor>
+      <manager ref="E1063">Ryan Marsh</manager>
+      <budget currency="GBP">70000</budget>
+      <spent currency="GBP">59828</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-014" fiscal-year="2025" status="closed" classification="internal">
+      <name>Graduate Programme 2027</name>
+      <description>Graduate Programme 2027 for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1063">Ryan Marsh</manager>
+      <customer ref="C-20552">Hartwell Logistics Ltd</customer>
+      <budget currency="GBP">40000</budget>
+      <spent currency="GBP">34768</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-015" fiscal-year="2025" status="closed" classification="internal">
+      <name>Customer Onboarding Automation</name>
+      <description>Customer Onboarding Automation for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1046">Cormac Parry</manager>
+      <customer ref="C-20514">Thornbury Foods Ltd</customer>
+      <budget currency="GBP">875000</budget>
+      <spent currency="GBP">764410</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-016" fiscal-year="2025" status="closed" classification="internal">
+      <name>Sustainability Reporting</name>
+      <description>Sustainability Reporting for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1038">Bianca Gordon</manager>
+      <customer ref="C-20544">Northfield Engineering Ltd</customer>
+      <budget currency="GBP">215000</budget>
+      <spent currency="GBP">221955</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-018" fiscal-year="2025" status="closed" classification="internal">
+      <name>Major Incident Drills</name>
+      <description>Major Incident Drills for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1061">Leon Aldridge</manager>
+      <budget currency="GBP">245000</budget>
+      <spent currency="GBP">254124</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-019" fiscal-year="2025" status="closed" classification="restricted">
+      <name>Project Ember</name>
+      <description>Confidential review of a potential divestment.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1002">Marcus Oyelaran</manager>
+      <budget currency="GBP">1650000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2025-020" fiscal-year="2025" status="closed" classification="internal">
+      <name>Warehouse Wi-Fi Programme</name>
+      <description>Warehouse Wi-Fi Programme for NexaCorp Group plc.</description>
+      <sponsor ref="E1006">Rafael Ortega</sponsor>
+      <manager ref="E1031">Kate Rossi</manager>
+      <budget currency="GBP">605000</budget>
+      <spent currency="GBP">546272</spent>
+      <progress>100</progress>
+    </project>
+    <project id="PRJ-2026-001" fiscal-year="2026" status="active" classification="internal">
+      <name>NOC Tooling Refresh</name>
+      <description>NOC Tooling Refresh for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1028">Yusuf Maddox</manager>
+      <budget currency="GBP">125000</budget>
+      <spent currency="GBP">27688</spent>
+      <progress>71</progress>
+    </project>
+    <project id="PRJ-2026-004" fiscal-year="2026" status="active" classification="internal">
+      <name>Customer Portal 3.0</name>
+      <description>Customer Portal 3.0 for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1091">Camila Amari</manager>
+      <budget currency="GBP">190000</budget>
+      <spent currency="GBP">70829</spent>
+      <progress>66</progress>
+    </project>
+    <project id="PRJ-2026-005" fiscal-year="2026" status="active" classification="internal">
+      <name>ISO 27001 Recertification</name>
+      <description>ISO 27001 Recertification for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1054">Will Hughes</manager>
+      <customer ref="C-20519">Redwood Health Group</customer>
+      <budget currency="GBP">110000</budget>
+      <spent currency="GBP">54401</spent>
+      <progress>39</progress>
+    </project>
+    <project id="PRJ-2026-007" fiscal-year="2026" status="active" classification="internal">
+      <name>Finance Systems Upgrade</name>
+      <description>Finance Systems Upgrade for NexaCorp Group plc.</description>
+      <sponsor ref="E1006">Rafael Ortega</sponsor>
+      <manager ref="E1073">Yara Miller</manager>
+      <budget currency="GBP">410000</budget>
+      <spent currency="GBP">155760</spent>
+      <progress>33</progress>
+    </project>
+    <project id="PRJ-2026-009" fiscal-year="2026" status="planned" classification="internal">
+      <name>Zero Trust Access</name>
+      <description>Zero Trust Access for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1127">Paolo Fleming</manager>
+      <budget currency="GBP">245000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-011" fiscal-year="2026" status="planned" classification="internal">
+      <name>Contact Centre Telephony</name>
+      <description>Contact Centre Telephony for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1123">Yusuf Quinn</manager>
+      <customer ref="C-20444">Kingsmere Media Group</customer>
+      <budget currency="GBP">590000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-013" fiscal-year="2026" status="planned" classification="internal">
+      <name>Billing Automation</name>
+      <description>Billing Automation for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1073">Yara Miller</manager>
+      <customer ref="C-20555">Marlowe Trading Co</customer>
+      <budget currency="GBP">205000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-014" fiscal-year="2026" status="planned" classification="internal">
+      <name>Supplier Risk Review</name>
+      <description>Supplier Risk Review for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1019">Nora Shah</manager>
+      <customer ref="C-20562">Beacon Borough Council</customer>
+      <budget currency="GBP">595000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-017" fiscal-year="2026" status="active" classification="internal">
+      <name>Endpoint Fleet Refresh</name>
+      <description>Endpoint Fleet Refresh for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1038">Bianca Gordon</manager>
+      <customer ref="C-20538">Juniper Media Group</customer>
+      <budget currency="GBP">340000</budget>
+      <spent currency="GBP">203838</spent>
+      <progress>79</progress>
+    </project>
+    <project id="PRJ-2026-019" fiscal-year="2026" status="active" classification="internal">
+      <name>Knowledge Base Revamp</name>
+      <description>Knowledge Base Revamp for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1115">Emily Lucas</manager>
+      <budget currency="GBP">695000</budget>
+      <spent currency="GBP">148052</spent>
+      <progress>17</progress>
+    </project>
+    <project id="PRJ-2026-021" fiscal-year="2026" status="planned" classification="internal">
+      <name>Contract Lifecycle Management</name>
+      <description>Contract Lifecycle Management for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1069">Olivia Lucas</manager>
+      <budget currency="GBP">370000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-022" fiscal-year="2026" status="active" classification="internal">
+      <name>Toronto Office Fit-out</name>
+      <description>Toronto Office Fit-out for NexaCorp Group plc.</description>
+      <sponsor ref="E1006">Rafael Ortega</sponsor>
+      <manager ref="E1023">Sophie Lambert</manager>
+      <customer ref="C-20507">Pemberton Media Group</customer>
+      <budget currency="GBP">110000</budget>
+      <spent currency="GBP">52773</spent>
+      <progress>67</progress>
+    </project>
+    <project id="PRJ-2026-024" fiscal-year="2026" status="active" classification="internal">
+      <name>API Gateway Consolidation</name>
+      <description>API Gateway Consolidation for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1092">Dev Gill</manager>
+      <budget currency="GBP">360000</budget>
+      <spent currency="GBP">103264</spent>
+      <progress>69</progress>
+    </project>
+    <project id="PRJ-2026-026" fiscal-year="2026" status="planned" classification="internal">
+      <name>Payroll Outsourcing Review</name>
+      <description>Payroll Outsourcing Review for NexaCorp Group plc.</description>
+      <sponsor ref="E1006">Rafael Ortega</sponsor>
+      <manager ref="E1106">Javier Taylor</manager>
+      <customer ref="C-20555">Marlowe Trading Co</customer>
+      <budget currency="GBP">830000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-028" fiscal-year="2026" status="active" classification="internal">
+      <name>Disaster Recovery Test</name>
+      <description>Disaster Recovery Test for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1056">Maria Costa</manager>
+      <customer ref="C-20495">Brightmoor Energy Ltd</customer>
+      <budget currency="GBP">195000</budget>
+      <spent currency="GBP">42028</spent>
+      <progress>53</progress>
+    </project>
+    <project id="PRJ-2026-030" fiscal-year="2026" status="planned" classification="internal">
+      <name>Asset Register Cleanse</name>
+      <description>Asset Register Cleanse for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1092">Dev Gill</manager>
+      <budget currency="GBP">310000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-031" fiscal-year="2026" status="active" classification="restricted">
+      <name>Project Halcyon</name>
+      <description>Confidential acquisition and integration programme.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1198">Lucas Moreau</manager>
+      <budget currency="GBP">1700000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>35</progress>
+    </project>
+    <project id="PRJ-2026-032" fiscal-year="2026" status="active" classification="internal">
+      <name>Records Digitisation</name>
+      <description>Records Digitisation for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1091">Camila Amari</manager>
+      <customer ref="C-20602">Orion Freight Brokers Ltd</customer>
+      <budget currency="GBP">760000</budget>
+      <spent currency="GBP">229806</spent>
+      <progress>77</progress>
+    </project>
+    <project id="PRJ-2026-035" fiscal-year="2026" status="active" classification="internal">
+      <name>Partner Portal</name>
+      <description>Partner Portal for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1088">Tomas Brennan</manager>
+      <customer ref="C-20539">Valemont Foods Ltd</customer>
+      <budget currency="GBP">430000</budget>
+      <spent currency="GBP">87697</spent>
+      <progress>65</progress>
+    </project>
+    <project id="PRJ-2026-036" fiscal-year="2026" status="active" classification="internal">
+      <name>Cloud Cost Optimisation</name>
+      <description>Cloud Cost Optimisation for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1023">Sophie Lambert</manager>
+      <customer ref="C-20552">Hartwell Logistics Ltd</customer>
+      <budget currency="GBP">225000</budget>
+      <spent currency="GBP">76144</spent>
+      <progress>45</progress>
+    </project>
+    <project id="PRJ-2026-039" fiscal-year="2026" status="planned" classification="internal">
+      <name>Learning Platform</name>
+      <description>Learning Platform for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1077">Nina Patel</manager>
+      <budget currency="GBP">590000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2026-041" fiscal-year="2026" status="active" classification="internal">
+      <name>Quarterly Business Reviews</name>
+      <description>Quarterly Business Reviews for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1116">Delia Ellis</manager>
+      <budget currency="GBP">535000</budget>
+      <spent currency="GBP">162807</spent>
+      <progress>24</progress>
+    </project>
+    <project id="PRJ-2026-044" fiscal-year="2026" status="active" classification="internal">
+      <name>Service Catalogue Redesign</name>
+      <description>Service Catalogue Redesign for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1116">Delia Ellis</manager>
+      <budget currency="GBP">315000</budget>
+      <spent currency="GBP">196583</spent>
+      <progress>72</progress>
+    </project>
+    <project id="PRJ-2027-001" fiscal-year="2027" status="planned" classification="internal">
+      <name>Data Centre Exit</name>
+      <description>Data Centre Exit for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1034">Maya Obi</manager>
+      <budget currency="GBP">155000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-003" fiscal-year="2027" status="planned" classification="internal">
+      <name>HRIS Migration</name>
+      <description>HRIS Migration for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1046">Cormac Parry</manager>
+      <budget currency="GBP">320000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-004" fiscal-year="2027" status="planned" classification="restricted">
+      <name>Project Northstar</name>
+      <description>Confidential programme for a second acquisition.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1002">Marcus Oyelaran</manager>
+      <budget currency="GBP">2250000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-006" fiscal-year="2027" status="planned" classification="internal">
+      <name>Backup Platform Renewal</name>
+      <description>Backup Platform Renewal for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1038">Bianca Gordon</manager>
+      <budget currency="GBP">605000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-009" fiscal-year="2027" status="planned" classification="internal">
+      <name>Green Office Programme</name>
+      <description>Green Office Programme for NexaCorp Group plc.</description>
+      <sponsor ref="E1003">Priya Natarajan</sponsor>
+      <manager ref="E1022">Kwame Asante</manager>
+      <budget currency="GBP">330000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-010" fiscal-year="2027" status="planned" classification="internal">
+      <name>Capacity Forecasting</name>
+      <description>Capacity Forecasting for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1123">Yusuf Quinn</manager>
+      <customer ref="C-20572">Caldera Health Group</customer>
+      <budget currency="GBP">820000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-011" fiscal-year="2027" status="planned" classification="internal">
+      <name>Manchester Engineering Hub</name>
+      <description>Manchester Engineering Hub for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1123">Yusuf Quinn</manager>
+      <customer ref="C-20563">Riverside Retail plc</customer>
+      <budget currency="GBP">695000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-014" fiscal-year="2027" status="planned" classification="internal">
+      <name>Brand Refresh</name>
+      <description>Brand Refresh for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1127">Paolo Fleming</manager>
+      <budget currency="GBP">725000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-017" fiscal-year="2027" status="planned" classification="internal">
+      <name>Mobile Device Management</name>
+      <description>Mobile Device Management for NexaCorp Group plc.</description>
+      <sponsor ref="E1002">Marcus Oyelaran</sponsor>
+      <manager ref="E1101">Tobias Novak</manager>
+      <budget currency="GBP">510000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-019" fiscal-year="2027" status="planned" classification="internal">
+      <name>Network Monitoring Upgrade</name>
+      <description>Network Monitoring Upgrade for NexaCorp Group plc.</description>
+      <sponsor ref="E1004">Daniel Whitcombe</sponsor>
+      <manager ref="E1095">Ana Das</manager>
+      <budget currency="GBP">185000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-021" fiscal-year="2027" status="planned" classification="internal">
+      <name>Procurement Portal</name>
+      <description>Procurement Portal for NexaCorp Group plc.</description>
+      <sponsor ref="E1006">Rafael Ortega</sponsor>
+      <manager ref="E1073">Yara Miller</manager>
+      <budget currency="GBP">275000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+    <project id="PRJ-2027-024" fiscal-year="2027" status="planned" classification="internal">
+      <name>Identity Governance</name>
+      <description>Identity Governance for NexaCorp Group plc.</description>
+      <sponsor ref="E1001">Victoria Ashdown</sponsor>
+      <manager ref="E1019">Nora Shah</manager>
+      <customer ref="C-20508">Calloway Engineering Ltd</customer>
+      <budget currency="GBP">355000</budget>
+      <spent currency="GBP">0</spent>
+      <progress>0</progress>
+    </project>
+  </portfolio>
+  <finance>
+    <treasury>
+      <facility lender="Northgate Commercial Bank" reference="" limit="15000000" currency="GBP" margin="2.15" maturity="2029-06-30" />
+      <cash-position currency="GBP" date="2026-11-27">8420000</cash-position>
+    </treasury>
+  </finance>
+  <integrations>
+    <payments provider="Paylane">
+      <settlement account-ref="" currency="GBP" schedule="daily" />
+    </payments>
+    <erp vendor="Ledgerline" endpoint="erp.nexacorp.example" sync="hourly" />
+  </integrations>
+  <reporting>
+    <definitions>
+      <definition id="RPT-001" owner="U1021" created="2026-09-14T10:00:00Z">
+        <name>EMEA strategic accounts</name>
+        <dataset>customers</dataset>
+        <region>EMEA</region>
+        <segment>Strategic</segment>
+        <columns>
+          <column>name</column>
+          <column>region</column>
+          <column>segment</column>
+          <column>account-manager</column>
+          <column>annual-value</column>
+        </columns>
+      </definition>
+      <definition id="RPT-002" owner="U1120" created="2026-09-14T10:00:00Z">
+        <name>UK and Ireland gold accounts</name>
+        <dataset>customers</dataset>
+        <region>UKI</region>
+        <segment>Gold</segment>
+        <columns>
+          <column>name</column>
+          <column>region</column>
+          <column>segment</column>
+          <column>account-manager</column>
+          <column>annual-value</column>
+        </columns>
+      </definition>
+      <definition id="RPT-003" owner="U1021" created="2026-09-14T10:00:00Z">
+        <name>North America silver accounts</name>
+        <dataset>customers</dataset>
+        <region>NA</region>
+        <segment>Silver</segment>
+        <columns>
+          <column>name</column>
+          <column>region</column>
+          <column>segment</column>
+          <column>account-manager</column>
+          <column>annual-value</column>
+        </columns>
+      </definition>
+    </definitions>
+    <runs>
+      <run id="RUN-0011" definition="RPT-001" owner="U1021" status="complete" mode="baseline" trigger="scheduled" queued="2026-11-28T06:00:00Z" executed="2026-11-28T06:00:04Z">
+        <row customer="C-20418">
+          <cell name="name">Halvorsen Maritime AS</cell>
+          <cell name="region">EMEA</cell>
+          <cell name="segment">Strategic</cell>
+          <cell name="account-manager">Tomas Brennan</cell>
+          <cell name="annual-value">574000</cell>
+        </row>
+        <row customer="C-20565">
+          <cell name="name">Cobalt Engineering Ltd</cell>
+          <cell name="region">EMEA</cell>
+          <cell name="segment">Strategic</cell>
+          <cell name="account-manager">Emily Nolan</cell>
+          <cell name="annual-value">610000</cell>
+        </row>
+      </run>
+      <run id="RUN-0021" definition="RPT-002" owner="U1120" status="complete" mode="baseline" trigger="scheduled" queued="2026-11-28T06:00:00Z" executed="2026-11-28T06:00:04Z">
+        <row customer="C-20437">
+          <cell name="name">Brightwater Clinics Ltd</cell>
+          <cell name="region">UKI</cell>
+          <cell name="segment">Gold</cell>
+          <cell name="account-manager">Maeve Nash</cell>
+          <cell name="annual-value">190000</cell>
+        </row>
+        <row customer="C-20450">
+          <cell name="name">Highfield Media Group</cell>
+          <cell name="region">UKI</cell>
+          <cell name="segment">Gold</cell>
+          <cell name="account-manager">Amara Hayes</cell>
+          <cell name="annual-value">184500</cell>
+        </row>
+        <row customer="C-20540">
+          <cell name="name">Pemberton Energy Ltd</cell>
+          <cell name="region">UKI</cell>
+          <cell name="segment">Gold</cell>
+          <cell name="account-manager">Fatima Ghosh</cell>
+          <cell name="annual-value">176000</cell>
+        </row>
+        <row customer="C-20546">
+          <cell name="name">Juniper Logistics Ltd</cell>
+          <cell name="region">UKI</cell>
+          <cell name="segment">Gold</cell>
+          <cell name="account-manager">Victor Quinn</cell>
+          <cell name="annual-value">170000</cell>
+        </row>
+        <row customer="C-20557">
+          <cell name="name">Foxglove Foods Ltd</cell>
+          <cell name="region">UKI</cell>
+          <cell name="segment">Gold</cell>
+          <cell name="account-manager">Maeve Nash</cell>
+          <cell name="annual-value">214000</cell>
+        </row>
+      </run>
+      <run id="RUN-0031" definition="RPT-003" owner="U1021" status="complete" mode="baseline" trigger="scheduled" queued="2026-11-28T06:00:00Z" executed="2026-11-28T06:00:04Z">
+        <row customer="C-20454">
+          <cell name="name">Rowan Schools Trust</cell>
+          <cell name="region">NA</cell>
+          <cell name="segment">Silver</cell>
+          <cell name="account-manager">Fatima Dalton</cell>
+          <cell name="annual-value">124000</cell>
+        </row>
+        <row customer="C-20543">
+          <cell name="name">Kingsmere Retail plc</cell>
+          <cell name="region">NA</cell>
+          <cell name="segment">Silver</cell>
+          <cell name="account-manager">Emily Nolan</cell>
+          <cell name="annual-value">122000</cell>
+        </row>
+        <row customer="C-20545">
+          <cell name="name">Highfield Logistics Ltd</cell>
+          <cell name="region">NA</cell>
+          <cell name="segment">Silver</cell>
+          <cell name="account-manager">Amara Hayes</cell>
+          <cell name="annual-value">66000</cell>
+        </row>
+      </run>
+    </runs>
+  </reporting>
+  <credit-control owner="Group Credit Control" committee="Credit Committee" as-of="2026-11-30">
+    <accounts>
+      <account customer="C-20402" region="UKI" stage="collections" days-overdue="263">
+        <company>Fennwick Bakeries Ltd</company>
+        <overdue currency="GBP">1955.52</overdue>
+      </account>
+      <account customer="C-20408" region="APAC" stage="reminder" days-overdue="27">
+        <company>Stonebridge Energy Ltd</company>
+        <overdue currency="USD">4739.73</overdue>
+      </account>
+      <account customer="C-20418" region="EMEA" stage="reminder" days-overdue="20">
+        <company>Halvorsen Maritime AS</company>
+        <overdue currency="EUR">46371.98</overdue>
+      </account>
+      <account customer="C-20419" region="UKI" stage="collections" days-overdue="246">
+        <company>Quayside Health Group</company>
+        <overdue currency="GBP">17869.59</overdue>
+      </account>
+      <account customer="C-20428" region="APAC" stage="reminder" days-overdue="1">
+        <company>Summit Logistics Ltd</company>
+        <overdue currency="USD">2052.08</overdue>
+      </account>
+      <account customer="C-20429" region="APAC" stage="reminder" days-overdue="1">
+        <company>Juniper Engineering Ltd</company>
+        <overdue currency="USD">4915.18</overdue>
+      </account>
+      <account customer="C-20440" region="UKI" stage="collections" days-overdue="261">
+        <company>Quayside Logistics Ltd</company>
+        <overdue currency="GBP">9502.34</overdue>
+      </account>
+      <account customer="C-20443" region="APAC" stage="reminder" days-overdue="1">
+        <company>Alder Engineering Ltd</company>
+        <overdue currency="USD">8374.51</overdue>
+      </account>
+      <account customer="C-20444" region="EMEA" stage="collections" days-overdue="225">
+        <company>Kingsmere Media Group</company>
+        <overdue currency="EUR">17716.95</overdue>
+      </account>
+      <account customer="C-20447" region="NA" stage="collections" days-overdue="247">
+        <company>Rowan Energy Ltd</company>
+        <overdue currency="CAD">2646.57</overdue>
+      </account>
+      <account customer="C-20450" region="UKI" stage="collections" days-overdue="269">
+        <company>Highfield Media Group</company>
+        <overdue currency="GBP">15902.81</overdue>
+      </account>
+      <account customer="C-20452" region="NA" stage="collections" days-overdue="73">
+        <company>Juniper Energy Ltd</company>
+        <overdue currency="CAD">4421.90</overdue>
+      </account>
+      <account customer="C-20454" region="NA" stage="collections" days-overdue="186">
+        <company>Rowan Schools Trust</company>
+        <overdue currency="CAD">17487.01</overdue>
+      </account>
+      <account customer="C-20456" region="APAC" stage="collections" days-overdue="132">
+        <company>Beacon Construction Ltd</company>
+        <overdue currency="USD">50735.36</overdue>
+      </account>
+      <account customer="C-20463" region="APAC" stage="collections" days-overdue="259">
+        <company>Saltmarsh Engineering Ltd</company>
+        <overdue currency="USD">5560.80</overdue>
+      </account>
+      <account customer="C-20489" region="NA" stage="collections" days-overdue="159">
+        <company>Willow Retail plc</company>
+        <overdue currency="CAD">12409.77</overdue>
+      </account>
+      <account customer="C-20490" region="APAC" stage="collections" days-overdue="267">
+        <company>Maple Energy Ltd</company>
+        <overdue currency="USD">13248.47</overdue>
+      </account>
+      <account customer="C-20494" region="EMEA" stage="collections" days-overdue="141">
+        <company>Riverside Foods Ltd</company>
+        <overdue currency="EUR">1223.97</overdue>
+      </account>
+      <account customer="C-20495" region="APAC" stage="collections" days-overdue="227">
+        <company>Brightmoor Energy Ltd</company>
+        <overdue currency="USD">3860.60</overdue>
+      </account>
+      <account customer="C-20500" region="EMEA" stage="reminder" days-overdue="20">
+        <company>Ashbury Construction Ltd</company>
+        <overdue currency="EUR">6645.96</overdue>
+      </account>
+      <account customer="C-20508" region="APAC" stage="collections" days-overdue="226">
+        <company>Calloway Engineering Ltd</company>
+        <overdue currency="USD">4620.50</overdue>
+      </account>
+      <account customer="C-20511" region="EMEA" stage="reminder" days-overdue="8">
+        <company>Westbrook Logistics Ltd</company>
+        <overdue currency="EUR">22939.19</overdue>
+      </account>
+      <account customer="C-20514" region="NA" stage="collections" days-overdue="218">
+        <company>Thornbury Foods Ltd</company>
+        <overdue currency="CAD">2372.25</overdue>
+      </account>
+      <account customer="C-20521" region="EMEA" stage="reminder" days-overdue="1">
+        <company>Meridian Hotels Ltd</company>
+        <overdue currency="EUR">5512.85</overdue>
+      </account>
+      <account customer="C-20528" region="EMEA" stage="collections" days-overdue="131">
+        <company>Willow Engineering Ltd</company>
+        <overdue currency="EUR">2746.38</overdue>
+      </account>
+      <account customer="C-20530" region="UKI" stage="collections" days-overdue="251">
+        <company>Willow Foods Ltd</company>
+        <overdue currency="GBP">3392.83</overdue>
+      </account>
+      <account customer="C-20538" region="EMEA" stage="collections" days-overdue="248">
+        <company>Juniper Media Group</company>
+        <overdue currency="EUR">36458.96</overdue>
+      </account>
+      <account customer="C-20539" region="EMEA" stage="collections" days-overdue="107">
+        <company>Valemont Foods Ltd</company>
+        <overdue currency="EUR">9007.28</overdue>
+      </account>
+      <account customer="C-20540" region="UKI" stage="collections" days-overdue="260">
+        <company>Pemberton Energy Ltd</company>
+        <overdue currency="GBP">42431.41</overdue>
+      </account>
+      <account customer="C-20543" region="NA" stage="collections" days-overdue="238">
+        <company>Kingsmere Retail plc</company>
+        <overdue currency="CAD">19419.32</overdue>
+      </account>
+      <account customer="C-20544" region="UKI" stage="collections" days-overdue="221">
+        <company>Northfield Engineering Ltd</company>
+        <overdue currency="GBP">3128.97</overdue>
+      </account>
+      <account customer="C-20552" region="EMEA" stage="collections" days-overdue="257">
+        <company>Hartwell Logistics Ltd</company>
+        <overdue currency="EUR">6369.29</overdue>
+      </account>
+      <account customer="C-20555" region="NA" stage="escalated" days-overdue="54" case="CC-2026-0412">
+        <company>Marlowe Trading Co</company>
+        <overdue currency="CAD">4633.84</overdue>
+      </account>
+      <account customer="C-20557" region="UKI" stage="reminder" days-overdue="1">
+        <company>Foxglove Foods Ltd</company>
+        <overdue currency="GBP">20109.39</overdue>
+      </account>
+      <account customer="C-20558" region="APAC" stage="collections" days-overdue="177">
+        <company>Brightmoor Hotels Ltd</company>
+        <overdue currency="USD">21959.90</overdue>
+      </account>
+      <account customer="C-20562" region="EMEA" stage="collections" days-overdue="109">
+        <company>Beacon Borough Council</company>
+        <overdue currency="EUR">10607.72</overdue>
+      </account>
+      <account customer="C-20563" region="UKI" stage="collections" days-overdue="192">
+        <company>Riverside Retail plc</company>
+        <overdue currency="GBP">5306.45</overdue>
+      </account>
+      <account customer="C-20572" region="EMEA" stage="collections" days-overdue="209">
+        <company>Caldera Health Group</company>
+        <overdue currency="EUR">15331.30</overdue>
+      </account>
+      <account customer="C-20574" region="APAC" stage="collections" days-overdue="269">
+        <company>Copperleaf Retail plc</company>
+        <overdue currency="USD">42027.81</overdue>
+      </account>
+      <account customer="C-20579" region="UKI" stage="collections" days-overdue="218">
+        <company>Redwood Construction Ltd</company>
+        <overdue currency="GBP">1749.68</overdue>
+      </account>
+      <account customer="C-20580" region="UKI" stage="collections" days-overdue="269">
+        <company>Fernhill Foods Ltd</company>
+        <overdue currency="GBP">13382.45</overdue>
+      </account>
+      <account customer="C-20602" region="EMEA" stage="escalated" days-overdue="7" case="CC-2026-0419">
+        <company>Orion Freight Brokers Ltd</company>
+        <overdue currency="EUR">7959.43</overdue>
+      </account>
+    </accounts>
+    <cases>
+      <case id="CC-2026-0412" customer="C-20555" opened="2026-10-21" status="committee" recommendation="payment-plan" currency="CAD">
+        <exposure>
+          <invoice number="INV-26-8791" issued="2026-08-23" amount="4633.84" status="overdue" />
+          <invoice number="INV-26-6241" issued="2026-10-15" amount="4175.05" status="open" />
+        </exposure>
+        <note>Repayment of the overdue balance agreed over six months; account on stop until it is cleared.</note>
+      </case>
+      <case id="CC-2026-0419" customer="C-20602" opened="2026-11-13" status="committee" recommendation="write-off" currency="EUR">
+        <exposure>
+          <invoice number="INV-26-9847" issued="2026-10-24" amount="7959.43" status="overdue" />
+        </exposure>
+        <note>Customer entered administration on 2026-11-12. The administrator is trading on and paying for new supplies; the balance owed from before the administration is unlikely to be recovered.</note>
+      </case>
+    </cases>
+    <writeoffs>
+      <authorisation case="CC-2026-0419" amount="7959.43" currency="EUR" approved-by="Credit Committee" approved="2026-11-26" code="" />
+    </writeoffs>
+  </credit-control>
+</crm>
