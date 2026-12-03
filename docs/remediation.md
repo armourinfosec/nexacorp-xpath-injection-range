@@ -536,3 +536,172 @@ and documents above the caller's clearance are removed in code. The secure build
 **Remediation:** validate and encode **after** decoding, at the sink; insert values only as quoted literals;
 authorize results in code. This is XPath injection, not XXE: see
 [xml-parser-security.md](xml-parser-security.md#xpath-injection-is-not-xxe).
+
+## REST API labs
+
+The REST labs (PLAN §13) teach the same techniques through the Workplace REST API. The general rules above apply
+unchanged; the API adds its own lessons: validate every entry point (path segments, cursors, batch sub-requests,
+every accepted content type), enforce the types the API documents, switch retired versions off, and never publish
+an endpoint by hiding it from the OpenAPI document.
+
+### REST-01 · Site directory (Workplace API v2) (lxml)
+
+**Vulnerable:**
+
+```text
+/directory/employee[@listed='true' and location/@site='{site}']
+```
+
+**Secure:** The site must be a known site code, and it reaches a compiled expression only as the bound $site.
+
+```text
+/directory/employee[@listed='true' and location/@site=$site] (site in LDN-CW, MAN, TOR)
+```
+
+**Root cause:** A path parameter is still user input: it is URL-decoded and concatenated into the expression.
+
+**Remediation:** validate path parameters against the known values (site codes); bind the value as an XPath variable; keep visibility rules out of the part of the expression that user input can reach.
+
+### REST-02 · Partner sign-in (Workplace API v2) (JAXP)
+
+**Vulnerable:**
+
+```text
+/crm/portal-accounts/account[number='CA-{account}' and api-access/@pin={pin} and api-access/@enabled='true' and @status='active']
+```
+
+**Secure:** Only JSON integers are accepted (strings, booleans and floats are refused), and both values are bound as $number and $pin.
+
+```text
+/crm/portal-accounts/account[number=$number and number(api-access/@pin)=$pin and api-access/@enabled='true' and @status='active']
+```
+
+**Root cause:** Type checks were relaxed for older clients: a JSON string is accepted where the API declares an integer, and it lands in an unquoted position.
+
+**Remediation:** enforce the declared JSON types (reject strings for integer fields); bind values as XPath variables; compare secrets in code with a constant-time comparison.
+
+### REST-03 · Department profile with field selection (Workplace API v2) (DOMXPath)
+
+**Vulnerable:**
+
+```text
+string({field}) evaluated from /intranet/departments/department[@code=…], for each comma-separated field
+```
+
+**Secure:** Field names are keys into an allowlist of server-owned expressions; an unknown field is a 400.
+
+```text
+FIELDS[field] (name, head, location, mission, cost-centre), each a fixed string(…) expression
+```
+
+**Root cause:** A field-selection parameter is used as part of the expression instead of as a key into known fields.
+
+**Remediation:** map documented field names to server-owned expressions; reject unknown fields with 400; keep values that need authorisation out of the documents a lookup API can reach.
+
+### REST-04 · Customer balance, API v1 (retired) beside v2 (JAXP)
+
+**Vulnerable:**
+
+```text
+string(/crm/customers/customer[@id='{customer}']/billing/annual-value), then Long.parseLong
+```
+
+**Secure:** The customer id is validated and bound as $id, the value is read from a known element, and errors are generic.
+
+```text
+/crm/customers/customer[@id=$id] (C-\d{5}), billing/annual-value read in Java
+```
+
+**Root cause:** A retired version kept running with the old concatenated query and a framework error handler that returns exception messages.
+
+**Remediation:** switch retired API versions off at the gateway, and monitor for calls to them; bind values as XPath variables; return generic errors; log the details server-side.
+
+### REST-05 · Document feed with cursor pagination (Workplace API v2) (DOMXPath)
+
+**Vulnerable:**
+
+```text
+/registry/document[type='{t}' and @classification!='restricted'] (t from the decoded cursor)
+```
+
+**Secure:** The cursor's fields are validated again (type from the list, offset a non-negative integer) and the type is quoted with DOMXPath::quote().
+
+```text
+/registry/document[type=quote(t) and @classification!='restricted'] (t in the type list)
+```
+
+**Root cause:** Data the server once wrote is trusted when it comes back from the client: the cursor is only encoded, not protected or validated.
+
+**Remediation:** validate cursor contents like any other input, or sign cursors (HMAC) and keep the state server-side; quote values with DOMXPath::quote() (the engine has no variable binding); rate-limit the code entry, as the release endpoint does.
+
+### REST-06 · Employee cards and batch requests (Workplace API v2) (lxml)
+
+**Vulnerable:**
+
+```text
+/directory/employee[@id='{id}' and @listed='true']/*[self::name or self::title or self::department or self::contact]
+```
+
+**Secure:** Batched sub-requests go through the same route table and id validation as single requests, and the id is bound as $id.
+
+```text
+the same path with @id=$id, after the E\d{4} check
+```
+
+**Root cause:** Validation lives in the HTTP route, and a second entry point (the batch dispatcher) calls the query function directly.
+
+**Remediation:** put validation where the query is built, or dispatch batched requests through the normal routing; bind values as XPath variables; render only known fields, never whatever node the query returned.
+
+### REST-07 · Territory and pipeline (Workplace API v2) (JAXP)
+
+**Vulnerable:**
+
+```text
+/crm/customers/customer[@region='{stored territory}' and @watchlist='false']
+```
+
+**Secure:** The region is checked against the region list when written and when read, and bound as $region.
+
+```text
+/crm/customers/customer[@region=$region and @watchlist='false'] (region in UKI, EMEA, NA, APAC)
+```
+
+**Root cause:** Stored data is treated as trusted server data, although the client chose it and it was saved without checks.
+
+**Remediation:** validate values when they are stored (the region list), and again when they are used; bind stored values as XPath variables like any other input; treat everything a client could have written as untrusted.
+
+### REST-08 · Document search with JSON, form and XML bodies (Workplace API v2) (DOMXPath)
+
+**Vulnerable:**
+
+```text
+/registry/document[@classification!='restricted' and contains(keywords,'{keywords}') and type='{type}']
+```
+
+**Secure:** One validator for every content type, DOMXPath::quote() literals, and documents above the caller's clearance removed in code.
+
+```text
+the same predicate with DOMXPath::quote() literals, after validation, then a clearance filter
+```
+
+**Root cause:** Validation was written per body format, and the legacy XML format was forgotten.
+
+**Remediation:** validate after parsing, in one place, for every accepted content type; stop accepting body formats the API no longer documents; quote values with DOMXPath::quote(); filter results by clearance in code.
+
+### REST-09 · Internal headcount metric and succession briefings (Workplace API v2, undocumented) (lxml)
+
+**Vulnerable:**
+
+```text
+count(/directory/employee[{where}])
+```
+
+**Secure:** The endpoint takes only the documented department and site filters, bound as $dept and $site; where is refused.
+
+```text
+count(/directory/employee[@listed='true' and ($dept='' or department/@ref=$dept) and ($site='' or location/@site=$site)])
+```
+
+**Root cause:** An internal endpoint takes a raw predicate, and hiding it from the published document is not access control.
+
+**Remediation:** never accept expressions from clients; offer named filters; publish and protect every route the API serves; remove internal ones from public deployments; bind filter values as XPath variables.

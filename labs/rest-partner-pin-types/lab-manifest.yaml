@@ -1,0 +1,107 @@
+# REST-02 · Partner sign-in API: a string where a number belongs
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: rest-partner-pin-types
+number: 19
+code: REST-02
+title: 'Partner sign-in API: a string where a number belongs'
+category: REST API
+category_section: '13.2'
+technique: Authentication bypass
+api: rest
+api_entry:
+  endpoint: /api/v2/partner/sessions
+  docs: /developers/workplace-api
+  description: Workplace REST API, JSON
+difficulty: Beginner
+summary: Partners sign in to the API with an account number and a numeric PIN.
+scenario: Partner companies integrate with NexaCorp through the Workplace API. `POST /api/v2/partner/sessions` takes the partner's
+  customer account number and the API PIN from the onboarding letter. The OpenAPI document declares both as integers.
+objective: Start a partner API session as Stonebridge Energy Ltd (account CA-10469, PA-0469) without its PIN.
+application:
+  product: NexaCorp Portal
+  feature: Partner sign-in (Workplace API v2)
+  route: /api/v2/partner/sessions
+  method: POST
+  operations:
+  - rest.partner_session
+  vulnerable_parameter: pin (JSON body)
+  other_parameters:
+  - account (JSON body)
+  accounts: []
+xml:
+  data_source: labs/rest-partner-pin-types/data/crm-portal.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/portal-accounts/account[@id='PA-0469']/api-access/@pin
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Read the types an OpenAPI document declares, then send other JSON types
+- Inject into an unquoted (numeric) position, where no quote is needed
+- Target one account with and/or precedence
+prerequisites:
+- AUTH-01
+- INJ-03
+secrets:
+- name: pin
+  alphabet: '123456789'
+  length: 8
+  prefix: ''
+completion:
+  type: session-as
+  ops:
+  - rest.partner_session
+  event: session.issued
+  object: PA-0469
+  condition: A partner API session is issued for Stonebridge Energy Ltd (PA-0469) by the vulnerable sign-in.
+  evidence: The account's 8-digit API PIN is random per reset and published nowhere.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/rest-partner-pin-types/data/crm-portal.xml from its image and writes
+    the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm-portal.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/PartnerPinSignIn.java#secure
+  summary: Only JSON integers are accepted (strings, booleans and floats are refused), and both values are bound as $number
+    and $pin.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/PartnerPinSignIn.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/PartnerPinSignIn.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/portal-accounts/account[number='CA-{account}' and api-access/@pin={pin} and api-access/@enabled='true'
+    and @status='active']
+  secure_template: /crm/portal-accounts/account[number=$number and number(api-access/@pin)=$pin and api-access/@enabled='true'
+    and @status='active']
+source_to_sink:
+- JSON body of POST /api/v2/partner/sessions (relayed as text)
+- portal → crm `rest.partner_session {body}`; the crm service parses the JSON
+- integers and strings alike are formatted into the unquoted pin position
+- 'sink: the first matching account gets a partner token (session.issued)'
+root_cause: 'Type checks were relaxed for older clients: a JSON string is accepted where the API declares an integer, and
+  it lands in an unquoted position.'
+remediation:
+- Enforce the declared JSON types (reject strings for integer fields).
+- Bind values as XPath variables.
+- Compare secrets in code with a constant-time comparison.
+hints:
+- The OpenAPI document says account and pin are integers. What does the server do with a string?
+- The PIN is not inside quotes in the expression, so a string PIN does not need a quote to break out.
+- '`0 or 1=1` signs you in as somebody, but not as Stonebridge. Name the account in the condition you add.'
+academy:
+  show_query_log: true
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-partner-pin-types]
+walkthrough: walkthrough.md

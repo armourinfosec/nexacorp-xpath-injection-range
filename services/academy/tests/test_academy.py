@@ -45,9 +45,13 @@ SHARED_SHA256 = {
     "brand/armour-infosec-shield-32.png": "61afef09126604281f5f6c8ec6664509dc75204077d96e71b345a0bda9db1be2",
     "brand/armour-infosec-shield-192.png": "2f1b6e6a5abbd967dd295373f2f1be8f5cc429423329004df544d22946590fbb",
 }
-BEGINNER_CODES = {"AUTH-01", "INJ-01", "INJ-02", "INJ-03"}
-CATEGORIES = ["Authentication bypass", "Basic injection", "Data extraction", "Blind injection",
+BEGINNER_CODES = {"AUTH-01", "INJ-01", "INJ-02", "INJ-03", "REST-01", "REST-02", "REST-03"}
+# The eight technique categories, then the API categories (PLAN §13), in catalogue order.
+TECHNIQUES = ["Authentication bypass", "Basic injection", "Data extraction", "Blind injection",
               "Error-based injection", "XPath 1.0 techniques", "Second-order injection", "XML API injection"]
+API_CATEGORIES = ["REST API"]
+CATEGORIES = TECHNIQUES + API_CATEGORIES
+LAB_COUNT = 26
 HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 FUNC_COLOUR = re.compile(r"\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(", re.I)
 NAMED_COLOUR = re.compile(r"(?<![-\w])(?:white|black|red|green|blue|gray|grey|silver|orange|purple|yellow|"
@@ -246,23 +250,60 @@ def all_pages(e: Env) -> list[str]:
 
 
 # ---------------------------------------------------------------------------- manifests
-def test_all_17_manifests_load_and_validate():
+def test_all_manifests_load_and_validate():
     catalog = Catalog(LABS_DIR)
-    assert len(catalog.labs) == 17
-    assert [lab.number for lab in catalog.labs] == list(range(1, 18))
-    assert len({lab.lab_code for lab in catalog.labs}) == 17
+    assert len(catalog.labs) == LAB_COUNT
+    assert [lab.number for lab in catalog.labs] == list(range(1, LAB_COUNT + 1))
+    assert len({lab.lab_code for lab in catalog.labs}) == LAB_COUNT
     for lab in catalog.labs:
         assert lab.cwe["primary"] == "CWE-643"
         assert str(lab.engine["xpath_version"]) == "1.0"
         assert lab.walkthrough == "walkthrough.md"
         for account in lab.application["accounts"]:
             assert account["password"] == "LAB_ACCOUNT_PASSWORD"
-    assert Counter(lab.difficulty for lab in catalog.labs) == {"Beginner": 4, "Intermediate": 6, "Advanced": 7}
+    assert Counter(lab.difficulty for lab in catalog.labs) == {"Beginner": 7, "Intermediate": 9, "Advanced": 10}
     assert [c for c in CATEGORIES if any(lab.category == c for lab in catalog.labs)] == CATEGORIES
     assert {lab.category for lab in catalog.labs} == set(CATEGORIES)
     assert {lab.lab_code for lab in catalog.labs if lab.show_query_log} == BEGINNER_CODES
     assert {lab.lab_code for lab in catalog.labs if lab.difficulty == "Beginner"} == BEGINNER_CODES
     assert [label for _slug, label in catalog.engines()] == ["libxml2 (lxml)", "JDK JAXP", "PHP DOMXPath"]
+
+
+def test_api_labs_name_their_api_and_technique():
+    catalog = Catalog(LABS_DIR)
+    api_labs = [lab for lab in catalog.labs if lab.category in API_CATEGORIES]
+    rest = [lab for lab in api_labs if lab.category == "REST API"]
+    assert [lab.lab_code for lab in rest] == [f"REST-0{n}" for n in range(1, 10)]
+    assert [lab.difficulty for lab in rest] == ["Beginner"] * 3 + ["Intermediate"] * 3 + ["Advanced"] * 3
+    assert [lab.number for lab in rest] == list(range(18, 27))          # after the 17 existing labs
+    assert Counter(lab.engine["service"] for lab in rest) == {"people": 3, "crm": 3, "intranet": 3}
+    for lab in api_labs:
+        assert lab.technique in TECHNIQUES and lab.api == "rest" and lab.api_label == "REST"
+        assert lab.api_entry["endpoint"].startswith("/api/") and lab.api_entry["docs"].startswith("/developers/")
+        assert lab.portal_path == lab.api_entry["docs"]
+    for lab in catalog.labs:
+        if lab.category in TECHNIQUES:
+            assert not lab.technique and "api" not in lab.data
+
+
+def test_api_lab_without_a_technique_is_rejected(tmp_path):
+    data = yaml.safe_load((LABS_DIR / "rest-site-directory-path" / "lab-manifest.yaml").read_text(encoding="utf-8"))
+    for mutate in (lambda d: d.pop("technique"), lambda d: d.update(technique="REST API"),
+                   lambda d: d.update(api="soap"), lambda d: d.pop("api_entry")):
+        broken = yaml.safe_load(yaml.safe_dump(data))
+        mutate(broken)
+        folder = tmp_path / "labs" / broken["id"]
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "lab-manifest.yaml").write_text(yaml.safe_dump(broken), encoding="utf-8")
+        with pytest.raises(ManifestError):
+            Catalog(tmp_path / "labs")
+    plain = _manifest()
+    plain["technique"] = "Basic injection"
+    folder = tmp_path / "plain" / plain["id"]
+    folder.mkdir(parents=True)
+    (folder / "lab-manifest.yaml").write_text(yaml.safe_dump(plain), encoding="utf-8")
+    with pytest.raises(ManifestError):
+        Catalog(tmp_path / "plain")
 
 
 def _manifest(code_dir="auth-employee-signin") -> dict:
@@ -410,7 +451,7 @@ def test_active_nav_link(env):
 
 def test_env_pills(env):
     text = dom(env.get("/")).find("div", cls="env").all_text()
-    assert "NexaCorp Portal: running" in text and "17 labs" in text
+    assert "NexaCorp Portal: running" in text and f"{LAB_COUNT} labs" in text
     env.validator.portal_reachable = False
     env.invalidate()
     assert "NexaCorp Portal: unreachable" in dom(env.get("/")).find("div", cls="env").all_text()
@@ -448,7 +489,8 @@ def test_catalog_structure(env):
     assert chips[0].all_text() == "All categories" and "on" in chips[0].classes
     assert [c.all_text() for c in chips[1:]] == [
         "Authentication bypass (2)", "Basic injection (3)", "Data extraction (2)", "Blind injection (2)",
-        "Error-based injection (2)", "XPath 1.0 techniques (2)", "Second-order injection (2)", "XML API injection (2)"]
+        "Error-based injection (2)", "XPath 1.0 techniques (2)", "Second-order injection (2)", "XML API injection (2)",
+        "REST API (9)"]
     engines = [o.all_text() for o in root.find("select", id="f-engine").find_all("option")]
     assert engines == ["All engines", "libxml2 (lxml)", "JDK JAXP", "PHP DOMXPath"]
     statuses = [o.all_text().strip() for o in root.find("select", id="f-status").find_all("option")]
@@ -464,6 +506,11 @@ def test_catalog_structure(env):
     assert first.find("h3").all_text() == env.catalog.labs[0].title
     meta = [b.all_text() for b in first.find("div", cls="meta").find_all("span", cls="badge")]
     assert meta == ["Authentication bypass", "Beginner", "CWE-643", "libxml2 (lxml)"]
+    # an API lab: its technique is a second category badge, right after the API category badge
+    api_card = grid.find("a", cls="lab-card", href="/labs/rest-legacy-v1-balance")
+    api_meta = [b.all_text() for b in api_card.find("div", cls="meta").find_all("span", cls="badge")]
+    assert api_meta == ["REST API", "Error-based injection", "Intermediate", "CWE-643", "JDK JAXP"]
+    assert "b-technique" in api_card.find("div", cls="meta").find_all("span", cls="badge")[1].classes
     # one flat grid: no per-category section headings
     assert not root.find("main").find_all("h2")
     assert len(root.find_all("div", cls="labs")) == 1
@@ -474,11 +521,13 @@ def test_catalog_server_side_filters(env):
         return len(dom(env.get("/?" + query)).find("div", id="lab-grid").find_all("a", cls="lab-card"))
 
     assert count("category=blind-injection") == 2
-    assert count("difficulty=Beginner") == 4
-    assert count("engine=domxpath") == 4
-    assert count("engine=jaxp") == 6
-    assert count("engine=lxml") == 7
-    assert count("q=CWE-643") == 17
+    assert count("difficulty=Beginner") == 7
+    assert count("engine=domxpath") == 7
+    assert count("engine=jaxp") == 9
+    assert count("engine=lxml") == 10
+    assert count("category=rest-api") == 9
+    assert count("q=Error-based") == 3            # ERR-01, ERR-02 and REST-04 (technique)
+    assert count("q=CWE-643") == LAB_COUNT
     assert count("q=org.unit") == 1
     assert count("status=solved") == 0
 
@@ -555,6 +604,26 @@ def test_lab_details_engine_facts(env):
 def test_no_account_needed_for_auth01(env):
     html = env.get("/labs/auth-employee-signin")
     assert "No account needed" in html
+
+
+def test_api_lab_page_names_its_api_entry_point_and_technique(env):
+    lab = env.catalog.by_code["REST-07"]
+    root = dom(env.get(f"/labs/{lab.id}"))
+    head = root.find("div", cls="lab-head")
+    assert re.sub(r"\s+", " ", head.find("div", cls="crumbs").all_text()).strip() == "Labs / REST API / REST-07"
+    badges = head.find_all("span", cls="badge")
+    assert [b.all_text() for b in badges] == ["Not started", "REST API", "Second-order injection", "Advanced", "CWE-643"]
+    assert "b-technique" in badges[2].classes
+    main_col = root.find("div", cls="cols-2").children[0]
+    facts = main_col.find("dl", cls="facts")
+    names = [dt.all_text() for dt in facts.find_all("dt")]
+    assert names[:4] == ["API", "API documentation", "Technique", "Application route"]
+    values = [dd.all_text() for dd in facts.find_all("dd")]
+    assert values[0].startswith("REST · /api/v2/me/territory")
+    assert values[2] == "Second-order injection"
+    docs = [a for a in facts.find_all("a") if a.all_text() == "/developers/workplace-api"]
+    assert docs and docs[0].attrs["href"] == "http://127.0.0.1:8780/developers/workplace-api"
+    assert 'href="http://127.0.0.1:8780/developers/workplace-api"' in env.get(f"/labs/{lab.id}")
 
 
 def test_prerequisite_lab_codes_link_to_their_labs(env):
@@ -682,7 +751,7 @@ def test_solved_labs_are_recorded_from_the_catalog(env):
     card = root.find("a", cls="lab-card", href="/labs/auth-customer-portal")
     assert card.find("span", cls="b-solved").all_text() == "Solved"
     assert root.find("a", cls="lab-card", href="/labs/blind-document-search").find("span", cls="b-in_progress")
-    assert "1 / 17" in root.find("section", cls="hero").all_text()
+    assert f"1 / {LAB_COUNT}" in root.find("section", cls="hero").all_text()
     progress = env.store.progress("auth-customer-portal")
     assert progress["status"] == "solved" and progress["solved_at"] == "2026-12-01T14:02:11Z"
     # a later reset in the validator keeps the learner's progress
@@ -772,7 +841,7 @@ def test_progress_page_and_reset(env):
     assert head.find("button", cls="btn-danger").all_text() == "Reset all progress"
     table = root.find("table", cls="tbl")
     assert [th.all_text() for th in table.find_all("th")][:5] == ["#", "Lab", "Category", "Difficulty", "Status"]
-    assert len(table.find("tbody").find_all("tr")) == 17
+    assert len(table.find("tbody").find_all("tr")) == LAB_COUNT
     actions = [b.all_text() for b in root.find("div", cls="actions-row").find_all("button")]
     assert actions == ["Reset all labs", "All labs vulnerable", "All labs secure", "On", "Off", "Desktop alerts"]
     switch = root.find("div", cls="actions-row").find("div", cls="solve-switch")
@@ -843,7 +912,7 @@ def test_workers_share_a_session_key_without_the_env_setting(tmp_path, monkeypat
 
 
 def test_healthz(env):
-    assert env.client.get("/healthz").get_json() == {"ok": True, "service": "academy", "labs": 17}
+    assert env.client.get("/healthz").get_json() == {"ok": True, "service": "academy", "labs": LAB_COUNT}
 
 
 # ---------------------------------------------------------------------------- screenshot preview
@@ -851,7 +920,7 @@ def test_screenshot_preview_app_renders_the_labs_page(tmp_path):
     app = build_app(tmp_path / "preview.db")
     client = app.test_client()
     root = dom(client.get("/").get_data(as_text=True))
-    assert len(root.find("div", id="lab-grid").find_all("a", cls="lab-card")) == 17
+    assert len(root.find("div", id="lab-grid").find_all("a", cls="lab-card")) == LAB_COUNT
     assert "NexaCorp Portal: running" in root.find("div", cls="env").all_text()
     assert client.get("/environment").status_code == 200
     assert client.get("/labs/xpath1-org-chart-traversal").status_code == 200

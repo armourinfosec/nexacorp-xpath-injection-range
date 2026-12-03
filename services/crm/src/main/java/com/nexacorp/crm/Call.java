@@ -25,6 +25,7 @@ public final class Call {
     private Map<String, Object> event;
     private String reportedMode;
     private String trigger;
+    private String errorKind;
 
     Call(String op, LabStore store, LabStore.Lab lab, Map<String, Object> params, Actor actor) {
         this.op = op;
@@ -77,6 +78,16 @@ public final class Call {
     }
 
     /** A string parameter, or the fallback when it is missing or blank. */
+    /** A request body relayed as text (REST JSON, SOAP envelopes): allowed past 512 characters, up to max. */
+    public String raw(String name, int max) {
+        Object v = params.get(name);
+        String s = v instanceof String str ? str : "";
+        if (s.length() > max) {
+            throw new OpError("validation", "The request is too large.");
+        }
+        return s;
+    }
+
     public String str(String name, String fallback) {
         String s = str(name);
         return s.isBlank() ? fallback : s;
@@ -168,6 +179,15 @@ public final class Call {
 
     String reportedMode() {
         return reportedMode == null ? mode : reportedMode;
+    }
+
+    /** error_kind for a reply that is not an OpError (an API answer with an error status). */
+    public void errorKind(String kind) {
+        this.errorKind = kind;
+    }
+
+    String errorKind() {
+        return errorKind;
     }
 
     public void trigger(String t) {

@@ -1007,7 +1007,93 @@ def build() -> dict:
     out[lab("blind-document-search", "registry.xml")] = intra.registry()
     out[lab("xpath1-expert-search-axes", "registry.xml")] = intra.registry()
     out[lab("api-document-search", "registry.xml")] = intra.registry()
+
+    # API labs (PLAN §13). Generated after every dataset above, so those stay byte-identical. Lab-specific nodes
+    # are added by the deterministic functions below; per-reset values are left blank (the services seed them).
+    out[lab("rest-site-directory-path", "directory.xml")] = people.directory()
+    out[lab("rest-partner-pin-types", "crm-portal.xml")] = with_partner_pins(crm.document(
+        portal=True, portfolio=False, finance=False, reporting=False), seeded={"PA-0469"})
+    out[lab("rest-department-field-selection", "intranet.xml")] = with_cost_centres(intra.intranet(), seeded="CC-700")
+    out[lab("rest-legacy-v1-balance", "crm.xml")] = crm.document()
+    out[lab("rest-document-feed-cursor", "registry.xml")] = intra.registry()
+    out[lab("rest-batch-employee-cards", "directory.xml")] = with_case_refs(people.directory(), seeded="E1002")
+    out[lab("rest-territory-method-override", "crm.xml")] = with_territories(crm.document())
+    out[lab("rest-search-content-types", "registry.xml")] = intra.registry()
+    out[lab("rest-internal-headcount-count", "directory.xml")] = with_succession(people.directory(), seeded="SP-03")
     return {path: serialize(el) for path, el in out.items()}
+
+
+# ------------------------------------------------------------------------------------------ API lab additions
+def stable_code(label: str, alphabet: str, length: int) -> str:
+    """A fixed, realistic-looking value derived from a label (not secret: only seeded values are)."""
+    digest = hashlib.sha256(("nexacorp-api:" + label).encode()).digest()
+    return "".join(alphabet[b % len(alphabet)] for b in digest[:length])
+
+
+CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def with_partner_pins(root: ET.Element, seeded: set) -> ET.Element:
+    """Partner API access for every portal account: an 8-digit PIN without zeros (seeded accounts get theirs per
+    reset, from the same alphabet and length)."""
+    for account in root.iter("account"):
+        if account.find("number") is None:
+            continue
+        pin = "" if account.get("id") in seeded else stable_code(account.get("id"), "123456789", 8)
+        enabled = "true" if account.get("status") == "active" else "false"
+        access = ET.Element("api-access", {"pin": pin, "enabled": enabled, "issued": "2026-04-01"})
+        account.insert(list(account).index(account.find("password-hash")) + 1, access)
+    return root
+
+
+def with_cost_centres(root: ET.Element, seeded: str) -> ET.Element:
+    """Finance's cost-centre register, with the budget approval code of each centre."""
+    finance = sub(root, "finance", owner="FIN", updated="2026-11-28")
+    centres = sub(finance, "cost-centres")
+    for dep in root.iter("department"):
+        code = dep.findtext("cost-centre")
+        cc = sub(centres, "cost-centre", code=code, department=dep.get("code"))
+        sub(cc, "holder", dep.findtext("head"), ref=dep.find("head").get("ref"))
+        sub(cc, "budget", 250000 + 50000 * (int(code[3:]) % 9), currency="GBP", year="2026")
+        sub(cc, "approval", code="" if code == seeded else "AP-" + stable_code(code, CODE_ALPHABET, 8),
+            limit="25000")
+    return root
+
+
+def with_case_refs(root: ET.Element, seeded: str) -> ET.Element:
+    """Employee relations case references in the HR records that have an open case."""
+    for emp in root.iter("employee"):
+        if emp.get("id") == seeded:
+            record = emp.find("hr-record")
+            record.find("notes").text = "Open employee relations case; see the case reference."
+            sub(record, "case-ref", "")
+    return root
+
+
+def with_territories(root: ET.Element) -> ET.Element:
+    """Account managers' territory preferences (written by the pipeline API)."""
+    reporting = root.find("reporting")
+    prefs = sub(reporting, "territories")
+    for actor, region in (("U1107", "UKI"), ("U1120", "UKI"), ("U1021", "EMEA")):
+        sub(prefs, "territory", actor=actor, region=region, updated="2026-11-02T09:00:00Z")
+    return root
+
+
+def with_succession(root: ET.Element, seeded: str) -> ET.Element:
+    """The Board's succession plans. Each briefing pack opens with a passphrase."""
+    succession = sub(root, "succession", owner="HR", review="2026-Q4")
+    plans = (("SP-01", "E1001", "Chief Executive Officer", "E1002"),
+             ("SP-02", "E1002", "Chief Operating Officer", "E1020"),
+             ("SP-03", "E1003", "Chief Financial Officer", "E1021"),
+             ("SP-04", "E1004", "Chief Technology Officer", "E1024"),
+             ("SP-05", "E1006", "Chief Commercial Officer", "E1088"))
+    for plan_id, incumbent, role, candidate in plans:
+        plan = sub(succession, "plan", id=plan_id, status="board-approved",
+                   passphrase="" if plan_id == seeded else "SPX-" + stable_code(plan_id, CODE_ALPHABET, 8))
+        sub(plan, "role", role)
+        sub(plan, "incumbent", ref=incumbent)
+        sub(plan, "candidate", ref=candidate, readiness="ready-in-1-2-years")
+    return root
 
 
 def main() -> int:

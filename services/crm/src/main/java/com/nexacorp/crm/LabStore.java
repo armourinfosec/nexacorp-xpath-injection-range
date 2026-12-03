@@ -31,6 +31,10 @@ public final class LabStore {
     public static final String REVENUE_ANALYTICS = "error-revenue-analytics";
     public static final String PASSWORD_RECOVERY = "error-password-recovery";
     public static final String REPORT_BUILDER = "second-order-report-builder";
+    // API labs (PLAN §13)
+    public static final String REST_PARTNER_PIN = "rest-partner-pin-types";
+    public static final String REST_LEGACY_BALANCE = "rest-legacy-v1-balance";
+    public static final String REST_TERRITORY = "rest-territory-method-override";
 
     /** Lab id → dataset file in LABS_DIR/<lab>/data/. */
     public static final Map<String, String> DATASETS;
@@ -43,6 +47,9 @@ public final class LabStore {
         m.put(REVENUE_ANALYTICS, "crm.xml");
         m.put(PASSWORD_RECOVERY, "crm-portal.xml");
         m.put(REPORT_BUILDER, "crm.xml");
+        m.put(REST_PARTNER_PIN, "crm-portal.xml");
+        m.put(REST_LEGACY_BALANCE, "crm.xml");
+        m.put(REST_TERRITORY, "crm.xml");
         DATASETS = Collections.unmodifiableMap(m);
     }
 
@@ -50,15 +57,19 @@ public final class LabStore {
     record SeedField(String name, String path, String attribute, boolean sha256) {
     }
 
-    static final Map<String, List<SeedField>> SEEDS = Map.of(
-            AUTH_CUSTOMER_PORTAL, List.of(new SeedField("password",
-                    "/crm/portal-accounts/account[@id='PA-0442']/password-hash", null, true)),
-            CUSTOMER_SEARCH, List.of(new SeedField("account_ref",
-                    "/crm/integrations/payments/settlement", "account-ref", false)),
-            REVENUE_ANALYTICS, List.of(new SeedField("facility_reference",
-                    "/crm/finance/treasury/facility", "reference", false)),
-            PASSWORD_RECOVERY, List.of(new SeedField("recovery_code",
-                    "/crm/portal-accounts/account[@id='PA-0587']/recovery", "code", false)));
+    static final Map<String, List<SeedField>> SEEDS = Map.ofEntries(
+            Map.entry(AUTH_CUSTOMER_PORTAL, List.of(new SeedField("password",
+                    "/crm/portal-accounts/account[@id='PA-0442']/password-hash", null, true))),
+            Map.entry(CUSTOMER_SEARCH, List.of(new SeedField("account_ref",
+                    "/crm/integrations/payments/settlement", "account-ref", false))),
+            Map.entry(REVENUE_ANALYTICS, List.of(new SeedField("facility_reference",
+                    "/crm/finance/treasury/facility", "reference", false))),
+            Map.entry(PASSWORD_RECOVERY, List.of(new SeedField("recovery_code",
+                    "/crm/portal-accounts/account[@id='PA-0587']/recovery", "code", false))),
+            Map.entry(REST_PARTNER_PIN, List.of(new SeedField("pin",
+                    "/crm/portal-accounts/account[@id='PA-0469']/api-access", "pin", false))),
+            Map.entry(REST_LEGACY_BALANCE, List.of(new SeedField("settlement_ref",
+                    "/crm/integrations/payments/settlement", "account-ref", false))));
 
     static final String PUBLISHED_HASHES = "/crm/portal-accounts/account[@published='true']/password-hash";
     static final int RECOVERY_ATTEMPTS = 10;

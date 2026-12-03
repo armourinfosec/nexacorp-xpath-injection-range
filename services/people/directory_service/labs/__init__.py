@@ -5,8 +5,8 @@ Each module keeps its mode-dependent code between ``# @region vulnerable`` / ``#
 """
 from __future__ import annotations
 
-from . import (api_employees, auth_signin, directory_search, org_chart, profile_sections, saved_searches,
-               username_check)
+from . import (api_employees, auth_signin, directory_search, org_chart, profile_sections, rest_batch_cards,
+               rest_internal_headcount, rest_site_employees, saved_searches, username_check)
 
 # op name -> (lab id whose dataset and mode it uses, handler)
 OPERATIONS = {
@@ -25,4 +25,10 @@ OPERATIONS = {
     "searches.delete": ("second-order-saved-searches", saved_searches.delete),
     "searches.run_for_owner": ("second-order-saved-searches", saved_searches.run_for_owner),
     "api.employees_search": ("api-employee-lookup", api_employees.employees_search),
+    # API labs (PLAN §13)
+    "rest.site_employees": ("rest-site-directory-path", rest_site_employees.site_employees),
+    "rest.employee_card": ("rest-batch-employee-cards", rest_batch_cards.employee_card),
+    "rest.batch": ("rest-batch-employee-cards", rest_batch_cards.batch),
+    "rest.internal_headcount": ("rest-internal-headcount-count", rest_internal_headcount.internal_headcount),
+    "rest.briefing_open": ("rest-internal-headcount-count", rest_internal_headcount.briefing_open),
 }

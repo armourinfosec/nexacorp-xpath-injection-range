@@ -137,3 +137,57 @@ def tokens():
             name = ""
     return render_template("settings/api_tokens.html", tokens=auth.tokens_for(actor["id"]), created=created,
                            error=error, name=name)
+
+
+WORKPLACE_SAMPLES = {
+    "token": """curl -s -X POST https://portal.nexacorp.example/api/auth/token \\
+  -H 'Content-Type: application/xml' \\
+  -d '<tokenRequest><username>jordan.reyes</username><password>…</password></tokenRequest>'""",
+    "sites": """curl -s https://portal.nexacorp.example/api/v2/sites/MAN/employees \\
+  -H 'Authorization: Bearer nxc_8hT2…'""",
+    "override": """curl -s -X POST https://portal.nexacorp.example/api/v2/me/territory \\
+  -H 'Authorization: Bearer nxc_8hT2…' \\
+  -H 'X-HTTP-Method-Override: PUT' \\
+  -H 'Content-Type: application/json' \\
+  -d '{"region": "UKI"}'""",
+    "batch": """POST /api/v2/batch HTTP/1.1
+Authorization: Bearer nxc_8hT2…
+Content-Type: application/json
+
+{"requests": [
+  {"id": "me",      "method": "GET", "path": "/employees/E1104/card"},
+  {"id": "manager", "method": "GET", "path": "/employees/E1020/card"}
+]}""",
+    "partner": """curl -s -X POST https://portal.nexacorp.example/api/v2/partner/sessions \\
+  -H 'Content-Type: application/json' \\
+  -d '{"account": 10023, "pin": 32571365}'""",
+}
+
+WORKPLACE_ENDPOINTS = [
+    ("GET", "/api/v2/sites", "Office sites"),
+    ("GET", "/api/v2/sites/{site}/employees", "Colleagues based at a site"),
+    ("GET", "/api/v2/employees/{id}/card", "An employee's contact card"),
+    ("POST", "/api/v2/batch", "Several card lookups in one call"),
+    ("GET", "/api/v2/customers/{id}/balance", "A customer's contract value"),
+    ("GET, PUT", "/api/v2/me/territory", "Your sales territory"),
+    ("GET", "/api/v2/me/pipeline", "Customers in your territory"),
+    ("GET", "/api/v2/departments/{code}?fields=", "A department profile, with field selection"),
+    ("GET", "/api/v2/documents?type=&cursor=", "Document feed with cursor pagination"),
+    ("POST", "/api/v2/documents/search", "Keyword search of the document registry"),
+    ("POST", "/api/v2/documents/{id}/release", "Release a restricted document with its release code"),
+    ("POST", "/api/v2/partner/sessions", "Partner sign-in (account number and API PIN)"),
+    ("GET", "/api/v2/partner/account", "The signed-in partner's account"),
+]
+
+RETIRED_V1 = [
+    ("/api/v1/customer-balance?customer={id}", "/api/v2/customers/{id}/balance"),
+    ("/api/v1/employee-card?id={id}", "/api/v2/employees/{id}/card"),
+    ("/api/v1/documents?page={n}", "/api/v2/documents?cursor="),
+]
+
+
+@bp.get("/developers/workplace-api")
+@auth.employee_required
+def workplace_api():
+    return render_template("developers_workplace.html", samples=WORKPLACE_SAMPLES, endpoints=WORKPLACE_ENDPOINTS,
+                           retired=RETIRED_V1)

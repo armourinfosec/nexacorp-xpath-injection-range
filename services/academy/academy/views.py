@@ -197,7 +197,7 @@ def _search_blob(lab) -> str:
     parts = [lab.title, lab.summary, lab.application["route"], lab.application["feature"], lab.category,
              lab.cwe["primary"], *(lab.cwe["related"] or []), lab.engine_label, engine["name"], engine["binding"],
              lab.lab_code, lab.id, lab.application["vulnerable_parameter"], *lab.application["operations"],
-             lab.difficulty]
+             lab.difficulty, lab.technique, lab.api_label, lab.api_entry.get("endpoint", "")]
     return " ".join(str(p) for p in parts).lower()
 
 

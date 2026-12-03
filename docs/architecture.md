@@ -147,7 +147,7 @@ The employee directory search (INJ-01) as an example:
   * `NEXACORP_DEFAULT_MODE=secure` in `.env` starts every lab patched.
 * NexaCorp Portal is identical in both modes. Only the data service's implementation of that one operation
   changes, so you can replay the same request against the fix on the same URL.
-* Each feature belongs to exactly one lab, so all 17 labs are live at once and switching one does not affect the
+* Each feature belongs to exactly one lab, so all 26 labs are live at once and switching one does not affect the
   others. A reset keeps the lab's mode.
 * Secure-mode observations are recorded and shown as *blocked* activity, but never solve a lab.
 * Some operations are marked *always safe* in the contract: they run on the lab's dataset but have no vulnerable
@@ -340,7 +340,7 @@ Who reads them:
 * the **validator** reads `application.operations`, `secrets` and `completion`;
 * the **data services** hard-code their own operation-to-lab map, and a test checks it against the manifests;
 * `tools/generate_lab_catalog.py` generates [lab-catalog.md](lab-catalog.md);
-* the end-to-end suite is parametrised over the 17 manifests.
+* the end-to-end suite is parametrised over the 26 manifests.
 
 ## Repository layout
 

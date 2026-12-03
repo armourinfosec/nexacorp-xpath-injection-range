@@ -24,12 +24,19 @@ COPY labs/extract-customer-search-union/data/ /opt/nexacorp/labs/extract-custome
 COPY labs/error-revenue-analytics/data/ /opt/nexacorp/labs/error-revenue-analytics/data/
 COPY labs/error-password-recovery/data/ /opt/nexacorp/labs/error-password-recovery/data/
 COPY labs/second-order-report-builder/data/ /opt/nexacorp/labs/second-order-report-builder/data/
+# API labs (PLAN §13)
+COPY labs/rest-partner-pin-types/data/ /opt/nexacorp/labs/rest-partner-pin-types/data/
+COPY labs/rest-legacy-v1-balance/data/ /opt/nexacorp/labs/rest-legacy-v1-balance/data/
+COPY labs/rest-territory-method-override/data/ /opt/nexacorp/labs/rest-territory-method-override/data/
 COPY labs/auth-customer-portal/lab-manifest.yaml /opt/nexacorp/labs/auth-customer-portal/
 COPY labs/basic-project-year-filter/lab-manifest.yaml /opt/nexacorp/labs/basic-project-year-filter/
 COPY labs/extract-customer-search-union/lab-manifest.yaml /opt/nexacorp/labs/extract-customer-search-union/
 COPY labs/error-revenue-analytics/lab-manifest.yaml /opt/nexacorp/labs/error-revenue-analytics/
 COPY labs/error-password-recovery/lab-manifest.yaml /opt/nexacorp/labs/error-password-recovery/
 COPY labs/second-order-report-builder/lab-manifest.yaml /opt/nexacorp/labs/second-order-report-builder/
+COPY labs/rest-partner-pin-types/lab-manifest.yaml /opt/nexacorp/labs/rest-partner-pin-types/
+COPY labs/rest-legacy-v1-balance/lab-manifest.yaml /opt/nexacorp/labs/rest-legacy-v1-balance/
+COPY labs/rest-territory-method-override/lab-manifest.yaml /opt/nexacorp/labs/rest-territory-method-override/
 RUN chmod 0755 /opt/crm/run-tests \
     && chmod -R a+rX /opt/crm /opt/nexacorp \
     && mkdir -p /var/lib/nexacorp/state \

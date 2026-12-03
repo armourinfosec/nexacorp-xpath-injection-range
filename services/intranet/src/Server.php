@@ -6,10 +6,13 @@ namespace NexaCorp\Intranet;
 
 use Closure;
 use JsonException;
+use NexaCorp\Intranet\Labs\DepartmentFields;
 use NexaCorp\Intranet\Labs\DepartmentLookup;
+use NexaCorp\Intranet\Labs\DocumentFeed;
 use NexaCorp\Intranet\Labs\DocumentApi;
 use NexaCorp\Intranet\Labs\DocumentSearch;
 use NexaCorp\Intranet\Labs\ExpertSearch;
+use NexaCorp\Intranet\Labs\SearchContentTypes;
 use NexaCorp\Intranet\Labs\Lab;
 use Throwable;
 
@@ -29,13 +32,18 @@ final class Server
         DocumentSearch::ID => DocumentSearch::class,
         ExpertSearch::ID => ExpertSearch::class,
         DocumentApi::ID => DocumentApi::class,
+        // API labs (PLAN §13)
+        DepartmentFields::ID => DepartmentFields::class,
+        DocumentFeed::ID => DocumentFeed::class,
+        SearchContentTypes::ID => SearchContentTypes::class,
     ];
 
     /** Forms limited to 10 attempts per 5 minutes per lab, in both modes. */
-    public const RATE_LIMITED = ['documents.release', 'archives.unlock'];
+    public const RATE_LIMITED = ['documents.release', 'archives.unlock', 'rest.documents_release'];
 
     /** Parameters allowed past 512 characters (the XML parser caps them at 64 KB). */
-    private const LONG_PARAMS = ['api.documents_search' => ['body']];
+    private const LONG_PARAMS = ['api.documents_search' => ['body'], 'rest.documents_search' => ['body'],
+        'rest.documents_feed' => ['cursor'], 'rest.documents_release' => ['body']];
 
     private const SERVICE_KEY_HEADER = 'x-nexacorp-service-key';
     private const CONTROL_KEY_HEADER = 'x-nexacorp-control-key';

@@ -37,8 +37,15 @@ CATEGORIES = {
     "XPath 1.0 techniques": ("xpath-1-0-techniques", "Axes, functions and the index trick."),
     "Second-order injection": ("second-order-injection", "Stored criteria evaluated later."),
     "XML API injection": ("xml-api-injection", "XML request bodies spliced into expressions."),
+    # API labs (PLAN §13): the category is the API; the technique is one of the eight categories above.
+    "REST API": ("rest-api", "JSON over HTTP: path, query, body, cursor and batch inputs."),
+    "SOAP API": ("soap-api", "SOAP envelopes, WSDLs, headers and faults."),
+    "GraphQL API": ("graphql-api", "Queries, mutations, variables and introspection."),
 }
 CATEGORY_ORDER = list(CATEGORIES)
+API_CATEGORIES = {"REST API": "rest", "SOAP API": "soap", "GraphQL API": "graphql"}
+API_LABELS = {"rest": "REST", "soap": "SOAP", "graphql": "GraphQL"}
+TECHNIQUES = [c for c in CATEGORIES if c not in API_CATEGORIES]
 CATEGORY_BY_SLUG = {slug: title for title, (slug, _desc) in CATEGORIES.items()}
 DIFFICULTIES = ("Beginner", "Intermediate", "Advanced")
 # The engine a learner meets, per data service (the filter and the card badge).
@@ -95,6 +102,27 @@ class Lab:
         return CATEGORIES[self.data["category"]][0]
 
     @property
+    def technique(self) -> str:
+        """The injection technique of an API lab (one of the eight technique categories), else empty."""
+        return str(self.data.get("technique") or "")
+
+    @property
+    def technique_slug(self) -> str:
+        return CATEGORIES[self.technique][0] if self.technique else ""
+
+    @property
+    def api(self) -> str:
+        return str(self.data.get("api") or "")
+
+    @property
+    def api_label(self) -> str:
+        return API_LABELS.get(self.api, "")
+
+    @property
+    def api_entry(self) -> dict:
+        return self.data.get("api_entry") or {}
+
+    @property
     def difficulty_class(self) -> str:
         return "b-" + self.data["difficulty"].lower()
 
@@ -117,7 +145,9 @@ class Lab:
     @property
     def portal_path(self) -> str:
         """The application route as a link: the first step of a multi-step route, without the query string
-        and without path placeholders such as [employeeId]."""
+        and without path placeholders such as [employeeId]. API labs open their API's developer page."""
+        if self.api_entry.get("docs"):
+            return str(self.api_entry["docs"])
         route = str(self.data["application"]["route"]).split("→")[0].strip()
         route = route.split("?")[0].split(" ")[0]
         kept = []
@@ -155,6 +185,16 @@ def validate_manifest(data: dict, source: str = "manifest") -> None:
         raise ManifestError(f"{source}: code must look like AUTH-01")
     if data["category"] not in CATEGORIES:
         raise ManifestError(f"{source}: unknown category {data['category']!r}")
+    if data["category"] in API_CATEGORIES:
+        if data.get("technique") not in TECHNIQUES:
+            raise ManifestError(f"{source}: an API lab needs a technique, one of {TECHNIQUES}")
+        if data.get("api") != API_CATEGORIES[data["category"]]:
+            raise ManifestError(f"{source}: api must be {API_CATEGORIES[data['category']]!r} for {data['category']}")
+        entry = data.get("api_entry")
+        if not isinstance(entry, dict) or not entry.get("endpoint") or not entry.get("docs"):
+            raise ManifestError(f"{source}: api_entry needs endpoint and docs")
+    elif "technique" in data or "api" in data:
+        raise ManifestError(f"{source}: technique and api are for the API categories only")
     if data["difficulty"] not in DIFFICULTIES:
         raise ManifestError(f"{source}: unknown difficulty {data['difficulty']!r}")
     if data["cwe"]["primary"] != "CWE-643":

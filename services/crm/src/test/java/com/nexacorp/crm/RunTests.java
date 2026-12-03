@@ -129,6 +129,8 @@ public final class RunTests {
         recoveryTests();
         section("SO-02 second-order-report-builder (reports.*, scheduler)");
         reportTests();
+        section("API labs: REST-02, REST-04, REST-07 (rest.*)");
+        restApiTests();
         section("State, seeds and snapshots");
         stateTests();
         section("Baseline data queries");
@@ -394,6 +396,102 @@ public final class RunTests {
             NodeList nl = (NodeList) Xpath.create(Map.of("v", "' or 1=1 or 'a'='b"))
                     .evaluate("/crm/portal-accounts/account[email=$v]", portal, XPathConstants.NODESET);
             eq(0, nl.getLength(), "bound payload");
+        });
+    }
+
+    // ============================================================================================ API labs (REST)
+
+    static Map<String, Object> jsonBody(Map<String, Object> result) throws Exception {
+        return map(Json.parse((String) result.get("body")));
+    }
+
+    void restApiTests() throws Exception {
+        Map<String, Object> jordan = actor("U1104", "employee", "employee");
+        Map<String, Object> emily = actor("U1107", "employee", "employee");
+
+        String pinLab = LabStore.REST_PARTNER_PIN;
+        String pin = String.valueOf(100000 + RANDOM.nextInt(899999));
+        reset(pinLab, Map.of("pin", pin));
+        String typed = "{\"account\": 10469, \"pin\": " + pin + "}";
+        String stringPin = "{\"account\": 10469, \"pin\": \"0 or number='CA-10469'\"}";
+        test("REST-02 parity: the right integer PIN signs in as PA-0469 in both modes; a wrong one fails", () -> {
+            for (String m : MODES) {
+                mode(pinLab, m);
+                Map<String, Object> r = op("rest.partner_session", p("body", typed), null);
+                eq("PA-0469", map(ok(r).get("account")).get("id"), m);
+                eq(Map.of("type", "session.issued", "object", "PA-0469"), meta(r).get("event"), m + " event");
+                err(op("rest.partner_session", p("body", "{\"account\": 10469, \"pin\": 1}"), null),
+                        "invalid_credentials");
+            }
+        });
+        mode(pinLab, VULN);
+        test("REST-02 vulnerable: a string PIN is pasted unquoted and signs in as PA-0469", () -> {
+            Map<String, Object> r = op("rest.partner_session", p("body", stringPin), null);
+            eq("PA-0469", map(ok(r).get("account")).get("id"), "account");
+            has((String) meta(r).get("expression"), "api-access/@pin=0 or number='CA-10469'", "expression");
+        });
+        mode(pinLab, SECURE);
+        test("REST-02 secure: a string PIN is refused as the wrong type", () -> {
+            err(op("rest.partner_session", p("body", stringPin), null), "validation");
+            has((String) meta(op("rest.partner_session", p("body", typed), null)).get("expression"), "$pin", "bound");
+        });
+
+        String balLab = LabStore.REST_LEGACY_BALANCE;
+        String ref = "STL-" + random(Util.CODE_ALPHABET, 10);
+        reset(balLab, Map.of("settlement_ref", ref));
+        String union = "x']/billing/annual-value | /crm/integrations/payments/settlement/@account-ref"
+                + " | /crm/customers/customer[@id='x";
+        test("REST-04 parity: v2 and v1 return the balance of C-20402 in both modes", () -> {
+            for (String m : MODES) {
+                mode(balLab, m);
+                eq(26500L, jsonBody(ok(op("rest.customer_balance", p("id", "C-20402"), jordan))).get("annual_value"), m);
+                eq(26500L, jsonBody(ok(op("rest.v1_customer_balance", p("customer", "C-20402"), jordan)))
+                        .get("annualValue"), m);
+            }
+        });
+        mode(balLab, VULN);
+        test("REST-04 vulnerable: v1's NumberFormatException message carries the settlement reference", () -> {
+            Map<String, Object> r = op("rest.v1_customer_balance", p("customer", union), jordan);
+            Map<String, Object> result = ok(r);
+            eq(500L, ((Number) result.get("status")).longValue(), "status");
+            has((String) result.get("body"), "For input string: \\\"" + ref + "\\\"", "message");
+            eq("internal", meta(r).get("error_kind"), "error_kind");
+            lacks(Json.write(ok(op("rest.customer_balance", p("id", union), jordan))), ref, "v2 is safe");
+        });
+        mode(balLab, SECURE);
+        test("REST-04 secure: v1 validates the id and answers with a generic error", () -> {
+            Map<String, Object> result = ok(op("rest.v1_customer_balance", p("customer", union), jordan));
+            eq(404L, ((Number) result.get("status")).longValue(), "status");
+            lacks((String) result.get("body"), ref, "no reference");
+        });
+
+        String terLab = LabStore.REST_TERRITORY;
+        reset(terLab, Map.of());
+        String poisoned = "{\"region\": \"NA' or @id='C-20555' or 'a'='b\"}";
+        test("REST-07 parity: a valid territory lists its non-watch-list customers in both modes", () -> {
+            for (String m : MODES) {
+                reset(terLab, Map.of());
+                mode(terLab, m);
+                eq("NA", jsonBody(ok(op("rest.territory_set", p("body", "{\"region\": \"NA\"}"), jordan))).get("region"), m);
+                Map<String, Object> r = op("rest.my_pipeline", p(), jordan);
+                check(!selected(r).isEmpty() && !selected(r).contains("C-20555"), m + " pipeline " + selected(r));
+                eq("UKI", jsonBody(ok(op("rest.territory_get", p(), emily))).get("region"), m + " other account");
+            }
+        });
+        reset(terLab, Map.of());
+        mode(terLab, VULN);
+        test("REST-07 vulnerable: a stored territory rewrites the later pipeline query (second order)", () -> {
+            ok(op("rest.territory_set", p("body", poisoned), jordan));
+            Map<String, Object> r = op("rest.my_pipeline", p(), jordan);
+            check(selected(r).contains("C-20555"), "C-20555 listed: " + selected(r));
+        });
+        reset(terLab, Map.of());
+        mode(terLab, SECURE);
+        test("REST-07 secure: the territory is refused when written and bound when read", () -> {
+            Map<String, Object> result = ok(op("rest.territory_set", p("body", poisoned), jordan));
+            eq(400L, ((Number) result.get("status")).longValue(), "status");
+            Map<String, Object> r = op("rest.my_pipeline", p(), jordan);
+            check(!selected(r).contains("C-20555"), "not listed");
         });
     }
 
@@ -965,7 +1063,7 @@ public final class RunTests {
                     check(!lab.seeded(), lab.id() + " seeded");
                 }
                 Map<String, Object> st = map(Json.parse(Json.write(fresh.status())));
-                eq(6, st.size(), "labs in status");
+                eq(new LinkedHashSet<>(LabStore.DATASETS.keySet()), new LinkedHashSet<>(st.keySet()), "labs in status");
                 Map<String, Object> one = map(st.get(LabStore.CUSTOMER_SEARCH));
                 eq(null, one.get("last_reset_at"), "last_reset_at before a reset");
                 check(((Number) one.get("nodes")).intValue() > 1000, "nodes");
@@ -1429,7 +1527,7 @@ public final class RunTests {
         }
         test("each lab class has one vulnerable and one secure region, markers on their own lines", () -> {
             for (String name : List.of("CustomerSignIn", "ProjectFilter", "CustomerSearch", "RevenueAnalytics",
-                    "PasswordRecovery", "ReportBuilder")) {
+                    "PasswordRecovery", "ReportBuilder", "PartnerPinSignIn", "LegacyBalance", "TerritoryPipeline")) {
                 List<String> markers = new ArrayList<>();
                 for (String line : Files.readAllLines(sources.resolve(name + ".java"))) {
                     if (line.contains("// @region") || line.contains("// @endregion")) {

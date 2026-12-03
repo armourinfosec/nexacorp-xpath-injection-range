@@ -70,5 +70,9 @@ test('operation map matches the lab manifests', function (): void {
         'documents.expert_search' => 'xpath1-expert-search-axes',
         'archives.unlock' => 'xpath1-expert-search-axes',
         'api.documents_search' => 'api-document-search',
+        'rest.department' => 'rest-department-field-selection',
+        'rest.documents_feed' => 'rest-document-feed-cursor',
+        'rest.documents_release' => 'rest-document-feed-cursor',
+        'rest.documents_search' => 'rest-search-content-types',
     ], Server::operations(), 'op to lab');
 });

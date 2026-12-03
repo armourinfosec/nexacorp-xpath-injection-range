@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src=".github/banner.png" alt="NexaCorp XPath Injection Range — 17 hands-on XPath injection labs in a realistic enterprise portal, on three real XPath 1.0 engines" width="100%">
+  <img src=".github/banner.png" alt="NexaCorp XPath Injection Range — 26 hands-on XPath injection labs in a realistic enterprise portal, on three real XPath 1.0 engines" width="100%">
 </p>
 
 # NexaCorp XPath Injection Range
@@ -17,7 +17,7 @@
 
 This range teaches you to find, exploit, understand and fix **XPath injection** in the normal workflows of a
 realistic enterprise product: sign-in bypass, basic injection, data extraction, blind, error-based,
-XPath 1.0-specific, second-order and XML-API injection. The labs run on three real **XPath 1.0** engines:
+XPath 1.0-specific, second-order and XML-API injection, then the same techniques through a REST API. The labs run on three real **XPath 1.0** engines:
 **libxml2** (through Python's lxml), the **JDK 21 JAXP** implementation and **PHP 8.4 DOMXPath**.
 
 | Interface | URL | Purpose |
@@ -85,9 +85,33 @@ Accounts (synthetic; password `NexaCorp!2026`, set as `LAB_ACCOUNT_PASSWORD` in 
 | SO-02 | Report builder: second-order injection in scheduled runs | Second-order injection | Advanced | Administrative report builder (`/admin/reports/new → /admin/reports/runs/[runId]`) | JDK JAXP |
 | API-01 | Employee lookup API: field paths as expressions | XML API injection | Advanced | Employee lookup XML API (`/api/employees/search`) | libxml2 (lxml) |
 | API-02 | Document search API: character references past an input filter | XML API injection | Advanced | Document search XML API (`/api/documents/search`) | PHP DOMXPath |
+| REST-01 | Site directory API: injection through a path segment | REST API · Basic injection | Beginner | Site directory (Workplace API v2) (`/api/v2/sites/{site}/employees`) | libxml2 (lxml) |
+| REST-02 | Partner sign-in API: a string where a number belongs | REST API · Authentication bypass | Beginner | Partner sign-in (Workplace API v2) (`/api/v2/partner/sessions`) | JDK JAXP |
+| REST-03 | Department API: field selection that selects too much | REST API · Data extraction | Beginner | Department profile with field selection (Workplace API v2) (`/api/v2/departments/{code}?fields=`) | PHP DOMXPath |
+| REST-04 | Retired v1 balance endpoint: values in verbose errors | REST API · Error-based injection | Intermediate | Customer balance, API v1 (retired) beside v2 (`/api/v1/customer-balance?customer=`) | JDK JAXP |
+| REST-05 | Document feed: blind injection through a pagination cursor | REST API · Blind injection | Intermediate | Document feed with cursor pagination (Workplace API v2) (`/api/v2/documents?cursor=`) | PHP DOMXPath |
+| REST-06 | Batch API: sub-requests that skip validation | REST API · Data extraction | Intermediate | Employee cards and batch requests (Workplace API v2) (`/api/v2/batch`) | libxml2 (lxml) |
+| REST-07 | Territory preference: second-order through a tunnelled PUT | REST API · Second-order injection | Advanced | Territory and pipeline (Workplace API v2) (`/api/v2/me/territory, then /api/v2/me/pipeline`) | JDK JAXP |
+| REST-08 | Document search API: switching the body to XML | REST API · XML API injection | Advanced | Document search with JSON, form and XML bodies (Workplace API v2) (`/api/v2/documents/search`) | PHP DOMXPath |
+| REST-09 | Undocumented metrics endpoint: reading a document through count() | REST API · XPath 1.0 techniques | Advanced | Internal headcount metric and succession briefings (Workplace API v2, undocumented) (`/api/v2/internal/headcount?where=`) | libxml2 (lxml) |
 <!-- lab-table:end -->
 
-Levels: 4 Beginner · 6 Intermediate · 7 Advanced. Full catalogue: [docs/lab-catalog.md](docs/lab-catalog.md).
+26 labs: 17 on the portal's pages and its XML API, and 9 on the Workplace REST API (category `REST API`; the
+technique each one teaches follows it). Levels: 7 Beginner · 9 Intermediate · 10 Advanced. Full catalogue:
+[docs/lab-catalog.md](docs/lab-catalog.md).
+
+### API labs
+
+The REST labs run on the same port as the rest of NexaCorp Portal (`http://127.0.0.1:8780`), through the
+gateway, like the mobile app and partner integrations would call them:
+
+| API | Base URL | Documentation | Labs |
+|---|---|---|---|
+| Workplace REST API (JSON) | `http://127.0.0.1:8780/api/v2` (retired `/api/v1` routes still answer) | OpenAPI at `/api/v2/openapi.json`; guide at `/developers/workplace-api` (sign in first) | REST-01 … REST-09 |
+
+Get a bearer token with `POST /api/auth/token` (XML, as for the XML API) or on *Settings → API tokens*, then send
+`Authorization: Bearer <token>`. Partners start a session with `POST /api/v2/partner/sessions` instead. The API
+edge forwards only GET and POST; clients send PUT as POST with `X-HTTP-Method-Override: PUT`.
 
 Each lab has:
 - a manifest (`labs/<id>/lab-manifest.yaml`) with its objective, prerequisites, completion condition, reset
@@ -137,22 +161,22 @@ More: [architecture](docs/architecture.md) · [security model](docs/security-mod
 ```
 
 This runs every suite against a separate, throwaway copy of the range and removes it afterwards:
-- the regression suites of the three data services: 154 Python (lxml), 89 Java (JAXP) and 31 PHP (DOMXPath, 4,019
+- the regression suites of the three data services: 178 Python (lxml), 98 Java (JAXP) and 38 PHP (DOMXPath, 5,085
   assertions) tests. They prove each exploit works on the vulnerable implementation and fails on the secure one,
   that every XXE probe is rejected in both builds, and that the engines are the versions the manifests name;
-- the NexaCorp Portal (268), validator (52) and dashboard (69) suites, the launcher's tests (10 for the start
+- the NexaCorp Portal (277), validator (52) and dashboard (72) suites, the launcher's tests (10 for the start
   address: refused addresses start nothing and leave `.env` untouched, no address means `127.0.0.1`; 19 for the test
   summary), and a check that the XML datasets are regenerated byte for byte;
 - a host-side isolation inspection (120 checks across 7 containers) and in-container egress probes;
-- 68 end-to-end tests. They exploit every lab through the real NexaCorp Portal routes (blind labs run a real
-  extractor), confirm the validator marks it solved, then replay the same exploit against the patched build
+- 77 end-to-end tests. They exploit every lab through the real NexaCorp Portal routes and its REST API (blind labs
+  run a real extractor), confirm the validator marks it solved, then replay the same exploit against the patched build
   (blocked, lab unsolved, feature still working). They also send the XXE probes through the XML API in both builds
   and check that no portal page shows training wording;
 - 6 tests in a real headless Chromium on this machine (Node 22+ over the DevTools protocol), each in a fresh
   profile: the portal's solve pill shows on every page of the first tab only, a later tab still gets the toast and
   the banner, and picking On or Off in the pill sets the switch and removes the pill for good in that tab.
 
-The run ends with one line across every suite, for example `TOTAL: 891 passed, 0 failed, 0 skipped`, and reports
+The run ends with one line across every suite, for example `TOTAL: 952 passed, 0 failed, 0 skipped`, and reports
 success (exit code 0) only when nothing failed and nothing was skipped. A suite that crashes counts as a failure.
 Tests that compare code with the manifests or read the lab sources get them mounted read-only from this checkout.
 

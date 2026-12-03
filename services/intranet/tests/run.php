@@ -18,7 +18,7 @@ echo 'NexaCorp intranet service tests (PHP ' . PHP_VERSION . ', libxml2 ' . LIBX
     . ', DOMXPath::quote ' . (XPathQuote::available() ? 'available' : 'missing') . ')' . PHP_EOL;
 
 foreach (['engine', 'literals', 'parser', 'department_lookup', 'document_search', 'expert_search', 'document_api',
-          'service', 'data'] as $case) {
+          'api_rest', 'service', 'data'] as $case) {
     echo PHP_EOL . '[' . $case . ']' . PHP_EOL;
     require __DIR__ . '/cases/' . $case . '.php';
 }

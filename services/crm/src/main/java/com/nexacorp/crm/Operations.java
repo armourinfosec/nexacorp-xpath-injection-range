@@ -2,10 +2,13 @@ package com.nexacorp.crm;
 
 import com.nexacorp.crm.labs.CustomerSearch;
 import com.nexacorp.crm.labs.CustomerSignIn;
+import com.nexacorp.crm.labs.LegacyBalance;
+import com.nexacorp.crm.labs.PartnerPinSignIn;
 import com.nexacorp.crm.labs.PasswordRecovery;
 import com.nexacorp.crm.labs.ProjectFilter;
 import com.nexacorp.crm.labs.ReportBuilder;
 import com.nexacorp.crm.labs.RevenueAnalytics;
+import com.nexacorp.crm.labs.TerritoryPipeline;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,6 +41,13 @@ public final class Operations {
         m.put("reports.get", new Op(LabStore.REPORT_BUILDER, ReportBuilder::get));
         m.put("reports.run", new Op(LabStore.REPORT_BUILDER, ReportBuilder::run));
         m.put("reports.run_view", new Op(LabStore.REPORT_BUILDER, ReportBuilder::runView));
+        // API labs (PLAN §13)
+        m.put("rest.partner_session", new Op(LabStore.REST_PARTNER_PIN, PartnerPinSignIn::session));
+        m.put("rest.customer_balance", new Op(LabStore.REST_LEGACY_BALANCE, LegacyBalance::current));
+        m.put("rest.v1_customer_balance", new Op(LabStore.REST_LEGACY_BALANCE, LegacyBalance::v1));
+        m.put("rest.territory_get", new Op(LabStore.REST_TERRITORY, TerritoryPipeline::get));
+        m.put("rest.territory_set", new Op(LabStore.REST_TERRITORY, TerritoryPipeline::set));
+        m.put("rest.my_pipeline", new Op(LabStore.REST_TERRITORY, TerritoryPipeline::pipeline));
         OPS = Collections.unmodifiableMap(m);
         Map<String, String> labs = new LinkedHashMap<>();
         m.forEach((op, def) -> labs.put(op, def.lab()));
@@ -80,7 +90,7 @@ public final class Operations {
             meta.put("selected", error == null ? List.copyOf(c.selected()) : List.of());
             meta.put("count", error == null ? c.selected().size() : 0);
             meta.put("elapsed_ms", (System.nanoTime() - start) / 1_000_000);
-            meta.put("error_kind", error == null ? null : error.kind());
+            meta.put("error_kind", error == null ? c.errorKind() : error.kind());
             meta.put("expression", c.expression());
             meta.put("event", error == null ? c.event() : null);
             if (c.trigger() != null) {

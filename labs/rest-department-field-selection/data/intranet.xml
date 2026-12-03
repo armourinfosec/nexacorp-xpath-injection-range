@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<intranet site="NexaCorp Intranet" exported="2026-11-30T02:00:00Z">
+  <departments>
+    <department code="EXEC" published="true">
+      <name>Executive Office</name>
+      <head ref="E1001" title="Chief Executive Officer">Victoria Ashdown</head>
+      <cost-centre>CC-100</cost-centre>
+      <location>London, Canary Wharf</location>
+      <mission>Group leadership, strategy and board relations.</mission>
+      <members>
+        <member ref="E1001" title="Chief Executive Officer">Victoria Ashdown</member>
+        <member ref="E1002" title="Chief Operating Officer">Marcus Oyelaran</member>
+        <member ref="E1029" title="Strategy Analyst">Amara Iqbal</member>
+        <member ref="E1080" title="Chief of Staff">Maya Rahman</member>
+        <member ref="E1091" title="Executive Assistant">Camila Amari</member>
+      </members>
+      <page>
+        <p>Welcome to the Executive Office page. Group leadership, strategy and board relations.</p>
+        <p>Contact the Executive Office team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="FIN" published="true">
+      <name>Finance</name>
+      <head ref="E1003" title="Chief Financial Officer">Priya Natarajan</head>
+      <cost-centre>CC-200</cost-centre>
+      <location>London, Canary Wharf</location>
+      <mission>Financial planning, accounting, treasury and procurement.</mission>
+      <members>
+        <member ref="E1003" title="Chief Financial Officer">Priya Natarajan</member>
+        <member ref="E1026" title="Accounts Payable Officer">Camila Jones</member>
+        <member ref="E1035" title="Accounts Payable Officer">Chiara Das</member>
+        <member ref="E1046" title="Treasury Analyst">Cormac Parry</member>
+        <member ref="E1060" title="Management Accountant">Simon Blake</member>
+        <member ref="E1090" title="Treasury Analyst">Elif Hale</member>
+        <member ref="E1113" title="Accounts Payable Officer">Malik Lim</member>
+      </members>
+      <page>
+        <p>Welcome to the Finance page. Financial planning, accounting, treasury and procurement.</p>
+        <p>Contact the Finance team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="BI" published="true">
+      <name>Business Intelligence</name>
+      <head ref="E1021" title="Head of Business Intelligence">Aisling Murphy</head>
+      <cost-centre>CC-210</cost-centre>
+      <location>London, Canary Wharf</location>
+      <mission>Group reporting, dashboards and analytics.</mission>
+      <members>
+        <member ref="E1021" title="Head of Business Intelligence">Aisling Murphy</member>
+        <member ref="E1120" title="Reporting Analyst">Leo Martins</member>
+        <member ref="E1049" title="BI Developer">Nora Fleming</member>
+        <member ref="E1067" title="Reporting Analyst">Gianni Kowalski</member>
+        <member ref="E1125" title="Reporting Analyst">Elena Larsen</member>
+      </members>
+      <page>
+        <p>Welcome to the Business Intelligence page. Group reporting, dashboards and analytics.</p>
+        <p>Contact the Business Intelligence team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="OPS" published="true">
+      <name>Operations</name>
+      <head ref="E1020" title="Head of Operations">Gareth Lloyd</head>
+      <cost-centre>CC-300</cost-centre>
+      <location>Manchester, Spinningfields</location>
+      <mission>Managed service operations for NexaCorp customers.</mission>
+      <members>
+        <member ref="E1020" title="Head of Operations">Gareth Lloyd</member>
+        <member ref="E1104" title="Operations Analyst">Jordan Reyes</member>
+        <member ref="E1008" title="Operations Analyst">Dev Hughes</member>
+        <member ref="E1009" title="Operations Analyst">Amara Novak</member>
+        <member ref="E1012" title="Operations Analyst">Theo Lewis</member>
+        <member ref="E1018" title="Operations Analyst">Alexei Walsh</member>
+        <member ref="E1040" title="Operations Analyst">Ana Blake</member>
+        <member ref="E1068" title="Operations Coordinator">Sana Jones</member>
+        <member ref="E1085" title="Operations Analyst">David Castillo</member>
+        <member ref="E1087" title="Operations Analyst">Noah Fischer</member>
+        <member ref="E1095" title="Operations Coordinator">Ana Das</member>
+        <member ref="E1096" title="Capacity Planner">Nadia Palmer</member>
+        <member ref="E1103" title="Operations Analyst">Isaac Reid</member>
+        <member ref="E1106" title="Operations Analyst">Javier Taylor</member>
+        <member ref="E1109" title="Capacity Planner">Anika Silva</member>
+        <member ref="E1114" title="Capacity Planner">Victor Hughes</member>
+        <member ref="E1119" title="Operations Coordinator">Dalia Iqbal</member>
+      </members>
+      <page>
+        <p>Welcome to the Operations page. Managed service operations for NexaCorp customers.</p>
+        <p>Contact the Operations team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="SDM" published="true">
+      <name>Service Delivery</name>
+      <head ref="E1077" title="Service Delivery Manager">Nina Patel</head>
+      <cost-centre>CC-310</cost-centre>
+      <location>Manchester, Spinningfields</location>
+      <mission>Service delivery management and customer service reviews.</mission>
+      <members>
+        <member ref="E1077" title="Service Delivery Manager">Nina Patel</member>
+        <member ref="E1028" title="Service Delivery Lead">Yusuf Maddox</member>
+        <member ref="E1058" title="Problem Manager">Seren Costa</member>
+        <member ref="E1064" title="Problem Manager">Connor Gordon</member>
+        <member ref="E1078" title="Problem Manager">Maria Rahman</member>
+        <member ref="E1086" title="Service Desk Analyst">Maeve Wong</member>
+        <member ref="E1100" title="Problem Manager">Rhys Palmer</member>
+        <member ref="E1101" title="Service Delivery Lead">Tobias Novak</member>
+      </members>
+      <page>
+        <p>Welcome to the Service Delivery page. Service delivery management and customer service reviews.</p>
+        <p>Contact the Service Delivery team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="NOC" published="true">
+      <name>Network Operations Centre</name>
+      <head ref="E1022" title="NOC Manager">Kwame Asante</head>
+      <cost-centre>CC-320</cost-centre>
+      <location>Manchester, Spinningfields</location>
+      <mission>24x7 monitoring and incident response.</mission>
+      <members>
+        <member ref="E1022" title="NOC Manager">Kwame Asante</member>
+        <member ref="E1010" title="Incident Manager">Ryan Vance</member>
+        <member ref="E1011" title="NOC Engineer">Chen Perera</member>
+        <member ref="E1031" title="Incident Manager">Kate Rossi</member>
+        <member ref="E1034" title="Incident Manager">Maya Obi</member>
+        <member ref="E1037" title="NOC Engineer">Aisha Barlow</member>
+        <member ref="E1038" title="Senior NOC Engineer">Bianca Gordon</member>
+        <member ref="E1072" title="Senior NOC Engineer">Bianca Saunders</member>
+        <member ref="E1081" title="NOC Engineer">Anika Chow</member>
+        <member ref="E1082" title="Incident Manager">Maria Walsh</member>
+        <member ref="E1083" title="NOC Engineer">Cormac Zhang</member>
+        <member ref="E1094" title="Incident Manager">Delia Ghosh</member>
+        <member ref="E1111" title="Senior NOC Engineer">Ahmed Bowen</member>
+        <member ref="E1118" title="NOC Engineer">Karin Blake</member>
+        <member ref="E1123" title="Incident Manager">Yusuf Quinn</member>
+      </members>
+      <page>
+        <p>Welcome to the Network Operations Centre page. 24x7 monitoring and incident response.</p>
+        <p>Contact the Network Operations Centre team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="TECH" published="true">
+      <name>Technology</name>
+      <head ref="E1004" title="Chief Technology Officer">Daniel Whitcombe</head>
+      <cost-centre>CC-400</cost-centre>
+      <location>Manchester, Spinningfields</location>
+      <mission>Platforms, engineering and information security.</mission>
+      <members>
+        <member ref="E1004" title="Chief Technology Officer">Daniel Whitcombe</member>
+        <member ref="E1013" title="Solutions Architect">Yusuf Walsh</member>
+        <member ref="E1061" title="Solutions Architect">Leon Aldridge</member>
+        <member ref="E1069" title="Technical Programme Manager">Olivia Lucas</member>
+        <member ref="E1102" title="Technical Programme Manager">Rachel Ibrahim</member>
+        <member ref="E1117" title="Technical Programme Manager">Uma Gupta</member>
+        <member ref="E1124" title="Solutions Architect">Jade Hayes</member>
+      </members>
+      <page>
+        <p>Welcome to the Technology page. Platforms, engineering and information security.</p>
+        <p>Contact the Technology team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="ENG" published="true">
+      <name>Engineering</name>
+      <head ref="E1023" title="Engineering Manager">Sophie Lambert</head>
+      <cost-centre>CC-410</cost-centre>
+      <location>Manchester, Spinningfields</location>
+      <mission>Internal platforms and customer integrations.</mission>
+      <members>
+        <member ref="E1023" title="Engineering Manager">Sophie Lambert</member>
+        <member ref="E1017" title="Software Engineer">Cormac Wilde</member>
+        <member ref="E1019" title="Senior Software Engineer">Nora Shah</member>
+        <member ref="E1030" title="Software Engineer">Yara Iqbal</member>
+        <member ref="E1047" title="Platform Engineer">Zoe Bennett</member>
+        <member ref="E1050" title="QA Engineer">Caleb Reid</member>
+        <member ref="E1053" title="Software Engineer">Seren Ziegler</member>
+        <member ref="E1054" title="Senior Software Engineer">Will Hughes</member>
+        <member ref="E1062" title="Platform Engineer">Ines Castillo</member>
+        <member ref="E1066" title="QA Engineer">Aisha Tan</member>
+        <member ref="E1070" title="QA Engineer">Mateo Lopez</member>
+        <member ref="E1073" title="Senior Software Engineer">Yara Miller</member>
+        <member ref="E1093" title="QA Engineer">Ben Abbott</member>
+        <member ref="E1097" title="QA Engineer">Cormac Novak</member>
+        <member ref="E1098" title="Platform Engineer">Kate Quinn</member>
+        <member ref="E1110" title="QA Engineer">Elif Russo</member>
+        <member ref="E1115" title="Platform Engineer">Emily Lucas</member>
+        <member ref="E1127" title="QA Engineer">Paolo Fleming</member>
+      </members>
+      <page>
+        <p>Welcome to the Engineering page. Internal platforms and customer integrations.</p>
+        <p>Contact the Engineering team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="SEC" published="true">
+      <name>Information Security</name>
+      <head ref="E1024" title="Head of Information Security">Ravi Menon</head>
+      <cost-centre>CC-420</cost-centre>
+      <location>London, Canary Wharf</location>
+      <mission>Security operations, risk and compliance.</mission>
+      <members>
+        <member ref="E1024" title="Head of Information Security">Ravi Menon</member>
+        <member ref="E1027" title="GRC Analyst">Nadia Reid</member>
+        <member ref="E1036" title="Security Analyst">Rhys Garcia</member>
+        <member ref="E1045" title="GRC Analyst">Maria Larsen</member>
+        <member ref="E1048" title="Security Engineer">Victor Foster</member>
+        <member ref="E1063" title="Security Engineer">Ryan Marsh</member>
+      </members>
+      <page>
+        <p>Welcome to the Information Security page. Security operations, risk and compliance.</p>
+        <p>Contact the Information Security team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="HR" published="true">
+      <name>People</name>
+      <head ref="E1042" title="Director of People Operations">Amelia Hart</head>
+      <cost-centre>CC-500</cost-centre>
+      <location>London, Canary Wharf</location>
+      <mission>Recruitment, onboarding, reward and employee relations.</mission>
+      <members>
+        <member ref="E1042" title="Director of People Operations">Amelia Hart</member>
+        <member ref="E1014" title="Talent Acquisition Partner">Harriet Rossi</member>
+        <member ref="E1016" title="HR Business Partner">Cormac Oliveira</member>
+        <member ref="E1032" title="Talent Acquisition Partner">Sofia Rossi</member>
+        <member ref="E1039" title="HR Business Partner">Ryan Varga</member>
+        <member ref="E1043" title="HR Business Partner">Kenji Jansen</member>
+        <member ref="E1044" title="Talent Acquisition Partner">Zoe Duarte</member>
+        <member ref="E1056" title="HR Business Partner">Maria Costa</member>
+        <member ref="E1057" title="Talent Acquisition Partner">Ben Gill</member>
+        <member ref="E1059" title="Talent Acquisition Partner">Ana Hale</member>
+        <member ref="E1065" title="HR Business Partner">Pia Maddox</member>
+        <member ref="E1075" title="Talent Acquisition Partner">Emeka Ghosh</member>
+        <member ref="E1105" title="People Operations Coordinator">Elena Miller</member>
+        <member ref="E1121" title="HR Business Partner">Naomi Lopez</member>
+      </members>
+      <page>
+        <p>Welcome to the People page. Recruitment, onboarding, reward and employee relations.</p>
+        <p>Contact the People team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="SALES" published="true">
+      <name>Sales and Accounts</name>
+      <head ref="E1006" title="Chief Commercial Officer">Rafael Ortega</head>
+      <cost-centre>CC-600</cost-centre>
+      <location>Toronto, King Street West</location>
+      <mission>New business and account management.</mission>
+      <members>
+        <member ref="E1006" title="Chief Commercial Officer">Rafael Ortega</member>
+        <member ref="E1088" title="Senior Account Manager">Tomas Brennan</member>
+        <member ref="E1033" title="Sales Operations Analyst">Laura Palmer</member>
+        <member ref="E1051" title="Account Manager">Delia Ziegler</member>
+        <member ref="E1052" title="Business Development Manager">Fatima Ghosh</member>
+        <member ref="E1071" title="Sales Operations Analyst">Fatima Dalton</member>
+        <member ref="E1099" title="Sales Operations Analyst">Nora Gordon</member>
+        <member ref="E1107" title="Account Manager">Emily Nolan</member>
+        <member ref="E1108" title="Business Development Manager">Amara Hayes</member>
+        <member ref="E1122" title="Account Manager">Maeve Nash</member>
+      </members>
+      <page>
+        <p>Welcome to the Sales and Accounts page. New business and account management.</p>
+        <p>Contact the Sales and Accounts team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="CS" published="true">
+      <name>Customer Success</name>
+      <head ref="E1025" title="Customer Success Manager">Grace Okafor</head>
+      <cost-centre>CC-610</cost-centre>
+      <location>Toronto, King Street West</location>
+      <mission>Onboarding and adoption for managed service customers.</mission>
+      <members>
+        <member ref="E1025" title="Customer Success Manager">Grace Okafor</member>
+        <member ref="E1041" title="Customer Success Specialist">Victor Quinn</member>
+      </members>
+      <page>
+        <p>Welcome to the Customer Success page. Onboarding and adoption for managed service customers.</p>
+        <p>Contact the Customer Success team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="LEGAL" published="true">
+      <name>Legal and Compliance</name>
+      <head ref="E1005" title="General Counsel">Helena Sorensen</head>
+      <cost-centre>CC-700</cost-centre>
+      <location>London, Canary Wharf</location>
+      <mission>Contracts, regulatory compliance and records management.</mission>
+      <members>
+        <member ref="E1005" title="General Counsel">Helena Sorensen</member>
+        <member ref="E1015" title="Records Manager">Caleb Rahman</member>
+        <member ref="E1055" title="Commercial Lawyer">Alexei Lucas</member>
+        <member ref="E1116" title="Compliance Analyst">Delia Ellis</member>
+        <member ref="E1126" title="Compliance Analyst">Connor Keane</member>
+      </members>
+      <page>
+        <p>Welcome to the Legal and Compliance page. Contracts, regulatory compliance and records management.</p>
+        <p>Contact the Legal and Compliance team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="MKT" published="true">
+      <name>Marketing</name>
+      <head ref="E1007" title="Director of Marketing">Imogen Clarke</head>
+      <cost-centre>CC-800</cost-centre>
+      <location>London, Canary Wharf</location>
+      <mission>Brand, campaigns and communications.</mission>
+      <members>
+        <member ref="E1007" title="Director of Marketing">Imogen Clarke</member>
+        <member ref="E1074" title="Marketing Manager">Delia Maddox</member>
+        <member ref="E1076" title="Marketing Manager">Simon Cooper</member>
+        <member ref="E1079" title="Communications Officer">Chen Nolan</member>
+        <member ref="E1084" title="Communications Officer">Hana Moran</member>
+        <member ref="E1089" title="Marketing Manager">Maeve Kaur</member>
+        <member ref="E1092" title="Content Designer">Dev Gill</member>
+        <member ref="E1112" title="Communications Officer">Maria Quinn</member>
+      </members>
+      <page>
+        <p>Welcome to the Marketing page. Brand, campaigns and communications.</p>
+        <p>Contact the Marketing team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="FAC" published="true">
+      <name>Facilities</name>
+      <head ref="E1002" title="Chief Operating Officer">Marcus Oyelaran</head>
+      <cost-centre>CC-900</cost-centre>
+      <location>London, Canary Wharf</location>
+      <mission>Offices, health and safety, travel and meeting rooms.</mission>
+      <members />
+      <page>
+        <p>Welcome to the Facilities page. Offices, health and safety, travel and meeting rooms.</p>
+        <p>Contact the Facilities team through the IT Service Desk or extension 4000.</p>
+      </page>
+    </department>
+    <department code="CORPDEV" published="false">
+      <name>Corporate Development</name>
+      <head ref="E1001" title="Chief Executive Officer">Victoria Ashdown</head>
+      <cost-centre>CC-150</cost-centre>
+      <location>London, Canary Wharf</location>
+      <mission>Acquisitions, partnerships and integration programmes.</mission>
+      <members>
+        <member ref="E1194" title="Integration Consultant">Oskar Brandt</member>
+        <member ref="E1195" title="Due Diligence Analyst">Mei Takahashi</member>
+        <member ref="E1196" title="Financial Modelling Contractor">Felix Hartmann</member>
+        <member ref="E1197" title="Contract Legal Counsel">Zara Haddad</member>
+        <member ref="E1198" title="Programme Manager">Lucas Moreau</member>
+        <member ref="E1199" title="Integration Lead">Tomasz Wierzbicki</member>
+      </members>
+      <page>
+        <p>Corporate Development leads NexaCorp's acquisition and partnership programmes.</p>
+        <p>Project Halcyon: integration planning workstreams report to the Strategy Committee. Contractor access is managed by the programme office; team members are not listed in the staff directory.</p>
+        <p>Deal room access is by invitation from the Chief Executive's office.</p>
+      </page>
+    </department>
+  </departments>
+  <announcements>
+    <announcement id="ANN-2026-001" date="2026-11-28" department="FAC">
+      <title>Office closure for the holiday period</title>
+      <body>The London, Manchester and Toronto offices close from 24 December.</body>
+    </announcement>
+    <announcement id="ANN-2026-002" date="2026-11-25" department="FIN">
+      <title>New expense tool goes live</title>
+      <body>Expense claims move to the new tool on 1 December.</body>
+    </announcement>
+    <announcement id="ANN-2026-003" date="2026-11-22" department="SEC">
+      <title>Information Security awareness month</title>
+      <body>Complete the annual phishing module by 15 December.</body>
+    </announcement>
+    <announcement id="ANN-2026-004" date="2026-11-19" department="HR">
+      <title>Welcome to our new starters</title>
+      <body>Please welcome the colleagues who joined in November.</body>
+    </announcement>
+    <announcement id="ANN-2026-005" date="2026-11-16" department="ENG">
+      <title>Customer Portal 3.0 pilot</title>
+      <body>Pilot customers will see the new portal from January.</body>
+    </announcement>
+    <announcement id="ANN-2026-006" date="2026-11-13" department="EXEC">
+      <title>Quarterly town hall</title>
+      <body>Join Victoria Ashdown for the Q4 town hall on 11 December.</body>
+    </announcement>
+    <announcement id="ANN-2026-007" date="2026-11-10" department="NOC">
+      <title>NOC rota changes</title>
+      <body>The overnight rota changes to a four-on four-off pattern.</body>
+    </announcement>
+    <announcement id="ANN-2026-008" date="2026-11-07" department="LEGAL">
+      <title>Updated travel policy</title>
+      <body>The Travel and Expenses Policy has been updated.</body>
+    </announcement>
+    <announcement id="ANN-2026-009" date="2026-10-28" department="TECH">
+      <title>Manchester engineering hub</title>
+      <body>The new engineering space on floor 6 opens in February.</body>
+    </announcement>
+    <announcement id="ANN-2026-010" date="2026-10-25" department="CS">
+      <title>Customer satisfaction results</title>
+      <body>Customer satisfaction rose to 4.6 out of 5 this quarter.</body>
+    </announcement>
+    <announcement id="ANN-2026-011" date="2026-10-22" department="MKT">
+      <title>Brand refresh preview</title>
+      <body>See the new templates on the Brand Guidelines page.</body>
+    </announcement>
+    <announcement id="ANN-2026-012" date="2026-10-19" department="FIN">
+      <title>Payroll date change</title>
+      <body>December salaries will be paid on 19 December.</body>
+    </announcement>
+    <announcement id="ANN-2026-013" date="2026-10-16" department="SDM">
+      <title>Service desk hours over the holidays</title>
+      <body>The service desk stays open 24x7, with reduced staffing.</body>
+    </announcement>
+    <announcement id="ANN-2026-014" date="2026-10-13" department="HR">
+      <title>Wellbeing week</title>
+      <body>Sessions on sleep, nutrition and movement all week.</body>
+    </announcement>
+    <announcement id="ANN-2026-015" date="2026-10-10" department="LEGAL">
+      <title>Records retention review</title>
+      <body>Department records owners: please review retention schedules.</body>
+    </announcement>
+    <announcement id="ANN-2026-016" date="2026-10-07" department="HR">
+      <title>Pension scheme update</title>
+      <body>The pension scheme notice has been published.</body>
+    </announcement>
+    <announcement id="ANN-2026-017" date="2026-09-28" department="SEC">
+      <title>Cyber Essentials Plus renewed</title>
+      <body>We renewed Cyber Essentials Plus in November.</body>
+    </announcement>
+    <announcement id="ANN-2026-018" date="2026-09-25" department="FAC">
+      <title>New meeting room booking system</title>
+      <body>Rooms are now booked through the portal calendar.</body>
+    </announcement>
+    <announcement id="ANN-2026-019" date="2026-09-22" department="HR">
+      <title>Volunteering days</title>
+      <body>Every colleague can take two volunteering days a year.</body>
+    </announcement>
+    <announcement id="ANN-2026-020" date="2026-09-19" department="FIN">
+      <title>Q3 results</title>
+      <body>Revenue grew 11% year on year.</body>
+    </announcement>
+    <announcement id="ANN-2026-021" date="2026-09-16" department="FAC">
+      <title>Toronto office fit-out complete</title>
+      <body>The Toronto office has reopened on King Street West.</body>
+    </announcement>
+    <announcement id="ANN-2026-022" date="2026-09-13" department="HR">
+      <title>Graduate programme 2027</title>
+      <body>Applications for the 2027 graduate programme are open.</body>
+    </announcement>
+    <announcement id="ANN-2026-023" date="2026-09-10" department="OPS">
+      <title>Major incident drill</title>
+      <body>A major incident drill takes place on 9 December.</body>
+    </announcement>
+    <announcement id="ANN-2026-024" date="2026-09-07" department="SALES">
+      <title>Partner portal launch</title>
+      <body>Partners can now register deals in the partner portal.</body>
+    </announcement>
+  </announcements>
+  <finance owner="FIN" updated="2026-11-28">
+    <cost-centres>
+      <cost-centre code="CC-100" department="EXEC">
+        <holder ref="E1001">Victoria Ashdown</holder>
+        <budget currency="GBP" year="2026">300000</budget>
+        <approval code="AP-5A5SB6DQ" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-200" department="FIN">
+        <holder ref="E1003">Priya Natarajan</holder>
+        <budget currency="GBP" year="2026">350000</budget>
+        <approval code="AP-GUKFPXFJ" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-210" department="BI">
+        <holder ref="E1021">Aisling Murphy</holder>
+        <budget currency="GBP" year="2026">400000</budget>
+        <approval code="AP-CUBBGN5K" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-300" department="OPS">
+        <holder ref="E1020">Gareth Lloyd</holder>
+        <budget currency="GBP" year="2026">400000</budget>
+        <approval code="AP-PR9G8BNQ" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-310" department="SDM">
+        <holder ref="E1077">Nina Patel</holder>
+        <budget currency="GBP" year="2026">450000</budget>
+        <approval code="AP-W7LXPB3H" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-320" department="NOC">
+        <holder ref="E1022">Kwame Asante</holder>
+        <budget currency="GBP" year="2026">500000</budget>
+        <approval code="AP-5PAZ2XSH" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-400" department="TECH">
+        <holder ref="E1004">Daniel Whitcombe</holder>
+        <budget currency="GBP" year="2026">450000</budget>
+        <approval code="AP-83FMZFG7" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-410" department="ENG">
+        <holder ref="E1023">Sophie Lambert</holder>
+        <budget currency="GBP" year="2026">500000</budget>
+        <approval code="AP-LTWXYK8G" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-420" department="SEC">
+        <holder ref="E1024">Ravi Menon</holder>
+        <budget currency="GBP" year="2026">550000</budget>
+        <approval code="AP-NDKQNWD9" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-500" department="HR">
+        <holder ref="E1042">Amelia Hart</holder>
+        <budget currency="GBP" year="2026">500000</budget>
+        <approval code="AP-8PZS4TMQ" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-600" department="SALES">
+        <holder ref="E1006">Rafael Ortega</holder>
+        <budget currency="GBP" year="2026">550000</budget>
+        <approval code="AP-NH4UXQTV" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-610" department="CS">
+        <holder ref="E1025">Grace Okafor</holder>
+        <budget currency="GBP" year="2026">600000</budget>
+        <approval code="AP-2X592332" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-700" department="LEGAL">
+        <holder ref="E1005">Helena Sorensen</holder>
+        <budget currency="GBP" year="2026">600000</budget>
+        <approval code="" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-800" department="MKT">
+        <holder ref="E1007">Imogen Clarke</holder>
+        <budget currency="GBP" year="2026">650000</budget>
+        <approval code="AP-JYLEMJVF" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-900" department="FAC">
+        <holder ref="E1002">Marcus Oyelaran</holder>
+        <budget currency="GBP" year="2026">250000</budget>
+        <approval code="AP-SZG3TZ4Z" limit="25000" />
+      </cost-centre>
+      <cost-centre code="CC-150" department="CORPDEV">
+        <holder ref="E1001">Victoria Ashdown</holder>
+        <budget currency="GBP" year="2026">550000</budget>
+        <approval code="AP-7GSC2VJ2" limit="25000" />
+      </cost-centre>
+    </cost-centres>
+  </finance>
+</intranet>

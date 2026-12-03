@@ -1,0 +1,106 @@
+# REST-03 · Department API: field selection that selects too much
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: rest-department-field-selection
+number: 20
+code: REST-03
+title: 'Department API: field selection that selects too much'
+category: REST API
+category_section: '13.2'
+technique: Data extraction
+api: rest
+api_entry:
+  endpoint: /api/v2/departments/{code}
+  docs: /developers/workplace-api
+  description: Workplace REST API, JSON
+difficulty: Beginner
+summary: The department API returns only the fields a client asks for, by name.
+scenario: The Workplace app's department pages call `GET /api/v2/departments/{code}?fields=name,head,location`. The `fields`
+  parameter lets slow mobile clients ask for just the fields they show.
+objective: Read the budget approval code of the Legal cost centre (CC-700) from Finance's cost-centre register.
+application:
+  product: NexaCorp Portal
+  feature: Department profile with field selection (Workplace API v2)
+  route: /api/v2/departments/{code}?fields=
+  method: GET
+  operations:
+  - rest.department
+  vulnerable_parameter: fields
+  other_parameters:
+  - '{code} (path segment)'
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/rest-department-field-selection/data/intranet.xml
+  document_root: /intranet
+  nodes_of_interest:
+  - /intranet/finance/cost-centres/cost-centre[@code='CC-700']/approval/@code
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Use a sort/filter/field-selection parameter as an injection point
+- Read any node with an absolute location path from inside string()
+- Discover structure with name() and count()
+prerequisites:
+- INJ-01
+secrets:
+- name: approval_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: AP-
+completion:
+  type: value-disclosure
+  ops:
+  - rest.department
+  secret: approval_code
+  condition: The per-reset approval code of cost centre CC-700 appears in a vulnerable-mode department API response.
+  evidence: The value appears in the JSON the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/rest-department-field-selection/data/intranet.xml from its
+    image and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - intranet.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/DepartmentFields.php#secure
+  summary: Field names are keys into an allowlist of server-owned expressions; an unknown field is a 400.
+implementation:
+  vulnerable: services/intranet/src/Labs/DepartmentFields.php#vulnerable
+  secure: services/intranet/src/Labs/DepartmentFields.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: string({field}) evaluated from /intranet/departments/department[@code=…], for each comma-separated
+    field
+  secure_template: FIELDS[field] (name, head, location, mission, cost-centre), each a fixed string(…) expression
+source_to_sink:
+- query parameter fields of GET /api/v2/departments/{code}
+- portal → intranet `rest.department {code, fields}`
+- each field is wrapped as string(field) and evaluated from the department element
+- 'sink: the values are returned in the JSON fields object'
+root_cause: A field-selection parameter is used as part of the expression instead of as a key into known fields.
+remediation:
+- Map documented field names to server-owned expressions.
+- Reject unknown fields with 400.
+- Keep values that need authorisation out of the documents a lookup API can reach.
+hints:
+- '`fields=name,head` returns those two fields. What does `fields=name(/*)` return?'
+- A field is read as string(field) from the department element. Absolute paths work, and so do functions without commas (a
+  comma separates fields).
+- 'Finance keeps a cost-centre register: `name(/*/*)`, `count(/intranet/finance/*)`… then follow it to CC-700.'
+academy:
+  show_query_log: true
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-department-field-selection]
+walkthrough: walkthrough.md

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 // Assertion helpers and fixtures for tests/run.php.
 
+use NexaCorp\Intranet\Labs\DepartmentFields;
 use NexaCorp\Intranet\Labs\DepartmentLookup;
 use NexaCorp\Intranet\Labs\DocumentApi;
+use NexaCorp\Intranet\Labs\DocumentFeed;
 use NexaCorp\Intranet\Labs\DocumentSearch;
 use NexaCorp\Intranet\Labs\ExpertSearch;
 use NexaCorp\Intranet\Labs\Lab;
+use NexaCorp\Intranet\Labs\SearchContentTypes;
 use NexaCorp\Intranet\Parser;
 use NexaCorp\Intranet\Server;
 
@@ -74,6 +77,8 @@ const SERVICE_KEY = 'test-service-key';
 const CONTROL_KEY = 'test-control-key';
 const RELEASE_CODE = 'K7MP2QXZ';   // alphabet ABCDEFGHJKLMNPQRSTUVWXYZ23456789
 const PASSPHRASE = 'k3mnp7qa';     // alphabet abcdefghijkmnpqrstuvwxyz23456789
+const APPROVAL_CODE = 'AP-Q4M7K2XT9R';  // API labs (PLAN §13)
+const FEED_RELEASE_CODE = 'R7KQ2MXP';
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PASS_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
 
@@ -169,6 +174,9 @@ function seeded(string $mode): Server
     reset_lab($server, DocumentSearch::ID, ['release_code' => RELEASE_CODE]);
     reset_lab($server, ExpertSearch::ID, ['passphrase' => PASSPHRASE]);
     reset_lab($server, DocumentApi::ID);
+    reset_lab($server, DepartmentFields::ID, ['approval_code' => APPROVAL_CODE]);
+    reset_lab($server, DocumentFeed::ID, ['release_code' => FEED_RELEASE_CODE]);
+    reset_lab($server, SearchContentTypes::ID);
     foreach (array_keys(Server::LABS) as $lab) {
         mode($server, $lab, $mode);
     }

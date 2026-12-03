@@ -39,10 +39,13 @@ SEEDS = {
     "blind-username-availability": {"temporary_password": "kp4m7x2q"},
     "xpath1-org-chart-traversal": {"codename": "K7M2XQ9P"},
     "api-employee-lookup": {"provisioning_code": "BPC-9R4TW2K7HM"},
+    "rest-batch-employee-cards": {"case_ref": "ER-7KQ2M8XA4T"},
+    "rest-internal-headcount-count": {"passphrase": "SPX-Q7M2K9TR"},
 }
 ALL_LABS = ("auth-employee-signin", "basic-employee-directory", "extract-profile-sections",
             "blind-username-availability", "xpath1-org-chart-traversal", "second-order-saved-searches",
-            "api-employee-lookup")
+            "api-employee-lookup", "rest-site-directory-path", "rest-batch-employee-cards",
+            "rest-internal-headcount-count")
 
 JORDAN = {"id": "U1104", "kind": "employee", "employee": "E1104", "username": "jordan.reyes",
           "display": "Jordan Reyes", "roles": ["employee"]}

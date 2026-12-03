@@ -4,7 +4,7 @@
   {
    "name": "labs total",
    "group": "labs",
-   "value": 17,
+   "value": 26,
    "source": "labs/*/lab-manifest.yaml",
    "unit": "labs"
   },
@@ -65,44 +65,58 @@
    "unit": "labs"
   },
   {
+   "name": "REST API labs",
+   "group": "labs",
+   "value": 9,
+   "source": "labs/*/lab-manifest.yaml (category)",
+   "unit": "labs"
+  },
+  {
+   "name": "REST API labs per technique",
+   "group": "labs",
+   "value": "Authentication bypass 1, Basic injection 1, Data extraction 2, Blind injection 1, Error-based injection 1, XPath 1.0 techniques 1, Second-order injection 1, XML API injection 1",
+   "source": "labs/*/lab-manifest.yaml (technique)",
+   "unit": "labs"
+  },
+  {
    "name": "Beginner labs",
    "group": "labs",
-   "value": 4,
+   "value": 7,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "Intermediate labs",
    "group": "labs",
-   "value": 6,
+   "value": 9,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "Advanced labs",
    "group": "labs",
-   "value": 7,
+   "value": 10,
    "source": "labs/*/lab-manifest.yaml (difficulty)",
    "unit": "labs"
   },
   {
    "name": "labs on libxml2 via lxml (people)",
    "group": "engines",
-   "value": 7,
+   "value": 10,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
   {
    "name": "labs on JDK 21 JAXP (crm)",
    "group": "engines",
-   "value": 6,
+   "value": 9,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
   {
    "name": "labs on PHP 8.4 DOMXPath (intranet)",
    "group": "engines",
-   "value": 4,
+   "value": 7,
    "source": "labs/*/lab-manifest.yaml (engine.service)",
    "unit": "labs"
   },
@@ -165,14 +179,14 @@
   {
    "name": "labs with variable binding in the secure build",
    "group": "engines",
-   "value": 13,
+   "value": 19,
    "source": "labs/*/lab-manifest.yaml (engine.variable_binding)",
    "unit": "labs"
   },
   {
    "name": "labs with the query log shown in the dashboard",
    "group": "academy",
-   "value": 4,
+   "value": 7,
    "source": "labs/*/lab-manifest.yaml (academy.show_query_log)",
    "unit": "labs"
   },
@@ -249,6 +263,42 @@
    "source": "labs/api-employee-lookup/lab-manifest.yaml (secrets)"
   },
   {
+   "name": "REST-02 per-reset pin",
+   "group": "validation",
+   "value": "8 digits from 9 symbols (1-9)",
+   "source": "labs/rest-partner-pin-types/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-03 per-reset approval_code",
+   "group": "validation",
+   "value": "AP-10 characters from 32 symbols",
+   "source": "labs/rest-department-field-selection/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-04 per-reset settlement_ref",
+   "group": "validation",
+   "value": "STL-10 characters from 32 symbols",
+   "source": "labs/rest-legacy-v1-balance/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-05 per-reset release_code",
+   "group": "validation",
+   "value": "8 characters from 32 symbols",
+   "source": "labs/rest-document-feed-cursor/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-06 per-reset case_ref",
+   "group": "validation",
+   "value": "ER-10 characters from 32 symbols",
+   "source": "labs/rest-batch-employee-cards/lab-manifest.yaml (secrets)"
+  },
+  {
+   "name": "REST-09 per-reset passphrase",
+   "group": "validation",
+   "value": "SPX-8 characters from 32 symbols",
+   "source": "labs/rest-internal-headcount-count/lab-manifest.yaml (secrets)"
+  },
+  {
    "name": "completion rule types",
    "group": "validation",
    "value": "session-as, record-exposure, value-disclosure, blind-use",
@@ -313,7 +363,7 @@
    "name": "observation output kept",
    "group": "limits",
    "value": 262144,
-   "source": "services/README.md \u00a72",
+   "source": "services/README.md §2",
    "unit": "bytes"
   },
   {

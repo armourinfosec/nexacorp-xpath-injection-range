@@ -1,0 +1,105 @@
+# REST-04 · Retired v1 balance endpoint: values in verbose errors
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: rest-legacy-v1-balance
+number: 21
+code: REST-04
+title: 'Retired v1 balance endpoint: values in verbose errors'
+category: REST API
+category_section: '13.2'
+technique: Error-based injection
+api: rest
+api_entry:
+  endpoint: /api/v1/customer-balance
+  docs: /developers/workplace-api
+  description: Version 1 of the Workplace REST API, retired but still routed
+difficulty: Intermediate
+summary: Version 1 of the API was retired, but its routes still answer.
+scenario: The Workplace API changelog says version 1 was retired in June 2025 and lists the old paths with their v2 replacements.
+  Old mobile releases still call `GET /api/v1/customer-balance?customer=`, and nobody switched it off.
+objective: Read the per-reset settlement account reference of the Paylane payments integration.
+application:
+  product: NexaCorp Portal
+  feature: Customer balance, API v1 (retired) beside v2
+  route: /api/v1/customer-balance?customer=
+  method: GET
+  operations:
+  - rest.customer_balance
+  - rest.v1_customer_balance
+  vulnerable_parameter: customer
+  other_parameters: []
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/rest-legacy-v1-balance/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/integrations/payments/settlement/@account-ref
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Find an old API version that is still live beside the current one
+- Read query structure from the framework's verbose error body
+- Make a number conversion error print a node's value
+prerequisites:
+- ERR-01
+secrets:
+- name: settlement_ref
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 10
+  prefix: STL-
+completion:
+  type: value-disclosure
+  ops:
+  - rest.v1_customer_balance
+  secret: settlement_ref
+  condition: The per-reset settlement account reference appears in a vulnerable-mode v1 response (its error body).
+  evidence: The value appears in the JSON the portal returned and in none of the request inputs.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The crm service drops the lab's journal, reloads labs/rest-legacy-v1-balance/data/crm.xml from its image and writes the
+    new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/LegacyBalance.java#secure
+  summary: The customer id is validated and bound as $id, the value is read from a known element, and errors are generic.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/LegacyBalance.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/LegacyBalance.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: string(/crm/customers/customer[@id='{customer}']/billing/annual-value), then Long.parseLong
+  secure_template: /crm/customers/customer[@id=$id] (C-\d{5}), billing/annual-value read in Java
+source_to_sink:
+- query parameter customer of GET /api/v1/customer-balance
+- portal → crm `rest.v1_customer_balance {customer}`
+- the id is concatenated into string(…); the result goes to Long.parseLong
+- 'sink: the NumberFormatException message is returned in the 500 body'
+root_cause: A retired version kept running with the old concatenated query and a framework error handler that returns exception
+  messages.
+remediation:
+- Switch retired API versions off at the gateway, and monitor for calls to them.
+- Bind values as XPath variables.
+- Return generic errors; log the details server-side.
+hints:
+- The changelog on /developers/workplace-api lists the retired v1 paths. Do they still answer?
+- A quote in customer gives a 500 whose body names the exception. The value is parsed as a whole number.
+- 'Make string(…) return text instead of a number: close the predicate and add a union. Payment settings live under /crm/integrations.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-legacy-v1-balance]
+walkthrough: walkthrough.md

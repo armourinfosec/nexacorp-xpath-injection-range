@@ -1,0 +1,113 @@
+# REST-05 · Document feed: blind injection through a pagination cursor
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: rest-document-feed-cursor
+number: 22
+code: REST-05
+title: 'Document feed: blind injection through a pagination cursor'
+category: REST API
+category_section: '13.2'
+technique: Blind injection
+api: rest
+api_entry:
+  endpoint: /api/v2/documents
+  docs: /developers/workplace-api
+  description: Workplace REST API, JSON, cursor pagination
+difficulty: Intermediate
+summary: The document feed pages with an opaque cursor that the client sends back.
+scenario: 'The Workplace app reads the document registry page by page: `GET /api/v2/documents?type=policy` returns the newest
+  documents and a `next` cursor; the app sends `?cursor=` to get the following page. Restricted documents never appear in
+  the feed, and are released only with their release code.'
+objective: Release the restricted Supplier Security Policy (2026), DOC-2026-0064, with its per-reset release code.
+application:
+  product: NexaCorp Portal
+  feature: Document feed with cursor pagination (Workplace API v2)
+  route: /api/v2/documents?cursor=
+  method: GET
+  operations:
+  - rest.documents_feed
+  - rest.documents_release
+  vulnerable_parameter: cursor (base64url JSON, field t)
+  other_parameters:
+  - type
+  - limit
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/rest-document-feed-cursor/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/document[@id='DOC-2026-0064']/release/@code
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Decode, edit and re-encode an "opaque" pagination cursor
+- Use items versus no items as a boolean oracle
+- Extract a value with substring() and the index trick
+prerequisites:
+- BLIND-01
+secrets:
+- name: release_code
+  alphabet: ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+  length: 8
+  prefix: ''
+completion:
+  type: blind-use
+  event: document.released
+  object: DOC-2026-0064
+  oracle_ops:
+  - rest.documents_feed
+  require_error: false
+  condition: DOC-2026-0064 is released through POST /api/v2/documents/DOC-2026-0064/release with the per-reset code, after
+    vulnerable-mode feed requests.
+  evidence: The release endpoint allows 10 attempts per 5 minutes; the 8-character code has about 10^12 values.
+reset:
+  procedure:
+  - The validator generates new per-reset values for this lab.
+  - The intranet service drops the lab's journal, reloads labs/rest-document-feed-cursor/data/registry.xml from its image
+    and writes the new values through DOM calls (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/DocumentFeed.php#secure
+  summary: The cursor's fields are validated again (type from the list, offset a non-negative integer) and the type is quoted
+    with DOMXPath::quote().
+implementation:
+  vulnerable: services/intranet/src/Labs/DocumentFeed.php#vulnerable
+  secure: services/intranet/src/Labs/DocumentFeed.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/document[type='{t}' and @classification!='restricted'] (t from the decoded cursor)
+  secure_template: /registry/document[type=quote(t) and @classification!='restricted'] (t in the type list)
+source_to_sink:
+- 'query parameter cursor of GET /api/v2/documents (base64url JSON {"t": type, "o": offset})'
+- portal → intranet `rest.documents_feed {type, limit, cursor}`
+- the cursor is decoded and its t is concatenated without the check type gets
+- 'sink: whether the page has items answers the injected condition'
+root_cause: 'Data the server once wrote is trusted when it comes back from the client: the cursor is only encoded, not protected
+  or validated.'
+remediation:
+- Validate cursor contents like any other input, or sign cursors (HMAC) and keep the state server-side.
+- Quote values with DOMXPath::quote() (the engine has no variable binding).
+- Rate-limit the code entry, as the release endpoint does.
+hints:
+- '`next` looks opaque. Decode it: it is base64url JSON.'
+- type is checked against a list; the t inside a cursor is not. Make it `policy' and (CONDITION) and 'a'='a`.
+- 'Relational operators compare numbers in XPath 1.0: locate each character by its index with string-length(substring-before(ALPHABET,
+  substring(code, n, 1))).'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-document-feed-cursor]
+walkthrough: walkthrough.md

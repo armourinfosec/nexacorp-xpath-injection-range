@@ -1,0 +1,103 @@
+# REST-07 · Territory preference: second-order through a tunnelled PUT
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: rest-territory-method-override
+number: 24
+code: REST-07
+title: 'Territory preference: second-order through a tunnelled PUT'
+category: REST API
+category_section: '13.2'
+technique: Second-order injection
+api: rest
+api_entry:
+  endpoint: /api/v2/me/territory
+  docs: /developers/workplace-api
+  description: Workplace REST API, JSON; PUT via X-HTTP-Method-Override
+difficulty: Advanced
+summary: Your sales territory is saved with PUT and used later to build your pipeline.
+scenario: Account managers set their territory with `PUT /api/v2/me/territory`, and `GET /api/v2/me/pipeline` lists the active
+  customers of that region. Watch-list customers are never listed. The API edge forwards only GET and POST, so clients tunnel
+  PUT through POST with `X-HTTP-Method-Override`.
+objective: Get the watch-list customer Marlowe Trading Co (C-20555) listed in your own pipeline.
+application:
+  product: NexaCorp Portal
+  feature: Territory and pipeline (Workplace API v2)
+  route: /api/v2/me/territory, then /api/v2/me/pipeline
+  method: 'POST (X-HTTP-Method-Override: PUT), then GET'
+  operations:
+  - rest.territory_get
+  - rest.territory_set
+  - rest.my_pipeline
+  vulnerable_parameter: region (stored, then read by the pipeline)
+  other_parameters: []
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/rest-territory-method-override/data/crm.xml
+  document_root: /crm
+  nodes_of_interest:
+  - /crm/customers/customer[@id='C-20555']
+  - /crm/reporting/territories/territory[@actor]/@region
+engine:
+  service: crm
+  name: JDK JAXP
+  version: 21.0.13
+  binding: javax.xml.xpath (com.sun.org.apache.xpath.internal)
+  binding_version: Eclipse Temurin 21.0.13
+  xpath_version: '1.0'
+  variable_binding: true
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Use HTTP method override when an edge only forwards GET and POST
+- Store a payload through a write endpoint and trigger it through a read with no input
+- Recognise second-order injection in a REST API
+prerequisites:
+- SO-01
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - rest.my_pipeline
+  object: C-20555
+  condition: Watch-list customer C-20555 is listed by the vulnerable pipeline (GET /api/v2/me/pipeline, which takes no input).
+  evidence: The crm service reports the customer ids it listed; the pipeline request carries no input.
+reset:
+  procedure:
+  - The validator clears the lab's observations (this lab has no per-reset values).
+  - The crm service drops the lab's journal, reloads labs/rest-territory-method-override/data/crm.xml from its image and keeps
+    no per-reset values (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - crm.xml
+secure_implementation:
+  reference: services/crm/src/main/java/com/nexacorp/crm/labs/TerritoryPipeline.java#secure
+  summary: The region is checked against the region list when written and when read, and bound as $region.
+implementation:
+  vulnerable: services/crm/src/main/java/com/nexacorp/crm/labs/TerritoryPipeline.java#vulnerable
+  secure: services/crm/src/main/java/com/nexacorp/crm/labs/TerritoryPipeline.java#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /crm/customers/customer[@region='{stored territory}' and @watchlist='false']
+  secure_template: /crm/customers/customer[@region=$region and @watchlist='false'] (region in UKI, EMEA, NA, APAC)
+source_to_sink:
+- 'JSON body of PUT /api/v2/me/territory (sent as POST with X-HTTP-Method-Override: PUT)'
+- 'portal → crm `rest.territory_set {body}`: the region is stored as an attribute'
+- GET /api/v2/me/pipeline → crm `rest.my_pipeline` (no input) reads it back
+- 'sink: the stored text is concatenated into the pipeline predicate'
+root_cause: Stored data is treated as trusted server data, although the client chose it and it was saved without checks.
+remediation:
+- Validate values when they are stored (the region list), and again when they are used.
+- Bind stored values as XPath variables like any other input.
+- Treat everything a client could have written as untrusted.
+hints:
+- PUT returns 405 from the edge. The OpenAPI description says how clients send PUT anyway.
+- Whatever you store is used later by GET /api/v2/me/pipeline, which builds a predicate from it.
+- The pipeline hides @watchlist='true' customers with an `and`. A stored `NA' or @id='C-20555' or 'a'='b` changes that.
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-territory-method-override]
+walkthrough: walkthrough.md

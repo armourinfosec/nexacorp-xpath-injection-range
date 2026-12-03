@@ -18,6 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 README_START = "<!-- lab-table:start -->"
 README_END = "<!-- lab-table:end -->"
 ENGINE_LABEL = {"people": "libxml2 (lxml)", "crm": "JDK JAXP", "intranet": "PHP DOMXPath"}
+API_LABEL = {"rest": "REST", "soap": "SOAP", "graphql": "GraphQL"}
+
+
+def category(m: dict) -> str:
+    """An API lab's category is its API; the technique it teaches follows it."""
+    return f"{m['category']} · {m['technique']}" if m.get("technique") else m["category"]
 
 
 def load() -> list[dict]:
@@ -32,7 +38,7 @@ def esc(text: str) -> str:
 def readme_table(labs: list[dict]) -> str:
     rows = ["| # | Lab | Category | Difficulty | Feature (route) | Engine |", "|---|---|---|---|---|---|"]
     for m in labs:
-        rows.append(f"| {m['code']} | {esc(m['title'])} | {m['category']} | {m['difficulty']} | "
+        rows.append(f"| {m['code']} | {esc(m['title'])} | {category(m)} | {m['difficulty']} | "
                     f"{esc(m['application']['feature'])} (`{esc(m['application']['route'])}`) | "
                     f"{ENGINE_LABEL[m['engine']['service']]} |")
     return "\n".join(rows)
@@ -50,16 +56,19 @@ def catalog(labs: list[dict]) -> str:
     for m in labs:
         e = m["engine"]
         out.append(
-            f"| {m['number']} | {m['code']} · `{m['id']}` | {esc(m['title'])} | {m['category']} ({m['category_section']}) | "
+            f"| {m['number']} | {m['code']} · `{m['id']}` | {esc(m['title'])} | {category(m)} ({m['category_section']}) | "
             f"{m['difficulty']} | `{esc(m['application']['route'])}` | `{esc(m['application']['vulnerable_parameter'])}` | "
             f"`{m['xml']['data_source']}` | {e['name']} {e['version']} via {esc(e['binding'])} · XPath {e['xpath_version']} | "
             f"{esc(m['completion']['condition'])} |")
     for m in labs:
         e = m["engine"]
         out += ["", f"## {m['code']} · {m['title']}", "",
-                f"*{m['category']} · {m['difficulty']} · {m['cwe']['primary']} · lab id `{m['id']}`*", "",
+                f"*{category(m)} · {m['difficulty']} · {m['cwe']['primary']} · lab id `{m['id']}`*", "",
                 m["scenario"], "", f"**Objective.** {m['objective']}", "",
                 "| Fact | Value |", "|---|---|",
+                *([f"| API | {API_LABEL[m['api']]} · `{esc(m['api_entry']['endpoint'])}` "
+                   f"({esc(m['api_entry']['description'])}); documentation `{m['api_entry']['docs']}` |",
+                   f"| Technique | {m['technique']} |"] if m.get("api") else []),
                 f"| Feature | {esc(m['application']['feature'])} |",
                 f"| Route | `{esc(m['application']['route'])}` ({m['application']['method']}) |",
                 f"| Vulnerable parameter | `{esc(m['application']['vulnerable_parameter'])}` |",

@@ -1,0 +1,83 @@
+{% extends "layouts/app.html" %}
+{% from "macros.html" import crumbs, icon %}
+{% block title %}Workplace API{% endblock %}
+{% block crumbs %}{{ crumbs([("Developers", "/developers"), ("Workplace API", None)]) }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>NexaCorp Workplace API</h1><p class="subtitle">The JSON API behind the Workplace mobile app and partner integrations. Version 2.6.</p></div>
+  <div class="head-actions"><a class="btn" href="/api/v2/openapi.json">{{ icon("file") }}OpenAPI document</a> <a class="btn btn-primary" href="/settings/api-tokens">{{ icon("key") }}Manage API tokens</a></div>
+</div>
+
+<div class="dev-layout">
+  <nav class="dev-toc card" aria-label="On this page">
+    <p class="nav-title">On this page</p>
+    <a href="#overview">Overview</a>
+    <a href="#authentication">Authentication</a>
+    <a href="#endpoints">Endpoints</a>
+    <a href="#methods">HTTP methods</a>
+    <a href="#batch">Batch requests</a>
+    <a href="#partners">Partner sessions</a>
+    <a href="#changelog">Changelog</a>
+    <a href="/developers">XML API reference</a>
+  </nav>
+
+  <div class="dev-body">
+    <section class="card prose" id="overview">
+      <h2>Overview</h2>
+      <p>Base URL: <code>/api/v2</code>. Requests and responses are JSON (<code>application/json</code>, UTF-8, at most 64 KB). The full description is the <a href="/api/v2/openapi.json">OpenAPI document</a>; import it into your API client.</p>
+      <p>Errors use HTTP status codes and a body like <code>{"error": {"code": "not_found", "message": "…"}}</code>.</p>
+    </section>
+
+    <section class="card prose" id="authentication">
+      <h2>Authentication</h2>
+      <p>Send an API token as <code>Authorization: Bearer &lt;token&gt;</code>, or in the <code>X-NexaCorp-Token</code> header. Create a long-lived token under <a href="/settings/api-tokens">Settings → API tokens</a>, or request one with your password:</p>
+      <pre class="code"><code>{{ samples.token }}</code></pre>
+      <pre class="code"><code>{{ samples.sites }}</code></pre>
+    </section>
+
+    <section class="card prose" id="endpoints">
+      <h2>Endpoints</h2>
+      <table class="table table-compact">
+        <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+        <tbody>
+        {% for method, path, purpose in endpoints %}
+          <tr><td class="mono">{{ method }}</td><td class="mono">{{ path }}</td><td>{{ purpose }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card prose" id="methods">
+      <h2>HTTP methods</h2>
+      <p>The API edge forwards <code>GET</code> and <code>POST</code> only. Send <code>PUT</code>, <code>PATCH</code> and <code>DELETE</code> as <code>POST</code> with the <code>X-HTTP-Method-Override</code> header:</p>
+      <pre class="code"><code>{{ samples.override }}</code></pre>
+    </section>
+
+    <section class="card prose" id="batch">
+      <h2>Batch requests</h2>
+      <p>Mobile clients on slow networks can send up to 20 <code>GET</code> requests in one call. Each sub-request gets its own status and body.</p>
+      <pre class="code"><code>{{ samples.batch }}</code></pre>
+    </section>
+
+    <section class="card prose" id="partners">
+      <h2>Partner sessions</h2>
+      <p>Partners sign in with their customer account number and the 8-digit API PIN from their onboarding letter. Both are integers. The sample uses the sandbox partner, Fennwick Bakeries (account 10023), which integration tests may call.</p>
+      <pre class="code"><code>{{ samples.partner }}</code></pre>
+    </section>
+
+    <section class="card prose" id="changelog">
+      <h2>Changelog</h2>
+      <p><strong>2.6</strong> Document feed with cursor pagination; batch requests. <strong>2.5</strong> Department field selection. <strong>2.0</strong> Bearer tokens.</p>
+      <p>Version 1 was retired on 30 June 2025. Move these calls to their v2 equivalents:</p>
+      <table class="table table-compact">
+        <thead><tr><th>v1 (retired)</th><th>v2</th></tr></thead>
+        <tbody>
+        {% for old, new in retired %}
+          <tr><td class="mono">{{ old }}</td><td class="mono">{{ new }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+{% endblock %}

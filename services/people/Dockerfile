@@ -21,7 +21,7 @@ RUN pip install --only-binary=:all: -r /tmp/requirements.txt && rm /tmp/requirem
 COPY services/people/directory_service /opt/people/directory_service
 COPY services/people/tests /opt/people/tests
 
-# Baseline documents of the non-lab pages, and the datasets of this service's seven labs (read-only)
+# Baseline documents of the non-lab pages, and the datasets of this service's labs (read-only)
 COPY services/people/data/baseline /opt/nexacorp/data
 COPY labs/auth-employee-signin/data /opt/nexacorp/labs/auth-employee-signin/data
 COPY labs/basic-employee-directory/data /opt/nexacorp/labs/basic-employee-directory/data
@@ -30,6 +30,10 @@ COPY labs/blind-username-availability/data /opt/nexacorp/labs/blind-username-ava
 COPY labs/xpath1-org-chart-traversal/data /opt/nexacorp/labs/xpath1-org-chart-traversal/data
 COPY labs/second-order-saved-searches/data /opt/nexacorp/labs/second-order-saved-searches/data
 COPY labs/api-employee-lookup/data /opt/nexacorp/labs/api-employee-lookup/data
+# API labs (PLAN §13)
+COPY labs/rest-site-directory-path/data /opt/nexacorp/labs/rest-site-directory-path/data
+COPY labs/rest-batch-employee-cards/data /opt/nexacorp/labs/rest-batch-employee-cards/data
+COPY labs/rest-internal-headcount-count/data /opt/nexacorp/labs/rest-internal-headcount-count/data
 
 # Snapshots of mutable lab data (saved searches, onboarding) and the audit log live on this volume only.
 RUN mkdir -p /var/lib/nexacorp/state && chown 10001:10001 /var/lib/nexacorp/state

@@ -30,6 +30,10 @@ COPY labs/basic-department-lookup/data /opt/nexacorp/labs/basic-department-looku
 COPY labs/blind-document-search/data /opt/nexacorp/labs/blind-document-search/data
 COPY labs/xpath1-expert-search-axes/data /opt/nexacorp/labs/xpath1-expert-search-axes/data
 COPY labs/api-document-search/data /opt/nexacorp/labs/api-document-search/data
+# API labs (PLAN §13)
+COPY labs/rest-department-field-selection/data /opt/nexacorp/labs/rest-department-field-selection/data
+COPY labs/rest-document-feed-cursor/data /opt/nexacorp/labs/rest-document-feed-cursor/data
+COPY labs/rest-search-content-types/data /opt/nexacorp/labs/rest-search-content-types/data
 
 RUN set -eux; \
     rm -rf /var/www/html; \

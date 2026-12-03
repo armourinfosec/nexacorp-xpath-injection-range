@@ -125,6 +125,12 @@ LAB_SPECS: dict[str, LabSpec] = {spec.lab_id: spec for spec in (
     LabSpec("second-order-saved-searches", "directory.xml", mutable=True),
     LabSpec("api-employee-lookup", "directory.xml", seeds=(
         SeedTarget("provisioning_code", "employee[@id='E1001']/access", "provisioning-code"),)),
+    # API labs (PLAN §13)
+    LabSpec("rest-site-directory-path", "directory.xml"),
+    LabSpec("rest-batch-employee-cards", "directory.xml", seeds=(
+        SeedTarget("case_ref", "employee[@id='E1002']/hr-record/case-ref"),)),
+    LabSpec("rest-internal-headcount-count", "directory.xml", seeds=(
+        SeedTarget("passphrase", "succession/plan[@id='SP-03']", "passphrase"),)),
 )}
 
 

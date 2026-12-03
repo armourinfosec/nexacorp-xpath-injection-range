@@ -6,6 +6,7 @@ reads lab state from the validator's academy API. It never talks to the data ser
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
 import time
@@ -84,6 +85,21 @@ class Portal:
     def api(self, path: str, body: str, token: str) -> requests.Response:
         return self.s.post(PORTAL + path, data=body.encode("utf-8"), timeout=30,
                            headers={"Content-Type": "application/xml", "X-NexaCorp-Token": token})
+
+    def rest(self, method: str, path: str, token: str | None = None, json_body=None, body: str | None = None,
+             content_type: str | None = None, headers: dict | None = None, **kw) -> requests.Response:
+        """A call to the Workplace REST API (/api/v1, /api/v2) with a bearer token, like the mobile app."""
+        h = dict(headers or {})
+        if token:
+            h["Authorization"] = f"Bearer {token}"
+        data = None
+        if json_body is not None:
+            data, h["Content-Type"] = json.dumps(json_body).encode("utf-8"), "application/json"
+        elif body is not None:
+            data = body.encode("utf-8")
+            if content_type:
+                h["Content-Type"] = content_type
+        return self.s.request(method, PORTAL + path, data=data, headers=h, timeout=30, **kw)
 
 
 class Validator:

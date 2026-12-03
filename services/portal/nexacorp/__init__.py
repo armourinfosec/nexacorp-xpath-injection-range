@@ -65,6 +65,12 @@ def render_error(status: int, title: str | None = None, message: str | None = No
     default_title, default_message = ERRORS.get(status, ERRORS[500])
     title = title or default_title
     message = message or default_message
+    if request.path.startswith(("/api/v1/", "/api/v2/")) or request.path in ("/api/v1", "/api/v2"):
+        from .views.api_v2 import json_error
+        code = {401: "unauthorized", 403: "forbidden", 404: "not_found", 405: "method_not_allowed",
+                413: "too_large", 429: "rate_limited", 503: "unavailable"}.get(status, "bad_request" if status < 500
+                                                                                  else "internal")
+        return json_error(status, code, message)
     if request.path.startswith("/api/"):
         code = {401: "unauthorized", 403: "forbidden", 404: "not_found", 413: "too_large", 429: "rate_limited",
                 503: "unavailable"}.get(status, "bad_request" if status < 500 else "internal")
@@ -86,13 +92,15 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.jinja_env.trim_blocks = True
     app.jinja_env.lstrip_blocks = True
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
+    from .views.api_v2 import MethodOverride
+    app.wsgi_app = MethodOverride(app.wsgi_app)
     presentation.register(app)
     db.init(app.config["DATABASE_PATH"])
 
-    from .views import (account, admin, analytics, api, auth as auth_views, customers, developers, documents,
-                        home, org, people, projects, support)
+    from .views import (account, admin, analytics, api, api_v2, auth as auth_views, customers, developers,
+                        documents, home, org, people, projects, support)
     for module in (auth_views, home, people, org, customers, projects, documents, analytics, support, admin,
-                   account, developers, api):
+                   account, developers, api, api_v2):
         app.register_blueprint(module.bp)
 
     from .navigation import navigation

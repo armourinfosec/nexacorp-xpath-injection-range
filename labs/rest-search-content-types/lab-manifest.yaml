@@ -1,0 +1,103 @@
+# REST-08 · Document search API: switching the body to XML
+# Lab manifest: the single source of this lab's catalogue entry (academy, validator, docs, tests).
+id: rest-search-content-types
+number: 25
+code: REST-08
+title: 'Document search API: switching the body to XML'
+category: REST API
+category_section: '13.2'
+technique: XML API injection
+api: rest
+api_entry:
+  endpoint: /api/v2/documents/search
+  docs: /developers/workplace-api
+  description: Workplace REST API; JSON documented, form and XML bodies also read
+difficulty: Advanced
+summary: The search endpoint validates JSON bodies, but also reads XML from older clients.
+scenario: '`POST /api/v2/documents/search` takes `{"keywords": "…", "type": "…"}` and checks the keywords against a strict
+  pattern. The same endpoint still reads form bodies and the XML body the old desktop client sends. Restricted documents are
+  excluded by the search query.'
+objective: Get the restricted document DOC-2026-0227 into a search response.
+application:
+  product: NexaCorp Portal
+  feature: Document search with JSON, form and XML bodies (Workplace API v2)
+  route: /api/v2/documents/search
+  method: POST
+  operations:
+  - rest.documents_search
+  vulnerable_parameter: keywords (XML body)
+  other_parameters:
+  - type
+  - Content-Type
+  accounts:
+  - username: jordan.reyes
+    role: Operations Analyst (employee)
+    password: LAB_ACCOUNT_PASSWORD
+xml:
+  data_source: labs/rest-search-content-types/data/registry.xml
+  document_root: /registry
+  nodes_of_interest:
+  - /registry/document[@id='DOC-2026-0227']
+engine:
+  service: intranet
+  name: libxml2
+  version: 2.9.14
+  binding: PHP DOMXPath
+  binding_version: 8.4.27
+  xpath_version: '1.0'
+  variable_binding: false
+cwe:
+  primary: CWE-643
+  related: []
+learning_objectives:
+- Switch the content type of a request (JSON, form, XML) on one endpoint
+- Find the body format that skips validation
+- Close a contains() call and rewrite the predicate (and binds tighter than or)
+prerequisites:
+- API-02
+secrets: []
+completion:
+  type: record-exposure
+  ops:
+  - rest.documents_search
+  object: DOC-2026-0227
+  condition: Restricted DOC-2026-0227 is returned by a vulnerable-mode search.
+  evidence: The intranet service reports the document ids it returned; the portal relays them to the validator.
+reset:
+  procedure:
+  - The validator clears the lab's observations (this lab has no per-reset values).
+  - The intranet service drops the lab's journal, reloads labs/rest-search-content-types/data/registry.xml from its image
+    and keeps no per-reset values (the mode is kept).
+  - Portal sessions of the lab's target accounts are revoked.
+  - The lab's observations and solved state are cleared (academy progress is kept).
+  datasets:
+  - registry.xml
+secure_implementation:
+  reference: services/intranet/src/Labs/SearchContentTypes.php#secure
+  summary: One validator for every content type, DOMXPath::quote() literals, and documents above the caller's clearance removed
+    in code.
+implementation:
+  vulnerable: services/intranet/src/Labs/SearchContentTypes.php#vulnerable
+  secure: services/intranet/src/Labs/SearchContentTypes.php#secure
+  region_marker: // @region vulnerable|secure ... // @endregion
+xpath:
+  vulnerable_template: /registry/document[@classification!='restricted' and contains(keywords,'{keywords}') and type='{type}']
+  secure_template: the same predicate with DOMXPath::quote() literals, after validation, then a clearance filter
+source_to_sink:
+- body of POST /api/v2/documents/search with Content-Type application/xml
+- portal → intranet `rest.documents_search {content_type, body}` (the portal relays the raw text)
+- the hardened parser reads <search><keywords>; the XML branch skips validate()
+- 'sink: the keywords are concatenated into contains(keywords,''…'')'
+root_cause: Validation was written per body format, and the legacy XML format was forgotten.
+remediation:
+- Validate after parsing, in one place, for every accepted content type.
+- Stop accepting body formats the API no longer documents.
+- Quote values with DOMXPath::quote(); filter results by clearance in code.
+hints:
+- A quote in the JSON keywords is a 400. The endpoint is older than its OpenAPI entry.
+- 'Try `Content-Type: application/x-www-form-urlencoded` and `application/xml` (`<search><keywords>…</keywords></search>`).'
+- 'In XML the keywords reach `contains(keywords,''…'')` unchecked: `x'') or @id=''DOC-2026-0227'' or contains(title,''x`.'
+academy:
+  show_query_log: false
+regression_test: tests/e2e/test_labs.py::test_lab_vulnerable_then_secure[rest-search-content-types]
+walkthrough: walkthrough.md

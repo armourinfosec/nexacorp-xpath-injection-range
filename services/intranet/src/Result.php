@@ -43,6 +43,28 @@ final class Result
      *
      * @param list<string> $selected
      */
+    /**
+     * A REST v2 reply (PLAN §13): a JSON body the portal relays unchanged; a non-2xx status also sets error_kind.
+     *
+     * @param array<string, mixed> $payload
+     * @param list<string>         $selected
+     * @param array{type: string, object: string}|null $event
+     */
+    public static function json(int $status, array $payload, array $selected = [], ?string $expression = null,
+                                ?string $errorKind = null, ?array $event = null): self
+    {
+        $body = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        $result = ['status' => $status, 'content_type' => 'application/json', 'body' => (string) $body];
+        return new self(true, $result, $errorKind, null, array_values($selected), $expression, $event);
+    }
+
+    /** A REST v2 error reply: {"error": {"code", "message"}}. */
+    public static function jsonError(int $status, string $code, string $message, ?string $expression = null,
+                                     string $errorKind = 'bad_request'): self
+    {
+        return self::json($status, ['error' => ['code' => $code, 'message' => $message]], [], $expression, $errorKind);
+    }
+
     public static function api(int $status, string $body, array $selected, ?string $expression, ?string $errorKind): self
     {
         $result = ['status' => $status, 'content_type' => 'application/xml', 'body' => $body];

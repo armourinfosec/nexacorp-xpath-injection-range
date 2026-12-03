@@ -131,6 +131,12 @@ LEGIT_CALLS = [
     ("searches.delete", JORDAN, {"id": "SS-0001"}),
     ("api.employees_search", JORDAN, {"body": "<employeeSearch><criteria><department>HR</department></criteria>"
                                               "</employeeSearch>"}),
+    ("rest.site_employees", JORDAN, {"site": "MAN"}),
+    ("rest.employee_card", JORDAN, {"id": "E1004"}),
+    ("rest.batch", JORDAN, {"body": '{"requests": [{"id": "a", "method": "GET", "path": "/employees/E1004/card"}]}'}),
+    ("rest.internal_headcount", JORDAN, {"department": "FIN"}),
+    ("rest.briefing_open", JORDAN, {"id": "SP-03", "body": '{"passphrase": "%s"}'
+                                    % SEEDS["rest-internal-headcount-count"]["passphrase"]}),
 ]
 
 
@@ -147,10 +153,12 @@ def test_meta_fields(svc, mode, name, actor, params):
     assert set(meta) == {"op", "mode", "selected", "count", "elapsed_ms", "error_kind", "expression", "event"}
     assert meta["op"] == name and meta["mode"] == mode and meta["error_kind"] is None
     assert isinstance(meta["elapsed_ms"], int) and meta["count"] == len(meta["selected"])
-    assert isinstance(meta["expression"], str) and meta["expression"].startswith(("/", "boolean(", "string("))
+    prefixes = ("/", "boolean(", "string(") + (("count(",) if name == "rest.internal_headcount" else ())
+    assert isinstance(meta["expression"], str) and meta["expression"].startswith(prefixes)
     if mode == "secure" and name in ("auth.signin", "directory.search", "profile.section", "org.unit",
                                      "onboarding.username_available", "searches.run_for_owner",
-                                     "api.employees_search"):
+                                     "api.employees_search", "rest.site_employees", "rest.employee_card",
+                                     "rest.batch", "rest.internal_headcount"):
         assert "$" in meta["expression"]
 
 
