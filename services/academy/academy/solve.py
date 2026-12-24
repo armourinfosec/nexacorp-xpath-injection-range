@@ -8,6 +8,10 @@ every 2 s, in one academy process only (a file lock elects it), so a solve reach
 an academy page is open. Solves and the in-app switch live in the academy's SQLite store, which every process and
 stream reads; nothing is kept in per-process queues.
 
+A solve whose progress the learner cleared (store.py, progress_cleared) is not stored again, replayed or sent to an
+open stream. Storing a solve and reading solves to send check the clear in the same transaction (BEGIN IMMEDIATE),
+so a clear made in the other gunicorn process lands before or after that, never in between.
+
 /__solve/ is outside CSRF and session handling: it changes nothing but these messages, and JSON-only POST is what
 keeps another site from flipping the switch with a plain form.
 """
@@ -23,6 +27,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from flask import Blueprint, Response, current_app, request, stream_with_context
+
+from .store import CLEARED_SCHEMA, cleared_markers, solve_was_cleared
 
 log = logging.getLogger("academy.solve")
 
@@ -66,7 +72,7 @@ class SolveStore:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as db:
-            db.executescript(SCHEMA)
+            db.executescript(SCHEMA + CLEARED_SCHEMA)
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10)
@@ -92,8 +98,11 @@ class SolveStore:
                            list(generations.items()))
 
     def record(self, lab: str, generation: int, title: str, solved_at: str) -> bool:
-        """Record a solve once per lab generation. True when it is new."""
+        """Record a solve once per lab generation, unless the learner cleared it. True when it is new."""
         with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")        # the check and the write: one transaction (see the module docstring)
+            if solve_was_cleared(cleared_markers(db), lab, generation, solved_at):
+                return False
             cur = db.execute("INSERT OR IGNORE INTO solve_events (lab, generation, title, solved_at) "
                              "VALUES (?, ?, ?, ?)", (lab, generation, title, solved_at))
             return cur.rowcount == 1
@@ -103,7 +112,8 @@ class SolveStore:
             return db.execute("SELECT COALESCE(MAX(id), 0) FROM solve_events").fetchone()[0]
 
     def current(self, after_id: int = 0, since: str | None = None) -> list[dict]:
-        """Solves of each lab's *current* generation, oldest first (a reset makes older ones stale)."""
+        """Solves of each lab's *current* generation, oldest first (a reset makes older ones stale), leaving out the
+        solves the learner cleared since they were stored."""
         query = ("SELECT e.id, e.lab, e.generation, e.title, e.solved_at FROM solve_events e "
                  "LEFT JOIN solve_generations g ON g.lab = e.lab "
                  "WHERE e.id > ? AND (g.generation IS NULL OR g.generation = e.generation)")
@@ -113,7 +123,10 @@ class SolveStore:
             params.append(since)
         query += " ORDER BY e.solved_at, e.id"
         with self._connect() as db:
-            return [dict(r) for r in db.execute(query, params)]
+            db.execute("BEGIN IMMEDIATE")        # the clears and the solves: read in one transaction
+            markers = cleared_markers(db)
+            rows = [dict(r) for r in db.execute(query, params)]
+        return [r for r in rows if not solve_was_cleared(markers, r["lab"], r["generation"], r["solved_at"])]
 
 
 def iso(ts: float) -> str:
@@ -134,7 +147,8 @@ def sync_states(progress_store, catalog, states: dict[str, dict] | None, solve_s
         if isinstance(state.get("generation"), int):
             generations[lab_id] = state["generation"]
         if state.get("solved"):
-            progress_store.mark_solved(lab_id, state.get("evidence"), state.get("solved_at"))
+            progress_store.mark_solved(lab_id, state.get("evidence"), state.get("solved_at"),
+                                       generation=state.get("generation"))
         elif (state.get("observations") or 0) > 0:
             progress_store.mark_started(lab_id)
     if solve_store is None:

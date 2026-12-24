@@ -281,7 +281,11 @@ values and its recorded mode, so a value a learner has already extracted stays v
 ## Academy
 
 * It loads its catalogue from the manifests and keeps progress (solved dates, revealed hints) in SQLite on the
-  `academy-data` volume. Progress survives lab resets; *Reset all progress* on the Progress page clears it.
+  `academy-data` volume. Progress survives lab resets; *Reset all progress* on the Progress page (or a lab's
+  *Clear* there) clears it. Clearing progress does not reset the labs, so the validator may still report a cleared
+  lab solved: the academy remembers that solve (the lab's generation and solve time) and never records or announces
+  it again. A new solve counts as usual: after a reset of the lab, or the first solve of a lab that was not solved
+  when its progress was cleared.
 * Pages: **Labs** (catalogue with progress bars by category and by difficulty, filters for category, difficulty
   (Beginner, Intermediate, Advanced, Very Hard and Insane), status and engine, and a search), the **lab page**
   (scenario, details, objectives, accounts, hints, walkthrough, source-to-sink flow, root cause and remediation, the

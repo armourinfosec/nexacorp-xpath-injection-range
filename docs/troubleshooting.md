@@ -161,7 +161,7 @@ used up a code check's 10 attempts, wait for the window or reset the lab first.
 |---|---|---|
 | One lab | **Reset lab** on the lab page, or `./nexacorp reset <lab-id>` | New per-reset values, the lab's dataset reloaded and its journal dropped, the lab's target accounts signed out, its observations and solved state cleared. The mode is kept. |
 | Every lab | **Reset all labs** on the Progress page, or `./nexacorp reset` (same as `reset all`) | Every lab reset, the baseline journals cleared, every portal session signed out |
-| Dashboard progress | **Reset all progress** on the Progress page | Solved dates and revealed hints cleared, after a confirmation |
+| Dashboard progress | **Reset all progress** on the Progress page (one lab: its **Clear**) | Solved dates and revealed hints cleared (**Reset all progress** asks for a confirmation). The labs are not reset: a lab still solved stays cleared until you reset it and solve it again |
 
 Lab resets keep dashboard progress. `./nexacorp reset` and `./nexacorp mode` need the range to be running; if they
 fail because the validator is not running, start the range with `./nexacorp up` first.

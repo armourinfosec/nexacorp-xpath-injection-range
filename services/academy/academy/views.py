@@ -157,7 +157,7 @@ def _sync(states: dict[str, dict] | None) -> None:
         if lab_id not in known:
             continue
         if state.get("solved"):
-            store.mark_solved(lab_id, state.get("evidence"), state.get("solved_at"))
+            store.mark_solved(lab_id, state.get("evidence"), state.get("solved_at"), generation=state.get("generation"))
         elif (state.get("observations") or 0) > 0:
             store.mark_started(lab_id)
 
@@ -272,7 +272,8 @@ def _record_if_solved(lab, state: dict) -> bool:
     if not state.get("online"):
         return False
     if state.get("solved"):
-        return _store().mark_solved(lab.id, state.get("evidence"), state.get("solved_at"))
+        return _store().mark_solved(lab.id, state.get("evidence"), state.get("solved_at"),
+                                    generation=state.get("generation"))
     if (state.get("observations") or 0) > 0:
         _store().mark_started(lab.id)
     return False
@@ -523,12 +524,26 @@ def progress_page():
                            labs_by_id=catalog.by_id)
 
 
+def _seen_at_the_clear() -> dict[str, dict]:
+    """Each lab's state as the validator reports it right now (read fresh, not from the pages' cache): the solve a
+    lab has in its current generation is the one its clear covers. Empty when the validator cannot be asked; the time
+    of the clear decides then. Only a reading: clearing progress resets no lab."""
+    try:
+        overview = _validator().labs()
+    except ServiceError:
+        return {}
+    known = _catalog().by_id
+    return {lab["id"]: lab for lab in (overview or {}).get("labs", [])
+            if isinstance(lab, dict) and lab.get("id") in known}
+
+
 @bp.post("/progress/reset")
 def progress_reset():
     lab_id = request.form.get("lab_id") or None
     if lab_id and _catalog().get(lab_id) is None:
         abort(404)
-    _store().reset_progress(lab_id)
+    _store().reset_progress(lab_id, _seen_at_the_clear())
+    _invalidate()
     flash("Progress cleared." if not lab_id else "Progress for this lab cleared.", "success")
     return redirect(url_for("academy.progress_page"))
 
