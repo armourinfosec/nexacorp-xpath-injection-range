@@ -1,7 +1,9 @@
 // Solve notification in a real browser (templates/solve-notification.md, "Done when"): in a fresh browser profile
 // the app's "Solve messages On | Off" pill shows on every page of the first tab that opens NexaCorp Portal, and not
 // in a tab opened after it, where a solve with the switch On still shows the toast and the banner. Picking On or
-// Off in the pill sets the switch and removes the pill, which stays gone after a reload of that tab.
+// Off in the pill sets the switch and removes the pill, which stays gone after a reload of that tab. After progress
+// is cleared, a tab opened next shows neither the banner nor a toast of the cleared solve (the shared worker leaves
+// that to the server's replay), and a new solve still reaches every open tab.
 //
 // Runs on the host against the disposable test copy (./nexacorp test passes its URLs), driving headless Chromium
 // over the DevTools protocol with Node's own test runner, WebSocket and fetch (Node 22+, no packages):
@@ -231,5 +233,70 @@ test("in another fresh profile, picking On removes the pill too, and a solve sti
   assert.ok(drawn.toasts.some((t) => t.includes("Lab solved") && t.includes(TITLE)), `toasts: ${drawn.toasts}`);
   assert.deepEqual(drawn.pill, [], "and no pill");
   tab.close();
+  resetLab();
+});
+
+// Posts a form from outside the browser, in a session of its own: GET the page for the session cookie and the CSRF
+// token, then POST the fields. Returns the answer's status (no redirect followed).
+async function postForm(pageUrl, actionUrl, fields = {}) {
+  const page = await fetch(pageUrl, { redirect: "manual" });
+  assert.equal(page.status, 200, pageUrl);
+  const cookie = page.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+  const token = (await page.text()).match(/name="csrf_token" value="([^"]+)"/)[1];
+  const r = await fetch(actionUrl, {
+    method: "POST", redirect: "manual", body: new URLSearchParams({ csrf_token: token, ...fields }).toString(),
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Cookie: cookie } });
+  return r.status;
+}
+
+// "Reset all progress" on the academy's Progress page, as the learner presses it. The labs are not reset: the
+// validator still reports the lab solved.
+async function clearProgress() {
+  assert.equal(await postForm(`${ACADEMY}/progress`, `${ACADEMY}/progress/reset`), 302);
+}
+
+// The AUTH-01 bypass from outside this browser, so that every open tab stays on its page.
+async function solveElsewhere() {
+  const status = await postForm(`${PORTAL}/login`, `${PORTAL}/login`, { username: "amelia.hart' or 'a'='b", password: "guess" });
+  assert.equal(status, 302, "the bypass signs in");
+}
+
+// Collects the toasts a page draws from now on (each is complete when it is added).
+const WATCH_TOASTS = `(() => { window.__newToasts = [];
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => window.__newToasts.push(n.textContent || ""))))
+    .observe(document.querySelector('solve-notify').shadowRoot.querySelector('.toasts'), { childList: true });
+  return true; })()`;
+
+test("after progress is cleared, a tab opened next shows neither the banner nor a toast of the cleared solve, and a new solve reaches both tabs", async () => {
+  await setInApp(true);
+  resetLab();
+  const port = await launchBrowser();                // a fresh profile, with one app tab open
+  const one = await openTab(`${PORTAL}/login`, port);
+  await waitFor(one, DRAWN, (d) => d && d.ready);
+  await one.eval(BYPASS);                             // solved in that tab
+  let drawn = await waitFor(one, DRAWN, (d) => d && d.path === "/dashboard" && d.banner && d.toasts.length, 15000);
+  assert.ok(drawn.banner && drawn.banner.includes(TITLE), `first tab, banner: ${drawn.banner}`);
+  await clearProgress();
+  const two = await openTab(`${PORTAL}/login`, port); // a second app tab in the same browser (signed in: the dashboard)
+  drawn = await waitFor(two, DRAWN, (d) => d && d.ready);
+  assert.ok(drawn.ready, "notify.js ran in the second tab");
+  await sleep(3000);                                  // the stream's settings and replay have arrived by now
+  drawn = await two.eval(DRAWN);
+  assert.equal(drawn.banner, null, "the second tab shows the cleared solve's banner");
+  assert.deepEqual(drawn.toasts, [], "the second tab shows a toast of the cleared solve");
+  // A new solve (the lab reset, then solved again) reaches both tabs.
+  await one.eval(WATCH_TOASTS);
+  await two.eval(WATCH_TOASTS);
+  resetLab();
+  await solveElsewhere();
+  const isNew = (t) => t && t.some((x) => x.includes("Lab solved") && x.includes(TITLE));
+  for (const [name, tab] of [["first", one], ["second", two]]) {
+    const toasts = await waitFor(tab, "window.__newToasts", isNew, 15000);
+    assert.ok(isNew(toasts), `${name} tab, toasts of the new solve: ${toasts}`);
+  }
+  drawn = await two.eval(DRAWN);
+  assert.ok(drawn.banner && drawn.banner.includes(TITLE), `second tab, banner of the new solve: ${drawn.banner}`);
+  one.close();
+  two.close();
   resetLab();
 });

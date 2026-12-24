@@ -256,11 +256,13 @@ This runs every suite against a separate, throwaway copy of the range and remove
   (blocked, lab unsolved, feature still working). They also send the XXE probes through the XML API in both builds,
   check that no portal page, API description or GraphQL schema text shows training wording, and that cleared
   dashboard progress stays cleared while the validator still reports the lab solved;
-- 6 tests in a real headless Chromium on this machine (Node 22+ over the DevTools protocol), each in a fresh
+- 7 tests in a real headless Chromium on this machine (Node 22+ over the DevTools protocol), each in a fresh
   profile: the portal's solve pill shows on every page of the first tab only, a later tab still gets the toast and
-  the banner, and picking On or Off in the pill sets the switch and removes the pill for good in that tab.
+  the banner, picking On or Off in the pill sets the switch and removes the pill for good in that tab, and after
+  progress is cleared a newly opened tab shows no banner or toast of the cleared solve while a new solve still
+  reaches every tab.
 
-The run ends with one line across every suite, for example `TOTAL: 1294 passed, 0 failed, 0 skipped`, and reports
+The run ends with one line across every suite, for example `TOTAL: 1295 passed, 0 failed, 0 skipped`, and reports
 success (exit code 0) only when nothing failed and nothing was skipped. A suite that crashes counts as a failure.
 Tests that compare code with the manifests or read the lab sources get them mounted read-only from this checkout.
 
